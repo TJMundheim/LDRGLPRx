@@ -33,8 +33,33 @@ QR tag per talk: `talk-<slug>` (run `python3 docs/talk/qr.py talk-<slug>` before
 | B2-13 | — | Weatherford Noon Lions Club | Michele Snow | drafted | — |
 | B2-14 | — | Petroleum Club of Fort Worth | Juanita Melendez (via reservations) | drafted | — |
 | B2-15 | — | Dementia Friendly Fort Worth | Pam Brandon, president (hold until Dec 9 unless Gail replies) | drafted | — |
+| B3-1 | — | Breakfast Optimist Club of East Fort Worth | Patsy Garner (follow-up to #1; send Wed Dec 2) | drafted | — |
+| B3-2 | — | Rotary Club of Fort Worth | program office (follow-up to #2; send Wed Dec 2) | drafted | — |
+| B3-3 | — | Dementia Friendly Fort Worth | Gail Snider (follow-up to #3 + volunteer ask; send Wed Dec 2) | drafted | — |
+| B3-4 | — | TCU Silver Frogs | lifelong learning office (follow-up to #4; send Wed Dec 2) | drafted | — |
+| B3-5 | — | Rotary Club of Colleyville | club inbox (follow-up to #5; send Wed Dec 2) | drafted | — |
+| B3-6 | — | Rotary Club of Keller | club inbox (follow-up to #6; send Wed Dec 2) | drafted | — |
+| B3-7 | — | Rotary Club of Hurst-Euless-Bedford | club inbox (follow-up to #7; send Wed Dec 2) | drafted | — |
+| B3-8 | — | Kiwanis Club of Southlake | Dave (follow-up to #8; send Wed Dec 2) | drafted | — |
+| B3-9 | — | Colleyville Chamber of Commerce | chamber inbox (follow-up to #9; send Wed Dec 2) | drafted | — |
+| B3-10 | — | Keller Public Library | Joshua Cade (follow-up to #10; send Wed Dec 2) | drafted | — |
+| B3-11 | — | Benbrook YMCA | branch inbox (Healthy Living lead) | drafted | — |
+| B3-12 | — | Benbrook Senior Activity Center | Cathy Connelly, director | drafted | — |
+| B3-13 | — | City of Benbrook (employee lunch-and-learn) | city info inbox → HR | drafted | — |
+| B3-14 | — | City of Fort Worth employee wellness | wellness program inbox | drafted | — |
+| B3-15 | — | Crowley ISD (staff wellness) | Kristin Bell, benefits | drafted | — |
+| B3-16 | — | Benbrook Area Chamber of Commerce | chamber inbox | drafted | — |
+| B3-17 | — | Cowtown Networking Group (FW Chamber) | John Kirk | drafted | — |
+| B3-18 | — | Rotary Club of Fort Worth South | club gmail (for Monique Cabano) | drafted | — |
+| B3-19 | — | East Fort Worth Business Association | Amanda Hollins, president | drafted | — |
+| B3-20 | — | Fort Worth Stockyards Business Association | Anna Jennings | drafted | — |
+| B3-21 | — | Woman's Club of Fort Worth | club inbox (Etta Newby luncheons) | drafted | — |
+| B3-22 | — | Aledo Community Lions Club | Robert Carlson, secretary | drafted | — |
+| B3-23 | — | Good Morning, Benbrook! (BACC breakfast) | chair inbox | drafted | — |
+| B3-24 | — | FW Chamber South Area Small Business group | Netty Matthews | drafted | — |
+| B3-25 | — | Tarrant County Pct 1 Healthy Lives Matter seminar | commissioner's office (2027 presenter list) | drafted | — |
 
-Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
+Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). batch-3-2026-11-30.md (rows B3-1 to B3-25, drafted 2026-11-30: B3-1 to B3-10 are batch 1 follow-ups for Wed Dec 2; B3-11 to B3-25 new asks to send with batch 2). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
 
 ## Warm leads (side burner; check every Monday)
 
