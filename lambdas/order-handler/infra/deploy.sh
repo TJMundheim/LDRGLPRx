@@ -18,6 +18,8 @@ PROTEGE_SIGNUP_ARN="arn:aws:lambda:${REGION}:${ACCOUNT}:function:my4mlife-proteg
 PUSH_PATCH_INTAKE_FN="my4mlife-push-patch-intake"
 PATIENT_RECORDS_ARN="arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/PatientRecords"
 GENESIS_PARAMS_ARN="arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/genesis/*"
+REFILL_HMAC_ARN="arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/push-patch/refill-hmac-key"
+PROVIDER_PARAMS_ARN="arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/provider/*"
 PUSH_PATCH_INTAKE_ARN="arn:aws:lambda:${REGION}:${ACCOUNT}:function:${PUSH_PATCH_INTAKE_FN}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -65,7 +67,7 @@ POLICY=$(cat <<EOF
     {
       "Effect": "Allow",
       "Action": "ssm:GetParameter",
-      "Resource": "${GENESIS_PARAMS_ARN}"
+      "Resource": ["${GENESIS_PARAMS_ARN}", "${REFILL_HMAC_ARN}", "${PROVIDER_PARAMS_ARN}"]
     },
     {
       "Effect": "Allow",
@@ -101,7 +103,9 @@ aws iam put-role-policy \
 ROLE_ARN="arn:aws:iam::${ACCOUNT}:role/${ROLE_NAME}"
 
 # ── Lambda (idempotent) ───────────────────────────────────────────────────────
-ENV_VARS='{"Variables":{"STRIPE_MODE":"test","PUSH_PATCH_FULFILLMENT_EMAIL":"drtj@my4mlife.com","PUSH_PATCH_INTAKE_FN":"my4mlife-push-patch-intake"}}'
+# Update-card link base (card-update Function URL). Keep the value already on the function unless overridden.
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-$(aws lambda get-function-configuration --function-name "${FUNCTION_NAME}" --region "${REGION}" --query 'Environment.Variables.CARD_UPDATE_BASE_URL' --output text 2>/dev/null | sed 's/^None$//' || true)}"
+ENV_VARS="{\"Variables\":{\"STRIPE_MODE\":\"test\",\"PUSH_PATCH_FULFILLMENT_EMAIL\":\"drtj@my4mlife.com\",\"PUSH_PATCH_INTAKE_FN\":\"my4mlife-push-patch-intake\",\"CARD_UPDATE_BASE_URL\":\"${CARD_UPDATE_BASE_URL}\"}}"
 
 if aws lambda get-function --function-name "${FUNCTION_NAME}" --region "${REGION}" &>/dev/null; then
   echo "Updating Lambda function code..."

@@ -45,6 +45,8 @@ vi.mock('./push-patch-refill.js', async (importOriginal) => ({
   handleRefillInvoice: mockRefillInvoice, handleRefillSession: mockRefillSession,
 }));
 vi.mock('@my4mlife/push-patch-decision-core', () => ({}));
+const { mockCardUpdate } = vi.hoisted(() => ({ mockCardUpdate: vi.fn().mockResolvedValue('paid') }));
+vi.mock('./card-update.js', () => ({ CARD_UPDATE_KIND: 'card-update', handleCardUpdate: mockCardUpdate }));
 
 import { getStripeClient } from '@my4mlife/stripe-client';
 import { deriveContactId } from '@my4mlife/contact-id';
@@ -786,12 +788,22 @@ describe('setup-mode approval-order sessions (charge on approval)', () => {
     await expect(processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false })).rejects.toThrow();
   });
 
-  it('setup-mode session without kind approval-order is skipped with a log line and no writes', async () => {
+  it('setup-mode session with kind card-update routes to handleCardUpdate and writes nothing else', async () => {
     mockSessionRetrieve.mockResolvedValue(setupSession({}, { kind: 'card-update' }));
+    await processEvent({ id: 'evt_s2', type: 'checkout.session.completed', livemode: false });
+    expect(mockCardUpdate).toHaveBeenCalledTimes(1);
+    expect(mockCardUpdate.mock.calls[0][0].session.id).toBe('cs_setup_1');
+    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(mockLambdaSend).not.toHaveBeenCalled();
+  });
+
+  it('setup-mode session with an unknown kind is skipped with a log line and no writes', async () => {
+    mockSessionRetrieve.mockResolvedValue(setupSession({}, { kind: 'something-else' }));
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     await processEvent({ id: 'evt_s2', type: 'checkout.session.completed', livemode: false });
     expect(log).toHaveBeenCalled();
     log.mockRestore();
+    expect(mockCardUpdate).not.toHaveBeenCalled();
     expect(mockSend).not.toHaveBeenCalled();
     expect(mockUpsert).not.toHaveBeenCalled();
     expect(mockLambdaSend).not.toHaveBeenCalled();

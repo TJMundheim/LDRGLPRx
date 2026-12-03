@@ -24,12 +24,14 @@ ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}"
 EMAIL_SENDER_FN="${EMAIL_SENDER_FN:-my4mlife-email-sender}"
 INTAKE_BASE_URL="${INTAKE_BASE_URL:-https://www.my4mlife.com/go/push-patch/thank-you}"
 PATIENT_RECORDS_TABLE="${PATIENT_RECORDS_TABLE:-PatientRecords}"
+# Charge on approval: base URL of the card-update function (set when that lambda is deployed); empty until then.
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-}"
 # Abandoned-intake nudge email: DISABLED until TJ approves docs/launch/push-patch/abandoned-cart-copy.md.
 # To enable, change this to true and redeploy.
 ABANDONED_CART_ENABLED=true  # TJ approved copy 2026-10-19
 WAITING_EMAIL_ENABLED=true  # "while you wait" shipping email: owner approved the copy
 WAITING_EMAIL_SINCE="2026-11-12T19:45:00Z"  # go-live: only orders approved at/after this moment qualify
-ENV_JSON="{\"Variables\":{\"EMAIL_SENDER_FN\":\"${EMAIL_SENDER_FN}\",\"INTAKE_BASE_URL\":\"${INTAKE_BASE_URL}\",\"PATIENT_RECORDS_TABLE\":\"${PATIENT_RECORDS_TABLE}\",\"ABANDONED_CART_ENABLED\":\"${ABANDONED_CART_ENABLED}\",\"WAITING_EMAIL_ENABLED\":\"${WAITING_EMAIL_ENABLED}\",\"WAITING_EMAIL_SINCE\":\"${WAITING_EMAIL_SINCE}\"}}"
+ENV_JSON="{\"Variables\":{\"EMAIL_SENDER_FN\":\"${EMAIL_SENDER_FN}\",\"INTAKE_BASE_URL\":\"${INTAKE_BASE_URL}\",\"PATIENT_RECORDS_TABLE\":\"${PATIENT_RECORDS_TABLE}\",\"CARD_UPDATE_BASE_URL\":\"${CARD_UPDATE_BASE_URL}\",\"ABANDONED_CART_ENABLED\":\"${ABANDONED_CART_ENABLED}\",\"WAITING_EMAIL_ENABLED\":\"${WAITING_EMAIL_ENABLED}\",\"WAITING_EMAIL_SINCE\":\"${WAITING_EMAIL_SINCE}\"}}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -60,22 +62,34 @@ POLICY_DOC=$(cat <<EOF
       "Resource": "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Touchpoints"
     },
     {
+      "Sid": "DDBOrdersContact",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query", "dynamodb:UpdateItem"],
+      "Resource": ["arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Orders", "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Orders/index/*", "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Contact", "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Contact/index/*"]
+    },
+    {
       "Sid": "DDBPatientRecords",
       "Effect": "Allow",
-      "Action": ["dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem"],
-      "Resource": "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${PATIENT_RECORDS_TABLE}"
+      "Action": ["dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem", "dynamodb:PutItem"],
+      "Resource": ["arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${PATIENT_RECORDS_TABLE}", "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${PATIENT_RECORDS_TABLE}/index/*"]
     },
     {
       "Sid": "InvokeEmailSender",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:${EMAIL_SENDER_FN}"
+      "Resource": ["arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:${EMAIL_SENDER_FN}"]
     },
     {
       "Sid": "RefillLinkKey",
       "Effect": "Allow",
       "Action": "ssm:GetParameter",
-      "Resource": "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/push-patch/refill-hmac-key"
+      "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/push-patch/refill-hmac-key", "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/provider/*"]
+    },
+    {
+      "Sid": "StripeKeys",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:all-stripe-keys-*"
     },
     {
       "Sid": "DecryptSsmSecureString",

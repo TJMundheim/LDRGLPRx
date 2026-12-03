@@ -10,6 +10,7 @@ import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { handlePushPatchOrder } from './push-patch-order.js';
 import { resolvePromo } from './promo.js';
 import { handleApprovalSetup } from './approval-setup.js';
+import { handleCardUpdate, CARD_UPDATE_KIND } from './card-update.js';
 import { handleRefillInvoice, handleRefillSession, REFILL_KIND } from './push-patch-refill.js';
 
 const REGION = 'us-east-2';
@@ -132,6 +133,10 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
   // upsert the Contact (not a customer yet) and finalize the intake.
   if (session.mode === 'setup') {
     const sm = (session.metadata as Record<string, string> | null) ?? {};
+    if (sm['kind'] === CARD_UPDATE_KIND) {
+      await handleCardUpdate({ ddb: makeDdb(), stripe, session });
+      return;
+    }
     if (sm['kind'] !== 'approval-order') {
       console.log(`order-handler: skipping setup-mode session ${session.id} (kind ${sm['kind'] ?? 'none'})`);
       return;

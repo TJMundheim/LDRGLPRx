@@ -3,6 +3,7 @@ import { sendReminder } from './email';
 import { refundSweep, type RefundResult } from './refund';
 import { sweepWaiting } from './waiting';
 import { sweepRefillReminders } from './refill-reminders';
+import { sweepCardFail, defaultCardFailDeps } from './card-fail';
 import { sweepAbandoned, defaultDeps, type AbandonedResult } from './abandoned';
 
 export interface SweepResult { scanned: number; sent: number; skipped: number; failed: number; refunds: RefundResult; abandoned?: AbandonedResult }
@@ -38,6 +39,8 @@ export const handler = async (): Promise<SweepResult> => {
   }
   // Reorder reminders / re-review for one-box refill patients (due markers on the parent encounter).
   try { await sweepRefillReminders(defaultDeps().ddb); } catch { console.error('[push-patch-reminder] refill sweep failed'); }
+  // Charge-on-approval: failed-card reminders (day 1/3), close at day 7, reconcile charges stuck in 'charging'.
+  try { await sweepCardFail(defaultCardFailDeps(defaultDeps().ddb)); } catch { console.error('[push-patch-reminder] card-fail sweep failed'); }
   console.log('[push-patch-reminder] sweep', res);
   return res;
 };

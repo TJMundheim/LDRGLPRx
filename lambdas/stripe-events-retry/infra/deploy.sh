@@ -89,7 +89,7 @@ aws iam put-role-policy \
       {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\"],\"Resource\":\"arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/PatientRecords\"},
       {\"Effect\":\"Allow\",\"Action\":\"dynamodb:GetItem\",\"Resource\":\"${CONTACT_ARN}\"},
       {\"Effect\":\"Allow\",\"Action\":\"dynamodb:DeleteItem\",\"Resource\":[\"${ORDERS_ARN}\",\"${TOUCHPOINTS_ARN}\"]},
-      {\"Effect\":\"Allow\",\"Action\":\"ssm:GetParameter\",\"Resource\":\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/genesis/*\"}
+      {\"Effect\":\"Allow\",\"Action\":\"ssm:GetParameter\",\"Resource\":[\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/genesis/*\",\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/push-patch/refill-hmac-key\",\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/provider/*\"]}
     ]
   }"
 
@@ -113,7 +113,9 @@ aws sqs set-queue-attributes \
 EXISTING=$(aws lambda get-function --function-name "${FUNCTION_NAME}" \
   --region "${REGION}" --query 'Configuration.FunctionArn' --output text 2>/dev/null || echo "")
 
-ENV_VARS="Variables={STRIPE_MODE=test,PUSH_PATCH_FULFILLMENT_EMAIL=drtj@my4mlife.com,PUSH_PATCH_INTAKE_FN=${PUSH_PATCH_INTAKE_FN},DLQ_URL=${DLQ_URL},PERMANENT_FAILURES_URL=${PF_URL},RETRY_STATE_TABLE=RetryState,SCHEDULER_ROLE_ARN=${SCHEDULER_ROLE_ARN},LAMBDA_ARN=${LAMBDA_ARN_FULL}}"
+# Update-card link base (card-update Function URL). Keep the value already on the function unless overridden.
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-$(aws lambda get-function-configuration --function-name "${FUNCTION_NAME}" --region "${REGION}" --query 'Environment.Variables.CARD_UPDATE_BASE_URL' --output text 2>/dev/null | sed 's/^None$//' || true)}"
+ENV_VARS="Variables={STRIPE_MODE=test,CARD_UPDATE_BASE_URL=${CARD_UPDATE_BASE_URL},PUSH_PATCH_FULFILLMENT_EMAIL=drtj@my4mlife.com,PUSH_PATCH_INTAKE_FN=${PUSH_PATCH_INTAKE_FN},DLQ_URL=${DLQ_URL},PERMANENT_FAILURES_URL=${PF_URL},RETRY_STATE_TABLE=RetryState,SCHEDULER_ROLE_ARN=${SCHEDULER_ROLE_ARN},LAMBDA_ARN=${LAMBDA_ARN_FULL}}"
 
 if [ -z "${EXISTING}" ]; then
   aws lambda create-function \
