@@ -11,6 +11,7 @@ import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
 import { lookupPartnerPromo } from './partner-ref';
+import { resolveRequestFlow, prepareApproval } from './approval-session';
 
 export async function preIntake(event: APIGatewayProxyEventV2, origin?: string): Promise<APIGatewayProxyResultV2> {
   if (!event.body) return reply(400, { error: 'missing body' }, origin);
@@ -26,13 +27,25 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
   const screened = evaluateScreening(screening);
   if (!screened.ok) return reply(screened.reason === 'not eligible' ? 403 : 400, { error: screened.reason }, origin);
 
-  const partner = await lookupPartnerPromo(getStripeClient, (raw as { ref?: unknown }).ref);
   const contactId = deriveContactId(email);
   const intakeId = randomUUID();
-  const params = buildPushPatchSessionParams({
-    skuId, mode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test', contactId, intakeId, screenMeta: screened.metadata,
-    email, firstName, phone: health.phone, testPrice: await resolveTestPrice(skuId, testToken), ...partner,
-  });
+  const flow = await resolveRequestFlow(raw, 'push-patch');
+  let params: unknown;
+  let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
+  if (flow.flow === 'charge-on-approval') {
+    const a = await prepareApproval({
+      lane: 'push-patch', skuId, mode: flow.mode, walkthrough: flow.walkthrough, raw, contactId, intakeId,
+      screenMeta: screened.metadata, email, firstName, phone: health.phone,
+    });
+    if (!a.ok) return reply(a.status, { error: a.error }, origin);
+    params = a.params; approvalStripe = a.stripe;
+  } else {
+    const partner = await lookupPartnerPromo(getStripeClient, (raw as { ref?: unknown }).ref);
+    params = buildPushPatchSessionParams({
+      skuId, mode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test', contactId, intakeId, screenMeta: screened.metadata,
+      email, firstName, phone: health.phone, testPrice: await resolveTestPrice(skuId, testToken), ...partner,
+    });
+  }
   if (!params) return reply(503, { error: 'product not yet available' }, origin);
 
   const h = event.headers ?? {};
@@ -48,7 +61,7 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
 
   await captureContact({ email, fullName: `${firstName} ${lastName}`, phone: health.phone, pre: true });
   try {
-    const stripe = await getStripeClient();
+    const stripe = approvalStripe ?? (await getStripeClient());
     const session = await stripe.checkout.sessions.create(params as never);
     return reply(200, { url: session.url }, origin);
   } catch (e) {

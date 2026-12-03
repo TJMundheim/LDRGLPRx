@@ -1,6 +1,6 @@
 // Shared hand-off for an intake, used by the legacy post-payment POST and by finalize:
 // conditional encounter -> record -> consents -> packet -> ONE provider email -> contact -> signed copy.
-import { encounterIdFor, createEncounter, deleteEncounter, upsertRecord, laneOf, type PaidSession } from './record';
+import { encounterIdFor, createEncounter, deleteEncounter, upsertRecord, laneOf, type PaidSession, type ApprovalFields } from './record';
 import { parseScreening } from './screening';
 import { captureContact } from './contact';
 import { markIntakeSubmitted } from './marker';
@@ -22,6 +22,8 @@ export interface SubmitInput {
   stampMarker: boolean;
   /** GLP-1 lane only: the pending form's extras (lane itself comes from the session metadata). */
   glp1?: Glp1Pending;
+  /** Charge-on-approval flow only: card saved, nothing charged yet. */
+  approval?: ApprovalFields;
 }
 
 export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
@@ -33,6 +35,8 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
   const g = lane === 'glp1' ? i.glp1 : undefined;
   const screening = g ? { ...parsed, health: g.health } : parsed;
   const testOrder = session.metadata?.['test_price'] === 'true';
+  const testMode = session.livemode === false || i.approval?.stripeMode === 'test';
+  const amountCents = i.approval ? i.approval.quote.amountCents : session.amount_total;
   const pi = session.payment_intent;
   const paymentIntentId = typeof pi === 'string' ? pi : (pi?.id ?? '');
 
@@ -40,10 +44,10 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
   try {
     if ((await createEncounter({
       contactId, encounterId, sku, sessionId: session.id, paymentIntentId, shipTo, ts,
-      amountCents: session.amount_total, currency: session.currency, testOrder, lane,
+      amountCents, currency: i.approval ? 'usd' : session.currency, testOrder, lane, approval: i.approval,
     })) === 'duplicate') return 'already';
     created = true;
-    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane });
+    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane, v2Consent: !!i.approval });
   } catch (e) {
     console.error('[push-patch-intake] record write failed', { sessionId: session.id, error: String(e) });
     if (created) await deleteEncounter(contactId, encounterId);
@@ -56,8 +60,8 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
     const packetUrl = await generatePacket(contactId, encounterId);
     if (g) {
       const denied = 'denied' in parsed ? parsed.denied : [];
-      await sendGlp1Review({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, autoShip: session.metadata?.['autoShip'] === 'true', health: g.health, denied, testOrder });
-    } else await sendProviderReview({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, screening: parsed, testOrder });
+      await sendGlp1Review({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, autoShip: session.metadata?.['autoShip'] === 'true', health: g.health, denied, testOrder, testMode });
+    } else await sendProviderReview({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, screening: parsed, testOrder, testMode });
   } catch (e) {
     console.error('[push-patch-intake] provider hand-off failed', { sessionId: session.id, error: String(e) });
     await deleteEncounter(contactId, encounterId);

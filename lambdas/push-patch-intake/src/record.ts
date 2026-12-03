@@ -4,9 +4,12 @@ import { RECORD_SK, encounterSk } from '@my4mlife/patient-record';
 import type { HealthFields } from './validate';
 import { buildRecordUpdates } from './upsert';
 import type { ShipTo, StripeShipping } from './ship';
+import type { OrderQuote } from '@my4mlife/push-patch-checkout';
 
 export const CONSENT_KEY = 'consent-telehealth-push-patch-v1';
 export const GLP1_CONSENT_KEY = 'consent-telehealth-glp1-v1';
+export const CONSENT_KEY_V2 = 'consent-telehealth-push-patch-v2';
+export const GLP1_CONSENT_KEY_V2 = 'consent-telehealth-glp1-v2';
 export type IntakeLane = 'push-patch' | 'glp1';
 export const laneOf = (s: { metadata?: Record<string, string> | null }): IntakeLane => (s.metadata?.['lane'] === 'glp1' ? 'glp1' : 'push-patch');
 
@@ -23,6 +26,12 @@ export interface PaidSession {
   metadata?: Record<string, string> | null;
   customer_details?: { email?: string | null; name?: string | null; phone?: string | null } | null;
   shipping_details?: StripeShipping | null;
+  livemode?: boolean;
+}
+
+/** Charge-on-approval fields stored on the encounter (new flow only). */
+export interface ApprovalFields {
+  stripeMode: 'test' | 'live'; stripeCustomerId: string; paymentMethodId: string; quote: OrderQuote; walkthrough?: boolean;
 }
 
 const isConditional = (e: unknown) => (e as { name?: string })?.name === 'ConditionalCheckFailedException';
@@ -33,7 +42,7 @@ export const encounterIdFor = (sessionId: string, lane: IntakeLane = 'push-patch
 /** Conditional put of the Encounter. Runs FIRST so a duplicate never touches the record or consent. */
 export async function createEncounter(a: {
   contactId: string; encounterId: string; sku: string; sessionId: string; paymentIntentId: string; shipTo: ShipTo; ts: string;
-  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane;
+  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane; approval?: ApprovalFields;
 }): Promise<'created' | 'duplicate'> {
   try {
     await ddb.send(new PutCommand({
@@ -44,6 +53,11 @@ export async function createEncounter(a: {
         sessionId: a.sessionId, paymentIntentId: a.paymentIntentId, shipTo: a.shipTo, state: 'sent-to-provider',
         amountCents: a.amountCents, currency: a.currency,
         ...(a.testOrder ? { testOrder: true } : {}),
+        ...(a.approval ? {
+          paymentFlow: 'charge-on-approval', chargeStatus: 'awaiting-approval', stripeMode: a.approval.stripeMode,
+          stripeCustomerId: a.approval.stripeCustomerId, paymentMethodId: a.approval.paymentMethodId, quote: a.approval.quote,
+          ...(a.approval.walkthrough ? { walkthrough: true } : {}),
+        } : {}),
         createdAt: a.ts, updatedAt: a.ts,
       },
       ConditionExpression: 'attribute_not_exists(sk)',
@@ -81,10 +95,11 @@ export async function encounterExists(contactId: string, sessionId: string, lane
 /** Upsert the root PatientRecord without removing existing data: nested SETs only (see upsert.ts). */
 export async function upsertRecord(a: {
   contactId: string; name: string; email: string; body: HealthFields; shipTo: ShipTo; screening: unknown;
-  ts: string; consentAt: string; lane?: IntakeLane;
+  ts: string; consentAt: string; lane?: IntakeLane; v2Consent?: boolean;
 }): Promise<void> {
   const { contactId, name, email, body, shipTo, screening, ts, consentAt } = a;
   const glp1 = a.lane === 'glp1';
+  const consentKey = a.v2Consent ? (glp1 ? GLP1_CONSENT_KEY_V2 : CONSENT_KEY_V2) : glp1 ? GLP1_CONSENT_KEY : CONSENT_KEY;
   const [first = '', ...rest] = name.trim().split(/\s+/);
   const updates = buildRecordUpdates({
     demographics: {
@@ -95,8 +110,8 @@ export async function upsertRecord(a: {
     history: { medications: body.medications, allergies: body.allergies, conditions: body.conditions },
     screening,
     screeningKey: glp1 ? 'glp1' : 'pushPatch',
-    consentKey: glp1 ? GLP1_CONSENT_KEY : CONSENT_KEY,
-    consent: { version: glp1 ? GLP1_CONSENT_KEY : CONSENT_KEY, agreed: true, name: body.consentName, at: consentAt },
+    consentKey,
+    consent: { version: consentKey, agreed: true, name: body.consentName, at: consentAt },
     ts,
   });
   for (const u of updates) await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { contactId, sk: RECORD_SK }, ...u }));

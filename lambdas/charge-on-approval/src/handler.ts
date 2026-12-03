@@ -49,6 +49,7 @@ export interface AppSyncEvent {
 
 export interface ChargeResult {
   ok: boolean;
+  httpStatus?: number;
   kind?: string;
   id?: string;
   status?: string;
@@ -105,6 +106,17 @@ export const handler = async (event: AppSyncEvent): Promise<ChargeResult> => {
   }
   if (!encounterItem) {
     throw new Error(`Encounter not found: ${encounterId}`);
+  }
+
+  // Direct-buy encounters (GLP-1, Push Patch) are charged automatically on
+  // physician approval. This admin button must never charge them (double-charge).
+  if (encounterItem['paymentFlow'] === 'charge-on-approval') {
+    return {
+      ok: false,
+      httpStatus: 409,
+      error: 'This order is charged automatically when the physician approves.',
+      code: 'charge_on_approval',
+    };
   }
 
   // Encounter must be in 'script-written' state to charge

@@ -11,6 +11,8 @@ const REGION = process.env.AWS_REGION ?? 'us-east-2';
 const PACKET_FN = process.env.EXPORT_PACKET_FN ?? 'my4mlife-export-clinical-packet';
 const EMAIL_SENDER_FN = process.env.EMAIL_SENDER_FN ?? 'my4mlife-email-sender';
 const PROVIDER_EMAIL_PARAM = process.env.PROVIDER_EMAIL_PARAM ?? '/my4mlife/provider/email';
+export const TEST_EMAIL_PARAM = process.env.PROVIDER_TEST_EMAIL_PARAM ?? '/my4mlife/provider/test-email';
+export const TEST_PREFIX = '[TEST] ';
 const HMAC_PARAM = process.env.HMAC_PARAM ?? 'push-patch-decision-hmac-key';
 // my4mlife.com is CloudFront->S3 only (no /api/* behaviour), so links must hit the HTTP API host.
 export const BASE_URL = process.env.DECISION_BASE_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
@@ -57,15 +59,15 @@ export const button = (href: string, label: string, bg: string) =>
 
 /** Exactly ONE email-sender invoke ({ kind:'info', to, subject, html, text }). */
 export async function sendProviderReview(a: {
-  contactId: string; encounterId: string; patientName: string; sku: string; screening: StoredScreening; packetUrl: string; consentLine: string; testOrder?: boolean;
+  contactId: string; encounterId: string; patientName: string; sku: string; screening: StoredScreening; packetUrl: string; consentLine: string; testOrder?: boolean; testMode?: boolean;
 }): Promise<void> {
-  const [to, secret] = await Promise.all([param(PROVIDER_EMAIL_PARAM), param(HMAC_PARAM)]);
+  const [to, secret] = await Promise.all([param(a.testMode ? TEST_EMAIL_PARAM : PROVIDER_EMAIL_PARAM), param(HMAC_PARAM)]);
   const [first = '', ...rest] = a.patientName.trim().split(/\s+/);
   const who = `${first.charAt(0).toUpperCase()}. ${rest.join(' ')}`.trim();
   const blend = BLEND_NAMES[a.sku] ?? 'Push Patch';
   const flags = screeningSubjectFlags(a.screening).map((f) => `${f} `).join('');
   const lines = screeningLines(a.screening);
-  const subject = `${a.testOrder ? '[TEST ORDER $2] ' : ''}${flags}[Provider review] Push Patch — ${blend} — ${who}`;
+  const subject = `${a.testMode ? TEST_PREFIX : ''}${a.testOrder ? '[TEST ORDER $2] ' : ''}${flags}[Provider review] Push Patch — ${blend} — ${who}`;
   const url = (action: 'approve' | 'decline') =>
     `${BASE_URL}/api/push-patch-decision?t=${signToken(a.contactId, a.encounterId, action, secret)}`;
   const approve = url('approve');

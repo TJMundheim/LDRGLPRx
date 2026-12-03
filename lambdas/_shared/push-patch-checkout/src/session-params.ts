@@ -1,6 +1,7 @@
 import { pushPatchEntry } from './push-patch';
 import { laneEntry, type Lane } from './lanes';
 import type { TestPriceData } from './test-price';
+import { toQuoteMetadata, type OrderQuote } from './order-quote';
 
 export interface PushPatchSessionInput {
   skuId: string;
@@ -112,5 +113,67 @@ export function buildLaneSessionParams(i: LaneSessionInput): LaneSessionParams |
     ...(mode === 'subscription' ? { subscription_data: { metadata } } : {}),
     phone_number_collection: i.phone ? undefined : { enabled: true },
     shipping_address_collection: { allowed_countries: ['US'] },
+  };
+}
+
+export interface ApprovalSessionInput {
+  contactId: string;
+  intakeId: string;
+  screenMeta: Record<string, string>;
+  email?: string;
+  firstName?: string;
+  phone?: string;
+  partnerRef?: string;
+  marketingConsent: boolean;
+  walkthrough: boolean;
+}
+export interface ApprovalSessionParams {
+  mode: 'setup';
+  currency: 'usd';
+  payment_method_types: ['card'];
+  customer_creation: 'always';
+  success_url: string;
+  cancel_url: string;
+  customer_email?: string;
+  shipping_address_collection: { allowed_countries: ['US'] };
+  custom_text: { submit: { message: string } };
+  metadata: Record<string, string>;
+}
+
+// Setup-mode Checkout params for charge-on-approval: card saved now, charged only if the physician approves.
+// Null when the quote's lane/sku/mode has no entry.
+export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSessionInput): ApprovalSessionParams | null {
+  const entry = quote.lane === 'glp1' ? laneEntry('glp1', quote.skuId, quote.mode, quote.autoShip) : pushPatchEntry(quote.skuId, quote.mode);
+  if (!entry) return null;
+  const sku = encodeURIComponent(quote.skuId);
+  const wt = (u: string) => (i.walkthrough ? u.replace(/^(https?:\/\/[^/]+)/, '$1/walkthrough') : u);
+  const dollars = '$' + (quote.amountCents / 100).toFixed(2);
+  const metadata: Record<string, string> = {
+    contactId: i.contactId,
+    intakeId: i.intakeId,
+    skuIds: quote.skuId,
+    ...(quote.lane === 'glp1' ? { lane: 'glp1', autoShip: String(quote.autoShip) } : { wear: '12h' }),
+    ...i.screenMeta,
+    ...(i.firstName ? { firstName: i.firstName } : {}),
+    ...(i.phone ? { phone: i.phone } : {}),
+    ...(quote.lane === 'push-patch' && i.partnerRef ? { partnerRef: i.partnerRef } : {}),
+    isDemo: String(quote.mode === 'test'),
+    kind: 'approval-order',
+    paymentFlow: 'charge-on-approval',
+    marketingConsent: String(i.marketingConsent),
+    ...(i.walkthrough ? { walkthrough: 'true' } : {}),
+    ...toQuoteMetadata(quote),
+  };
+  return {
+    mode: 'setup',
+    currency: 'usd',
+    payment_method_types: ['card'],
+    customer_creation: 'always',
+    success_url: wt(`${entry.successUrl}?session_id={CHECKOUT_SESSION_ID}&sku=${sku}`),
+    cancel_url: wt(`${entry.cancelUrl}?sku=${sku}`),
+    ...(i.email ? { customer_email: i.email } : {}),
+    shipping_address_collection: { allowed_countries: ['US'] },
+    custom_text: { submit: { message: `Your card is saved today. You'll be charged ${dollars} only if the physician approves your order. If not, you pay nothing.` } },
+    metadata,
   };
 }

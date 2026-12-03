@@ -6,26 +6,30 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { resolveContactId } from '@my4mlife/contact-id';
 import { validateBody } from './validate';
-import { reply, paidSession } from './http';
+import { reply, paidSession, savedCardSession } from './http';
 import { resolveShipTo } from './ship';
 import { encounterIdFor } from './record';
 import { submitIntake } from './submit';
 import { finalize } from './finalize';
-import { orderStatus } from './status';
+import { orderStatus, cardSavedStatus, modeFromSessionId } from './status';
 import { preIntake } from './pre-intake';
 
-type FinalizeEvent = { mode: 'finalize'; sessionId: string; intakeId: string };
+type FinalizeEvent = { mode: 'finalize'; sessionId: string; intakeId: string; stripeMode?: 'test' | 'live' };
 const isFinalize = (e: unknown): e is FinalizeEvent => (e as FinalizeEvent)?.mode === 'finalize';
 
 export const handler = async (event: APIGatewayProxyEventV2 | FinalizeEvent): Promise<APIGatewayProxyResultV2 | { result: string }> => {
-  if (isFinalize(event)) return finalize(event.sessionId, event.intakeId);
+  if (isFinalize(event)) return finalize(event.sessionId, event.intakeId, event.stripeMode);
   const origin = event.headers?.['origin'] ?? event.headers?.['Origin'];
   const method = event.requestContext?.http?.method;
   if (method === 'OPTIONS') return reply(204, {}, origin);
   if (method === 'GET') {
     const id = event.queryStringParameters?.['session_id'];
     if (!id) return reply(400, { error: 'session_id required' }, origin);
-    const p = await paidSession(id);
+    // Stripe session ids carry the mode (cs_test_ / cs_live_), so test-mode walkthrough sessions resolve in the right account.
+    const mode = modeFromSessionId(id);
+    const saved = await savedCardSession(id, mode);
+    if (saved) return reply(200, await cardSavedStatus(saved.session), origin);
+    const p = await paidSession(id, mode);
     return p ? reply(200, await orderStatus(p.session), origin) : reply(402, { error: 'payment not found for this session' }, origin);
   }
   const path = event.rawPath ?? event.requestContext?.http?.path ?? '';

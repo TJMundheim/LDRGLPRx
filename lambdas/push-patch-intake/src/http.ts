@@ -1,7 +1,8 @@
 import type { APIGatewayProxyResultV2 } from 'aws-lambda';
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { isGlp1Sku } from '@my4mlife/push-patch-checkout';
+import { isGlp1Sku, fromQuoteMetadata, type OrderQuote } from '@my4mlife/push-patch-checkout';
 import type { PaidSession } from './record';
+import type { StripeShipping } from './ship';
 
 const ORIGINS = new Set([
   'https://my4mlife.com', 'https://www.my4mlife.com', 'https://app.my4mlife.com',
@@ -23,14 +24,41 @@ export function reply(status: number, body: unknown, origin?: string): APIGatewa
 }
 
 /** The Stripe session if it is paid, for a push-patch-* SKU (or a GLP-1 SKU on a glp1-lane session), and has a buyer email; otherwise null. */
-export async function paidSession(sessionId: string): Promise<{ session: PaidSession; sku: string } | null> {
+export async function paidSession(sessionId: string, mode?: 'test' | 'live'): Promise<{ session: PaidSession; sku: string } | null> {
   try {
-    const stripe = await getStripeClient();
+    const stripe = await getStripeClient(mode ? { modeOverride: mode } : undefined);
     const session = (await stripe.checkout.sessions.retrieve(sessionId)) as unknown as PaidSession;
     const sku = (session.metadata?.['skuIds'] ?? '').split(',')[0]?.trim() ?? '';
     const email = session.customer_details?.email;
     const skuOk = session.metadata?.['lane'] === 'glp1' ? isGlp1Sku(sku) : sku.startsWith('push-patch-');
     return session.payment_status === 'paid' && skuOk && email ? { session, sku } : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface SavedCardSession extends PaidSession {
+  mode?: string; status?: string; customer?: string | { id: string } | null;
+  setup_intent?: { status?: string; payment_method?: string | { id: string } | null } | string | null;
+  collected_information?: { shipping_details?: StripeShipping | null } | null;
+}
+const idOf = (v: string | { id: string } | null | undefined): string => (typeof v === 'string' ? v : (v?.id ?? ''));
+
+/** A completed setup-mode (charge-on-approval) session with a saved card and a valid quote; otherwise null. */
+export async function savedCardSession(sessionId: string, mode?: 'test' | 'live'): Promise<{
+  session: SavedCardSession; sku: string; quote: OrderQuote; customerId: string; paymentMethodId: string;
+} | null> {
+  try {
+    const stripe = await getStripeClient(mode ? { modeOverride: mode } : undefined);
+    const session = (await stripe.checkout.sessions.retrieve(sessionId, { expand: ['setup_intent'] })) as unknown as SavedCardSession;
+    const si = session.setup_intent;
+    const paymentMethodId = typeof si === 'object' && si ? idOf(si.payment_method) : '';
+    const quote = fromQuoteMetadata(session.metadata);
+    const customerId = idOf(session.customer);
+    const sku = (session.metadata?.['skuIds'] ?? '').split(',')[0]?.trim() ?? '';
+    const ok = session.mode === 'setup' && session.status === 'complete' && session.metadata?.['kind'] === 'approval-order'
+      && typeof si === 'object' && si?.status === 'succeeded' && !!paymentMethodId && !!quote && !!sku && !!session.customer_details?.email;
+    return ok && quote ? { session, sku, quote, customerId, paymentMethodId } : null;
   } catch {
     return null;
   }

@@ -139,6 +139,7 @@ describe('charge-on-approval handler', () => {
         off_session: true,
         confirm: true,
       }),
+      { idempotencyKey: 'charge:contact-123:enc-456:19900:pi' },
     );
   });
 
@@ -163,7 +164,10 @@ describe('charge-on-approval handler', () => {
     expect(result.id).toBe('sub_test_001');
     expect(result.status).toBe('active');
 
-    expect(mockStripe.products.create).toHaveBeenCalledWith({ name: 'TRT monthly' });
+    expect(mockStripe.products.create).toHaveBeenCalledWith(
+      { name: 'TRT monthly' },
+      { idempotencyKey: 'charge:contact-123:enc-456:19900:prod' },
+    );
     expect(mockStripe.prices.create).toHaveBeenCalledWith(
       expect.objectContaining({
         unit_amount: 19900,
@@ -171,6 +175,7 @@ describe('charge-on-approval handler', () => {
         recurring: { interval: 'month' },
         product: 'prod_test',
       }),
+      { idempotencyKey: 'charge:contact-123:enc-456:19900:price' },
     );
     expect(mockStripe.subscriptions.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -178,6 +183,7 @@ describe('charge-on-approval handler', () => {
         items: [{ price: 'price_test' }],
         default_payment_method: 'pm_test_123',
       }),
+      { idempotencyKey: 'charge:contact-123:enc-456:19900:sub' },
     );
   });
 
@@ -210,6 +216,7 @@ describe('charge-on-approval handler', () => {
     // The charge must use the ATTACHED id, not the original token.
     expect(mockStripe.paymentIntents.create).toHaveBeenCalledWith(
       expect.objectContaining({ payment_method: 'pm_attached_456' }),
+      { idempotencyKey: 'charge:contact-123:enc-456:19900:pi' },
     );
 
     // Verify an UpdateCommand was sent to persist the new stripeCustomerId
@@ -295,6 +302,30 @@ describe('charge-on-approval handler', () => {
         (call[0].input.Item['sk'] as string).startsWith('stripe#'),
     );
     expect(touchpointPuts).toHaveLength(0);
+  });
+
+  // -------------------------------------------------------------------------
+  // 7. charge-on-approval encounter → admin button must NOT charge (double-charge guard)
+  // -------------------------------------------------------------------------
+  it('returns 409 and never calls Stripe for a charge-on-approval encounter', async () => {
+    const autoChargeEncounter = {
+      ...ENCOUNTER_ITEM,
+      paymentFlow: 'charge-on-approval',
+    };
+    setupDdbQuery([RECORD_ITEM, autoChargeEncounter]);
+
+    const result = await handler(ADMIN_EVENT);
+
+    expect(result.ok).toBe(false);
+    expect(result.httpStatus).toBe(409);
+    expect(result.error).toBe(
+      'This order is charged automatically when the physician approves.',
+    );
+
+    expect(mockStripe.paymentIntents.create).not.toHaveBeenCalled();
+    expect(mockStripe.subscriptions.create).not.toHaveBeenCalled();
+    expect(mockStripe.customers.create).not.toHaveBeenCalled();
+    expect(mockStripe.paymentMethods.attach).not.toHaveBeenCalled();
   });
 
   // -------------------------------------------------------------------------

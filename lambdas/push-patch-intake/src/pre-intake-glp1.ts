@@ -8,6 +8,7 @@ import { validateGlp1PreIntake } from './validate-glp1';
 import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
+import { resolveRequestFlow, prepareApproval } from './approval-session';
 
 export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown, origin?: string): Promise<APIGatewayProxyResultV2> {
   const v = validateGlp1PreIntake(raw);
@@ -18,10 +19,22 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
 
   const contactId = deriveContactId(email);
   const intakeId = randomUUID();
-  const params = buildLaneSessionParams({
-    lane: 'glp1', autoShip, skuId, mode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test', contactId, intakeId,
-    screenMeta: screened.metadata, email, firstName, phone, testPrice: await resolveTestPrice(skuId, testToken),
-  });
+  const flow = await resolveRequestFlow(raw, 'glp1');
+  let params: unknown;
+  let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
+  if (flow.flow === 'charge-on-approval') {
+    const a = await prepareApproval({
+      lane: 'glp1', skuId, autoShip, mode: flow.mode, walkthrough: flow.walkthrough, raw, contactId, intakeId,
+      screenMeta: screened.metadata, email, firstName, phone,
+    });
+    if (!a.ok) return reply(a.status, { error: a.error }, origin);
+    params = a.params; approvalStripe = a.stripe;
+  } else {
+    params = buildLaneSessionParams({
+      lane: 'glp1', autoShip, skuId, mode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test', contactId, intakeId,
+      screenMeta: screened.metadata, email, firstName, phone, testPrice: await resolveTestPrice(skuId, testToken),
+    });
+  }
   if (!params) return reply(503, { error: 'product not yet available' }, origin);
 
   const signedAt = new Date().toISOString();
@@ -41,7 +54,7 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
   }
   await captureContact({ email, fullName: `${firstName} ${lastName}`, phone, pre: true });
   try {
-    const session = await (await getStripeClient()).checkout.sessions.create(params as never);
+    const session = await (approvalStripe ?? (await getStripeClient())).checkout.sessions.create(params as never);
     return reply(200, { url: session.url }, origin);
   } catch (e) {
     console.error('[push-patch-intake] glp1 checkout session failed', { error: (e as { name?: string })?.name ?? 'Error' });

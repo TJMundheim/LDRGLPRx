@@ -3,7 +3,7 @@
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { GLP1_PRODUCT_NAMES } from '@my4mlife/push-patch-checkout';
 import { signToken } from './sign';
-import { param, esc, button, BASE_URL } from './provider-email';
+import { param, esc, button, BASE_URL, TEST_EMAIL_PARAM, TEST_PREFIX } from './provider-email';
 import { bmi, type Glp1Health } from './validate-glp1';
 
 const lambda = new LambdaClient({ region: process.env.AWS_REGION ?? 'us-east-2' });
@@ -15,12 +15,12 @@ const join = (a: string[]) => (a.length ? a.join(', ') : 'none');
 
 export async function sendGlp1Review(a: {
   contactId: string; encounterId: string; patientName: string; sku: string; autoShip: boolean; health: Glp1Health;
-  denied: string[]; packetUrl: string; consentLine: string; testOrder?: boolean;
+  denied: string[]; packetUrl: string; consentLine: string; testOrder?: boolean; testMode?: boolean;
 }): Promise<void> {
-  const [to, secret] = await Promise.all([param(PROVIDER_EMAIL_PARAM), param(HMAC_PARAM)]);
+  const [to, secret] = await Promise.all([param(a.testMode ? TEST_EMAIL_PARAM : PROVIDER_EMAIL_PARAM), param(HMAC_PARAM)]);
   const product = (GLP1_PRODUCT_NAMES as Record<string, string>)[a.sku] ?? a.sku;
   const h = a.health;
-  const subject = `${a.testOrder ? '[TEST ORDER $2] ' : ''}GLP-1 review: ${a.patientName.trim()} · ${product}`;
+  const subject = `${a.testMode ? TEST_PREFIX : ''}${a.testOrder ? '[TEST ORDER $2] ' : ''}GLP-1 review: ${a.patientName.trim()} · ${product}`;
   const link = (action: 'approve' | 'decline') => `${BASE_URL}/api/push-patch-decision?t=${signToken(a.contactId, a.encounterId, action, secret)}`;
   const lines = [
     `Product: ${product}`, `Auto-ship (every 4 weeks): ${a.autoShip ? 'yes' : 'no'}`,

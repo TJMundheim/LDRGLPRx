@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import prices from './push-patch-prices.json';
-import { buildPushPatchSessionParams } from './session-params';
+import { buildPushPatchSessionParams, buildLaneSessionParams, buildApprovalSessionParams } from './session-params';
+import { buildOrderQuote, toQuoteMetadata } from './order-quote';
+import { setGlp1PricesForTest } from './lanes';
 
-const testPrices = (prices as Record<string, Record<string, string>>).test;
+const testPrices = (prices as unknown as Record<string, Record<string, string>>).test;
 const SKU = 'push-patch-wolverine';
 const screenMeta = { screen_v: 'pp-screen-v2', screen_area: 'yes', screen_denied: 'seizures,pacemaker,pregnant', screen_placement: 'woundOrScar:no', screen_at: '2026-10-15T00:00:00.000Z' };
 const base = { skuId: SKU, mode: 'test' as const, contactId: 'c_abc', intakeId: 'int_123', screenMeta };
@@ -149,5 +151,73 @@ describe('buildPushPatchSessionParams', () => {
       'cancel_url', 'customer_email', 'line_items', 'metadata', 'mode',
       'payment_intent_data', 'phone_number_collection', 'shipping_address_collection', 'success_url',
     ]);
+  });
+});
+
+describe('buildApprovalSessionParams', () => {
+  const ppQuote = buildOrderQuote({ lane: 'push-patch', skuId: SKU, mode: 'test', partnerRef: 'HERITAGE' })!;
+  const input = { contactId: 'c_abc', intakeId: 'int_123', screenMeta, email: 'a@b.co', firstName: 'Sam', phone: '5125550100', partnerRef: 'HERITAGE', marketingConsent: true, walkthrough: false };
+  const FORBIDDEN = ['line_items', 'discounts', 'allow_promotion_codes', 'payment_intent_data', 'phone_number_collection', 'consent_collection'];
+  const HOST = 'https://www.my4mlife.com';
+
+  it('push-patch: setup-mode shape with no payment-only keys', () => {
+    const p = buildApprovalSessionParams(ppQuote, input)!;
+    expect(p.mode).toBe('setup');
+    expect(p.currency).toBe('usd');
+    expect(p.payment_method_types).toEqual(['card']);
+    expect(p.customer_creation).toBe('always');
+    expect(p.customer_email).toBe('a@b.co');
+    expect(p.shipping_address_collection).toEqual({ allowed_countries: ['US'] });
+    for (const k of FORBIDDEN) expect(p).not.toHaveProperty(k);
+    expect(Object.keys(buildApprovalSessionParams(ppQuote, { ...input, email: undefined })!)).not.toContain('customer_email');
+  });
+
+  it('custom_text states the exact dollars and approval-only charge', () => {
+    const q = { ...ppQuote, amountCents: 45000 };
+    const m = buildApprovalSessionParams(q, input)!.custom_text.submit.message;
+    expect(m).toContain('$450.00');
+    expect(m).toContain('only if the physician approves');
+  });
+
+  it('push-patch metadata matches the lane builder plus approval keys and quote', () => {
+    const lane = buildLaneSessionParams({ ...base, email: 'a@b.co', firstName: 'Sam', phone: '5125550100', partnerRef: 'HERITAGE' })!;
+    const p = buildApprovalSessionParams(ppQuote, input)!;
+    expect(p.metadata).toMatchObject(lane.metadata);
+    expect(p.metadata).toMatchObject({ kind: 'approval-order', paymentFlow: 'charge-on-approval', marketingConsent: 'true', wear: '12h', isDemo: 'true' });
+    expect(p.metadata).not.toHaveProperty('walkthrough');
+    expect(p.metadata).toMatchObject(toQuoteMetadata(ppQuote));
+    expect(Object.keys(p.metadata).length).toBeLessThanOrEqual(50);
+    expect(buildApprovalSessionParams(ppQuote, { ...input, marketingConsent: false })!.metadata.marketingConsent).toBe('false');
+  });
+
+  it('urls equal the lane urls; walkthrough inserts /walkthrough after the host', () => {
+    const lane = buildLaneSessionParams(base)!;
+    const p = buildApprovalSessionParams(ppQuote, input)!;
+    expect(p.success_url).toBe(lane.success_url);
+    expect(p.cancel_url).toBe(lane.cancel_url);
+    const w = buildApprovalSessionParams(ppQuote, { ...input, walkthrough: true })!;
+    expect(w.success_url).toBe(lane.success_url.replace(HOST, `${HOST}/walkthrough`));
+    expect(w.cancel_url).toBe(lane.cancel_url.replace(HOST, `${HOST}/walkthrough`));
+    expect(w.metadata.walkthrough).toBe('true');
+  });
+
+  it('glp1: lane and autoShip metadata match the lane builder, no partnerRef', () => {
+    setGlp1PricesForTest({ test: { 'glp1-sema': 'price_once' }, refill: { test: { 'glp1-sema': 'price_28' } } });
+    try {
+      const q = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'test', autoShip: true })!;
+      const lane = buildLaneSessionParams({ ...base, skuId: 'glp1-sema', lane: 'glp1', autoShip: true, email: 'a@b.co', firstName: 'Sam', phone: '5125550100' })!;
+      const p = buildApprovalSessionParams(q, { ...input, partnerRef: undefined })!;
+      expect(p.metadata).toMatchObject(lane.metadata);
+      expect(p.metadata).toMatchObject({ lane: 'glp1', autoShip: 'true', kind: 'approval-order' });
+      expect(p.metadata).not.toHaveProperty('wear');
+      expect(p.success_url).toBe(lane.success_url);
+      for (const k of FORBIDDEN) expect(p).not.toHaveProperty(k);
+    } finally {
+      setGlp1PricesForTest(undefined);
+    }
+  });
+
+  it('returns null when the lane has no entry', () => {
+    expect(buildApprovalSessionParams({ ...ppQuote, skuId: 'push-patch-nope' }, input)).toBeNull();
   });
 });
