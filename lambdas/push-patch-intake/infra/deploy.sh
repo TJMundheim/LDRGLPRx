@@ -28,6 +28,8 @@ HMAC_PARAM="push-patch-decision-hmac-key"              # shared with push-patch-
 STRIPE_SECRET_ID="all-stripe-keys"
 ROUTE_PATH="/api/push-patch-intake"
 PRE_ROUTE_PATH="/api/push-patch-pre-intake"
+WALKTHROUGH_PARAM="/my4mlife/charge-on-approval/walkthrough-token"  # charge-on-approval walkthrough token (read-only here)
+PROVIDER_TEST_EMAIL_PARAM="/my4mlife/provider/test-email"             # test-mode physician email for walkthroughs
 TEST_TOKEN_PARAM="/my4mlife/push-patch/test-token"     # private $2 test-price token (managed by infra/scripts/push-patch-test-token.sh)
 DECISION_BASE_URL="https://$API_ID.execute-api.$REGION.amazonaws.com"   # my4mlife.com has no /api/* proxy
 
@@ -110,7 +112,9 @@ INLINE_POLICY=$(cat <<POLICY
       "Resource": [
         "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter$PROVIDER_EMAIL_PARAM",
         "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter/$HMAC_PARAM",
-        "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter$TEST_TOKEN_PARAM"
+        "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter$TEST_TOKEN_PARAM",
+        "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter$WALKTHROUGH_PARAM",
+        "arn:aws:ssm:$REGION:$AWS_ACCOUNT_ID:parameter$PROVIDER_TEST_EMAIL_PARAM"
       ]
     },
     {

@@ -69,7 +69,6 @@ export function paymentCopy(on: boolean) {
       paragraphs: [
         'For prescription orders reviewed by one of our network’s licensed physicians without a live visit (such as GLP-1 and the Push Patch), you save a card at checkout. Nothing is charged at checkout. Your card is charged only if the physician approves your order, and never more than the amount shown at checkout. The review itself is free.',
         'If the physician says no, nothing is charged.',
-        'If the physician does not approve your order, nothing is charged, so there is nothing to refund.',
         'If your card cannot be charged after approval, we email you a secure link to update it. Nothing is ordered or shipped until the charge goes through.',
         'If you chose auto-ship, it starts only after approval and renews at the price shown until you cancel. Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.',
         'Once your medicine or kit has been ordered from the pharmacy or has shipped, the charge is final.',

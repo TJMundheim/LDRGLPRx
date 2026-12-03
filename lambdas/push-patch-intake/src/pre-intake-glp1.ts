@@ -8,7 +8,7 @@ import { validateGlp1PreIntake } from './validate-glp1';
 import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
-import { resolveRequestFlow, prepareApproval } from './approval-session';
+import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown, origin?: string): Promise<APIGatewayProxyResultV2> {
   const v = validateGlp1PreIntake(raw);
@@ -20,11 +20,12 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
   const contactId = deriveContactId(email);
   const intakeId = randomUUID();
   const flow = await resolveRequestFlow(raw, 'glp1');
+  if (flow.rejected) return reply(410, { error: WALKTHROUGH_EXPIRED }, origin);
   let params: unknown;
   let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
   if (flow.flow === 'charge-on-approval') {
     const a = await prepareApproval({
-      lane: 'glp1', skuId, autoShip, mode: flow.mode, walkthrough: flow.walkthrough, raw, contactId, intakeId,
+      lane: 'glp1', skuId, autoShip, mode: flow.mode, walkthrough: flow.walkthrough, walkthroughToken: flow.token, raw, contactId, intakeId,
       screenMeta: screened.metadata, email, firstName, phone,
     });
     if (!a.ok) return reply(a.status, { error: a.error }, origin);

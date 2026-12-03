@@ -43,6 +43,7 @@ echo "==> Syncing assets (long cache)..."
 aws s3 sync "$DIST_DIR" "s3://$BUCKET" \
   --exclude "*.html" \
   --cache-control "public, max-age=31536000, immutable" \
+  --exclude "walkthrough/*" \
   --delete
 
 echo "==> Syncing HTML files (no-cache)..."
@@ -50,6 +51,7 @@ aws s3 sync "$DIST_DIR" "s3://$BUCKET" \
   --exclude "*" \
   --include "*.html" \
   --cache-control "no-cache, no-store, must-revalidate" \
+  --exclude "walkthrough/*" \
   --delete
 
 echo "==> Invalidating CloudFront distribution $DISTRIBUTION_ID..."

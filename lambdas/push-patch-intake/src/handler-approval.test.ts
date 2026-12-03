@@ -73,6 +73,15 @@ describe('GET status for a setup-mode approval session', () => {
     ddbSendMock.mockResolvedValue({});
     expect(JSON.parse((await get('cs_test_setup1')).body)).toEqual({ status: 'processing', cardSaved: true });
   });
+  it('retrieves the Stripe session exactly once', async () => {
+    ddbSendMock.mockResolvedValue({});
+    await get('cs_test_setup1');
+    expect(retrieveMock).toHaveBeenCalledTimes(1);
+    retrieveMock.mockClear();
+    retrieveMock.mockResolvedValue({ id: 'cs_test_p', mode: 'payment', payment_status: 'paid', metadata: { skuIds: 'push-patch-nad-ghk' }, customer_details: { email: 'a@b.co' } });
+    expect((await get('cs_test_p')).statusCode).toBe(200);
+    expect(retrieveMock).toHaveBeenCalledTimes(1);
+  });
   it('cs_live_ prefix uses the live client', async () => {
     ddbSendMock.mockResolvedValue({});
     retrieveMock.mockResolvedValue({ ...SETUP, id: 'cs_live_1', payment_status: 'unpaid' });

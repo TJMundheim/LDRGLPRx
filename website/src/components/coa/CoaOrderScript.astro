@@ -10,7 +10,11 @@ const { lane, errId } = Astro.props;
 (function () {
   var orig = window.fetch;
   if (!orig) return;
+  // Walkthrough token: keep it in sessionStorage when it is in the URL, and fall back to storage when it is not.
   var w = new URLSearchParams(location.search).get('w') || '';
+  try { if (w) sessionStorage.setItem('coa-w', w); else w = sessionStorage.getItem('coa-w') || ''; } catch (e) {}
+  var isWalkthrough = /^\/walkthrough(\/|$)/.test(location.pathname);
+  var MISSING_W = 'This walkthrough link is missing its access code. Please use the link you were sent.';
   function partnerRef() {
     if (document.querySelector('.pp-partner')) return true;
     var ok = function (raw) { try { var o = JSON.parse(raw); return !!(o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref)); } catch (e) { return false; } };
@@ -23,11 +27,18 @@ const { lane, errId } = Astro.props;
 
   var errEl = document.getElementById(errId), serverErr = '';
   function showServerErr() { if (serverErr && errEl && errEl.textContent && errEl.textContent !== serverErr) errEl.textContent = serverErr; }
-  if (errEl && window.MutationObserver) new MutationObserver(showServerErr).observe(errEl, { childList: true, characterData: true, subtree: true });
+  function clearOnEmpty() { if (errEl && !errEl.textContent) serverErr = ''; }
+  if (errEl && window.MutationObserver) new MutationObserver(function () { clearOnEmpty(); showServerErr(); }).observe(errEl, { childList: true, characterData: true, subtree: true });
 
   window.fetch = function (url, opts) {
     if (typeof url !== 'string' || url.indexOf('/api/push-patch-pre-intake') < 0 || !opts || typeof opts.body !== 'string') return orig.apply(this, arguments);
     serverErr = '';
+    if (isWalkthrough && !w) {
+      // Never let a walkthrough page post to the API without its access code.
+      serverErr = MISSING_W;
+      if (errEl) { errEl.textContent = MISSING_W; errEl.hidden = false; }
+      return Promise.resolve(new Response(JSON.stringify({ error: MISSING_W }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    }
     try {
       var b = JSON.parse(opts.body);
       if (w) b.w = w;
@@ -43,7 +54,7 @@ const { lane, errId } = Astro.props;
       opts = Object.assign({}, opts, { body: JSON.stringify(b) });
     } catch (e) {}
     return orig.call(this, url, opts).then(function (r) {
-      if (r.status === 400 || r.status === 503) {
+      if (r.status === 400 || r.status === 410 || r.status === 503) {
         r.clone().json().then(function (j) { if (j && j.error) { serverErr = String(j.error); showServerErr(); } }).catch(function () {});
       }
       return r;

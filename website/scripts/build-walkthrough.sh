@@ -20,6 +20,11 @@ cp -R "$BUILD/go/push-patch" "$OUT/walkthrough/go/push-patch"
 cp -R "$BUILD/refund-policy" "$OUT/walkthrough/refund-policy"
 rm -rf "$BUILD"
 
+echo "==> Pointing refund-policy links at the walkthrough refund policy..."
+find "$OUT" -name '*.html' | while read -r f; do
+  perl -pi -e 's|href="/refund-policy"|href="/walkthrough/refund-policy"|g;' "$f"
+done
+
 echo "==> Forcing noindex,nofollow on every page..."
 NOINDEX='<meta name="robots" content="noindex,nofollow">'
 find "$OUT" -name '*.html' | while read -r f; do

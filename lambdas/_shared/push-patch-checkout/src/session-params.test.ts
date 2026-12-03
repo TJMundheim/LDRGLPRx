@@ -201,6 +201,16 @@ describe('buildApprovalSessionParams', () => {
     expect(w.metadata.walkthrough).toBe('true');
   });
 
+  it('walkthrough cancel_url keeps the token (encoded); token never in metadata or success_url; ignored when not walkthrough', () => {
+    const w = buildApprovalSessionParams(ppQuote, { ...input, walkthrough: true, walkthroughToken: 'a b&c' })!;
+    expect(w.cancel_url.endsWith('&w=a%20b%26c')).toBe(true);
+    expect(w.cancel_url).toContain('/walkthrough/');
+    expect(JSON.stringify(w.metadata)).not.toContain('a b');
+    expect(w.success_url).not.toContain('w=');
+    const n = buildApprovalSessionParams(ppQuote, { ...input, walkthroughToken: 'tok' })!;
+    expect(n.cancel_url).not.toContain('tok');
+  });
+
   it('glp1: lane and autoShip metadata match the lane builder, no partnerRef', () => {
     setGlp1PricesForTest({ test: { 'glp1-sema': 'price_once' }, refill: { test: { 'glp1-sema': 'price_28' } } });
     try {

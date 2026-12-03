@@ -7,17 +7,25 @@ import {
 import { checkPromo } from './promo-check';
 import { lookupPartnerPromo, normalizeRef } from './partner-ref';
 
+export const WALKTHROUGH_EXPIRED = 'This walkthrough link has expired. Ask Dr. TJ for a new one.';
+
+/** A request carrying `w` that does not validate FAILS CLOSED (`rejected`): it must never fall back to the live flow. */
 export const resolveRequestFlow = async (raw: unknown, lane: QuoteLane) => {
   const w = (raw as { w?: unknown } | null)?.w;
-  return resolveFlow({
-    lane, envLanes: process.env['CHARGE_ON_APPROVAL_LANES'],
-    walkthroughValid: typeof w === 'string' && w ? await isWalkthroughToken(w) : false,
-    liveMode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test',
-  });
+  const hasW = typeof w === 'string' && w !== '';
+  const valid = hasW ? await isWalkthroughToken(w) : false;
+  return {
+    ...resolveFlow({
+      lane, envLanes: process.env['CHARGE_ON_APPROVAL_LANES'],
+      walkthroughValid: valid, liveMode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test',
+    }),
+    rejected: hasW && !valid,
+    token: valid ? (w as string) : undefined,
+  };
 };
 
 export interface ApprovalArgs {
-  lane: QuoteLane; skuId: string; autoShip?: boolean; mode: 'test' | 'live'; walkthrough: boolean; raw: unknown;
+  lane: QuoteLane; skuId: string; autoShip?: boolean; mode: 'test' | 'live'; walkthrough: boolean; walkthroughToken?: string; raw: unknown;
   contactId: string; intakeId: string; screenMeta: Record<string, string>; email: string; firstName: string; phone: string;
 }
 type Prepared = { ok: true; params: unknown; stripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } } | { ok: false; status: number; error: string };
@@ -52,7 +60,7 @@ export async function prepareApproval(a: ApprovalArgs): Promise<Prepared> {
   const quote = buildOrderQuote({ ...base, promo, partnerRef });
   const params = quote && buildApprovalSessionParams(quote, {
     contactId: a.contactId, intakeId: a.intakeId, screenMeta: a.screenMeta, email: a.email, firstName: a.firstName, phone: a.phone,
-    partnerRef, marketingConsent: r.marketingConsent === true, walkthrough: a.walkthrough,
+    partnerRef, marketingConsent: r.marketingConsent === true, walkthrough: a.walkthrough, walkthroughToken: a.walkthroughToken,
   });
   return params ? { ok: true, params, stripe } : fail(503, 'product not yet available');
 }

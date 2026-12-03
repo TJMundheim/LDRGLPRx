@@ -11,7 +11,7 @@ import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
 import { lookupPartnerPromo } from './partner-ref';
-import { resolveRequestFlow, prepareApproval } from './approval-session';
+import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntake(event: APIGatewayProxyEventV2, origin?: string): Promise<APIGatewayProxyResultV2> {
   if (!event.body) return reply(400, { error: 'missing body' }, origin);
@@ -30,11 +30,12 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
   const contactId = deriveContactId(email);
   const intakeId = randomUUID();
   const flow = await resolveRequestFlow(raw, 'push-patch');
+  if (flow.rejected) return reply(410, { error: WALKTHROUGH_EXPIRED }, origin);
   let params: unknown;
   let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
   if (flow.flow === 'charge-on-approval') {
     const a = await prepareApproval({
-      lane: 'push-patch', skuId, mode: flow.mode, walkthrough: flow.walkthrough, raw, contactId, intakeId,
+      lane: 'push-patch', skuId, mode: flow.mode, walkthrough: flow.walkthrough, walkthroughToken: flow.token, raw, contactId, intakeId,
       screenMeta: screened.metadata, email, firstName, phone: health.phone,
     });
     if (!a.ok) return reply(a.status, { error: a.error }, origin);

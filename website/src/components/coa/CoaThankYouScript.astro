@@ -6,10 +6,23 @@ const { cardSavedLine, cardSavedH1 } = PAY;
 ---
 <script is:inline define:vars={{ cardSavedLine, cardSavedH1 }}>
 (function () {
-  var orig = window.fetch, saved = false, h1 = document.getElementById('ty-h1');
+  var card = new URLSearchParams(location.search).get('card');
+  var cardMsg = card === 'updated' ? 'Thanks. Your new card is saved. We\u2019ll charge your approved order now and email you a receipt.'
+    : card === 'cancelled' ? 'No changes made. Your link still works for a few days.' : '';
+  if (cardMsg && !new URLSearchParams(location.search).get('session_id')) {
+    // The card-update Lambda sends people here without a session_id: show the message instead of the missing-order state.
+    setTimeout(function () {
+      var m = document.getElementById('ty-missing');
+      if (!m) return;
+      var ps = m.querySelectorAll('p');
+      if (ps.length) { ps[0].textContent = cardMsg; for (var i = 1; i < ps.length; i++) ps[i].hidden = true; } else m.textContent = cardMsg;
+      m.hidden = false;
+    }, 0);
+    return;
+  }
+  var orig = window.fetch, h1 = document.getElementById('ty-h1');
   if (!orig || !h1) return;
   function apply() {
-    if (!saved) return;
     if (h1.textContent !== cardSavedH1) h1.textContent = cardSavedH1;
     if (document.getElementById('coa-card-saved')) return;
     var p = document.createElement('p');
@@ -18,11 +31,11 @@ const { cardSavedLine, cardSavedH1 } = PAY;
     p.textContent = cardSavedLine;
     h1.insertAdjacentElement('afterend', p);
   }
-  new MutationObserver(apply).observe(h1, { childList: true, characterData: true, subtree: true });
+  var done = false;
   window.fetch = function (url) {
     var p = orig.apply(this, arguments);
     if (typeof url === 'string' && url.indexOf('/api/push-patch-intake') > -1 && url.indexOf('session_id=') > -1) {
-      p.then(function (r) { return r.clone().json(); }).then(function (j) { if (j && j.cardSaved) { saved = true; apply(); } }).catch(function () {});
+      p.then(function (r) { return r.clone().json(); }).then(function (j) { if (j && j.cardSaved && !done) { done = true; setTimeout(apply, 0); } }).catch(function () {});
     }
     return p;
   };

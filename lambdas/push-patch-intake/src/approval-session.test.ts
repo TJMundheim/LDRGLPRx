@@ -103,6 +103,26 @@ describe('pay-first (switch off)', () => {
   });
 });
 
+describe.each([['push-patch', BODY], ['glp1', GLP]] as const)('invalid walkthrough token fails closed (%s)', (lane, body) => {
+  it.each([['wrong/expired', false], ['SSM error', false]])('410, nothing written, no session (%s)', async (_n, v) => {
+    process.env['CHARGE_ON_APPROVAL_LANES'] = lane; // even with the live flow on
+    walkMock.mockResolvedValue(v);
+    const r = await call({ ...body, w: 'bad' });
+    expect(r.statusCode).toBe(410);
+    expect(JSON.parse(r.body)).toEqual({ error: 'This walkthrough link has expired. Ask Dr. TJ for a new one.' });
+    expect(ddbSendMock).not.toHaveBeenCalled();
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+  });
+  it('410 with the switch off too (no silent pay-first fallback)', async () => {
+    delete process.env['CHARGE_ON_APPROVAL_LANES'];
+    expect((await call({ ...body, w: 'bad' })).statusCode).toBe(410);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+  });
+  it('empty-string w is ignored (not a walkthrough request)', async () => {
+    expect((await call({ ...body, w: '' })).statusCode).toBe(200);
+  });
+});
+
 describe('charge-on-approval (push-patch)', () => {
   beforeEach(() => { process.env['CHARGE_ON_APPROVAL_LANES'] = 'push-patch'; });
 
@@ -173,6 +193,9 @@ describe('charge-on-approval (push-patch)', () => {
     const p = sessionCreateMock.mock.calls[0][0];
     expect(p.metadata).toMatchObject({ walkthrough: 'true', isDemo: 'true' });
     expect(p.success_url).toContain('/walkthrough/');
+    expect(p.cancel_url).toContain('/walkthrough/');
+    expect(p.cancel_url).toContain('&w=tok');
+    expect(JSON.stringify(p.metadata)).not.toContain('tok');
   });
 });
 

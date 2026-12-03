@@ -126,6 +126,8 @@ export interface ApprovalSessionInput {
   partnerRef?: string;
   marketingConsent: boolean;
   walkthrough: boolean;
+  /** Only used when walkthrough is true: kept on the cancel URL so Back-to-form stays in the walkthrough. Never in metadata. */
+  walkthroughToken?: string;
 }
 export interface ApprovalSessionParams {
   mode: 'setup';
@@ -170,7 +172,7 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
     payment_method_types: ['card'],
     customer_creation: 'always',
     success_url: wt(`${entry.successUrl}?session_id={CHECKOUT_SESSION_ID}&sku=${sku}`),
-    cancel_url: wt(`${entry.cancelUrl}?sku=${sku}`),
+    cancel_url: wt(`${entry.cancelUrl}?sku=${sku}${i.walkthrough && i.walkthroughToken ? `&w=${encodeURIComponent(i.walkthroughToken)}` : ''}`),
     ...(i.email ? { customer_email: i.email } : {}),
     shipping_address_collection: { allowed_countries: ['US'] },
     custom_text: { submit: { message: `Your card is saved today. You'll be charged ${dollars} only if the physician approves your order. If not, you pay nothing.` } },
