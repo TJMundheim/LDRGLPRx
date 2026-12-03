@@ -11,6 +11,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import HealthForm from '../../../components/push-patch/HealthForm.astro';
 import { PAY } from '../../../data/paymentCopy';
+import { CHARGE_ON_APPROVAL } from '../../../lib/siteMode';
+import CoaThankYouScript from '../../../components/coa/CoaThankYouScript.astro';
 
 const title = 'Order received — Push Patch — My4MLife';
 const description = 'Your Push Patch order has been received.';
@@ -163,6 +165,7 @@ const US_STATES: [string, string][] = [
 
 </BaseLayout>
 
+{CHARGE_ON_APPROVAL && <CoaThankYouScript />}
 <script is:inline define:vars={{ API_BASE }}>
 (function () {
   var qs = new URLSearchParams(window.location.search);

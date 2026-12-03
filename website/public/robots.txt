@@ -1,50 +1,66 @@
 User-agent: *
 Allow: /
+Disallow: /walkthrough/
 
 # AEO / LLM crawlers — explicitly allowed
 User-agent: GPTBot
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: CCBot
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: cohere-ai
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /walkthrough/
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /walkthrough/
 
 Sitemap: https://www.my4mlife.com/sitemap-index.xml

@@ -4,6 +4,8 @@
 // The health form is taken before payment, so there is no post-payment form here.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { PAY } from '../../../data/paymentCopy';
+import { CHARGE_ON_APPROVAL } from '../../../lib/siteMode';
+import CoaThankYouScript from '../../../components/coa/CoaThankYouScript.astro';
 
 const title = 'Order received — GLP-1 — My4MLife';
 const description = 'Your GLP-1 order has been received.';
@@ -40,6 +42,7 @@ const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8d
   <footer class="g1-foot"><div class="g1-wrap"><p class="g1-legal"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/">my4mlife.com</a></p></div></footer>
 </div>
 
+{CHARGE_ON_APPROVAL && <CoaThankYouScript />}
 <script is:inline define:vars={{ API_BASE }}>
 (function () {
   var qs = new URLSearchParams(window.location.search);

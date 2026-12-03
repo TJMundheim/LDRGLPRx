@@ -1,0 +1,53 @@
+---
+// Charge-on-approval order-form enhancer. Rendered by the two landings ONLY when CHARGE_ON_APPROVAL is on, so live
+// pages are byte-identical while the switch is off. It wraps window.fetch for POST /api/push-patch-pre-intake to add
+// `w` (walkthrough token from the page URL), `marketingConsent`, and for Push Patch `phone` + `promoCode`, and it
+// shows the server's own 400/503 error text in the form's error line instead of the generic message.
+interface Props { lane: 'glp1' | 'pp'; errId: string }
+const { lane, errId } = Astro.props;
+---
+<script is:inline define:vars={{ lane, errId }}>
+(function () {
+  var orig = window.fetch;
+  if (!orig) return;
+  var w = new URLSearchParams(location.search).get('w') || '';
+  function partnerRef() {
+    if (document.querySelector('.pp-partner')) return true;
+    var ok = function (raw) { try { var o = JSON.parse(raw); return !!(o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref)); } catch (e) { return false; } };
+    try { if (ok(localStorage.getItem('pp-ref'))) return true; } catch (e) {}
+    try { if (ok(sessionStorage.getItem('pp-ref'))) return true; } catch (e) {}
+    return false;
+  }
+  var promoWrap = document.getElementById('coa-promo-wrap');
+  if (promoWrap && partnerRef()) promoWrap.hidden = true;
+
+  var errEl = document.getElementById(errId), serverErr = '';
+  function showServerErr() { if (serverErr && errEl && errEl.textContent && errEl.textContent !== serverErr) errEl.textContent = serverErr; }
+  if (errEl && window.MutationObserver) new MutationObserver(showServerErr).observe(errEl, { childList: true, characterData: true, subtree: true });
+
+  window.fetch = function (url, opts) {
+    if (typeof url !== 'string' || url.indexOf('/api/push-patch-pre-intake') < 0 || !opts || typeof opts.body !== 'string') return orig.apply(this, arguments);
+    serverErr = '';
+    try {
+      var b = JSON.parse(opts.body);
+      if (w) b.w = w;
+      var mc = document.getElementById('coa-marketing');
+      b.marketingConsent = !!(mc && mc.checked);
+      if (lane === 'pp') {
+        var ph = document.getElementById('f-phone');
+        if (!b.phone && ph && ph.value) b.phone = ph.value;
+        var pc = document.getElementById('coa-promo');
+        var code = pc && !(promoWrap && promoWrap.hidden) ? pc.value.trim().toUpperCase() : '';
+        if (code) b.promoCode = code;
+      }
+      opts = Object.assign({}, opts, { body: JSON.stringify(b) });
+    } catch (e) {}
+    return orig.call(this, url, opts).then(function (r) {
+      if (r.status === 400 || r.status === 503) {
+        r.clone().json().then(function (j) { if (j && j.error) { serverErr = String(j.error); showServerErr(); } }).catch(function () {});
+      }
+      return r;
+    });
+  };
+})();
+</script>

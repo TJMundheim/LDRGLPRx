@@ -6,6 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GLP1_PRODUCTS, GLP1_PRICE_USD, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS } from '../../data/glp1';
 import { SCREENING } from '../../data/screening';
 import { PAY } from '../../data/paymentCopy';
+import { CHARGE_ON_APPROVAL } from '../../lib/siteMode';
+import CoaOrderScript from '../coa/CoaOrderScript.astro';
 
 const title = 'Lose weight with a GLP-1 — My4MLife';
 const description = 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. $375 for one month, any dose.';
@@ -159,6 +161,7 @@ const BENEFITS: Record<string, string> = {
           <p class="g1-help">Read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
           <div class="g1-f"><label class="g1-check"><input type="checkbox" id="g1-privacy" /> <span>I acknowledge the <a href="/legal/privacy-notice" target="_blank" rel="noopener">Notice of Privacy Practices</a> and sign the <a href="/legal/authorization" target="_blank" rel="noopener">Authorization</a> to share my health information with our network&rsquo;s licensed physicians and pharmacy partner.</span></label><p class="g1-fe" data-e="privacy"></p></div>
           <div class="g1-f"><label for="g1-sign">Type your full legal name to sign</label><input id="g1-sign" type="text" autocomplete="name" /><p class="g1-help">This works as your signature for the consent, the privacy notice and the authorization. Today&rsquo;s date is recorded automatically.</p><p class="g1-fe" data-e="sign"></p></div>
+          {CHARGE_ON_APPROVAL && <div class="g1-f"><label class="g1-check"><input type="checkbox" id="coa-marketing" /> <span>{PAY.marketingConsentLabel}</span></label></div>}
         </div>
         <div class="g1-foot-bar">
           <p class="g1-missing" id="g1-missing" role="alert"></p>
@@ -177,6 +180,7 @@ const BENEFITS: Record<string, string> = {
   </dialog>
 </div>
 
+{CHARGE_ON_APPROVAL && <CoaOrderScript lane="glp1" errId="g1-health-err" />}
 <script>
   import { failedKnockouts, buildGlp1Body, GLP1_LANE } from '../../data/glp1';
   import type { Glp1Health } from '../../data/glp1';

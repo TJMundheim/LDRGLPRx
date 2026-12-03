@@ -3,8 +3,12 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SHOW_PULLUP, SHOW_HERITAGE } from './src/lib/siteMode.ts';
 
+// Hidden walkthrough copy (scripts/build-walkthrough.sh): served under /walkthrough/, built into its own out dir.
+const WALKTHROUGH = process.env.WALKTHROUGH_BUILD === '1';
+
 export default defineConfig({
   site: 'https://www.my4mlife.com',
+  ...(WALKTHROUGH ? { base: '/walkthrough', outDir: process.env.WALKTHROUGH_OUT_DIR || './dist-walkthrough-build' } : {}),
   output: 'static',
   trailingSlash: 'ignore',
   redirects: {

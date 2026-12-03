@@ -1,0 +1,30 @@
+---
+// Charge-on-approval thank-you enhancer (rendered only when CHARGE_ON_APPROVAL is on). When the status response says
+// cardSaved, the heading reads "Card saved." and the saved-card line is shown above the order text.
+import { PAY } from '../../data/paymentCopy';
+const { cardSavedLine, cardSavedH1 } = PAY;
+---
+<script is:inline define:vars={{ cardSavedLine, cardSavedH1 }}>
+(function () {
+  var orig = window.fetch, saved = false, h1 = document.getElementById('ty-h1');
+  if (!orig || !h1) return;
+  function apply() {
+    if (!saved) return;
+    if (h1.textContent !== cardSavedH1) h1.textContent = cardSavedH1;
+    if (document.getElementById('coa-card-saved')) return;
+    var p = document.createElement('p');
+    p.id = 'coa-card-saved';
+    p.className = (document.querySelector('.pp-sub') ? 'pp-sub' : 'g1-sub');
+    p.textContent = cardSavedLine;
+    h1.insertAdjacentElement('afterend', p);
+  }
+  new MutationObserver(apply).observe(h1, { childList: true, characterData: true, subtree: true });
+  window.fetch = function (url) {
+    var p = orig.apply(this, arguments);
+    if (typeof url === 'string' && url.indexOf('/api/push-patch-intake') > -1 && url.indexOf('session_id=') > -1) {
+      p.then(function (r) { return r.clone().json(); }).then(function (j) { if (j && j.cardSaved) { saved = true; apply(); } }).catch(function () {});
+    }
+    return p;
+  };
+})();
+</script>
