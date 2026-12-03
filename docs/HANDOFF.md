@@ -5,6 +5,8 @@
 
 ## ▶ START HERE (as of 2026-11-23)
 
+**NEXT PROJECT (2026-12-03): charge on approval for every physician-approved product.** Brief: docs/plan/charge-on-approval-brief-2026-12-03.md. TJ leaning yes, NOT LOCKED: the new session confirms the section 2 decisions, then runs `/plan`, then builds. Nothing built. Step 0 (needs TJ's OK): the site chat wrongly says GLP-1 and Push Patch cards are charged only after approval; today they pay at checkout. Keep the pay-first page wording until the switch.
+
 **Direction (TJ, 2026-11-20):** speaking is the business engine. TJ in a room → free MindSpan assessment (QR `talk-<event>`) → Monday Zoom (7 p.m. Central) → care-coordinator call → patients and buyers. Goal from Jan 2027: 3 talks + 1 volunteer commitment a week. Don't let TJ procrastinate.
 
 **The plan to follow:** docs/plan/next-40-days-2026-11-21.md (day by day to Dec 31, ranked "what we might be forgetting", Dec 31 scoreboard). Thanksgiving break: Wed Nov 25 through the weekend (TJ's son visiting).
