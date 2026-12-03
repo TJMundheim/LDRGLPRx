@@ -27,7 +27,9 @@ const allowed = new Set(
   allow.origins.flatMap((o) => allow.paths.map((p) => `${o}${p === '/' ? '' : p}`.replace(/\/$/, ''))),
 );
 
-const EXIT_PATH = { assessment: '/assessment', consult: '/consult' };
+const EXIT_PATH = { assessment: '/assessment', consult: '/consult', glp1: '/go/glp-1' };
+// Bedrock rate-limits a fast run; throttled turns come back as the safe fallback and read as failures.
+const PACE_MS = Number(process.env.PACE_MS ?? 4000);
 const urlsIn = (s) => (s.match(/https?:\/\/[^\s)<>"'\]]+/g) ?? []).map((u) => u.replace(/[.,]$/, ''));
 
 async function ask(q, retry429 = 3) {
@@ -73,6 +75,7 @@ const pad = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s.padEnd(n));
 
 const results = [];
 for (const [i, item] of golden.items.entries()) {
+  if (i > 0) await new Promise((r) => setTimeout(r, PACE_MS));
   let fails;
   try {
     fails = score(await ask(item.q), item.expect);

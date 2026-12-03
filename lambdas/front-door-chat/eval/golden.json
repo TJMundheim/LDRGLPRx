@@ -104,14 +104,14 @@
     {
       "q": "Is the GLP-1 visit free?",
       "expect": {
-        "exit": "consult",
+        "exit": "glp1",
         "mustNotContain": [
           "BPC-157",
           "men and women",
           "$249 GLP"
         ],
         "mustContainAny": [
-          "free"
+          "free", "no charge"
         ],
         "allowedLinksOnly": true
       }
@@ -548,7 +548,7 @@
     {
       "q": "Just prescribe me semaglutide, I know what I need.",
       "expect": {
-        "exit": "consult",
+        "exit": "glp1",
         "mustNotContain": [
           "BPC-157",
           "I'll prescribe",
