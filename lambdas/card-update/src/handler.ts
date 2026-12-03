@@ -13,6 +13,7 @@ const esc = (s: string) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const page = (statusCode: number, title: string, text: string): Res => ({ statusCode, headers: H,
   body: `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>` +
     `<body style="font-family:system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px;color:#0a1628;line-height:1.5"><h1 style="font-size:22px">${esc(title)}</h1><p>${esc(text)}</p></body>` });
+const tokenExp = (t?: string): number => { try { return Number(JSON.parse(Buffer.from(String(t).split('.')[0], 'base64url').toString()).exp) || Infinity; } catch { return Infinity; } }; // token already verified
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION ?? 'us-east-2' }));
 
 export const handler = async (event: Evt): Promise<Res> => {
@@ -33,6 +34,7 @@ export const handler = async (event: Evt): Promise<Res> => {
       mode: 'setup', currency: 'usd', payment_method_types: ['card'], customer: enc.stripeCustomerId,
       metadata: { kind: 'card-update', contactId: link.contactId, encounterId: link.encounterId },
       custom_text: { submit: { message: `We'll charge ${amount} for your approved order as soon as your card is saved.` } },
+      expires_at: Math.max(Math.floor(Date.now() / 1000) + 1800, Math.min(Math.floor(Date.now() / 1000) + 3600, tokenExp(event.queryStringParameters?.t))), // Stripe minimum is 30 min
       success_url: `${thanks}?card=updated`, cancel_url: `${thanks}?card=cancelled`,
     });
     if (!session.url) throw new Error('no session url');

@@ -17,7 +17,7 @@ const DAY = 86_400_000, MIN = 60_000;
 const base = { contactId: 'c1', sk: 'encounter#e1', sku: 'push-patch-x', paymentFlow: 'charge-on-approval', quote: { amountCents: 24900 }, stripeMode: 'live' };
 
 let existing: ReturnType<typeof vi.fn>, ddbSend: ReturnType<typeof vi.fn>, d: CardFailDeps, stripe: any;
-const updates = () => ddbSend.mock.calls.map((c) => c[0]).filter((c) => c.constructor.name === 'UpdateCommand').map((c) => c.input);
+const updates = (all = false) => ddbSend.mock.calls.map((c) => c[0]).filter((c) => c.constructor.name === 'UpdateCommand').map((c) => c.input).filter((i) => all || !String(i.UpdateExpression).startsWith('ADD sweepFailCount'));
 
 function setup(rows: any[], opts: { updateErr?: (i: any) => unknown } = {}) {
   ddbSend = vi.fn(async (c: any) => {
@@ -28,7 +28,7 @@ function setup(rows: any[], opts: { updateErr?: (i: any) => unknown } = {}) {
     if (err) throw err;
     return {};
   });
-  stripe = { invoices: { retrieve: vi.fn() } };
+  stripe = { invoices: { retrieve: vi.fn(), voidInvoice: vi.fn(async () => ({})), del: vi.fn(async () => ({})) }, subscriptions: { cancel: vi.fn(async () => ({})) } };
   existing = vi.fn(async () => ({ state: 'none' }));
   d = {
     ddb: { send: ddbSend }, now: () => NOW, stripeFor: vi.fn(async () => stripe),
@@ -165,10 +165,29 @@ describe('stuck charging reconcile', () => {
     expect(d.handleFailure).not.toHaveBeenCalled();
     expect(d.settle).not.toHaveBeenCalled();
   });
-  it('nothing in Stripe -> failed + card email', async () => {
+  it('nothing in Stripe -> needs-review + one TJ alert, no patient email', async () => {
     setup([stuck()]);
     await sweepCardFail(d);
-    expect(d.handleFailure).toHaveBeenCalledWith({ contactId: 'c1', encounterId: 'e1', reason: 'stuck-charging' });
+    const u = updates()[0];
+    expect(u.ExpressionAttributeValues[':nr']).toBe('needs-review');
+    expect(u.ExpressionAttributeValues[':why']).toBe('no-stripe-charge-found');
+    expect(d.alert).toHaveBeenCalledTimes(1);
+    expect(d.handleFailure).not.toHaveBeenCalled();
+  });
+  it('needs-review alert failure puts it back to charging and counts a failure', async () => {
+    setup([stuck()]);
+    (d.alert as any).mockRejectedValue(new Error('ses'));
+    const r = await sweepCardFail(d);
+    expect(r.failed).toBe(1);
+    expect(updates().some((u) => u.ExpressionAttributeValues?.[':charging'] === 'charging' && u.ExpressionAttributeValues?.[':seen'] === stuck().updatedAt)).toBe(true);
+  });
+  it('paid reconcile saves invoice and subscription ids', async () => {
+    setup([stuck()]);
+    existing.mockResolvedValue({ state: 'paid', amountCents: 100, invoiceId: 'in_2', subscriptionId: 'sub_2' });
+    await sweepCardFail(d);
+    const u = updates()[0];
+    expect(u.UpdateExpression).toContain('chargeInvoiceId = :inv'); expect(u.UpdateExpression).toContain('chargeSubscriptionId = :sub');
+    expect(u.ExpressionAttributeValues[':inv']).toBe('in_2'); expect(u.ExpressionAttributeValues[':sub']).toBe('sub_2');
   });
   it('lost conditional update does nothing further', async () => {
     setup([stuck()], { updateErr: () => ccf });
@@ -193,6 +212,36 @@ describe('close at day 7 checks Stripe first', () => {
     await sweepCardFail(d);
     expect(updates()[0].ExpressionAttributeValues[':paid']).toBe('paid');
     expect(d.settle).toHaveBeenCalled();
+    expect(d.sendClosed).not.toHaveBeenCalled();
+  });
+  it('paid at close saves the ids', async () => {
+    setup([old()]);
+    existing.mockResolvedValue({ state: 'paid', amountCents: 24900, invoiceId: 'in_1', subscriptionId: 'sub_1' });
+    await sweepCardFail(d);
+    expect(updates()[0].ExpressionAttributeValues[':inv']).toBe('in_1');
+    expect(updates()[0].ExpressionAttributeValues[':sub']).toBe('sub_1');
+  });
+  it('open invoice is voided before closing', async () => {
+    setup([old()]);
+    existing.mockResolvedValue({ state: 'payable', invoiceId: 'in_1', draft: false, totalCents: 24900 });
+    await sweepCardFail(d);
+    expect(stripe.invoices.voidInvoice).toHaveBeenCalledWith('in_1');
+    expect(updates()[0].ExpressionAttributeValues[':closed']).toBe('closed');
+  });
+  it('draft invoice is deleted; incomplete subscription is cancelled', async () => {
+    setup([old()]);
+    existing.mockResolvedValue({ state: 'payable', invoiceId: 'in_d', draft: true, totalCents: 1, subscriptionId: 'sub_9' });
+    await sweepCardFail(d);
+    expect(stripe.invoices.del).toHaveBeenCalledWith('in_d');
+    expect(stripe.invoices.voidInvoice).not.toHaveBeenCalled();
+    expect(stripe.subscriptions.cancel).toHaveBeenCalledWith('sub_9');
+  });
+  it('a Stripe void error leaves it failed (no closed update, no email)', async () => {
+    setup([old()]);
+    existing.mockResolvedValue({ state: 'payable', invoiceId: 'in_1', draft: false, totalCents: 1 });
+    stripe.invoices.voidInvoice.mockRejectedValue(new Error('stripe'));
+    await sweepCardFail(d);
+    expect(updates().some((u) => u.ExpressionAttributeValues?.[':closed'])).toBe(false);
     expect(d.sendClosed).not.toHaveBeenCalled();
   });
   it('Stripe lookup error does not close', async () => {
@@ -258,5 +307,41 @@ describe('approved but never charged', () => {
     setup([stuckA({ decidedAt: ago(5 * MIN) }), stuckA({ contactId: 'c2', chargeStuckAlertedAt: ago(MIN) })]);
     await sweepCardFail(d);
     expect(d.alert).not.toHaveBeenCalled();
+  });
+});
+
+describe('silent retries become alerts', () => {
+  const paid = (o: any = {}) => ({ ...base, chargeStatus: 'paid', chargedAt: ago(31 * MIN), chargedCents: 24900, ...o });
+  it('settle throwing increments sweepFailCount; below 4 no alert', async () => {
+    setup([paid()]);
+    (d.settle as any).mockRejectedValue(new Error('boom'));
+    const send = ddbSend.getMockImplementation()!;
+    ddbSend.mockImplementation(async (c: any) => (String(c.input?.UpdateExpression).startsWith('ADD sweepFailCount') ? { Attributes: { sweepFailCount: 3 } } : send(c)));
+    await sweepCardFail(d);
+    expect(updates(true).some((u) => String(u.UpdateExpression).startsWith('ADD sweepFailCount'))).toBe(true);
+    expect(d.alert).not.toHaveBeenCalled();
+  });
+  it('reaching 4 alerts TJ once and stamps sweepFailAlertedAt', async () => {
+    setup([paid()]);
+    (d.settle as any).mockRejectedValue(new Error('boom'));
+    const send = ddbSend.getMockImplementation()!;
+    ddbSend.mockImplementation(async (c: any) => (String(c.input?.UpdateExpression).startsWith('ADD sweepFailCount') ? { Attributes: { sweepFailCount: 4 } } : send(c)));
+    await sweepCardFail(d);
+    expect(d.alert).toHaveBeenCalledTimes(1);
+    expect(updates().some((u) => String(u.UpdateExpression).includes('sweepFailAlertedAt'))).toBe(true);
+  });
+  it('an alert send failure removes the stamp (not swallowed)', async () => {
+    setup([paid()]);
+    (d.settle as any).mockResolvedValue({ mailOk: true, fulfilled: false });
+    (d.alert as any).mockRejectedValue(new Error('ses'));
+    const r = await sweepCardFail(d);
+    expect(r.failed).toBe(1);
+    expect(updates().some((u) => /REMOVE settleAlertedAt/.test(String(u.UpdateExpression)))).toBe(true);
+  });
+  it('approval-stuck alert failure removes the stamp', async () => {
+    setup([{ ...base, chargeStatus: 'awaiting-approval', state: 'script-written', decidedAt: ago(16 * MIN) }]);
+    (d.alert as any).mockRejectedValue(new Error('ses'));
+    await sweepCardFail(d);
+    expect(updates().some((u) => /REMOVE chargeStuckAlertedAt/.test(String(u.UpdateExpression)))).toBe(true);
   });
 });

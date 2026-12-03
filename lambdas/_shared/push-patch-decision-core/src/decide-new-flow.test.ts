@@ -242,3 +242,47 @@ describe('legacy encounter (no paymentFlow)', () => {
     expect(m.sendDeclined).toHaveBeenCalled(); expect(chargeApprovedOrder).not.toHaveBeenCalled();
   });
 });
+
+describe('N1 fulfilment claim + N3 card-failure alert', () => {
+  const paid = { amountCents: 40000, invoiceId: 'in_1' };
+  const settle = () => settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid });
+  const seedClaim = (enc: any, claimWins: boolean) => ddbSend.mockImplementation(async (cmd: any) => {
+    if (cmd.__t === 'Get') return { Item: cmd.input.Key.sk === 'record' ? { demographics: { firstName: 'Jane', email: 'j@example.com' } } : enc };
+    if (/fulfilClaimedAt/.test(cmd.input.UpdateExpression) && !claimWins) throw Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' });
+    return {};
+  });
+  it('claims fulfilment (conditional) before sending anything', async () => {
+    seedClaim(encOf({ state: 'script-written' }), true);
+    fulfillPushPatch.mockImplementation(() => { expect(updates().some((u) => /fulfilClaimedAt/.test(u.UpdateExpression) && /attribute_not_exists\(genesisOrderSentAt\)/.test(u.ConditionExpression))).toBe(true); return [Promise.resolve()]; });
+    await settle(); expect(fulfillPushPatch).toHaveBeenCalledTimes(1);
+  });
+  it('claim lost, recent: no fulfil, no email, no alert', async () => {
+    seedClaim(encOf({ state: 'script-written', fulfilClaimedAt: new Date().toISOString() }), false);
+    expect(await settle()).toEqual({ mailOk: false, fulfilled: false });
+    expect(fulfillPushPatch).not.toHaveBeenCalled(); expect(m.sendApprovedCharged).not.toHaveBeenCalled(); expect(m.alertTj).not.toHaveBeenCalled();
+  });
+  it('claim lost, stale and unstamped: alerts TJ once (ids only), never resends', async () => {
+    seedClaim(encOf({ state: 'script-written', fulfilClaimedAt: new Date(Date.now() - 31 * 60000).toISOString() }), false);
+    expect(await settle()).toEqual({ mailOk: false, fulfilled: false });
+    expect(fulfillPushPatch).not.toHaveBeenCalled(); expect(m.alertTj).toHaveBeenCalledTimes(1);
+    const [subject, text] = m.alertTj.mock.calls[0];
+    expect(subject).toBe('[ACTION NEEDED] Order may not have been placed — check Genesis/pharmacy before re-sending');
+    expect(text).toContain('pp-cs_1'); expect(text).not.toContain('Jane');
+  });
+  it('claim lost but already stamped: fulfilled, no alert', async () => {
+    seedClaim(encOf({ state: 'script-written', fulfilClaimedAt: 'x', genesisOrderSentAt: 'y' }), false);
+    expect(await settle()).toEqual({ mailOk: true, fulfilled: true }); expect(fulfillPushPatch).not.toHaveBeenCalled();
+  });
+  it('incomplete-settle alert says it will not resend automatically', async () => {
+    seed(encOf({ state: 'script-written' }));
+    fulfillPushPatch.mockReturnValue([Promise.reject(new Error('genesis down'))]);
+    await settle(); expect(m.alertTj.mock.calls[0][1]).toMatch(/will NOT resend/);
+  });
+  it('handleChargeFailure alerts TJ (ids only) when the patient cannot be emailed', async () => {
+    seed(encOf()); buildCardUpdateUrl.mockRejectedValue(new Error('x'));
+    expect(await handleChargeFailure({ contactId: 'c1', encounterId: 'pp-cs_1' })).toBe(false);
+    expect(m.alertTj).toHaveBeenCalledTimes(1);
+    expect(m.alertTj.mock.calls[0][0]).toBe('[ACTION NEEDED] Card failed but the patient could not be emailed');
+    expect(m.alertTj.mock.calls[0][1]).not.toContain('j@example.com');
+  });
+});

@@ -24,6 +24,13 @@ describe('push-patch-decide-admin', () => {
     expect(decide).not.toHaveBeenCalled();
   });
 
+  it('approve with pending / needs-review charge: ok with a human message', async () => {
+    decide.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'pending' });
+    expect(await handler(ev('approve'))).toMatchObject({ ok: true, charge: 'pending', message: 'Approved. The payment is still processing; no action needed.' });
+    decide.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'needs-review' });
+    expect(await handler(ev('approve'))).toMatchObject({ ok: true, charge: 'needs-review', message: 'Approved. The charge needs review; Dr. TJ has been alerted.' });
+  });
+
   it('approve with a failed card: ok, charge failed, human message', async () => {
     decide.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'failed' });
     expect(await handler(ev('approve'))).toMatchObject({ ok: true, state: 'script-written', charge: 'failed', message: expect.stringMatching(/card did not go through.*update it/) });

@@ -27,7 +27,7 @@ PROVIDERS_PARAM="/my4mlife/providers"   # provider roster (infra/scripts/provide
 # Charge on approval: approve charges the saved card, records the sale (Orders/Contact/Touchpoints), and
 # emails an update-card link signed with the refill HMAC key. CARD_UPDATE_BASE_URL = the card-update Lambda's
 # function URL (set when that Lambda is deployed; empty = failed-card emails cannot build a link and are logged).
-CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-}"
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-$(aws lambda get-function-configuration --function-name "${FUNCTION_NAME}" --region "${REGION}" --query 'Environment.Variables.CARD_UPDATE_BASE_URL' --output text 2>/dev/null | sed 's/^None$//' || true)}"
 REFILL_HMAC_PARAM="/my4mlife/push-patch/refill-hmac-key"
 TEST_EMAIL_PARAM="/my4mlife/provider/test-email"
 STRIPE_KEYS_ARN="arn:aws:secretsmanager:${REGION}:${ACCOUNT}:secret:all-stripe-keys-*"

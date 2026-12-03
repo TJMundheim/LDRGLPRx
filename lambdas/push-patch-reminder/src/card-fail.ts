@@ -6,7 +6,7 @@
 // Logs carry counts and sk only.
 import { ScanCommand, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { sendCardFailReminder, sendChargeClosed, buildCardUpdateUrl, settleApprovedCharge, handleChargeFailure, findExistingCharge, alertTj } from '@my4mlife/push-patch-decision-core';
-import { sweepPaidUnsettled, sweepApprovalStuck } from './charge-watch';
+import { sweepPaidUnsettled, sweepApprovalStuck, bumpSweepFail } from './charge-watch';
 import { getStripeClient } from '@my4mlife/stripe-client';
 
 const TABLE = process.env['PATIENT_RECORDS_TABLE'] ?? 'PatientRecords';
@@ -79,14 +79,24 @@ async function remind(d: CardFailDeps, e: any, day: 1 | 3, nowIso: string, res: 
 }
 
 const paidCharge = (ex: any) => ({ kind: 'paid', amountCents: ex.amountCents, ...(ex.invoiceId ? { invoiceId: ex.invoiceId } : {}), ...(ex.subscriptionId ? { subscriptionId: ex.subscriptionId } : {}) });
-const SET_PAID = 'SET chargeStatus = :paid, chargedAt = :now, chargedCents = :cents, updatedAt = :now';
+// Marks paid and keeps the Stripe ids, so later settles can record the sale / grant the auto-ship refill.
+const setPaid = (ex: any, seen: Record<string, unknown>) => ({
+  expr: `SET chargeStatus = :paid, chargedAt = :now, chargedCents = :cents, updatedAt = :now${ex.invoiceId ? ', chargeInvoiceId = :inv' : ''}${ex.subscriptionId ? ', chargeSubscriptionId = :sub' : ''}`,
+  values: { ...seen, ':paid': 'paid', ':cents': ex.amountCents, ...(ex.invoiceId ? { ':inv': ex.invoiceId } : {}), ...(ex.subscriptionId ? { ':sub': ex.subscriptionId } : {}) },
+});
 
 async function close(d: CardFailDeps, e: any, nowIso: string, res: CardFailResult): Promise<void> {
-  const ex = await d.findExisting(await d.stripeFor(e.stripeMode), e); // a lookup error leaves it failed; tomorrow retries
+  const stripe = await d.stripeFor(e.stripeMode);
+  const ex = await d.findExisting(stripe, e); // a lookup or void error leaves it failed; tomorrow retries
   if (ex.state === 'paid') { // paid after all (e.g. a late retry): settle instead of closing
-    try { await upd(d, e, SET_PAID, 'chargeStatus = :failed', { ':failed': 'failed', ':paid': 'paid', ':now': nowIso, ':cents': ex.amountCents }); }
+    const sp = setPaid(ex, { ':failed': 'failed', ':now': nowIso });
+    try { await upd(d, e, sp.expr, 'chargeStatus = :failed', sp.values); }
     catch (err) { if (isCondFail(err)) { res.skipped++; return; } throw err; }
     await d.settle({ contactId: e.contactId, encounterId: String(e.sk).replace('encounter#', ''), charge: paidCharge(ex) } as any); res.reconciledPaid++; return;
+  }
+  if (ex.state === 'payable') { // never leave a payable Stripe invoice behind a closed order
+    if (ex.draft) await stripe.invoices.del(ex.invoiceId); else await stripe.invoices.voidInvoice(ex.invoiceId);
+    if (ex.subscriptionId) await stripe.subscriptions.cancel(ex.subscriptionId);
   }
   try {
     await upd(d, e, 'SET chargeStatus = :closed, chargeClosedAt = :now, updatedAt = :now', 'chargeStatus = :failed', { ':closed': 'closed', ':now': nowIso, ':failed': 'failed' });
@@ -99,29 +109,35 @@ async function close(d: CardFailDeps, e: any, nowIso: string, res: CardFailResul
 }
 
 // Never charges. Reads what Stripe holds: paid -> settle; unpaid with a card decline -> failed + card email;
-// unpaid for any other reason -> needs-review + TJ alert; nothing at all -> failed.
+// unpaid for any other reason, or nothing in Stripe at all (the card may never have been tried) -> needs-review + TJ alert.
 async function reconcile(d: CardFailDeps, e: any, nowIso: string, res: CardFailResult): Promise<void> {
   const eid = String(e.sk).replace('encounter#', '');
   const stripe = await d.stripeFor(e.stripeMode);
   const ex = await d.findExisting(stripe, e);
-  let declined = ex.state === 'none';
+  let declined = false;
   if (ex.state === 'payable') {
     const inv = await stripe.invoices.retrieve(ex.invoiceId, { expand: ['payment_intent'] });
     declined = inv?.payment_intent?.last_payment_error?.type === 'card_error';
   }
   const cond = 'chargeStatus = :charging AND updatedAt = :seen';
   const seen = { ':charging': 'charging', ':seen': e.updatedAt, ':now': nowIso };
-  const review = ex.state === 'payable' && !declined;
+  const review = ex.state === 'none' || (ex.state === 'payable' && !declined);
+  const why = ex.state === 'none' ? 'no-stripe-charge-found' : 'stuck-charging-unpaid';
   try {
-    if (ex.state === 'paid') await upd(d, e, SET_PAID, cond, { ...seen, ':paid': 'paid', ':cents': ex.amountCents });
-    else if (review) await upd(d, e, 'SET chargeStatus = :nr, chargeFailedAt = :now, chargeReviewReason = :why, updatedAt = :now', cond, { ...seen, ':nr': 'needs-review', ':why': 'stuck-charging-unpaid' });
-    else await upd(d, e, 'SET chargeStatus = :failed, chargeFailedAt = :now, chargeFailReason = :why, updatedAt = :now', cond, { ...seen, ':failed': 'failed', ':why': ex.state === 'none' ? 'stuck-charging' : 'card-declined' });
+    if (ex.state === 'paid') { const sp = setPaid(ex, seen); await upd(d, e, sp.expr, cond, sp.values); }
+    else if (review) await upd(d, e, 'SET chargeStatus = :nr, chargeFailedAt = :now, chargeReviewReason = :why, updatedAt = :now', cond, { ...seen, ':nr': 'needs-review', ':why': why });
+    else await upd(d, e, 'SET chargeStatus = :failed, chargeFailedAt = :now, chargeFailReason = :why, updatedAt = :now', cond, { ...seen, ':failed': 'failed', ':why': 'card-declined' });
   } catch (err) { if (isCondFail(err)) { res.skipped++; return; } throw err; }
   if (ex.state === 'paid') { await d.settle({ contactId: e.contactId, encounterId: eid, charge: paidCharge(ex) } as any); res.reconciledPaid++; }
   else if (review) {
-    await d.alert('[ACTION NEEDED] Approved order unpaid: needs review', `A charge is unpaid with no card decline and needs a person.\n\nContact: ${e.contactId}\nEncounter: ${eid}`, e.stripeMode === 'test').catch(() => {});
+    try {
+      await d.alert('[ACTION NEEDED] Approved order unpaid: needs review', `${ex.state === 'none' ? 'Nothing was found in Stripe for this approved order (the card may never have been tried)' : 'A charge is unpaid with no card decline'} and it needs a person.\n\nContact: ${e.contactId}\nEncounter: ${eid}`, e.stripeMode === 'test');
+    } catch (er) { // needs-review is never rescanned: put it back to charging so the next run alerts again
+      await upd(d, e, 'SET chargeStatus = :charging, updatedAt = :seen REMOVE chargeReviewReason', 'chargeStatus = :nr AND updatedAt = :now', { ':charging': 'charging', ':seen': e.updatedAt, ':nr': 'needs-review', ':now': nowIso }).catch(() => {});
+      throw er;
+    }
     res.alerted++;
-  } else { await d.handleFailure({ contactId: e.contactId, encounterId: eid, reason: ex.state === 'none' ? 'stuck-charging' : 'card-declined' }); res.reconciledFailed++; }
+  } else { await d.handleFailure({ contactId: e.contactId, encounterId: eid, reason: 'card-declined' }); res.reconciledFailed++; }
 }
 
 export async function sweepCardFail(d: CardFailDeps): Promise<CardFailResult> {
@@ -142,7 +158,7 @@ export async function sweepCardFail(d: CardFailDeps): Promise<CardFailResult> {
         else if (days >= 1 && !e.cardFailRemindedDay1At && !e.cardFailRemindedDay3At) await remind(d, e, 1, nowIso, res);
         else res.skipped++;
       }
-    } catch { res.failed++; console.error('[push-patch-reminder] card-fail error', { sk: e.sk }); }
+    } catch { res.failed++; console.error('[push-patch-reminder] card-fail error', { sk: e.sk }); await bumpSweepFail(d, e, res); }
   }
   console.log('[push-patch-reminder] card-fail sweep', res);
   return res;

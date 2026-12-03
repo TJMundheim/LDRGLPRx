@@ -1,7 +1,7 @@
 // Charge-on-approval branch of decide(): approve = claim -> charge the saved card -> (paid) record the sale,
 // grant refills, fulfil, email the amount; (failed) card-failed email, nothing fulfilled. Decline = nothing charged.
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { getStripeClient } from '@my4mlife/stripe-client';
 import { sendApprovedCharged, sendCardFailed, sendDeclinedNothingCharged, alertTj } from './emails';
 import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
@@ -61,7 +61,25 @@ export async function handleChargeFailure(a: { contactId: string; encounterId: s
     const url = await buildCardUpdateUrl(a.contactId, a.encounterId, Date.now());
     await sendCardFailed(demo.email, demo.firstName ?? '', sku, Number(enc.quote?.amountCents ?? 0), url);
     return true;
-  } catch { console.error('[decide] CARD FAILED but the patient email could not be sent (update link or mail); contact the patient', { encounterId: a.encounterId }); return false; }
+  } catch {
+    console.error('[decide] CARD FAILED but the patient email could not be sent (update link or mail); contact the patient', { encounterId: a.encounterId });
+    try { await alertTj('[ACTION NEEDED] Card failed but the patient could not be emailed', `The card failed and the update-card email could not be sent. Contact the patient.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}`); }
+    catch { console.error('[decide] card-failed alert failed', { encounterId: a.encounterId }); }
+    return false;
+  }
+}
+
+const STALE_CLAIM_MS = 30 * 60 * 1000;
+const isCondFail = (e: any): boolean => e?.name === 'ConditionalCheckFailedException';
+const setIf = (contactId: string, encounterId: string, field: string, cond: string): Promise<unknown> => {
+  const now = new Date().toISOString();
+  return ddb.send(new UpdateCommand({ TableName: TABLE, Key: { contactId, sk: `encounter#${encounterId}` },
+    UpdateExpression: `SET ${field} = :now, updatedAt = :now`, ConditionExpression: cond, ExpressionAttributeValues: { ':now': now } }));
+};
+// Claim fulfilment BEFORE anything is sent, so a crash/retry can never place a second Genesis order. True = this pass owns it.
+async function claimFulfilment(c: string, e: string): Promise<boolean> {
+  try { await setIf(c, e, 'fulfilClaimedAt', 'attribute_not_exists(fulfilClaimedAt) AND attribute_not_exists(genesisOrderSentAt)'); return true; }
+  catch (err) { if (isCondFail(err)) return false; throw err; }
 }
 
 // Everything that follows a successful charge (approval, card-updated retry, stuck-charge reconcile). Idempotent:
@@ -93,16 +111,32 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
     } catch { console.error('[decide] refill-grant-failed'); }
   }
   if (enc.genesisOrderSentAt) return { mailOk: true, fulfilled: true }; // already fulfilled and emailed on an earlier pass
+  if (!(await claimFulfilment(a.contactId, a.encounterId))) return lostFulfilClaim(a.contactId, a.encounterId);
   const ctx = { contactId: a.contactId, encounterId: a.encounterId, enc, demo, session, sku, granted, providerName, dose };
   const mailOk = await allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
     sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42 })]);
   let fulfilled = false;
   try { fulfilled = !!(await load(a.contactId, a.encounterId)).enc.genesisOrderSentAt; } catch { /* treated as not fulfilled */ }
   if (!mailOk || !fulfilled) {
-    try { await alertTj('[ACTION NEEDED] Charged order not completed', `The card was charged but the order did not fully complete.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}\nFulfilled: ${fulfilled ? 'yes' : 'no'}\nEmails sent: ${mailOk ? 'yes' : 'no'}`, enc.stripeMode === 'test'); }
+    const next = fulfilled ? 'The order itself went out; only an email failed. Nothing will be retried automatically.' : 'The system will NOT resend the order automatically (to avoid a duplicate). Check Genesis/pharmacy, and place the order by hand if it is missing.';
+    try { await alertTj('[ACTION NEEDED] Charged order not completed', `The card was charged but the order did not fully complete.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}\nFulfilled: ${fulfilled ? 'yes' : 'no'}\nEmails sent: ${mailOk ? 'yes' : 'no'}\n\n${next}`, enc.stripeMode === 'test'); }
     catch { console.error('[decide] charged-order alert failed', { encounterId: a.encounterId }); }
   }
   return { mailOk, fulfilled };
+}
+
+// Another pass already claimed fulfilment. Done -> report fulfilled. Claimed but unstamped past 30 min -> alert TJ once, never resend.
+async function lostFulfilClaim(contactId: string, encounterId: string): Promise<{ mailOk: boolean; fulfilled: boolean }> {
+  const { enc } = await load(contactId, encounterId);
+  if (enc.genesisOrderSentAt) return { mailOk: true, fulfilled: true };
+  const age = Date.now() - Date.parse(String(enc.fulfilClaimedAt ?? ''));
+  if (age > STALE_CLAIM_MS) {
+    try {
+      await setIf(contactId, encounterId, 'fulfilAlertedAt', 'attribute_not_exists(fulfilAlertedAt)');
+      await alertTj('[ACTION NEEDED] Order may not have been placed — check Genesis/pharmacy before re-sending', `A charged order was started but never confirmed. It will NOT be resent automatically.\n\nContact: ${contactId}\nEncounter: ${encounterId}`, enc.stripeMode === 'test');
+    } catch (e) { if (!isCondFail(e)) console.error('[decide] stale-claim alert failed', { encounterId }); }
+  }
+  return { mailOk: false, fulfilled: false };
 }
 
 export async function declineNewFlow({ a, demo, sku, transition }: Ctx): Promise<Outcome> {

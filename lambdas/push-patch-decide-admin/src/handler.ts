@@ -16,7 +16,7 @@ export interface PushPatchDecisionResult {
   ok: boolean;
   state?: string;
   mailOk?: boolean;
-  charge?: 'paid' | 'failed' | 'overquote';
+  charge?: 'paid' | 'failed' | 'overquote' | 'pending' | 'needs-review';
   message?: string;
   code?: string;
   error?: string;
@@ -33,6 +33,8 @@ export const handler = async (event: AppSyncEvent) => {
 const MSG: Record<string, { message?: string }> = {
   failed: { message: 'Approved. The card did not go through; the patient has been emailed a link to update it.' },
   overquote: { message: 'Approved, but the card was NOT charged: the invoice total exceeded the quote. Notify TJ.' },
+  pending: { message: 'Approved. The payment is still processing; no action needed.' },
+  'needs-review': { message: 'Approved. The charge needs review; Dr. TJ has been alerted.' },
 };
 
 const decideAdmin = async (event: AppSyncEvent): Promise<PushPatchDecisionResult> => {

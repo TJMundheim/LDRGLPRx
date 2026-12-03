@@ -25,7 +25,7 @@ EMAIL_SENDER_FN="${EMAIL_SENDER_FN:-my4mlife-email-sender}"
 INTAKE_BASE_URL="${INTAKE_BASE_URL:-https://www.my4mlife.com/go/push-patch/thank-you}"
 PATIENT_RECORDS_TABLE="${PATIENT_RECORDS_TABLE:-PatientRecords}"
 # Charge on approval: base URL of the card-update function (set when that lambda is deployed); empty until then.
-CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-}"
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-$(aws lambda get-function-configuration --function-name "${FUNCTION_NAME}" --region "${REGION}" --query 'Environment.Variables.CARD_UPDATE_BASE_URL' --output text 2>/dev/null | sed 's/^None$//' || true)}"
 # Abandoned-intake nudge email: DISABLED until TJ approves docs/launch/push-patch/abandoned-cart-copy.md.
 # To enable, change this to true and redeploy.
 ABANDONED_CART_ENABLED=true  # TJ approved copy 2026-10-19

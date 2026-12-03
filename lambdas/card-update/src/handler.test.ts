@@ -84,3 +84,21 @@ describe('card-update handler', () => {
     expect(r.body).not.toContain('boom');
   });
 });
+
+describe('expires_at on the setup session', () => {
+  const tok = (expSec: number) => `${Buffer.from(JSON.stringify({ c: 'c1', e: 'e1', exp: expSec })).toString('base64url')}.sig`;
+  it('is 1 hour out when the token lives longer', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    await call(tok(now + 7 * 86400));
+    const x = create.mock.calls[0][0].expires_at;
+    expect(x).toBeGreaterThanOrEqual(now + 3599); expect(x).toBeLessThanOrEqual(now + 3601);
+  });
+  it('is capped at the token expiry but never under Stripe 30 min minimum', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    await call(tok(now + 2400));
+    expect(create.mock.calls[0][0].expires_at).toBeGreaterThanOrEqual(now + 2399);
+    expect(create.mock.calls[0][0].expires_at).toBeLessThanOrEqual(now + 2401);
+    await call(tok(now + 60));
+    expect(create.mock.calls[1][0].expires_at).toBeGreaterThanOrEqual(now + 1799);
+  });
+});
