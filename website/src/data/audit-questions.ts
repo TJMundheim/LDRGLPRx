@@ -264,7 +264,7 @@ export const AUDIT_QUESTIONS: AuditQuestion[] = [
 export const DIAGNOSED_QUESTION = {
   id: 'already-diagnosed',
   prompt: "Have you already been diagnosed with mild cognitive impairment, early dementia, Alzheimer's, or Parkinson's?",
-  categoryNote: "If you're already in this category, regenerative medicine becomes time-sensitive.",
+  categoryNote: "We ask so we can point you to the right conversation.",
   solutionSlug: 'regenerative-medicine',
 } as const;
 

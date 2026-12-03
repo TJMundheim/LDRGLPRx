@@ -1,0 +1,35 @@
+---
+// Logo-only header for pages where a product menu gets in the way (the
+// assessment). Same 72px fixed height as Navbar so page offsets still line up.
+---
+<header class="logo-bar">
+  <a href="/" class="logo-bar-link" aria-label="My4MLife — home">
+    <img src="/logos/emblem/emblem.svg" alt="" width="34" height="34" aria-hidden="true" />
+    <span class="logo-bar-word">My<b>4M</b>Life</span>
+  </a>
+</header>
+
+<style>
+  .logo-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-bar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    text-decoration: none;
+    color: var(--dark, #0a1628);
+  }
+  .logo-bar-link img { display: block; }
+  .logo-bar-word { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 600; }
+</style>

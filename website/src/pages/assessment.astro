@@ -13,12 +13,12 @@ const canonical = "https://www.my4mlife.com/assessment";
 const keywords = "4M assessment, personalized health assessment, gut health quiz, hormone balance test, cognitive health assessment, My4MLife, free health quiz";
 const robots = "index, follow";
 ---
-<BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} robots={robots}>
+<BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} robots={robots} logoOnlyNav>
 
 <!-- ===== HERO ===== -->
 <section class="assess-hero">
   <div class="container assess-hero-inner">
-    <div class="assess-badge">FREE · ABOUT 7 MINUTES · NO ACCOUNT REQUIRED</div>
+    <div class="assess-badge">ABOUT 7 MINUTES · FREE ACCOUNT</div>
     <h1>How sharp will you be at 80?</h1>
     <p class="assess-sub">Take the free MindSpan Assessment — about 7 minutes. See your score, the three things aging your brain fastest, and what to do this week.</p>
     <p class="assess-hero-cta"><a class="btn btn-primary btn-large" href="#questions-section">Start my MindSpan Assessment</a></p>
@@ -127,7 +127,7 @@ const robots = "index, follow";
           <button class="diag-btn" id="diag-no" data-diag="no" aria-pressed="false" type="button">No</button>
           <button class="diag-btn" id="diag-yes" data-diag="yes" aria-pressed="false" type="button">Yes</button>
         </div>
-        <p class="guide-note diag-note">{DIAGNOSED_QUESTION.categoryNote} This doesn't count toward your score — it helps us point you to the right path.</p>
+        <p class="guide-note diag-note">{DIAGNOSED_QUESTION.categoryNote} This doesn't count toward your score.</p>
       </div>
     </div>
 
@@ -209,11 +209,12 @@ const robots = "index, follow";
       <h3>Your top 3 priorities</h3>
       <p class="results-top3-sub">The areas where addressing the root cause creates the biggest ripple effect. Start at #1.</p>
       <ol class="results-top3-list" id="results-top3-list"></ol>
+      <p class="results-top3-why" id="results-top3-why" hidden>Why this order? Gut health and weight move up our list whenever you score them above 0, because we see them as touching so many of the other areas.</p>
     </div>
 
     <div class="results-diag-banner" id="results-diag-banner" data-rx-lane hidden>
-      <h3>Because of your diagnosis, one path matters most</h3>
-      <p>You told us you've already received a neurocognitive diagnosis. That makes regenerative medicine time-sensitive — it's the first conversation to have.</p>
+      <h3>Thank you for telling us about your diagnosis</h3>
+      <p>Regenerative medicine is the conversation we'd suggest starting with. Read about it when you're ready, and bring your questions.</p>
       <a href="/regenerative-medicine" class="btn btn-primary">Explore the regenerative-medicine path &rarr;</a>
     </div>
 
@@ -867,6 +868,10 @@ const robots = "index, follow";
           '<span class="' + goClass + '">' + goText + '</span></a></li>';
       }).join('');
     }
+
+    // Say plainly that gut and weight carry a ranking bonus (BONUS_BY_ID).
+    var whyEl = document.getElementById('results-top3-why');
+    if (whyEl) whyEl.hidden = !top3.some(function (t) { return t.slug === 'gut' || t.slug === 'weight'; });
 
     // Coordinator mode: lead the results page with the care-coordinator call.
     // If the visitor already has an intake marker (submitted /consult), show
@@ -1589,6 +1594,7 @@ const robots = "index, follow";
 .results-top3-block h3 { margin: 0 0 4px; color: var(--dark, #0a1628); }
 .results-top3-sub { font-size: 0.88rem; color: var(--assess-muted); margin: 0 0 14px; }
 .results-top3-list { list-style: none; counter-reset: top3; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.results-top3-why { font-size: 0.85rem; color: var(--assess-muted); margin: 14px 0 0; }
 /* Top-3 items are injected via innerHTML, so these must be :global (scoped selectors never matched them). */
 :global(.results-top3-list li) { counter-increment: top3; }
 :global(.results-top3-list li a),

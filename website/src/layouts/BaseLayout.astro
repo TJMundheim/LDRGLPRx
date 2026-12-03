@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import JsonLd from '../components/JsonLd.astro';
 import Navbar from '../components/Navbar.astro';
+import LogoBar from '../components/LogoBar.astro';
 import Footer from '../components/Footer.astro';
 import MedicalDisclaimer from '../components/MedicalDisclaimer.astro';
 import StickyMobileCta from '../components/StickyMobileCta.astro';
@@ -18,6 +19,8 @@ interface Props {
   ogType?: string;
   schema?: unknown;
   hideChrome?: boolean;
+  /** Swap the full menu for a logo-only bar; footer and disclaimer stay. */
+  logoOnlyNav?: boolean;
   /** Force the AI front-door dock on/off. Default: the discovery-surface list below. */
   showChat?: boolean;
 }
@@ -32,6 +35,7 @@ const {
   ogType,
   schema,
   hideChrome = false,
+  logoOnlyNav = false,
   showChat,
 } = Astro.props;
 
@@ -125,7 +129,7 @@ const mountChat = showChat ?? (!hideChrome && chatSurfaces);
     })();
   </script>
 
-  {!hideChrome && <Navbar />}
+  {!hideChrome && (logoOnlyNav ? <LogoBar /> : <Navbar />)}
   <slot />
   {!hideChrome && <Footer />}
   {!hideChrome && <MedicalDisclaimer />}
