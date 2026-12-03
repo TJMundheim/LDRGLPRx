@@ -18,6 +18,7 @@ TJ, 2026-12-03: it "does need to be consistent across all products that require 
 - Decision 7: the attorney (TJ's sister-in-law) will walk the flow as a patient and report changes. She needs a working test-mode flow to do that.
 - Decision 4 (TJ, 2026-12-03, next session): 7 days. Update-card link at once, reminders on days 1 and 3, close on day 7 with a "nothing was charged, reply to restart" email.
 - Decision 5 (TJ, 2026-12-03): cards + Apple Pay + Google Pay, no bank payments. Prove each wallet in test mode; any that fails comes off the page.
+  - AMENDED (TJ, 2026-12-03, 'Keep it on'): Stripe Link's "Bank — $5 back" option (Instant Bank Payments) STAYS. It is not ACH: confirms instantly, settles like a card, Stripe guarantees settlement against bank returns (only customer disputes debit, as with cards), supports off-session charges, and Stripe funds the cash back. It can't be removed without turning Link off entirely, and Link carried 10 of the last 17 live payments. Today's live checkout already shows it under "More". Still to prove: a saved Link bank charged on approval (walkthrough: pick "Bank").
 - Decision 6 (TJ, 2026-12-03): no second "yes". Charge automatically on approval, never more than the amount shown. Remove "and you approve it" from `lambdas/email-sender/src/templates.ts:31`.
 - Rule 1 confirmed by TJ's go-ahead ("I've decided"). All seven decisions are now answered.
 

@@ -74,6 +74,7 @@ Cleanup: test subscription cancelled, all rehearsal Checkout sessions expired, n
   - Fix before go-live: pass the list price into `checkPromo`, and return null when the minimum is above the list price or the code is a partner attribution-only code (`clientDiscount === '0'`). `first_time_transaction` isn't checked either.
   - Not live: checkPromo runs only in the new flow.
 - **B. Stripe Checkout shows a "Bank — $5 back" option** (Link instant bank payments), even with `payment_method_types:['card']`. TJ decided no bank payments. Turn it off in Stripe (Settings › Payment methods › Link / bank), or confirm that a bank-funded method can be charged off-session, before the walkthrough.
+  - RESOLVED 2026-12-03: TJ keeps it on (see brief, decision 5 amendment). Only off-switch is Link as a whole (10 of last 17 live payments). Prove in the walkthrough: choose "Bank" and approve → charged once.
 - **C. REVIEW200 / NOEXCUSES don't exist in test mode**, only HERITAGE (which hits bug A). To try a real discount in the walkthrough, create a test-mode REVIEW200 (infra/scripts/push-patch-promo.mjs).
 - **D. Test-mode sales update the Contact record** (amountUSD/LTV, stage customer, lastPurchaseAt). Orders rows carry `mode:'test'`, but the Contact doesn't. The rehearsal added test LTV to TJ's own contact, and the walkthrough will mark the attorney's contact as a customer.
 - E. The auto-ship checkout text says "$375.00" but not "every 28 days". The physician confirm page doesn't say the card will be charged on approval. (Copy only.)
