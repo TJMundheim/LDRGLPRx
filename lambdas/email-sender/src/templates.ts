@@ -28,7 +28,7 @@ export function confirmation(formId: string): { subject: string; html: string } 
       subject: "We've got your intake — My4MLife",
       html: wrap('Your intake is in.',
         `<p style="color:#1A2E1E;font-size:15px;line-height:1.6"><strong>No charge has been made.</strong> A care coordinator will email you within 24 hours to confirm the next steps with our network physician.</p>
-         <p style="color:#3A6A44;font-size:14px;line-height:1.6">Your card is saved securely and is only ever charged after a physician reviews your case, writes your script, and you approve it. If you're not approved, you're never charged.</p>`),
+         <p style="color:#3A6A44;font-size:14px;line-height:1.6">Your card is saved securely and is only ever charged after a physician reviews your case and writes your script. If you're not approved, you're never charged.</p>`),
     };
   }
   if (formId === 'consult-intake') {
