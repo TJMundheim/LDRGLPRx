@@ -5,6 +5,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GLP1_PRODUCTS, GLP1_PRICE_USD, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS } from '../../data/glp1';
 import { SCREENING } from '../../data/screening';
+import { PAY } from '../../data/paymentCopy';
 
 const title = 'Lose weight with a GLP-1 — My4MLife';
 const description = 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. $375 for one month, any dose.';
@@ -44,7 +45,7 @@ const BENEFITS: Record<string, string> = {
   <section class="g1-hero">
     <div class="g1-wrap">
       <h1>Lose the weight with a GLP-1. <span>Prescribed by our network&rsquo;s licensed physicians.</span></h1>
-      <p class="g1-sub">Choose your medicine, answer a short health form, and one of our network&rsquo;s licensed physicians reviews it. If you are approved, your medicine is prepared for you. If not, you are refunded.</p>
+      <p class="g1-sub">{PAY.glp1HeroSub}</p>
       <ul class="g1-chips"><li>${GLP1_PRICE_USD} a month at any dose</li><li>Physician-reviewed</li><li>No visit to a clinic</li></ul>
     </div>
   </section>
@@ -54,7 +55,7 @@ const BENEFITS: Record<string, string> = {
       <h2>Choose your GLP-1</h2>
       <p class="g1-lead">${GLP1_PRICE_USD} for one month, any dose. Your physician picks the dose that fits you.</p>
       <div class="g1-auto">
-        <label class="g1-check"><input type="checkbox" id="g1-autoship" /> <span>Auto-ship every 4 weeks. Skip or cancel any time.</span></label>
+        <label class="g1-check"><input type="checkbox" id="g1-autoship" /> <span>{PAY.glp1AutoShip}</span></label>
       </div>
       <div class="g1-cards" id="g1-grid">
         {GLP1_PRODUCTS.map((p) => (
@@ -66,7 +67,7 @@ const BENEFITS: Record<string, string> = {
           </article>
         ))}
       </div>
-      <p class="g1-fine">Prescription medicine is provided only if one of our network&rsquo;s licensed physicians decides it is right for you. If you are not cleared before anything ships, your payment is refunded in full.</p>
+      <p class="g1-fine">{PAY.glp1Fine}</p>
     </div>
   </section>
 
@@ -105,7 +106,7 @@ const BENEFITS: Record<string, string> = {
       <form id="g1-health" class="g1-form" novalidate hidden>
         <div class="g1-scroll">
           <h2 id="g1-health-title" tabindex="-1">Your health questions</h2>
-          <p class="g1-intro">About 3 minutes. After you pay, one of our network&rsquo;s licensed physicians reviews your answers during business hours, 9 a.m. to 5 p.m. Central. If you are not cleared, your payment is refunded.</p>
+          <p class="g1-intro">{PAY.glp1HealthIntro}</p>
           <p class="g1-help">Your answers go only to the reviewing physician and your care record. They are never sent by text message or shown on a receipt.</p>
 
           <div class="g1-row">
@@ -153,7 +154,7 @@ const BENEFITS: Record<string, string> = {
 
           <h3>Telehealth consent</h3>
           <div class="g1-consent" tabindex="0" role="region" aria-label="Telehealth consent text">
-            <p>By signing below, I consent to an asynchronous telehealth review of my order. One of our network&rsquo;s licensed physicians will review the health information I submit here, without a live video or phone visit, and decide whether a GLP-1 medicine is appropriate for me. I understand this review cannot include a physical exam, depends on my answers being complete and truthful, and that the physician may decide I am not cleared. If I am not cleared before anything is ordered for me, my payment is refunded. I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network&rsquo;s licensed physicians to share my name, shipping address and phone number with the pharmacy partner that fills my order. I am of legal adult age and a resident of the United States.</p>
+            <p>By signing below, I consent to an asynchronous telehealth review of my order. One of our network&rsquo;s licensed physicians will review the health information I submit here, without a live video or phone visit, and decide whether a GLP-1 medicine is appropriate for me. I understand this review cannot include a physical exam, depends on my answers being complete and truthful, and that the physician may decide I am not cleared. {PAY.glp1ConsentPayment} I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network&rsquo;s licensed physicians to share my name, shipping address and phone number with the pharmacy partner that fills my order. I am of legal adult age and a resident of the United States.</p>
           </div>
           <p class="g1-help">Read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
           <div class="g1-f"><label class="g1-check"><input type="checkbox" id="g1-privacy" /> <span>I acknowledge the <a href="/legal/privacy-notice" target="_blank" rel="noopener">Notice of Privacy Practices</a> and sign the <a href="/legal/authorization" target="_blank" rel="noopener">Authorization</a> to share my health information with our network&rsquo;s licensed physicians and pharmacy partner.</span></label><p class="g1-fe" data-e="privacy"></p></div>
@@ -162,7 +163,7 @@ const BENEFITS: Record<string, string> = {
         <div class="g1-foot-bar">
           <p class="g1-missing" id="g1-missing" role="alert"></p>
           <p class="g1-err" id="g1-health-err" role="alert"></p>
-          <button type="submit" class="g1-cta g1-go" id="g1-pay">Continue to payment</button>
+          <button type="submit" class="g1-cta g1-go" id="g1-pay" data-idle={PAY.payButton}>{PAY.payButton}</button>
           <button type="button" class="g1-link" id="g1-back">Back to safety check</button>
         </div>
       </form>
@@ -265,7 +266,7 @@ const BENEFITS: Record<string, string> = {
   function setBusy(on: boolean) {
     busy = on;
     const b = $<HTMLButtonElement>('g1-pay');
-    b.disabled = on; b.textContent = on ? 'Opening secure checkout…' : 'Continue to payment';
+    b.disabled = on; b.textContent = on ? 'Opening secure checkout…' : (b.dataset.idle || 'Continue to payment');
   }
   const fail = (m: string) => { $('g1-health-err').textContent = m; setBusy(false); };
   const num = (id: string) => Number(val(id));

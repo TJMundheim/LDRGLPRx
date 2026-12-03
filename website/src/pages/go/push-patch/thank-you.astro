@@ -10,6 +10,7 @@
 //                 POSTed to /api/push-patch-intake. Copy: docs/launch/push-patch/async-visit-copy.md.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import HealthForm from '../../../components/push-patch/HealthForm.astro';
+import { PAY } from '../../../data/paymentCopy';
 
 const title = 'Order received — Push Patch — My4MLife';
 const description = 'Your Push Patch order has been received.';
@@ -38,7 +39,7 @@ const US_STATES: [string, string][] = [
   <main class="pp-ty">
     <div class="pp-wrap pp-narrow">
       <p class="pp-kicker">Push Patch</p>
-      <h1 id="ty-h1">Payment received.</h1>
+      <h1 id="ty-h1">{PAY.thankYouH1}</h1>
 
       <!-- Missing session_id -->
       <section id="ty-missing" hidden>
@@ -63,8 +64,8 @@ const US_STATES: [string, string][] = [
       <!-- Complete: health form was taken before payment -->
       <section id="ty-complete" hidden aria-live="polite">
         <p class="pp-sub">A licensed physician in our network is reviewing it now, usually within an hour during business hours (9 a.m.–5 p.m. Central). Nothing else is needed from you.</p>
-        <p class="pp-sub pp-small">If you are not cleared, your payment is refunded in full within 10 business days.</p>
-        <p class="pp-sub pp-small">If cleared, your patches are prepared within 1–3 business days, then ground delivery in 3–5 business days.</p>
+        <p class="pp-sub pp-small">{PAY.ppThanksNotCleared}</p>
+        <p class="pp-sub pp-small">{PAY.ppThanksCleared}</p>
         <p class="pp-sub pp-small">Check your inbox, and your spam folder, for a message from My4MLife.</p>
         <p class="pp-sub pp-small" id="ty-complete-afterhours" hidden>Submitted outside 9 a.m.–5 p.m. Central? You'll hear from us within the first hour of the next business day.</p>
       </section>

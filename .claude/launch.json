@@ -65,6 +65,22 @@
         "4323"
       ],
       "port": 4323
+    },
+    {
+      "name": "website-charge-on-approval",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PUBLIC_CHARGE_ON_APPROVAL=1",
+        "pnpm",
+        "-C",
+        "website",
+        "exec",
+        "astro",
+        "dev",
+        "--port",
+        "4324"
+      ],
+      "port": 4324
     }
   ]
 }

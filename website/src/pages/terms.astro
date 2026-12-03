@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAY } from '../data/paymentCopy';
 const title = "Terms of Service — My4MLife";
 const description = "My4MLife Terms of Service. Read our terms governing the use of our telehealth platform, GLP-1 weight loss programs, and related services.";
 const canonical = "https://www.my4mlife.com/terms";
@@ -116,7 +117,7 @@ const robots = "index, follow";
       <ul>
         <li>Consultation fees are non-refundable once a consultation has been completed.</li>
         <li>Prescription medications that have been shipped cannot be returned or refunded due to health and safety regulations.</li>
-        <li>If a provider determines that you are not a candidate for treatment during your initial consultation, you may be eligible for a refund of medication costs (excluding consultation fees).</li>
+        <li>{PAY.termsNotCandidate}</li>
         <li>Shipping charges are non-refundable once an order has been dispatched.</li>
         <li>Subscription cancellations must be made at least 48 hours before the next billing date to avoid being charged for the upcoming cycle.</li>
       </ul>

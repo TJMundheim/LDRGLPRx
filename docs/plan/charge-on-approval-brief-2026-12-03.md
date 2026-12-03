@@ -10,7 +10,15 @@ One payment rule for every product that needs a physician's approval. The custom
 
 TJ, 2026-12-03: it "does need to be consistent across all products that require a doctor's approval." He first leaned toward collect-then-refund, then asked whether charge on approval would make people more comfortable. Claude recommended charge on approval.
 
-**Status: TJ is leaning yes. He has not locked it.**
+**Status (updated 2026-12-03, later the same day):** TJ answered decisions 2, 3 and 7 and said to go ahead with the consent and refund wording, so the rule is treated as decided. Confirm it in one line with TJ before building.
+
+**TJ's answers, 2026-12-03:**
+- Decision 2: an async physician review that ends in "no" costs My4MLife nothing.
+- Decision 3: $249 live visits stay paid at booking.
+- Decision 7: the attorney (TJ's sister-in-law) will walk the flow as a patient and report changes. She needs a working test-mode flow to do that.
+- Still open: 4 (card-fail window), 5 (Apple Pay / Google Pay), 6 (no second "yes" at charge time).
+
+**Wording is already written (2026-12-03) behind an off switch:** `CHARGE_ON_APPROVAL` in `website/src/lib/siteMode.ts`, with every string in `website/src/data/paymentCopy.ts`. Off = today's pay-first wording, unchanged. Preview: build or dev with `PUBLIC_CHARGE_ON_APPROVAL=1`. Turn the switch on in the same deploy as the new payment flow, never before. When it goes on, the Lambdas must also store new consent keys (`consent-telehealth-push-patch-v2`, `consent-telehealth-glp1-v2` in `lambdas/push-patch-intake/src/record.ts`), because the consent text changes. The thank-you pages' status logic (the "bank still confirming" state, the legacy paid form) and the emails are not reworded yet: they change with the flow.
 
 ## 2. Decisions needed from TJ before building
 

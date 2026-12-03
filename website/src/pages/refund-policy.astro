@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAY, CHARGE_ON_APPROVAL_EFFECTIVE } from '../data/paymentCopy';
+const updated = PAY.refundPolicySection ? CHARGE_ON_APPROVAL_EFFECTIVE : '2026-05-18';
 const title = "Refund Policy — My4MLife";
 const description = "My4MLife refund, cancellation, and return policy for subscriptions, consults, supplements, and prescription medications.";
 const canonical = "https://www.my4mlife.com/refund-policy";
@@ -21,10 +23,17 @@ const robots = "index, follow";
 
     <div class="meta-dates">
       <strong>Effective Date:</strong> 2026-05-18<br/>
-      <strong>Last Updated:</strong> 2026-05-18
+      <strong>Last Updated:</strong> {updated}
     </div>
 
     <p class="lede">My4MLife is a health-education and protocol-coaching platform. Medical care, prescriptions, and lab orders are provided by our contracted licensed telemedicine partner. The policies below apply to charges billed by My4MLife. Where the medical partner bills separately, their own refund policy governs that portion.</p>
+
+    {PAY.refundPolicySection && (
+      <Fragment>
+        <h2>{PAY.refundPolicySection.heading}</h2>
+        {PAY.refundPolicySection.paragraphs.map((t) => <p>{t}</p>)}
+      </Fragment>
+    )}
 
     <h2>Subscription cancellation</h2>
     <p>You may cancel any My4MLife subscription at any time through your account dashboard or by emailing <a href="mailto:refunds@my4mlife.com">refunds@my4mlife.com</a>. Cancellation stops the next billing cycle. We do not pro-rate or refund the current billing period after it has begun, except as described under "Seven-day cancellation window" below.</p>

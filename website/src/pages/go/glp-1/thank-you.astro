@@ -3,6 +3,7 @@
 // Asks GET /api/push-patch-intake?session_id= for the order state and polls while it is being finalized.
 // The health form is taken before payment, so there is no post-payment form here.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { PAY } from '../../../data/paymentCopy';
 
 const title = 'Order received — GLP-1 — My4MLife';
 const description = 'Your GLP-1 order has been received.';
@@ -15,7 +16,7 @@ const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8d
   <main class="g1-ty">
     <div class="g1-wrap">
       <p class="g1-kicker">GLP-1</p>
-      <h1 id="ty-h1">Payment received.</h1>
+      <h1 id="ty-h1">{PAY.thankYouH1}</h1>
 
       <section id="ty-missing" hidden>
         <p class="g1-sub">We could not find your order on this page. Open the link from your receipt email, or write to <a href="mailto:support@my4mlife.com">support@my4mlife.com</a> and we will sort it out.</p>
@@ -27,12 +28,12 @@ const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8d
       </section>
       <section id="ty-complete" hidden aria-live="polite">
         <p class="g1-sub">One of our network's licensed physicians is reviewing your health form. Reviews happen during business hours, 9 a.m. to 5 p.m. Central, Monday to Friday. Nothing else is needed from you.</p>
-        <p class="g1-sub g1-small">If the physician approves it, they choose your dose, and we email you when your medicine is on its way. If you are not cleared, your payment is refunded in full within 10 business days.</p>
+        <p class="g1-sub g1-small">{PAY.glp1ThanksNotCleared}</p>
         <p class="g1-sub g1-small">Check your inbox, and your spam folder, for a message from My4MLife.</p>
         <p class="g1-sub g1-small" id="ty-afterhours" hidden>Submitted outside business hours? You'll hear from us within the first hour of the next business day.</p>
       </section>
       <section id="ty-help" hidden>
-        <p class="g1-sub">We could not load your order status just now. Your payment is safe. Check your receipt email, or write to <a href="mailto:support@my4mlife.com">support@my4mlife.com</a>.</p>
+        <p class="g1-sub">{PAY.thankYouHelp} <a href="mailto:support@my4mlife.com">support@my4mlife.com</a>.</p>
       </section>
     </div>
   </main>
