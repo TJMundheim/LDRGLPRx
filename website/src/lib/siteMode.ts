@@ -78,5 +78,5 @@ export const SHOW_SPEAKING = SPEAKING_APPROVED || import.meta.env.PUBLIC_SHOW_SP
 // refund wording on /go/glp-1, /go/push-patch, their thank-you pages, /refund-policy and /terms 6.3 (strings in
 // src/data/paymentCopy.ts). OFF until the new payment flow ships: turn it on in the SAME deploy, never before,
 // or the site promises something checkout does not do. To preview: build or dev with PUBLIC_CHARGE_ON_APPROVAL=1.
-const CHARGE_ON_APPROVAL_LIVE = false;
+const CHARGE_ON_APPROVAL_LIVE = true; // TJ go-live 2026-12-03 ('Yes, fix and switch'), both lanes
 export const CHARGE_ON_APPROVAL = CHARGE_ON_APPROVAL_LIVE || import.meta.env.PUBLIC_CHARGE_ON_APPROVAL === '1';

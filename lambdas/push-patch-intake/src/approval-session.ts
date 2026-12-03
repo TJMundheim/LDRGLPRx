@@ -49,12 +49,12 @@ export async function prepareApproval(a: ApprovalArgs): Promise<Prepared> {
   let partnerRef: string | undefined;
   if (a.lane === 'push-patch') {
     if (r.promoCode !== undefined && r.promoCode !== null && r.promoCode !== '') {
-      promo = (await checkPromo(stripe, r.promoCode, productId)) ?? undefined;
+      promo = (await checkPromo(stripe, r.promoCode, productId, list.listCents)) ?? undefined;
       if (!promo) return fail(400, "That code isn't valid for this order.");
     } else if (normalizeRef(r.ref)) {
       const p = await lookupPartnerPromo(async () => stripe, r.ref);
       partnerRef = p?.partnerRef;
-      if (p?.promotionCodeId) promo = (await checkPromo(stripe, p.partnerRef, productId)) ?? undefined;
+      if (p?.promotionCodeId) promo = (await checkPromo(stripe, p.partnerRef, productId, list.listCents)) ?? undefined;
     }
   }
   const quote = buildOrderQuote({ ...base, promo, partnerRef });
