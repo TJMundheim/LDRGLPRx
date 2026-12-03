@@ -16,7 +16,10 @@ TJ, 2026-12-03: it "does need to be consistent across all products that require 
 - Decision 2: an async physician review that ends in "no" costs My4MLife nothing.
 - Decision 3: $249 live visits stay paid at booking.
 - Decision 7: the attorney (TJ's sister-in-law) will walk the flow as a patient and report changes. She needs a working test-mode flow to do that.
-- Still open: 4 (card-fail window), 5 (Apple Pay / Google Pay), 6 (no second "yes" at charge time).
+- Decision 4 (TJ, 2026-12-03, next session): 7 days. Update-card link at once, reminders on days 1 and 3, close on day 7 with a "nothing was charged, reply to restart" email.
+- Decision 5 (TJ, 2026-12-03): cards + Apple Pay + Google Pay, no bank payments. Prove each wallet in test mode; any that fails comes off the page.
+- Decision 6 (TJ, 2026-12-03): no second "yes". Charge automatically on approval, never more than the amount shown. Remove "and you approve it" from `lambdas/email-sender/src/templates.ts:31`.
+- Rule 1 confirmed by TJ's go-ahead ("I've decided"). All seven decisions are now answered.
 
 **Wording is already written (2026-12-03) behind an off switch:** `CHARGE_ON_APPROVAL` in `website/src/lib/siteMode.ts`, with every string in `website/src/data/paymentCopy.ts`. Off = today's pay-first wording, unchanged. Preview: build or dev with `PUBLIC_CHARGE_ON_APPROVAL=1`. Turn the switch on in the same deploy as the new payment flow, never before. When it goes on, the Lambdas must also store new consent keys (`consent-telehealth-push-patch-v2`, `consent-telehealth-glp1-v2` in `lambdas/push-patch-intake/src/record.ts`), because the consent text changes. The thank-you pages' status logic (the "bank still confirming" state, the legacy paid form) and the emails are not reworded yet: they change with the flow.
 
