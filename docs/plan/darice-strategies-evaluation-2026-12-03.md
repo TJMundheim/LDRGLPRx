@@ -28,7 +28,7 @@ Portal (TJ's sign-in): https://sites.daricestrategies.com/my4mlife/index.html. A
 ## Conflicts to fix before ANY of this copy is used
 1. **Credential wording.** Much of the copy says "Doctor of Chiropractic", ", DC", "a chiropractor in Texas" or "thirty years in practice". Standing rule for educator/speaker surfaces: "Dr. TJ, health-span educator, 30+ years in clinical practice". Hold the chiropractic-trade pitches (Chiropractic Philanthropist, Chiro Hustle, Texas Chiropractic Association, Dynamic Chiropractic, She Slays the Day) until TJ decides.
 2. **Who calls:** TJ (Darice) vs a care coordinator (site).
-3. **"Nothing to sell" / "no product":** hosts will see products on the site. Use "I won't pitch anything on the air."
+3. **"Nothing to sell" / "no product":** hosts will see products on the site. **DECIDED (TJ 2026-12-03):** podcast, radio and TV pitches say "I won't pitch anything on the air." It replaces "nothing to sell", "no product" and "no pitch" lines in Darice's copy. In-person talks keep "No pitch from the stage."
 4. **Home visits:** "a few households each month" vs The Captain's Table (application, 4 seats, $50,000 first month).
 5. **Audience:** older documents say men in midlife; locked 2026-09-22 as both sexes, no printed age range.
 6. **Identity/dignity tagline** is missing throughout.
