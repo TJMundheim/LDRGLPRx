@@ -52,8 +52,7 @@ Two. Testosterone for men is a live audio-visual visit, $249, which includes a h
 ## 17. What is free and what is $249, plainly?
 Free visit: GLP-1 weight loss (async review), Gut-Brain Rx (async review), Tesamorelin GH peptide (async review). $249: Testosterone for men, a live audio-visual visit that includes a hormone panel; and Menopause and HRT for women, a live audio-visual visit that includes a panel. That is the whole list. If you hear a different number anywhere, it did not come from us.
 
-**At the switch (charge on approval — do not use until TJ turns it on):**
-Your card is saved today and charged only if the physician approves your order. If not, you pay nothing. The GLP-1 review itself is free. The medicine is $375 for one month, any dose, and is never more than the amount shown at checkout.
+GLP-1 and Push Patch orders (online at /go/glp-1 and /go/push-patch): your card is saved today and charged only if the physician approves your order. If not, you pay nothing. GLP-1 medicine is $375 for one month, any dose, and the charge is never more than the amount shown at checkout.
 
 ## 18. Does the $249 include labs?
 The testosterone visit includes a hormone panel, and the menopause and HRT visit includes a panel. Yes, the $249 covers your basic labs along with the physician's time. If the physician finds you need additional labs, there may be some additional cost, and your coordinator will tell you before anything extra is ordered.
@@ -85,20 +84,17 @@ After a lane is chosen on your call, you get a separate email with the consent d
 ## 27. Why do you need a card before a physician has approved anything?
 So that nothing stalls. Your card is saved, not charged. It is charged only after the physician approves your prescription, and you get a receipt when that happens. If the physician does not approve, you are not charged at all. Nothing is charged on the day you sign.
 
-**At the switch (charge on approval — do not use until TJ turns it on):**
-Your card is saved today and charged only if the physician approves your order. If not, you pay nothing.
+GLP-1 and Push Patch orders work the same way: your card is saved at checkout and charged only if the physician approves your order. If not, you pay nothing.
 
 ## 28. When exactly does my card get charged?
 Only after our network's licensed physician reviews your record and approves the prescription. Not at the consent step, not at the intake, not on the free call. For Biome NS Rx that charge is $125 per 30-day supply, and a receipt follows.
 
-**At the switch (charge on approval — do not use until TJ turns it on):**
-Your card is saved today and charged only if the physician approves your order. If not, you pay nothing. The charge is never more than the amount shown at checkout.
+GLP-1 and Push Patch orders: your card is saved at checkout and charged only when the physician approves your order. If not, you pay nothing. The charge is never more than the amount shown at checkout.
 
 ## 29. What if the physician says no?
-Then nothing is charged and nothing ships. A declined review is not a failure on your part; it usually means something in your record needs handling first, or a different lane fits better. Your coordinator will tell you what the physician said and what the sensible next step is.
+Then nothing is charged and nothing ships. A declined review is not a failure on your part; it usually means something in your record needs handling first, or a different lane fits better. You'll hear what the physician said and the sensible next step: by email for GLP-1 and Push Patch orders, or from your coordinator on the other lanes.
 
-**At the switch (charge on approval — do not use until TJ turns it on):**
-Your card is saved today and charged only if the physician approves your order. If not, you pay nothing and no refund is needed. Your coordinator will tell you what the physician said and what the sensible next step is.
+GLP-1 and Push Patch orders: your saved card is never charged, so no refund is needed. We'll email you to let you know, along with the sensible next step.
 
 ## 30. Is this for women?
 Yes. We are gender-specific where physiology differs and neutral everywhere else. Menopause and HRT is a live audio-visual visit at $249 including a panel. GLP-1, gut-brain repair, and peptides run the same either way. Perimenopause is the first readable signal that estrogen, sleep architecture, and metabolism are moving together, and that is a cognitive event, not only a comfort one. Start here: https://my4mlife.com/women
