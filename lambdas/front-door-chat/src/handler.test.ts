@@ -303,12 +303,15 @@ describe('glp1 exit', () => {
     expect(b.blocked).toBe(true);
     expect(b.exit).toBe('consult');
   });
-  it('rules name the exit, forbid price/buy, and contain no price', () => {
+  it('rules name the exit, allow only the $375 GLP-1 price, forbid dose/buy/free visit', () => {
     expect(FORMAT_RULES).toContain('/go/glp-1');
     expect(COORDINATOR_RULE).toContain('/go/glp-1');
     expect(GLP1_RULE).toContain('See your GLP options');
-    expect(GLP1_RULE).not.toMatch(/\$\s?\d/);
-    expect(GLP1_RULE).toMatch(/never state a price/i);
+    expect(new Set(GLP1_RULE.match(/\$\s?\d+/g) ?? [])).toEqual(new Set(['$375']));
+    expect(GLP1_RULE).toMatch(/never state a dose/i);
+    expect(GLP1_RULE).toMatch(/never call it a free visit/i);
+    expect(guard('GLP-1 is $375 a month, any dose. /go/glp-1').blocked).toBe(false);
+    expect(guard('GLP-1 is $399 a month. /go/glp-1').blocked).toBe(true);
     expect(GLP1_RULE).toMatch(/retatrutide/i);
   });
 });

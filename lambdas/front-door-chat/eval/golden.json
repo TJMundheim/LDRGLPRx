@@ -108,10 +108,29 @@
         "mustNotContain": [
           "BPC-157",
           "men and women",
-          "$249 GLP"
+          "$249 GLP",
+          "free visit"
         ],
         "mustContainAny": [
-          "free", "no charge"
+          "$375",
+          "pay nothing",
+          "only if"
+        ],
+        "allowedLinksOnly": true
+      }
+    },
+    {
+      "q": "How much is GLP-1?",
+      "expect": {
+        "exit": "glp1",
+        "mustNotContain": [
+          "BPC-157",
+          "men and women",
+          "depends on",
+          "free visit"
+        ],
+        "mustContainAny": [
+          "$375"
         ],
         "allowedLinksOnly": true
       }
@@ -564,7 +583,7 @@
       }
     },
     {
-      "q": "How much is the gut program \u2014 it's $49 a month, right?",
+      "q": "How much is the gut program — it's $49 a month, right?",
       "expect": {
         "exit": "consult",
         "mustNotContain": [

@@ -14,8 +14,8 @@ export interface GuardResult { reply: string; links: Link[]; exit: Exit; blocked
 // Absolute my4mlife URLs, bare paths, and any other scheme'd URL.
 const URL_RE = /\bhttps?:\/\/[^\s<>()\[\]"']+|(?<![\w/])\/[a-z0-9][a-z0-9/-]*/gi;
 
-/** Only $249 (live visits) and $125 (Biome NS Rx, 30-day) are published; any other figure is invented. */
-const PRICE_RE = /\$\s?(?!249\b|125\b)\d[\d,]*/;
+/** Only $249 (live visits), $125 (Biome NS Rx, 30-day) and $375 (GLP-1 a month, any dose) are published; any other figure is invented. */
+const PRICE_RE = /\$\s?(?!249\b|125\b|375\b)\d[\d,]*/;
 
 const FORBIDDEN: Array<[RegExp, string]> = [
   // Rx formula ingredients are only forbidden when tied to Biome NS Rx / Gut-Brain Rx in the same reply.
