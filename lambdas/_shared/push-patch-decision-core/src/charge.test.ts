@@ -3,7 +3,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 const getStripeClient = vi.fn();
 vi.mock('@my4mlife/stripe-client', () => ({ getStripeClient: (...a: any[]) => getStripeClient(...a) }));
 
-import { chargeApprovedOrder } from './charge';
+const alertTj = vi.fn();
+vi.mock('./emails', () => ({ alertTj: (...a: any[]) => alertTj(...a) }));
+
+import { chargeApprovedOrder, findExistingCharge } from './charge';
 
 const ccf = () => Object.assign(new Error('cond'), { name: 'ConditionalCheckFailedException' });
 const stripeErr = (code: string, type = 'StripeCardError', message = 'nope') => Object.assign(new Error(message), { type, code });
@@ -19,7 +22,7 @@ const upd = (frag: string) => updates.find((u) => u.UpdateExpression.includes(fr
 const claim = () => updates.find((u) => u.ConditionExpression?.includes('chargeStatus'));
 
 beforeEach(() => {
-  getStripeClient.mockReset(); item = enc(); updates = []; claimFails = false;
+  getStripeClient.mockReset(); alertTj.mockReset(); alertTj.mockResolvedValue(undefined); item = enc(); updates = []; claimFails = false;
   ddb = { send: vi.fn(async (c: any) => {
     const n = c.constructor.name;
     if (n === 'GetCommand') return { Item: item };
@@ -40,9 +43,10 @@ beforeEach(() => {
       pay: vi.fn(async () => ({ id: 'in_1', status: 'paid', amount_paid: 45000 })),
       voidInvoice: vi.fn(async () => ({})),
       retrieve: vi.fn(async () => ({ id: 'in_old', status: 'open', total: 45000 })),
+      list: vi.fn(async () => ({ data: [] })),
     },
     invoiceItems: { create: vi.fn(async () => ({ id: 'ii_1' })) },
-    subscriptions: { create: vi.fn(async () => ({ id: 'sub_1', status: 'active', latest_invoice: { id: 'in_s', amount_paid: 37500 } })) },
+    subscriptions: { list: vi.fn(async () => ({ data: [] })), create: vi.fn(async () => ({ id: 'sub_1', status: 'active', latest_invoice: { id: 'in_s', amount_paid: 37500 } })) },
   };
 });
 
@@ -103,7 +107,9 @@ describe('chargeApprovedOrder', () => {
     expect(stripe.invoices.voidInvoice).toHaveBeenCalledWith('in_1');
     expect(stripe.invoices.pay).not.toHaveBeenCalled();
     const vals = updates.flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}));
-    expect(vals).toEqual(expect.arrayContaining(['failed', 'overquote']));
+    expect(vals).toEqual(expect.arrayContaining(['needs-review', 'overquote']));
+    expect(updates.filter((u) => !u.ConditionExpression).flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}))).not.toContain('failed');
+    expect(alertTj).toHaveBeenCalledWith(expect.stringContaining('ACTION NEEDED'), expect.stringContaining('e1'), true);
   });
 
   it('promo rejected: retries without discounts using a fixed-amount item, promoHonored', async () => {
@@ -169,5 +175,90 @@ describe('chargeApprovedOrder', () => {
   it('non-Stripe errors propagate', async () => {
     stripe.invoices.pay.mockRejectedValue(Object.assign(new Error('ddb down'), { name: 'ProvisionedThroughputExceededException' }));
     await expect(run()).rejects.toThrow('ddb down');
+  });
+
+  // ---- reviewer fixes ----
+  const subMeta = { kind: 'approval-charge', encounterId: 'e1' };
+  it('GLP-1: an existing active approval subscription is reused, no second subscription (timeout recovery)', async () => {
+    item = enc({ quote: glQuote });
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_x', status: 'active', metadata: subMeta, latest_invoice: { id: 'in_x', amount_paid: 37500 } }] });
+    const r = await run();
+    expect(stripe.subscriptions.list).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_1', status: 'all', limit: 20 }));
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ kind: 'paid', amountCents: 37500, subscriptionId: 'sub_x', invoiceId: 'in_x' });
+    const vals = updates.filter((u) => !u.ConditionExpression).flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}));
+    expect(vals).toEqual(expect.arrayContaining(['paid', 'sub_x']));
+  });
+  it('GLP-1: an incomplete subscription of this encounter gets its latest invoice paid with the current card', async () => {
+    item = enc({ quote: glQuote, chargeStatus: 'failed', chargeAttempt: 1 });
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_i', status: 'incomplete', metadata: subMeta, latest_invoice: { id: 'in_i', status: 'open', total: 37500 } }] });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_i', status: 'paid', amount_paid: 37500 });
+    const r = await run();
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
+    expect(stripe.invoices.pay).toHaveBeenCalledWith('in_i', { payment_method: 'pm_1', off_session: true }, { idempotencyKey: 'approval:e1:2:pay' });
+    expect(r).toMatchObject({ kind: 'paid', subscriptionId: 'sub_i', invoiceId: 'in_i', amountCents: 37500 });
+  });
+  it('GLP-1: canceled and other-encounter subscriptions are ignored', async () => {
+    item = enc({ quote: glQuote });
+    stripe.subscriptions.list.mockResolvedValue({ data: [
+      { id: 'sub_c', status: 'canceled', metadata: subMeta }, { id: 'sub_e', status: 'incomplete_expired', metadata: subMeta },
+      { id: 'sub_o', status: 'active', metadata: { kind: 'approval-charge', encounterId: 'other' } }] });
+    await run();
+    expect(stripe.subscriptions.create).toHaveBeenCalled();
+  });
+  it('one-time: a paid invoice of this encounter found by list is reused (no create)', async () => {
+    stripe.invoices.list.mockResolvedValue({ data: [{ id: 'in_p', status: 'paid', total: 45000, amount_paid: 45000, metadata: subMeta }] });
+    expect(await run()).toMatchObject({ kind: 'paid', invoiceId: 'in_p', amountCents: 45000 });
+    expect(stripe.invoices.list).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_1', limit: 20 }));
+    expect(stripe.invoices.create).not.toHaveBeenCalled(); expect(stripe.invoices.pay).not.toHaveBeenCalled();
+  });
+  it('one-time: an open invoice found by list is paid, not recreated', async () => {
+    stripe.invoices.list.mockResolvedValue({ data: [{ id: 'in_o', status: 'open', total: 45000, metadata: subMeta }] });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_o', status: 'paid', amount_paid: 45000 });
+    expect(await run()).toMatchObject({ kind: 'paid', invoiceId: 'in_o' });
+    expect(stripe.invoices.create).not.toHaveBeenCalled();
+    expect(stripe.invoices.pay.mock.calls[0][0]).toBe('in_o');
+  });
+  it('one-time: a draft invoice found by list is finalized then paid', async () => {
+    stripe.invoices.list.mockResolvedValue({ data: [{ id: 'in_d', status: 'draft', total: 45000, metadata: subMeta }] });
+    stripe.invoices.finalizeInvoice.mockResolvedValue({ id: 'in_d', total: 45000, status: 'open' });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_d', status: 'paid', amount_paid: 45000 });
+    expect(await run()).toMatchObject({ kind: 'paid', invoiceId: 'in_d' });
+    expect(stripe.invoices.finalizeInvoice).toHaveBeenCalledWith('in_d');
+    expect(stripe.invoices.create).not.toHaveBeenCalled();
+  });
+  it('one-time: void and other-encounter invoices are ignored', async () => {
+    stripe.invoices.list.mockResolvedValue({ data: [{ id: 'in_v', status: 'void', metadata: subMeta }, { id: 'in_z', status: 'paid', total: 1, amount_paid: 1, metadata: { kind: 'approval-charge', encounterId: 'zzz' } }] });
+    await run();
+    expect(stripe.invoices.create).toHaveBeenCalled();
+  });
+  it('findExistingCharge: none when nothing matches', async () => {
+    expect(await findExistingCharge(stripe, enc())).toEqual({ state: 'none' });
+  });
+  it.each(['StripeConnectionError', 'StripeAPIError', 'StripeRateLimitError'])('%s on pay leaves chargeStatus charging and returns pending', async (type) => {
+    stripe.invoices.pay.mockRejectedValue(stripeErr('x', type, 'timeout'));
+    expect(await run()).toEqual({ kind: 'pending', message: 'timeout' });
+    const vals = updates.filter((u) => !u.ConditionExpression).flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}));
+    expect(vals).not.toContain('failed'); expect(vals).not.toContain('needs-review');
+    expect(alertTj).not.toHaveBeenCalled();
+  });
+  it('invalid price (StripeInvalidRequestError) is needs-review with an alert, not a card failure', async () => {
+    stripe.invoices.create.mockRejectedValue(stripeErr('resource_missing', 'StripeInvalidRequestError', 'No such price'));
+    const r = await run();
+    expect(r).toMatchObject({ kind: 'needs-review' });
+    const vals = updates.filter((u) => !u.ConditionExpression).flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}));
+    expect(vals).toEqual(expect.arrayContaining(['needs-review'])); expect(vals).not.toContain('failed');
+    expect(alertTj).toHaveBeenCalledWith(expect.stringContaining('ACTION NEEDED'), expect.stringContaining('e1'), true);
+  });
+  it('missing quote/customer after claim: needs-review, no Stripe call', async () => {
+    item = enc({ quote: undefined });
+    expect(await run()).toMatchObject({ kind: 'needs-review' });
+    expect(stripe.invoices.create).not.toHaveBeenCalled();
+    expect(alertTj).toHaveBeenCalled();
+  });
+  it('live mode alert has no [TEST] flag', async () => {
+    item = enc({ stripeMode: 'live', quote: undefined }); getStripeClient.mockResolvedValue(stripe);
+    await chargeApprovedOrder({ contactId: 'c1', encounterId: 'e1', deps: { ddb, now } });
+    expect(alertTj.mock.calls[0][2]).toBe(false);
   });
 });

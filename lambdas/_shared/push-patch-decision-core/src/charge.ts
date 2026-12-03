@@ -3,12 +3,15 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { getStripeClient } from '@my4mlife/stripe-client';
+import { alertTj } from './emails';
 
 export type ChargeResult =
   | { kind: 'paid'; amountCents: number; invoiceId?: string; subscriptionId?: string; promoHonored?: boolean }
   | { kind: 'failed'; reason: 'card_declined' | 'requires_action' | 'other'; message: string }
   | { kind: 'already'; chargeStatus: string }
-  | { kind: 'overquote'; totalCents: number };
+  | { kind: 'overquote'; totalCents: number }
+  | { kind: 'pending'; message: string } // ambiguous Stripe error: chargeStatus stays 'charging'; the reconcile sweep resolves it
+  | { kind: 'needs-review'; reason: string }; // not a card problem: TJ alerted, patient not emailed
 
 type Deps = { stripe?: any; ddb?: any; now?: () => Date };
 const TABLE = () => process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
@@ -17,10 +20,53 @@ const isCcf = (e: unknown) => (e as { name?: string })?.name === 'ConditionalChe
 const isStripeErr = (e: any) => typeof e?.type === 'string' && e.type.startsWith('Stripe');
 const idOf = (v: any): string | undefined => (typeof v === 'string' ? v : v?.id) || undefined;
 
+const CARD_CODES = ['card_declined', 'invoice_payment_intent_requires_action', 'authentication_required'];
+const isCardErr = (e: any) => e.type === 'StripeCardError' || CARD_CODES.includes(e.code);
+// Deterministic Stripe rejections (bad price, missing customer, auth): a person must look. Anything else is ambiguous.
+const isConfigErr = (e: any) => ['StripeInvalidRequestError', 'StripePermissionError', 'StripeAuthenticationError', 'StripeIdempotencyError'].includes(e.type);
+
 function classify(e: any): 'card_declined' | 'requires_action' | 'other' {
   if (e.code === 'card_declined') return 'card_declined';
   if (e.code === 'invoice_payment_intent_requires_action' || e.code === 'authentication_required') return 'requires_action';
   return 'other';
+}
+
+export type ExistingCharge =
+  | { state: 'none' }
+  | { state: 'paid'; amountCents: number; invoiceId?: string; subscriptionId?: string }
+  | { state: 'payable'; invoiceId: string; draft: boolean; totalCents: number; subscriptionId?: string };
+
+// What Stripe already holds for this encounter's approval charge (survives a lost chargeInvoiceId/chargeSubscriptionId).
+// Also used by the reconcile sweep. Matches on metadata.encounterId + kind 'approval-charge'.
+export async function findExistingCharge(stripe: any, enc: any): Promise<ExistingCharge> {
+  const customer = enc.stripeCustomerId;
+  const encounterId = String(enc.sk ?? '').replace(/^encounter#/, '');
+  const mine = (o: any) => o?.metadata?.kind === KIND && o?.metadata?.encounterId === encounterId;
+  const quoted = Number(enc.quote?.amountCents ?? 0);
+  const fromInvoice = async (raw: any, subscriptionId?: string): Promise<ExistingCharge> => {
+    const inv = typeof raw === 'string' ? await stripe.invoices.retrieve(raw) : raw;
+    if (!inv?.id) return { state: 'none' };
+    const sub = subscriptionId ? { subscriptionId } : {};
+    if (inv.status === 'paid') return { state: 'paid', amountCents: Number(inv.amount_paid ?? inv.total ?? quoted), invoiceId: inv.id, ...sub };
+    if (inv.status === 'open') return { state: 'payable', invoiceId: inv.id, draft: false, totalCents: Number(inv.total ?? quoted), ...sub };
+    if (inv.status === 'draft' && Number(inv.total ?? 0) > 0) return { state: 'payable', invoiceId: inv.id, draft: true, totalCents: Number(inv.total), ...sub };
+    return { state: 'none' };
+  };
+  if (enc.quote?.autoShip) {
+    const subs = (await stripe.subscriptions.list({ customer, status: 'all', limit: 20, expand: ['data.latest_invoice'] })).data.filter(mine);
+    const live = subs.find((x: any) => x.status === 'active' || x.status === 'trialing');
+    if (live) {
+      const li = live.latest_invoice;
+      return { state: 'paid', amountCents: Number(li?.amount_paid ?? quoted), subscriptionId: live.id, ...(idOf(li) ? { invoiceId: idOf(li) } : {}) };
+    }
+    const open = subs.find((x: any) => x.status === 'incomplete' || x.status === 'past_due');
+    return open?.latest_invoice ? fromInvoice(open.latest_invoice, open.id) : { state: 'none' };
+  }
+  const invs = (await stripe.invoices.list({ customer, limit: 20 })).data.filter(mine);
+  const paid = invs.find((i: any) => i.status === 'paid' && Number(i.amount_paid ?? 0) > 0);
+  if (paid) return fromInvoice(paid);
+  for (const i of invs) { const r = await fromInvoice(i); if (r.state === 'payable') return r; }
+  return { state: 'none' };
 }
 
 export async function chargeApprovedOrder(a: { contactId: string; encounterId: string; deps?: Deps }): Promise<ChargeResult> {
@@ -37,7 +83,6 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
   const enc = (await ddb.send(new GetCommand({ TableName: TABLE(), Key }))).Item;
   if (!enc || enc.paymentFlow !== 'charge-on-approval') throw new Error('not a charge-on-approval encounter');
   const quote = enc.quote;
-  if (!quote?.priceId) throw new Error('encounter has no quote');
 
   let attempt: number;
   try {
@@ -52,37 +97,64 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
     return { kind: 'already', chargeStatus: String(cur?.chargeStatus ?? enc.chargeStatus ?? 'unknown') };
   }
 
+  const alertReview = async (reason: string, detail: string) => {
+    await set({ chargeStatus: 'needs-review', chargeFailedAt: nowIso, chargeReviewReason: reason });
+    try { await alertTj('[ACTION NEEDED] Approved order not charged: needs review', `An approved order was NOT charged and needs a person.\n\nReason: ${reason}\n${detail}\nContact: ${a.contactId}\nEncounter: ${a.encounterId}`, enc.stripeMode === 'test'); }
+    catch { console.error('[charge] needs-review alert failed', { encounterId: a.encounterId }); }
+    return { kind: 'needs-review', reason } as ChargeResult;
+  };
+  if (!quote?.priceId || !enc.stripeCustomerId || !enc.paymentMethodId) return alertReview('missing-quote-or-card', 'The encounter has no quote, customer or saved card.');
+
   const stripe = a.deps?.stripe ?? await getStripeClient({ modeOverride: enc.stripeMode });
   const idem = (step: string) => ({ idempotencyKey: `approval:${a.encounterId}:${attempt}:${step}` });
   const customer = enc.stripeCustomerId;
   const meta = { kind: KIND, contactId: a.contactId, encounterId: a.encounterId, skuIds: quote.skuId, lane: quote.lane };
-  let invoiceId: string | undefined = enc.chargeInvoiceId;
   let promoHonored = false;
 
+  const markPaid = async (amount: number, inv?: string, sub?: string) => {
+    await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: amount, ...(inv ? { chargeInvoiceId: inv } : {}), ...(sub ? { chargeSubscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) });
+    return { kind: 'paid', amountCents: amount, ...(inv ? { invoiceId: inv } : {}), ...(sub ? { subscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) } as ChargeResult;
+  };
+  // Finalize (if still a draft) and guard against an invoice above the quote. Returns an overquote result or null.
+  const guardTotal = async (id: string, draft: boolean): Promise<ChargeResult | null> => {
+    const total = draft ? Number((await stripe.invoices.finalizeInvoice(id)).total) : -1;
+    if (draft) await set({ chargeInvoiceId: id });
+    if (draft && total > quote.amountCents) {
+      await stripe.invoices.voidInvoice(id);
+      await alertReview('overquote', `Invoice total ${total} cents exceeds the quote of ${quote.amountCents} cents; the invoice was voided and nothing was charged.`);
+      return { kind: 'overquote', totalCents: total };
+    }
+    return null;
+  };
+  const payInvoice = async (id: string, sub?: string) => {
+    const paid = await stripe.invoices.pay(id, { payment_method: enc.paymentMethodId, off_session: true }, idem('pay'));
+    if (paid.status !== 'paid') throw Object.assign(new Error('invoice not paid'), { type: 'StripeError', code: 'invoice_not_paid' });
+    return markPaid(Number(paid.amount_paid ?? quote.amountCents), id, sub);
+  };
+
   try {
-    if (quote.autoShip) {
+    let invoiceId: string | undefined = enc.chargeInvoiceId;
+    let subId: string | undefined;
+    let draft = false;
+    if (quote.autoShip || !invoiceId) {
+      const ex = await findExistingCharge(stripe, { ...enc, sk: Key.sk });
+      if (ex.state === 'paid') return markPaid(ex.amountCents, ex.invoiceId, ex.subscriptionId);
+      if (ex.state === 'payable') { invoiceId = ex.invoiceId; subId = ex.subscriptionId; draft = ex.draft; if (subId) await set({ chargeSubscriptionId: subId }); }
+    }
+    if (invoiceId && !draft) {
+      const old = await stripe.invoices.retrieve(invoiceId);
+      if (old.status === 'paid') return markPaid(Number(old.amount_paid ?? old.total), invoiceId, subId);
+      if (old.status !== 'open') invoiceId = undefined; // void/uncollectible: replaced below
+    }
+    if (!invoiceId && quote.autoShip) {
       const sub = await stripe.subscriptions.create({
         customer, items: [{ price: quote.priceId }], default_payment_method: enc.paymentMethodId, off_session: true,
         payment_behavior: 'error_if_incomplete', expand: ['latest_invoice'],
         metadata: { ...meta, fulfillment: 'manual', product: quote.skuId, ...(quote.partnerRef ? { partnerRef: quote.partnerRef } : {}) },
       }, idem('subscription'));
-      const amount = Number(sub.latest_invoice?.amount_paid ?? quote.amountCents);
-      const inv = idOf(sub.latest_invoice);
-      await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: amount, chargeSubscriptionId: sub.id, ...(inv ? { chargeInvoiceId: inv } : {}) });
-      return { kind: 'paid', amountCents: amount, ...(inv ? { invoiceId: inv } : {}), subscriptionId: sub.id };
+      return markPaid(Number(sub.latest_invoice?.amount_paid ?? quote.amountCents), idOf(sub.latest_invoice), sub.id);
     }
-
-    // Reuse the open invoice from a failed attempt; a void/uncollectible one is replaced.
-    let reuse = false;
-    if (invoiceId) {
-      const old = await stripe.invoices.retrieve(invoiceId);
-      if (old.status === 'paid') {
-        await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: Number(old.amount_paid ?? old.total), chargeInvoiceId: invoiceId });
-        return { kind: 'paid', amountCents: Number(old.amount_paid ?? old.total), invoiceId };
-      }
-      reuse = old.status === 'open';
-    }
-    if (!reuse) {
+    if (!invoiceId) {
       const make = async (withPromo: boolean) => {
         const inv = await stripe.invoices.create({
           customer, collection_method: 'charge_automatically', auto_advance: false, pending_invoice_items_behavior: 'exclude',
@@ -94,29 +166,23 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
         idem(withPromo ? 'item' : 'item-nopromo'));
         return inv.id as string;
       };
-      let draftId: string;
-      try { draftId = await make(true); } catch (e: any) {
+      try { invoiceId = await make(true); } catch (e: any) {
         if (!(quote.promotionCodeId && isStripeErr(e) && /promotion|coupon/i.test(String(e.message)))) throw e;
-        promoHonored = true; draftId = await make(false);
+        promoHonored = true; invoiceId = await make(false);
       }
-      const fin = await stripe.invoices.finalizeInvoice(draftId);
-      invoiceId = draftId;
-      await set({ chargeInvoiceId: draftId });
-      if (Number(fin.total) > quote.amountCents) {
-        await stripe.invoices.voidInvoice(draftId);
-        await set({ chargeStatus: 'failed', chargeFailedAt: nowIso, chargeFailReason: 'overquote' });
-        return { kind: 'overquote', totalCents: Number(fin.total) };
-      }
+      draft = true;
     }
-    const paid = await stripe.invoices.pay(invoiceId, { payment_method: enc.paymentMethodId, off_session: true }, idem('pay'));
-    if (paid.status !== 'paid') throw Object.assign(new Error('invoice not paid'), { type: 'StripeError', code: 'invoice_not_paid' });
-    const amount = Number(paid.amount_paid ?? quote.amountCents);
-    await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: amount, chargeInvoiceId: invoiceId, ...(promoHonored ? { promoHonored: true } : {}) });
-    return { kind: 'paid', amountCents: amount, invoiceId, ...(promoHonored ? { promoHonored: true } : {}) };
+    const over = await guardTotal(invoiceId, draft);
+    if (over) return over;
+    return await payInvoice(invoiceId, subId);
   } catch (e: any) {
     if (!isStripeErr(e)) throw e;
-    const reason = classify(e);
-    await set({ chargeStatus: 'failed', chargeFailedAt: nowIso, chargeFailReason: reason });
-    return { kind: 'failed', reason, message: String(e.message ?? '') };
+    if (isCardErr(e)) {
+      const reason = classify(e);
+      await set({ chargeStatus: 'failed', chargeFailedAt: nowIso, chargeFailReason: reason });
+      return { kind: 'failed', reason, message: String(e.message ?? '') };
+    }
+    if (isConfigErr(e)) return alertReview('stripe-rejected', `Stripe rejected the request (${String(e.code ?? e.type)}).`);
+    return { kind: 'pending', message: String(e.message ?? '') }; // leave 'charging'; reconcile reads Stripe
   }
 }

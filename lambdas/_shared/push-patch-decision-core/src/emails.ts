@@ -235,3 +235,7 @@ export function sendChargeClosed(to: string, firstName: string, sku: string): Pr
     `Want to start again? Reply to this email or write to support@my4mlife.com and we will help you restart it.\n\n${SIGN}\n\n${laneFooter(sku)}`;
   return mail(to, `Your ${laneLabel(sku)} order has closed. Nothing was charged`, text);
 }
+
+// TJ-only operational alert (no patient copy, no health info). testMode adds the "[TEST] " subject prefix.
+export const alertTj = (subject: string, text: string, testMode = false): Promise<void> =>
+  send({ to: TJ, subject: `${testMode ? '[TEST] ' : ''}${subject}`, text, html: toHtml(text) });

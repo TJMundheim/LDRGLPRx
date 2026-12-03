@@ -19,7 +19,7 @@ vi.mock('./card-update-link', () => ({ buildCardUpdateUrl: (...a: any[]) => buil
 const fulfillPushPatch = vi.fn(); const fulfillGlp1 = vi.fn(); const grantRefills = vi.fn();
 vi.mock('./fulfill', () => ({ fulfillPushPatch: (...a: any[]) => fulfillPushPatch(...a), fulfillGlp1: (...a: any[]) => fulfillGlp1(...a), stampGenesisSent: vi.fn() }));
 vi.mock('./refill-auth', async (orig) => ({ ...(await orig<any>()), grantRefills: (...a: any[]) => grantRefills(...a) }));
-const m = vi.hoisted(() => ({ sendApprovedCharged: vi.fn(), sendDeclinedNothingCharged: vi.fn(), sendCardFailed: vi.fn(), sendDeclined: vi.fn(), sendGlp1Declined: vi.fn() }));
+const m = vi.hoisted(() => ({ sendApprovedCharged: vi.fn(), sendDeclinedNothingCharged: vi.fn(), sendCardFailed: vi.fn(), sendDeclined: vi.fn(), sendGlp1Declined: vi.fn(), alertTj: vi.fn() }));
 vi.mock('./emails', () => m);
 
 import { decide } from './decide';
@@ -28,23 +28,23 @@ import { settleApprovedCharge, handleChargeFailure } from './decide-new-flow';
 const ARGS = { contactId: 'c1', encounterId: 'pp-cs_1', decidedBy: 'admin:tj' };
 const quote = (o: any = {}) => ({ lane: 'push-patch', skuId: 'push-patch-bpc-nad-ghk', amountCents: 45000, autoShip: false, ...o });
 const encOf = (o: any = {}) => ({ lane: 'push-patch', state: 'sent-to-provider', sku: 'push-patch-bpc-nad-ghk', sessionId: 'cs_1', paymentFlow: 'charge-on-approval', stripeMode: 'test', quote: quote(), ...o });
-let claimed: boolean;
+let claimed: boolean; let stamped: boolean;
 const seed = (enc: any, reject = false) => ddbSend.mockImplementation(async (cmd: any) => {
-  if (cmd.__t === 'Get') return { Item: cmd.input.Key.sk === 'record' ? { demographics: { firstName: 'Jane', email: 'j@example.com' } } : { ...enc, state: claimed ? 'script-written' : enc.state } };
+  if (cmd.__t === 'Get') return { Item: cmd.input.Key.sk === 'record' ? { demographics: { firstName: 'Jane', email: 'j@example.com' } } : { ...enc, state: claimed ? 'script-written' : enc.state, ...(stamped ? { genesisOrderSentAt: 'now' } : {}) } };
   if (reject) throw Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' });
   claimed = true; return {};
 });
 const updates = () => ddbSend.mock.calls.map((c) => c[0]).filter((c) => c.__t === 'Update').map((c) => c.input);
 
 beforeEach(() => {
-  vi.clearAllMocks(); claimed = false;
+  vi.clearAllMocks(); claimed = false; stamped = false;
   getStripeClient.mockResolvedValue({ checkout: { sessions: { retrieve } }, subscriptions: { cancel: subCancel }, promotionCodes: { retrieve: vi.fn() } });
   retrieve.mockResolvedValue({ mode: 'setup', metadata: { partnerRef: 'ACME' } });
   pickProvider.mockResolvedValue({ id: 'molina', name: 'Oscar Molina' });
   chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents: 40000, invoiceId: 'in_1' });
   recordSale.mockResolvedValue({ newOrder: true });
   buildCardUpdateUrl.mockResolvedValue('https://u.example/?t=abc');
-  fulfillPushPatch.mockReturnValue([Promise.resolve()]); fulfillGlp1.mockReturnValue([Promise.resolve()]);
+  fulfillPushPatch.mockImplementation(() => { stamped = true; return [Promise.resolve()]; }); fulfillGlp1.mockImplementation(() => { stamped = true; return [Promise.resolve()]; });
   grantRefills.mockResolvedValue(undefined);
   for (const f of Object.values(m)) f.mockResolvedValue(undefined);
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -55,7 +55,7 @@ describe('new flow: approve', () => {
     seed(encOf());
     expect(await decide({ ...ARGS, action: 'approve' })).toEqual({ kind: 'approved', mailOk: true, charge: 'paid' });
     expect(getStripeClient).toHaveBeenCalledWith({ modeOverride: 'test' });
-    expect(updates()[0].ExpressionAttributeValues).toMatchObject({ ':from': 'sent-to-provider', ':to': 'script-written', ':decidedBy': 'admin:tj', ':signedByProviderId': 'molina' });
+    expect(updates()[0].ExpressionAttributeValues).toMatchObject({ ':from': 'sent-to-provider', ':to': 'script-written', ':decidedBy': 'admin:tj', ':signedByProviderId': 'molina', ':approvedRefills': 8 });
     expect(chargeApprovedOrder).toHaveBeenCalledWith({ contactId: 'c1', encounterId: 'pp-cs_1' });
     expect(recordSale).toHaveBeenCalledWith(expect.objectContaining({ contactId: 'c1', encounterId: 'pp-cs_1', email: 'j@example.com', firstName: 'Jane', charge: expect.objectContaining({ amountCents: 40000, invoiceId: 'in_1' }) }));
     expect(recordSale.mock.invocationCallOrder[0]).toBeLessThan(fulfillPushPatch.mock.invocationCallOrder[0]);
@@ -134,13 +134,13 @@ describe('settleApprovedCharge / handleChargeFailure (reused by retry + reconcil
   const paid = { amountCents: 40000, invoiceId: 'in_1' };
   it('second pass after fulfilment: records sale (idempotent) but no fulfil, no email, no new grant', async () => {
     seed(encOf({ state: 'script-written', genesisOrderSentAt: 'x', refillAuth: { a: 1 }, signedByName: 'Oscar Molina' }));
-    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toBe(true);
+    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toEqual({ mailOk: true, fulfilled: true });
     expect(recordSale).toHaveBeenCalledTimes(1);
     expect(grantRefills).not.toHaveBeenCalled(); expect(fulfillPushPatch).not.toHaveBeenCalled(); expect(m.sendApprovedCharged).not.toHaveBeenCalled();
   });
   it('first pass from a retry: fulfils, grants with the stored provider, emails the amount', async () => {
     seed(encOf({ state: 'script-written', signedByName: 'Oscar Molina', signedByProviderId: 'molina' }));
-    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toBe(true);
+    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toEqual({ mailOk: true, fulfilled: true });
     expect(grantRefills.mock.calls[0][2]).toMatchObject({ authorizedBy: 'Oscar Molina', signedByProviderId: 'molina' });
     expect(fulfillPushPatch).toHaveBeenCalled(); expect(m.sendApprovedCharged).toHaveBeenCalledTimes(1);
   });
@@ -153,10 +153,78 @@ describe('settleApprovedCharge / handleChargeFailure (reused by retry + reconcil
   });
 });
 
+describe('reviewer fixes: pending / needs-review / refills / alerts', () => {
+  const paid = { amountCents: 40000, invoiceId: 'in_1' };
+  it('approval stores the physician-chosen refill count in the approval transition', async () => {
+    seed(encOf());
+    await decide({ ...ARGS, action: 'approve', refills: 3 });
+    expect(updates()[0].ExpressionAttributeValues).toMatchObject({ ':approvedRefills': 3 });
+    expect(updates()[0].UpdateExpression).toMatch(/approvedRefills/);
+  });
+  it('approval with 0 refills stores 0 (not the default)', async () => {
+    seed(encOf());
+    await decide({ ...ARGS, action: 'approve', refills: 0 });
+    expect(updates()[0].ExpressionAttributeValues).toMatchObject({ ':approvedRefills': 0 });
+  });
+  it('settle without an explicit arg uses enc.approvedRefills (card-update / reconcile path)', async () => {
+    seed(encOf({ state: 'script-written', approvedRefills: 3 }));
+    await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid });
+    expect(grantRefills.mock.calls[0][2]).toMatchObject({ refillsAuthorized: 3 });
+  });
+  it('settle with approvedRefills 0 grants nothing', async () => {
+    seed(encOf({ state: 'script-written', approvedRefills: 0 }));
+    await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid });
+    expect(grantRefills).not.toHaveBeenCalled();
+  });
+  it('settle: explicit arg beats stored; legacy encounter without the field falls back to 8', async () => {
+    seed(encOf({ state: 'script-written', approvedRefills: 3 }));
+    await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid, refills: 5 });
+    expect(grantRefills.mock.calls[0][2]).toMatchObject({ refillsAuthorized: 5 });
+    grantRefills.mockClear(); stamped = false;
+    seed(encOf({ state: 'script-written' }));
+    await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid });
+    expect(grantRefills.mock.calls[0][2]).toMatchObject({ refillsAuthorized: 8 });
+  });
+  it('pending: approval stands, nothing fulfilled, no card email, no alert', async () => {
+    seed(encOf());
+    chargeApprovedOrder.mockResolvedValue({ kind: 'pending', message: 'timeout' });
+    expect(await decide({ ...ARGS, action: 'approve' })).toEqual({ kind: 'approved', mailOk: true, charge: 'pending' });
+    expect(fulfillPushPatch).not.toHaveBeenCalled(); expect(recordSale).not.toHaveBeenCalled();
+    expect(m.sendCardFailed).not.toHaveBeenCalled(); expect(m.sendApprovedCharged).not.toHaveBeenCalled();
+  });
+  it('needs-review: patient not emailed, nothing fulfilled', async () => {
+    seed(encOf());
+    chargeApprovedOrder.mockResolvedValue({ kind: 'needs-review', reason: 'stripe-rejected' });
+    expect(await decide({ ...ARGS, action: 'approve' })).toEqual({ kind: 'approved', mailOk: true, charge: 'needs-review' });
+    expect(m.sendCardFailed).not.toHaveBeenCalled(); expect(m.sendApprovedCharged).not.toHaveBeenCalled(); expect(fulfillPushPatch).not.toHaveBeenCalled();
+  });
+  it('settle: fulfilment did not complete -> structured result and an ACTION NEEDED alert with ids only', async () => {
+    seed(encOf({ state: 'script-written' }));
+    fulfillPushPatch.mockReturnValue([Promise.reject(new Error('genesis down'))]);
+    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toEqual({ mailOk: false, fulfilled: false });
+    expect(m.alertTj).toHaveBeenCalledTimes(1);
+    const [subject, text, test] = m.alertTj.mock.calls[0];
+    expect(subject).toBe('[ACTION NEEDED] Charged order not completed');
+    expect(text).toContain('c1'); expect(text).toContain('pp-cs_1'); expect(text).not.toContain('Jane'); expect(text).not.toContain('j@example.com');
+    expect(test).toBe(true);
+  });
+  it('settle: fulfilled but a mail failed -> mailOk false and an alert', async () => {
+    seed(encOf({ state: 'script-written' }));
+    m.sendApprovedCharged.mockRejectedValue(new Error('smtp'));
+    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toEqual({ mailOk: false, fulfilled: true });
+    expect(m.alertTj).toHaveBeenCalledTimes(1);
+  });
+  it('settle: happy path sends no alert', async () => {
+    seed(encOf({ state: 'script-written' }));
+    expect(await settleApprovedCharge({ contactId: 'c1', encounterId: 'pp-cs_1', charge: paid })).toEqual({ mailOk: true, fulfilled: true });
+    expect(m.alertTj).not.toHaveBeenCalled();
+  });
+});
+
 describe('new flow: decline', () => {
   it.each([['push-patch', 'sendDeclinedNothingCharged'], ['glp1', 'sendDeclinedNothingCharged']])('%s: declined, not-charged, no refund fields, no Stripe, one email', async (lane, fn) => {
     seed(encOf({ lane }));
-    expect(await decide({ ...ARGS, action: 'decline' })).toEqual({ kind: 'declined', mailOk: true });
+    expect(await decide({ ...ARGS, action: 'decline' })).toEqual({ kind: 'declined', mailOk: true, newFlow: true });
     const u = updates()[0];
     expect(u.ExpressionAttributeValues).toMatchObject({ ':to': 'declined', ':chargeStatus': 'not-charged', ':decidedBy': 'admin:tj' });
     expect(u.UpdateExpression).not.toMatch(/refund/i);

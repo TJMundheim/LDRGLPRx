@@ -16,8 +16,8 @@ export const DEFAULT_REFILLS = 8;
 const LANES = ['push-patch', 'glp1'];
 
 export type Outcome =
-  | { kind: 'approved'; mailOk: boolean; charge?: 'paid' | 'failed' | 'overquote' }
-  | { kind: 'declined'; mailOk: boolean }
+  | { kind: 'approved'; mailOk: boolean; charge?: 'paid' | 'failed' | 'overquote' | 'pending' | 'needs-review' }
+  | { kind: 'declined'; mailOk: boolean; newFlow?: boolean }
   | { kind: 'already-decided'; state: string }
   | { kind: 'dose-required'; message: string }
   | { kind: 'not-found' };
@@ -27,7 +27,7 @@ const TABLE = process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
 const FROM = 'sent-to-provider';
 const REFUND_BUSINESS_DAYS = 10;
 
-async function transition(contactId: string, encounterId: string, to: string, extra: Record<string, string>): Promise<boolean> {
+async function transition(contactId: string, encounterId: string, to: string, extra: Record<string, string | number>): Promise<boolean> {
   const now = new Date().toISOString();
   const sets = Object.keys(extra).map((k) => `${k} = :${k}`);
   try {
@@ -73,7 +73,7 @@ export async function decide(a: DecideArgs): Promise<Outcome> {
   const sku = String(enc.sku ?? '');
 
   if (enc.paymentFlow === 'charge-on-approval') {
-    const nf = { a, enc, demo, sku, transition: (to: string, extra: Record<string, string>) => transition(a.contactId, a.encounterId, to, extra) };
+    const nf = { a, enc, demo, sku, transition: (to: string, extra: Record<string, string | number>) => transition(a.contactId, a.encounterId, to, extra) };
     return a.action === 'approve' ? approveNewFlow(nf) : declineNewFlow(nf);
   }
 

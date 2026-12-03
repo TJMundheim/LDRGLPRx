@@ -44,6 +44,16 @@ const confirm = (action: 'approve' | 'decline', token: string, roster: Prov[] = 
     `<button type="submit" style="background:${bg}">${label}</button></form><p>`);
 };
 
+// Approve outcome -> page. charge is set only under charge-on-approval.
+export const approvedPage = (charge: string | undefined, mailOk: boolean): string =>
+  charge === 'failed' ? (mailOk ? pages.approvedCardFailed() : pages.approvedCardFailedMailFailed())
+  : charge === 'overquote' ? pages.approvedOverquote()
+  : charge === 'pending' ? pages.approvedPending()
+  : charge === 'needs-review' ? pages.approvedNeedsReview()
+  : mailOk ? pages.approved() : pages.approvedMailFailed();
+export const declinedPage = (mailOk: boolean, newFlow?: boolean): string =>
+  newFlow ? (mailOk ? pages.declinedNewFlow() : pages.declinedNewFlowMailFailed()) : mailOk ? pages.declined() : pages.declinedMailFailed();
+
 export const pages = {
   confirm,
   approved: () => page('Approved', 'Welcome email sent and order forwarded.'),
@@ -51,6 +61,10 @@ export const pages = {
   approvedCardFailed: () => page('Approved', 'Approved. The card did not go through; the patient has been emailed a link to update it.'),
   approvedCardFailedMailFailed: () => page('Approved', 'Approved. The card did not go through, and the email with the update link failed to send. Notify the coordinator.'),
   approvedOverquote: () => page('Approved, not charged', 'Approved, but the card was NOT charged: the invoice total exceeded the quoted price. Notify TJ.'),
+  approvedPending: () => page('Approved', "Approved. The payment is still processing; you'll get no further action from this page."),
+  approvedNeedsReview: () => page('Approved, not charged', 'Approved, but the card was NOT charged: the order needs review. TJ has been alerted.'),
+  declinedNewFlow: () => page('Declined', 'Declined. Nothing was charged; the patient has been emailed.'),
+  declinedNewFlowMailFailed: () => page('Declined', 'Declined. Nothing was charged, but the patient email failed to send. Notify the coordinator.'),
   declined: () => page('Declined', 'A refund is queued for admin approval.'),
   declinedMailFailed: () => page('Declined', 'A refund is queued for admin approval, but the patient email failed to send. Notify the coordinator.'),
   decided: (state: string) => page('Already decided', `Current state: ${state.replace(/[^a-z-]/gi, '')}`),

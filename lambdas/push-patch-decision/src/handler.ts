@@ -6,7 +6,7 @@ import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import { verifyToken } from './sign';
 import { decide, rxProduct } from '@my4mlife/push-patch-decision-core';
 import { loadRoster } from '@my4mlife/provider-roster';
-import { pages } from './pages';
+import { pages, approvedPage, declinedPage } from './pages';
 import { dosePicker, doseFromForm, isGlp1Encounter, lookupSku } from './glp1';
 
 type Res = { statusCode: number; headers: Record<string, string>; body: string };
@@ -88,9 +88,8 @@ export const handler = async (event: Evt): Promise<Res> => {
     if (out.kind === 'dose-required') return html(400, pages.doseRequired());
     if (out.kind === 'not-found') return html(403, pages.invalid());
     if (out.kind === 'already-decided') return html(200, pages.decided(out.state));
-    if (out.kind === 'approved' && out.charge === 'failed') return html(200, out.mailOk ? pages.approvedCardFailed() : pages.approvedCardFailedMailFailed());
-    if (out.kind === 'approved') return html(200, out.charge === 'overquote' ? pages.approvedOverquote() : out.mailOk ? pages.approved() : pages.approvedMailFailed());
-    return html(200, out.mailOk ? pages.declined() : pages.declinedMailFailed());
+    if (out.kind === 'approved') return html(200, approvedPage(out.charge, out.mailOk));
+    return html(200, declinedPage(out.mailOk, out.newFlow));
   } catch (e) {
     console.error('push-patch-decision failed', (e as Error).name); // no PHI: error class only
     return html(500, pages.error());

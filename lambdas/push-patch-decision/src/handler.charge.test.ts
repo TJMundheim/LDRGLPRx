@@ -39,4 +39,31 @@ describe('approve outcomes under charge-on-approval', () => {
     decideMock.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'paid' });
     expect(String(((await handler(post())) as any).body)).toMatch(/Welcome email sent/);
   });
+  it('pending: approved, payment still processing, no further action', async () => {
+    decideMock.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'pending' });
+    expect(String(((await handler(post())) as any).body)).toMatch(/Approved\. The payment is still processing; you&#39;ll get no further action from this page\.|Approved\. The payment is still processing; you'll get no further action from this page\./);
+  });
+  it('needs-review: approved, not charged, TJ alerted', async () => {
+    decideMock.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'needs-review' });
+    const b = String(((await handler(post())) as any).body);
+    expect(b).toMatch(/NOT charged/); expect(b).toMatch(/TJ/); expect(b).not.toMatch(/card did not go through/i);
+  });
+});
+
+describe('decline wording', () => {
+  const dpost = () => ({ requestContext: { http: { method: 'POST' } }, body: `t=${tokenFor('decline')}` });
+  it('new flow: nothing charged, patient emailed, no refund talk', async () => {
+    decideMock.mockResolvedValue({ kind: 'declined', mailOk: true, newFlow: true });
+    const b = String(((await handler(dpost())) as any).body);
+    expect(b).toMatch(/Declined\. Nothing was charged; the patient has been emailed\./); expect(b).not.toMatch(/refund/i);
+  });
+  it('new flow with failed email: tells the physician to notify the coordinator', async () => {
+    decideMock.mockResolvedValue({ kind: 'declined', mailOk: false, newFlow: true });
+    const b = String(((await handler(dpost())) as any).body);
+    expect(b).toMatch(/Nothing was charged/); expect(b).toMatch(/Notify the coordinator/); expect(b).not.toMatch(/refund/i);
+  });
+  it('legacy: refund wording unchanged', async () => {
+    decideMock.mockResolvedValue({ kind: 'declined', mailOk: true });
+    expect(String(((await handler(dpost())) as any).body)).toMatch(/A refund is queued for admin approval\./);
+  });
 });

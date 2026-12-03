@@ -16,3 +16,5 @@ export { recordSale } from './record-sale';
 export { sendApprovedCharged, sendDeclinedNothingCharged, sendCardFailed, sendCardFailReminder, sendChargeClosed } from './emails';
 export { buildCardUpdateUrl, verifyCardUpdateToken } from './card-update-link';
 export { settleApprovedCharge, handleChargeFailure } from './decide-new-flow';
+export { alertTj } from './emails';
+export { findExistingCharge } from './charge';

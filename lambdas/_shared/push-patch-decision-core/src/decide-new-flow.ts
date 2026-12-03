@@ -3,7 +3,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { sendApprovedCharged, sendCardFailed, sendDeclinedNothingCharged } from './emails';
+import { sendApprovedCharged, sendCardFailed, sendDeclinedNothingCharged, alertTj } from './emails';
 import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
 import { chargeApprovedOrder } from './charge';
 import { recordSale } from './record-sale';
@@ -13,12 +13,13 @@ import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-a
 import { rxProduct } from './rx-products';
 import type { DecideArgs, Outcome } from './decide';
 
-export type Transition = (to: string, extra: Record<string, string>) => Promise<boolean>;
+export type Transition = (to: string, extra: Record<string, string | number>) => Promise<boolean>;
 type Ctx = { a: DecideArgs; enc: any; demo: any; sku: string; transition: Transition };
 const DEFAULT_REFILLS = 8;
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION ?? 'us-east-2' }));
 const TABLE = process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
 const allOk = async (jobs: Promise<void>[]): Promise<boolean> => (await Promise.allSettled(jobs)).every((r) => r.status === 'fulfilled');
+const clampRefills = (n?: number): number => Math.min(8, Math.max(0, Math.floor(n ?? DEFAULT_REFILLS)));
 const lost: Outcome = { kind: 'already-decided', state: 'decided' };
 
 export async function approveNewFlow({ a, enc, demo, sku, transition }: Ctx): Promise<Outcome> {
@@ -30,7 +31,7 @@ export async function approveNewFlow({ a, enc, demo, sku, transition }: Ctx): Pr
   const autoShip = !!enc.quote?.autoShip; // the session is setup-mode; the quote is the truth
   const session = { ...rawSession, metadata: { ...(rawSession.metadata ?? {}), autoShip: String(autoShip) } };
   const prov = await pickProvider(a.providerId);
-  if (!(await transition('script-written', { decidedBy: a.decidedBy, ...(glp1 && { dose: dose as string }), ...(prov && { signedByProviderId: prov.id, signedByName: prov.name }) }))) return lost;
+  if (!(await transition('script-written', { decidedBy: a.decidedBy, approvedRefills: clampRefills(a.refills), ...(glp1 && { dose: dose as string }), ...(prov && { signedByProviderId: prov.id, signedByName: prov.name }) }))) return lost;
 
   const r = await chargeApprovedOrder({ contactId: a.contactId, encounterId: a.encounterId });
   if (r.kind === 'already') return lost;
@@ -38,9 +39,11 @@ export async function approveNewFlow({ a, enc, demo, sku, transition }: Ctx): Pr
     console.error('[decide] OVERQUOTE: invoice total exceeds the quote; nothing charged. Needs TJ.', { encounterId: a.encounterId, totalCents: r.totalCents });
     return { kind: 'approved', mailOk: true, charge: 'overquote' };
   }
+  if (r.kind === 'pending') return { kind: 'approved', mailOk: true, charge: 'pending' }; // the reconcile sweep resolves it from Stripe
+  if (r.kind === 'needs-review') return { kind: 'approved', mailOk: true, charge: 'needs-review' }; // TJ already alerted by the charger
   if (r.kind === 'failed') return { kind: 'approved', mailOk: await handleChargeFailure(a), charge: 'failed' };
-  const mailOk = await settleApprovedCharge({ contactId: a.contactId, encounterId: a.encounterId, charge: r, refills: a.refills, provider: prov ?? undefined, session, dose });
-  return { kind: 'approved', mailOk, charge: 'paid' };
+  const s = await settleApprovedCharge({ contactId: a.contactId, encounterId: a.encounterId, charge: r, refills: a.refills, provider: prov ?? undefined, session, dose });
+  return { kind: 'approved', mailOk: s.mailOk && s.fulfilled, charge: 'paid' };
 }
 
 type Lookup = { enc: any; demo: any; sku: string };
@@ -63,9 +66,10 @@ export async function handleChargeFailure(a: { contactId: string; encounterId: s
 
 // Everything that follows a successful charge (approval, card-updated retry, stuck-charge reconcile). Idempotent:
 // recordSale keys on the invoice/subscription, an existing refillAuth is kept, and an encounter already stamped
-// genesisOrderSentAt skips fulfilment and the email. Returns mailOk.
+// genesisOrderSentAt skips fulfilment and the email. Returns { mailOk, fulfilled }; an incomplete result alerts TJ (ids only).
+// Refills: explicit arg, else the count stored at approval (enc.approvedRefills), else the default for legacy encounters.
 export async function settleApprovedCharge(a: { contactId: string; encounterId: string; charge: { amountCents: number; invoiceId?: string; subscriptionId?: string; promoHonored?: boolean };
-  refills?: number; provider?: { id: string; name: string }; session?: any; dose?: string }): Promise<boolean> {
+  refills?: number; provider?: { id: string; name: string }; session?: any; dose?: string }): Promise<{ mailOk: boolean; fulfilled: boolean }> {
   const { enc, demo, sku } = await load(a.contactId, a.encounterId);
   const glp1 = enc.lane === 'glp1';
   const autoShip = !!enc.quote?.autoShip;
@@ -77,7 +81,7 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   const dose = a.dose ?? enc.dose;
   try { await recordSale({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); }
   catch { console.error('[decide] record-sale-failed'); } // the charge stands; never block fulfilment
-  const refills = Math.min(8, Math.max(0, Math.floor(a.refills ?? DEFAULT_REFILLS)));
+  const refills = clampRefills(a.refills ?? (typeof enc.approvedRefills === 'number' ? enc.approvedRefills : undefined));
   let granted = !!enc.refillAuth;
   if (refills > 0 && !granted) {
     try {
@@ -88,14 +92,21 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
       granted = true;
     } catch { console.error('[decide] refill-grant-failed'); }
   }
-  if (enc.genesisOrderSentAt) return true; // already fulfilled and emailed on an earlier pass
+  if (enc.genesisOrderSentAt) return { mailOk: true, fulfilled: true }; // already fulfilled and emailed on an earlier pass
   const ctx = { contactId: a.contactId, encounterId: a.encounterId, enc, demo, session, sku, granted, providerName, dose };
-  return allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
+  const mailOk = await allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
     sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42 })]);
+  let fulfilled = false;
+  try { fulfilled = !!(await load(a.contactId, a.encounterId)).enc.genesisOrderSentAt; } catch { /* treated as not fulfilled */ }
+  if (!mailOk || !fulfilled) {
+    try { await alertTj('[ACTION NEEDED] Charged order not completed', `The card was charged but the order did not fully complete.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}\nFulfilled: ${fulfilled ? 'yes' : 'no'}\nEmails sent: ${mailOk ? 'yes' : 'no'}`, enc.stripeMode === 'test'); }
+    catch { console.error('[decide] charged-order alert failed', { encounterId: a.encounterId }); }
+  }
+  return { mailOk, fulfilled };
 }
 
 export async function declineNewFlow({ a, demo, sku, transition }: Ctx): Promise<Outcome> {
   if (!(await transition('declined', { decidedBy: a.decidedBy, chargeStatus: 'not-charged', declinedAt: new Date().toISOString() }))) return lost;
   const mailOk = await allOk([sendDeclinedNothingCharged(demo.email, demo.firstName ?? '', sku)]);
-  return { kind: 'declined', mailOk };
+  return { kind: 'declined', mailOk, newFlow: true };
 }
