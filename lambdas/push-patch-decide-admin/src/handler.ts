@@ -16,6 +16,8 @@ export interface PushPatchDecisionResult {
   ok: boolean;
   state?: string;
   mailOk?: boolean;
+  charge?: 'paid' | 'failed' | 'overquote';
+  message?: string;
   code?: string;
   error?: string;
 }
@@ -28,6 +30,11 @@ export const handler = async (event: AppSyncEvent) => {
   return decideAdmin(event);
 };
 
+const MSG: Record<string, { message?: string }> = {
+  failed: { message: 'Approved. The card did not go through; the patient has been emailed a link to update it.' },
+  overquote: { message: 'Approved, but the card was NOT charged: the invoice total exceeded the quote. Notify TJ.' },
+};
+
 const decideAdmin = async (event: AppSyncEvent): Promise<PushPatchDecisionResult> => {
   const { action, providerId, refills } = event.arguments;
   const dose = event.arguments.dose?.trim();
@@ -37,7 +44,7 @@ const decideAdmin = async (event: AppSyncEvent): Promise<PushPatchDecisionResult
   try {
     const out = await decide({ contactId, encounterId, action, decidedBy: `admin:${event.identity?.username ?? 'admin'}`, ...(providerId ? { providerId } : {}), ...(typeof refills === 'number' ? { refills } : {}), ...(action === 'approve' && dose ? { dose } : {}) });
     switch (out.kind) {
-      case 'approved': return { ok: true, state: 'script-written', mailOk: out.mailOk };
+      case 'approved': return { ok: true, state: 'script-written', mailOk: out.mailOk, ...(out.charge && { charge: out.charge, ...MSG[out.charge] }) };
       case 'declined': return { ok: true, state: 'declined', mailOk: out.mailOk };
       case 'already-decided': return { ok: false, code: 'already_decided', state: out.state, error: `Already decided: ${out.state}` };
       case 'dose-required': return { ok: false, code: 'dose_required', error: out.message };

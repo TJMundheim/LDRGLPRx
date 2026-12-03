@@ -24,6 +24,12 @@ GENESIS_ORDER_EMAIL="orders@novobioalliance.com"   # LIVE 2026-10-06 (Genesis CO
 # parameter, created by hand (NOT here). Until complete, orders are NOT sent to Genesis; TJ is alerted.
 PRACTICE_PARAM="/my4mlife/genesis/practice"
 PROVIDERS_PARAM="/my4mlife/providers"   # provider roster (infra/scripts/provider-roster-config.sh)
+# Charge on approval: approve charges the saved card, records the sale (Orders/Contact/Touchpoints), and
+# emails an update-card link signed with the refill HMAC key. CARD_UPDATE_BASE_URL = the card-update Lambda's
+# function URL (set when that Lambda is deployed; empty = failed-card emails cannot build a link and are logged).
+CARD_UPDATE_BASE_URL="${CARD_UPDATE_BASE_URL:-}"
+REFILL_HMAC_PARAM="/my4mlife/push-patch/refill-hmac-key"
+TEST_EMAIL_PARAM="/my4mlife/provider/test-email"
 STRIPE_KEYS_ARN="arn:aws:secretsmanager:${REGION}:${ACCOUNT}:secret:all-stripe-keys-*"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -70,6 +76,10 @@ POLICY=$(cat <<JSON
       "Resource": "arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/${HMAC_PARAM}" },
     { "Effect": "Allow", "Action": "ssm:GetParameter",
       "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${PRACTICE_PARAM}", "arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${PROVIDERS_PARAM}"] },
+    { "Effect": "Allow", "Action": "ssm:GetParameter",
+      "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${REFILL_HMAC_PARAM}", "arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${TEST_EMAIL_PARAM}"] },
+    { "Effect": "Allow", "Action": ["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:Query"],
+      "Resource": ["arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Orders", "arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Contact", "arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Touchpoints"] },
     { "Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": "${STRIPE_KEYS_ARN}" }
   ]
 }
@@ -79,7 +89,7 @@ $AWS iam put-role-policy --role-name "$ROLE_NAME" --policy-name "${ROLE_NAME}-po
 ROLE_ARN="arn:aws:iam::${ACCOUNT}:role/${ROLE_NAME}"
 
 # ── 4. Lambda create or update ────────────────────────────────────────────────
-ENV_VARS="{\"Variables\":{\"STRIPE_MODE\":\"live\",\"GENESIS_ORDER_EMAIL\":\"${GENESIS_ORDER_EMAIL}\",\"PATIENT_RECORDS_TABLE\":\"${PATIENT_RECORDS_TABLE}\",\"EMAIL_SENDER_FN\":\"${EMAIL_SENDER_FN}\"}}"
+ENV_VARS="{\"Variables\":{\"STRIPE_MODE\":\"live\",\"GENESIS_ORDER_EMAIL\":\"${GENESIS_ORDER_EMAIL}\",\"PATIENT_RECORDS_TABLE\":\"${PATIENT_RECORDS_TABLE}\",\"EMAIL_SENDER_FN\":\"${EMAIL_SENDER_FN}\",\"CARD_UPDATE_BASE_URL\":\"${CARD_UPDATE_BASE_URL}\"}}"
 if $AWS lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
   log "Updating $FUNCTION_NAME"
   $AWS lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$SCRIPT_DIR/dist/handler.zip" >/dev/null

@@ -8,6 +8,7 @@ import { sendDeclined, sendGlp1Declined } from './emails';
 import { fulfillPushPatch, fulfillGlp1, stampGenesisSent } from './fulfill';
 import { addBusinessDays } from './business-days';
 import { pickProvider } from './signing-provider';
+import { approveNewFlow, declineNewFlow } from './decide-new-flow';
 import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
 
 export { stampGenesisSent };
@@ -15,7 +16,7 @@ export const DEFAULT_REFILLS = 8;
 const LANES = ['push-patch', 'glp1'];
 
 export type Outcome =
-  | { kind: 'approved'; mailOk: boolean }
+  | { kind: 'approved'; mailOk: boolean; charge?: 'paid' | 'failed' | 'overquote' }
   | { kind: 'declined'; mailOk: boolean }
   | { kind: 'already-decided'; state: string }
   | { kind: 'dose-required'; message: string }
@@ -70,6 +71,11 @@ export async function decide(a: DecideArgs): Promise<Outcome> {
   if (enc.state !== FROM) return { kind: 'already-decided', state: String(enc.state) };
   const demo = (await get('record'))?.demographics ?? {};
   const sku = String(enc.sku ?? '');
+
+  if (enc.paymentFlow === 'charge-on-approval') {
+    const nf = { a, enc, demo, sku, transition: (to: string, extra: Record<string, string>) => transition(a.contactId, a.encounterId, to, extra) };
+    return a.action === 'approve' ? approveNewFlow(nf) : declineNewFlow(nf);
+  }
 
   if (a.action === 'approve') {
     if (glp1 && !dose) return { kind: 'dose-required', message: 'A dose is required to approve a GLP-1 order.' };

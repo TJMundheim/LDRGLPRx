@@ -5,6 +5,7 @@ const sent: any[] = [];
 vi.mock('./mailer', () => ({ send: async (m: any) => { sent.push(m); } }));
 
 import { sendWelcome, sendDeclined, sendGlp1Welcome, sendGlp1Declined, buildGlp1OrderEmail } from './emails';
+import { sendApprovedCharged, sendDeclinedNothingCharged, sendCardFailed, sendCardFailReminder, sendChargeClosed } from './emails';
 
 const URL = 'https://my4mlife.com/assessment?src=push-patch-buyer';
 const SKU = 'push-patch-bpc-nad-ghk';
@@ -217,5 +218,92 @@ describe('GLP-1 emails', () => {
       ship: { name: 'Jane Doe', address: { line1: '1 A St', city: 'Austin', state: 'TX', postal_code: '78701' } }, autoShip: true, encounterId: 'g1-cs_1' });
     expect(e.subject).toBe('[ACTION NEEDED] Place pharmacy order: Jane D. · GLP-1 · Sema (semaglutide) · 0.5 mg');
     for (const x of ['Jane Doe', '1980-01-02', '0.5 mg', '1 A St', 'Austin, TX 78701', '555-1', 'Auto-ship: yes', 'g1-cs_1']) expect(e.text).toContain(x);
+  });
+});
+
+describe('buildGlp1OrderEmail test mode', () => {
+  const a = { firstName: 'Jane', lastName: 'Doe', productName: 'P', dose: '1 mg', phone: '1', autoShip: false, encounterId: 'e' };
+  it('prefixes [TEST] only when testMode', () => {
+    expect(buildGlp1OrderEmail({ ...a, testMode: true }).subject).toMatch(/^\[TEST\] \[ACTION NEEDED\]/);
+    expect(buildGlp1OrderEmail(a).subject).toMatch(/^\[ACTION NEEDED\]/);
+  });
+});
+
+// ---- Charge on approval emails ----
+const GLP = 'glp1-reta';
+const UPD = 'https://example.com/?t=abc.def';
+const forbidden = (m: any) => {
+  const all = `${m.subject}\n${m.text}\n${m.html}`;
+  expect(all).not.toMatch(/retatrutide/i);
+  expect(all).not.toMatch(/coming soon/i);
+  expect(all).not.toMatch(/discount/i);
+  expect(all).not.toContain('%');
+};
+
+describe('charge-on-approval emails', () => {
+  it('approved + charged: amount, Push Patch lane, no tagline', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', SKU, 45000, { autoShip: false, intervalDays: 28 });
+    const m = sent[0];
+    expect(m.subject).toBe('Your Push Patch is approved and your card was charged');
+    expect(m.text).toContain('$450.00');
+    expect(m.text).not.toContain('every 28 days');
+    expect(m.text).not.toContain('identity and your dignity');
+    forbidden(m);
+  });
+
+  it('approved + charged GLP-1 auto-ship: renewal line and cancel instructions', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', GLP, 37500, { autoShip: true, intervalDays: 28 });
+    const m = sent[0];
+    expect(m.subject).toBe('Your GLP-1 is approved and your card was charged');
+    expect(m.text).toContain('$375.00 today');
+    expect(m.text).toContain('Your next order ships every 28 days at $375.00 until you cancel.');
+    expect(m.text).toContain('at least 48 hours before the next billing date');
+    expect(m.text).toContain('support@my4mlife.com');
+    expect(m.text).toContain('GLP-3 · Reta');
+    forbidden(m);
+  });
+
+  it('declined, nothing charged', async () => {
+    await sendDeclinedNothingCharged('j@example.com', 'Jane', SKU);
+    const m = sent[0];
+    expect(m.subject).toBe("You weren't cleared for the Push Patch. Nothing was charged");
+    expect(m.text).toContain('Nothing was charged');
+    expect(m.text).toContain('no refund');
+    expect(m.text).toContain('Reply to this email');
+    forbidden(m);
+  });
+
+  it('card failed: link in text and html, 7 days, nothing charged or shipped', async () => {
+    await sendCardFailed('j@example.com', 'Jane', GLP, 37500, UPD);
+    const m = sent[0];
+    expect(m.subject).toBe('Your GLP-1 is approved. We need a new card to finish your order');
+    expect(m.text).toContain(UPD);
+    expect(m.html).toContain(`href="${UPD}"`);
+    expect(m.text).toContain('$375.00');
+    expect(m.text).toMatch(/nothing has been charged/i);
+    expect(m.text).toMatch(/nothing has shipped/i);
+    expect(m.text).toContain('7 days');
+    expect(m.text).toMatch(/bank/i);
+    forbidden(m);
+  });
+
+  it.each([1, 3] as const)('reminder day %i', async (d) => {
+    await sendCardFailReminder('j@example.com', 'Jane', SKU, 45000, UPD, d);
+    const m = sent[0];
+    expect(m.text).toContain(UPD);
+    expect(m.html).toContain(`href="${UPD}"`);
+    expect(m.text).toContain('$450.00');
+    if (d === 1) { expect(m.subject).toBe('Reminder: update your card to finish your Push Patch order'); expect(m.text).not.toContain('4 days'); }
+    else { expect(m.subject).toBe('Last reminder: your Push Patch order closes in 4 days'); expect(m.text).toContain('closes in 4 days'); }
+    forbidden(m);
+  });
+
+  it('charge closed', async () => {
+    await sendChargeClosed('j@example.com', 'Jane', GLP);
+    const m = sent[0];
+    expect(m.subject).toBe('Your GLP-1 order has closed. Nothing was charged');
+    expect(m.text).toContain('Nothing was charged');
+    expect(m.text).toMatch(/reply/i);
+    forbidden(m);
   });
 });

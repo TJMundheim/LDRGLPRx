@@ -331,11 +331,18 @@ describe('processEvent', () => {
     });
     afterEach(() => { mockLambdaSend.mockReset().mockResolvedValue({}); delete (mockStripe as any).subscriptions; });
 
+    it('passes stripeMode live to the intake finalize for a livemode glp1 session', async () => {
+      await processEvent({ id: 'evt_g1_live', type: 'checkout.session.completed', livemode: true });
+      const fin = calls().filter((i: any) => i.FunctionName === 'my4mlife-push-patch-intake');
+      expect(fin).toHaveLength(1);
+      expect(JSON.parse(fin[0].Payload.toString())).toEqual({ mode: 'finalize', sessionId: 'cs_test_glp1', intakeId: 'int_g', stripeMode: 'live' });
+    });
+
     it('routes glp1- SKUs to the intake finalize and stamps the subscription for manual refills', async () => {
       await processEvent({ id: 'evt_g1', type: 'checkout.session.completed', livemode: false });
       const fin = calls().filter((i: any) => i.FunctionName === 'my4mlife-push-patch-intake');
       expect(fin).toHaveLength(1);
-      expect(JSON.parse(fin[0].Payload.toString())).toEqual({ mode: 'finalize', sessionId: 'cs_test_glp1', intakeId: 'int_g' });
+      expect(JSON.parse(fin[0].Payload.toString())).toEqual({ mode: 'finalize', sessionId: 'cs_test_glp1', intakeId: 'int_g', stripeMode: 'test' });
       expect(subsUpdate).toHaveBeenCalledWith('sub_g1', { metadata: expect.objectContaining({ kind: 'push-patch-refill', encounterId: 'g1-cs_test_glp1', fulfillment: 'manual', product: 'glp1-sema' }) });
     });
   });
@@ -711,5 +718,82 @@ describe('push-patch refill routing', () => {
   it('a normal session never reaches the refill handler', async () => {
     await processEvent({ id: 'evt_n', type: 'checkout.session.completed', livemode: false });
     expect(mockRefillSession).not.toHaveBeenCalled();
+  });
+});
+
+describe('setup-mode approval-order sessions (charge on approval)', () => {
+  const setupSession = (o: Record<string, unknown> = {}, meta: Record<string, string> = {}) => ({
+    ...baseSession, id: 'cs_setup_1', mode: 'setup', payment_status: 'no_payment_required', amount_total: null,
+    customer: 'cus_s1', customer_details: { email: 'pat@example.com', name: 'Pat Smith', phone: null },
+    metadata: { kind: 'approval-order', paymentFlow: 'charge-on-approval', skuIds: 'push-patch-glow', intakeId: 'int_s', contactId: 'c_s', firstName: 'Pat', phone: '5125550100', marketingConsent: 'true', ...meta },
+    ...o,
+  });
+  const finalizeCalls = () => mockLambdaSend.mock.calls.map((c: any) => c[0].input).filter((i: any) => i.FunctionName === 'my4mlife-push-patch-intake');
+  beforeEach(() => {
+    mockEventRetrieve.mockResolvedValue({ data: { object: { id: 'cs_setup_1' } } });
+    mockSessionRetrieve.mockResolvedValue(setupSession());
+    mockLambdaSend.mockImplementation(async (c: any) => (c.input.FunctionName === 'my4mlife-push-patch-intake'
+      ? { Payload: new TextEncoder().encode(JSON.stringify({ result: 'ok' })) } : {}));
+  });
+  afterEach(() => { mockLambdaSend.mockReset().mockResolvedValue({}); });
+
+  it('writes no Orders/Touchpoints row, no LTV, no promo, no email, no customer stage; finalizes once', async () => {
+    await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(mockLambdaSend.mock.calls.map((c: any) => c[0].input.FunctionName)).toEqual(['my4mlife-push-patch-intake']);
+    const fin = finalizeCalls();
+    expect(JSON.parse(fin[0].Payload.toString())).toEqual({ mode: 'finalize', sessionId: 'cs_setup_1', intakeId: 'int_s', stripeMode: 'test' });
+    expect(mockUpsert).toHaveBeenCalledTimes(1);
+    const arg = mockUpsert.mock.calls[0][1];
+    expect(arg).not.toHaveProperty('amountUSD');
+    expect(arg).not.toHaveProperty('stage');
+    expect(arg).not.toHaveProperty('tags');
+    expect(arg.event).toBeUndefined();
+  });
+
+  it('passes stripeMode live to finalize for a livemode setup event', async () => {
+    await processEvent({ id: 'evt_s_live', type: 'checkout.session.completed', livemode: true });
+    const fin = finalizeCalls();
+    expect(fin).toHaveLength(1);
+    expect(JSON.parse(fin[0].Payload.toString())).toEqual({ mode: 'finalize', sessionId: 'cs_setup_1', intakeId: 'int_s', stripeMode: 'live' });
+  });
+
+  it('upserts the Contact with email, name, metadata phone, source and opted-in consent', async () => {
+    await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
+    expect(mockUpsert).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      email: 'pat@example.com', firstName: 'Pat', lastName: 'Smith', phone: '5125550100', source: 'purchase:push-patch-glow',
+      stripeCustomerId: 'cus_s1', marketingConsent: { status: 'opted_in', source: 'stripe-checkout' },
+    }));
+  });
+
+  it("marketingConsent 'false' is not opted in", async () => {
+    mockSessionRetrieve.mockResolvedValue(setupSession({}, { marketingConsent: 'false' }));
+    await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
+    const mc = mockUpsert.mock.calls[0][1].marketingConsent;
+    expect(mc?.status).not.toBe('opted_in');
+  });
+
+  it('replay with finalize "already" is fine and double-writes nothing', async () => {
+    mockLambdaSend.mockImplementation(async () => ({ Payload: new TextEncoder().encode(JSON.stringify({ result: 'already' })) }));
+    await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
+    await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(mockLambdaSend).toHaveBeenCalledTimes(2); // finalize only, both runs
+  });
+
+  it('finalize failure throws so the event retries', async () => {
+    mockLambdaSend.mockImplementation(async () => ({ FunctionError: 'Unhandled' }));
+    await expect(processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false })).rejects.toThrow();
+  });
+
+  it('setup-mode session without kind approval-order is skipped with a log line and no writes', async () => {
+    mockSessionRetrieve.mockResolvedValue(setupSession({}, { kind: 'card-update' }));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await processEvent({ id: 'evt_s2', type: 'checkout.session.completed', livemode: false });
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(mockLambdaSend).not.toHaveBeenCalled();
   });
 });

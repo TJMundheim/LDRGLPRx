@@ -78,19 +78,18 @@ export const handler = async (event: Evt): Promise<Res> => {
         else if (!roster.some((p) => p.id === providerId)) return html(400, pages.badProvider());
       }
     }
-    if (approve) {
-      const raw = form.get('refills'); // absent (old page) → decide() default of 8
-      if (raw !== null) {
-        if (!/^[0-8]$/.test(raw)) return html(400, pages.badRefills());
-        refills = Number(raw);
-      }
+    const raw = approve ? form.get('refills') : null; // absent (old page) → decide() default of 8
+    if (raw !== null) {
+      if (!/^[0-8]$/.test(raw)) return html(400, pages.badRefills());
+      refills = Number(raw);
     }
     const dose = approve ? doseFromForm(form) : '';
     const out = await decide({ ...claim, decidedBy: 'physician-link', ...(providerId ? { providerId } : {}), ...(refills !== undefined ? { refills } : {}), ...(dose ? { dose } : {}) });
     if (out.kind === 'dose-required') return html(400, pages.doseRequired());
     if (out.kind === 'not-found') return html(403, pages.invalid());
     if (out.kind === 'already-decided') return html(200, pages.decided(out.state));
-    if (out.kind === 'approved') return html(200, out.mailOk ? pages.approved() : pages.approvedMailFailed());
+    if (out.kind === 'approved' && out.charge === 'failed') return html(200, out.mailOk ? pages.approvedCardFailed() : pages.approvedCardFailedMailFailed());
+    if (out.kind === 'approved') return html(200, out.charge === 'overquote' ? pages.approvedOverquote() : out.mailOk ? pages.approved() : pages.approvedMailFailed());
     return html(200, out.mailOk ? pages.declined() : pages.declinedMailFailed());
   } catch (e) {
     console.error('push-patch-decision failed', (e as Error).name); // no PHI: error class only

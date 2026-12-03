@@ -17,7 +17,7 @@ const base = (extra: Record<string, unknown> = {}) => ({
   lambda: { send: lambdaSend },
   emailFn: 'email-fn',
   session: { id: 'cs_1', payment_intent: 'pi_1', customer_details: { email: 'a@b.co' }, metadata: { intakeId: 'int_1' }, ...extra },
-  contactId: 'c_1', skuId: 'push-patch-kpv-nad-ghk', email: 'a@b.co', firstName: 'Jane',
+  contactId: 'c_1', skuId: 'push-patch-kpv-nad-ghk', email: 'a@b.co', firstName: 'Jane', livemode: true,
 });
 const calls = (fn: string) => lambdaSend.mock.calls.map((c: any) => c[0].input).filter((i: any) => i.FunctionName === fn);
 const payload = (i: any) => JSON.parse(i.Payload.toString());
@@ -30,6 +30,12 @@ beforeEach(() => {
 });
 
 describe('handlePushPatchOrder', () => {
+  it('finalize carries stripeMode test for a test-mode (livemode false) session', async () => {
+    lambdaSend.mockResolvedValueOnce(reply({ result: 'ok' })).mockResolvedValue({});
+    await handlePushPatchOrder({ ...base(), livemode: false });
+    expect(payload(calls('my4mlife-push-patch-intake')[0])).toEqual({ mode: 'finalize', sessionId: 'cs_1', intakeId: 'int_1', stripeMode: 'test' });
+  });
+
   it('legacy (no intakeId): no finalize, marker without intakeSubmittedAt, finish-form email', async () => {
     lambdaSend.mockResolvedValue({});
     await handlePushPatchOrder(base({ metadata: {} }));
@@ -44,7 +50,7 @@ describe('handlePushPatchOrder', () => {
     await handlePushPatchOrder(base());
     const fin = calls('my4mlife-push-patch-intake')[0] as any;
     expect(fin.InvocationType).toBe('RequestResponse');
-    expect(payload(fin)).toEqual({ mode: 'finalize', sessionId: 'cs_1', intakeId: 'int_1' });
+    expect(payload(fin)).toEqual({ mode: 'finalize', sessionId: 'cs_1', intakeId: 'int_1', stripeMode: 'live' });
     expect(markers()).toHaveLength(1);
     expect(typeof markers()[0].Item.intakeSubmittedAt).toBe('string');
     expect(markers()[0].ConditionExpression).toBe('attribute_not_exists(sk)');
@@ -127,7 +133,7 @@ describe('handlePushPatchOrder: GLP-1', () => {
   it('finalizes with the same call and sends a GLP-1 receipt (no patch / 6 weeks)', async () => {
     lambdaSend.mockResolvedValueOnce(reply({ result: 'ok' })).mockResolvedValue({});
     await handlePushPatchOrder(glp());
-    expect(payload(calls('my4mlife-push-patch-intake')[0])).toEqual({ mode: 'finalize', sessionId: 'cs_1', intakeId: 'int_1' });
+    expect(payload(calls('my4mlife-push-patch-intake')[0])).toEqual({ mode: 'finalize', sessionId: 'cs_1', intakeId: 'int_1', stripeMode: 'live' });
     expect(markers()[0].Item.skuId).toBe('glp1-tirzep');
     const mail = payload(calls('email-fn')[0]);
     expect(mail.subject).toBe('Your GLP-1 order is in');

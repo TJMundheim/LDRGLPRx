@@ -24,6 +24,11 @@ describe('push-patch-decide-admin', () => {
     expect(decide).not.toHaveBeenCalled();
   });
 
+  it('approve with a failed card: ok, charge failed, human message', async () => {
+    decide.mockResolvedValue({ kind: 'approved', mailOk: true, charge: 'failed' });
+    expect(await handler(ev('approve'))).toMatchObject({ ok: true, state: 'script-written', charge: 'failed', message: expect.stringMatching(/card did not go through.*update it/) });
+  });
+
   it('rejects any action other than approve/decline', async () => {
     expect(await handler(ev('refund'))).toMatchObject({ ok: false, code: 'invalid_action' });
     expect(decide).not.toHaveBeenCalled();

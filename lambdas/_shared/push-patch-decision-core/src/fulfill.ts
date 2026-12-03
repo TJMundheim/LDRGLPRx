@@ -28,10 +28,11 @@ export interface FulfillCtx {
 
 export function fulfillPushPatch(c: FulfillCtx): Promise<void>[] {
   const { demo, enc, session, sku } = c;
+  const testMode = enc.stripeMode === 'test';
   const name = `${demo.firstName ?? ''} ${demo.lastName ?? ''}`.trim();
   return [
     sendWelcome(demo.email, demo.firstName ?? '', sku),
-    sendGenesisOrder({ signedAt: new Date().toISOString(), testOrder: session.metadata?.test_price === 'true', sku, sessionId: enc.sessionId, clinicianName: c.providerName, name, lastName: demo.lastName ?? '', phone: demo.phone ?? '', ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']) })
+    sendGenesisOrder({ signedAt: new Date().toISOString(), testOrder: testMode || session.metadata?.test_price === 'true', tjOnly: testMode, sku, sessionId: enc.sessionId, clinicianName: c.providerName, name, lastName: demo.lastName ?? '', phone: demo.phone ?? '', ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']) })
       .then(async (o) => {
         await stampGenesisSent(c.contactId, c.encounterId, o.to, o.toGenesis);
         if (c.granted) { try { await recordShipment(c.contactId, c.encounterId, new Date(), true); } catch { console.error('[decide] record-shipment-failed'); } }
@@ -48,7 +49,7 @@ export function fulfillGlp1(c: FulfillCtx): Promise<void>[] {
   return [
     sendGlp1Welcome(demo.email, demo.firstName ?? '', sku),
     sendGlp1OrderEmail({ firstName: demo.firstName ?? '', lastName: demo.lastName ?? '', dob: demo.dob, productName: product?.name ?? sku, dose: c.dose ?? '', phone: demo.phone ?? '',
-      ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']), autoShip, encounterId: c.encounterId })
+      ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']), autoShip, encounterId: c.encounterId, testMode: enc.stripeMode === 'test' })
       .then(async () => {
         await stampGenesisSent(c.contactId, c.encounterId, 'tj', false);
         if (c.granted) { try { await recordShipment(c.contactId, c.encounterId, new Date(), !autoShip, product?.intervalDays); } catch { console.error('[decide] record-shipment-failed'); } }

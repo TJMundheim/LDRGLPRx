@@ -15,15 +15,16 @@ type Args = {
   email: string;
   firstName: string | undefined;
   promoCode?: string | undefined;
+  livemode: boolean;
   stripe?: { subscriptions: { update: (id: string, p: any) => Promise<unknown> } };
 };
 
 /** Sync-invoke push-patch-intake finalize. Returns its result; any failure throws (Stripe retry). */
-async function finalize(lambda: Lambda, sessionId: string, intakeId: string): Promise<'ok' | 'already' | 'missing'> {
+async function finalize(lambda: Lambda, sessionId: string, intakeId: string, livemode: boolean): Promise<'ok' | 'already' | 'missing'> {
   const r = await lambda.send(new InvokeCommand({
     FunctionName: process.env['PUSH_PATCH_INTAKE_FN'] ?? 'my4mlife-push-patch-intake',
     InvocationType: 'RequestResponse',
-    Payload: Buffer.from(JSON.stringify({ mode: 'finalize', sessionId, intakeId })),
+    Payload: Buffer.from(JSON.stringify({ mode: 'finalize', sessionId, intakeId, stripeMode: livemode ? 'live' : 'test' })),
   }));
   if (r.FunctionError) throw new Error('push-patch finalize failed');
   const out = r.Payload ? JSON.parse(new TextDecoder().decode(r.Payload)) as { result?: string } : {};
@@ -45,7 +46,7 @@ export async function handlePushPatchOrder(a: Args): Promise<void> {
     return;
   }
   const intakeId = session.metadata?.['intakeId']?.trim();
-  const result = intakeId ? await finalize(a.lambda, session.id, intakeId) : 'missing';
+  const result = intakeId ? await finalize(a.lambda, session.id, intakeId, a.livemode) : 'missing';
   const finalized = result !== 'missing';
   // GLP-1 auto-ship: renewals must take the manual-refill path (rx-rf-, pharmacy-order-pending), so stamp the subscription.
   const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;

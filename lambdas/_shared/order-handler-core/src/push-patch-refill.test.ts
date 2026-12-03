@@ -463,3 +463,32 @@ describe('GLP-1 renewal: TJ order email', () => {
     expect(h.sendOrder).not.toHaveBeenCalled();
   });
 });
+
+describe('approval-charge invoices (charge on approval)', () => {
+  const acMeta = { kind: 'approval-charge', contactId: 'c1', encounterId: 'pp-cs_1', skuIds: 'push-patch-glow', mode: 'auto' };
+  const mailCount = () => lambdaSend.mock.calls.length;
+  const nothingWritten = () => {
+    expect(ddb.send).not.toHaveBeenCalled();
+    expect(h.sendOrder).not.toHaveBeenCalled();
+    expect(h.claim).not.toHaveBeenCalled();
+    expect(h.failed).not.toHaveBeenCalled();
+    expect(mailCount()).toBe(0);
+  };
+  it.each(['subscription_create', 'manual', undefined])('invoice.paid with kind approval-charge and billing_reason %s is ignored', async (br) => {
+    await handleRefillInvoice(deps(), 'invoice.paid', invoice({ billing_reason: br, subscription_details: { metadata: acMeta } }));
+    nothingWritten();
+  });
+  it('invoice.payment_failed with kind approval-charge (not a renewal) is ignored: no writes, no email', async () => {
+    await handleRefillInvoice(deps(), 'invoice.payment_failed', invoice({ billing_reason: 'manual', amount_paid: 0, attempt_count: 1, subscription_details: undefined, metadata: { kind: 'approval-charge' } }));
+    nothingWritten();
+  });
+  it('kind read from parent.subscription_details.metadata is ignored too', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', invoice({ billing_reason: 'subscription_create', subscription_details: undefined, parent: { subscription_details: { metadata: acMeta } } }));
+    nothingWritten();
+  });
+  it('a subscription_cycle renewal of an approval-charge subscription reaches the refill logic', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', invoice({ billing_reason: 'subscription_cycle', subscription_details: { metadata: acMeta } }));
+    expect(h.claim).toHaveBeenCalledWith('c1', 'pp-cs_1', expect.any(Date));
+    expect(h.sendOrder).toHaveBeenCalledTimes(1);
+  });
+});

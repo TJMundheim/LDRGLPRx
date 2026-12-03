@@ -9,6 +9,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { handlePushPatchOrder } from './push-patch-order.js';
 import { resolvePromo } from './promo.js';
+import { handleApprovalSetup } from './approval-setup.js';
 import { handleRefillInvoice, handleRefillSession, REFILL_KIND } from './push-patch-refill.js';
 
 const REGION = 'us-east-2';
@@ -124,6 +125,18 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
 
   if ((session.metadata as Record<string, string> | null)?.['kind'] === REFILL_KIND) {
     await handleRefillSession({ stripe, ddb: makeDdb(), lambda, emailFn: EMAIL_SENDER_FN, livemode: e.livemode }, session);
+    return;
+  }
+
+  // Charge on approval: a setup-mode session only means a card was saved. No sale is recorded;
+  // upsert the Contact (not a customer yet) and finalize the intake.
+  if (session.mode === 'setup') {
+    const sm = (session.metadata as Record<string, string> | null) ?? {};
+    if (sm['kind'] !== 'approval-order') {
+      console.log(`order-handler: skipping setup-mode session ${session.id} (kind ${sm['kind'] ?? 'none'})`);
+      return;
+    }
+    await handleApprovalSetup({ ddb: makeDdb(), lambda, session, livemode: e.livemode });
     return;
   }
 
@@ -339,7 +352,7 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
   // 4c. Genesis Push Patch: finalize (pay-last flow) or legacy pending marker.
   // A finalize failure throws so the Stripe retry chain covers it. See push-patch-order.ts.
   if (skuId.startsWith('push-patch-') || skuId.startsWith('glp1-')) {
-    await handlePushPatchOrder({ stripe, ddb, lambda, emailFn: EMAIL_SENDER_FN, session, contactId, skuId, email, firstName: contactFirstName, promoCode: promo?.promoCode });
+    await handlePushPatchOrder({ stripe, ddb, lambda, emailFn: EMAIL_SENDER_FN, session, contactId, skuId, email, firstName: contactFirstName, promoCode: promo?.promoCode, livemode: e.livemode });
   }
 
   // 5. Protégé membership grant — idempotent across retries via its own marker

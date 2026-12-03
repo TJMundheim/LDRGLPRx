@@ -165,7 +165,7 @@ export function sendGlp1Declined(to: string, firstName: string, sku: string): Pr
 }
 
 // TJ only: everything needed to place the pharmacy order by hand. Pure builder.
-export function buildGlp1OrderEmail(a: { firstName: string; lastName: string; dob?: string; productName: string; dose: string; phone: string; ship?: { name?: string | null; address?: Record<string, string | null> | null } | null; autoShip: boolean; encounterId: string }): { subject: string; text: string; html: string } {
+export function buildGlp1OrderEmail(a: { firstName: string; lastName: string; dob?: string; productName: string; dose: string; phone: string; ship?: { name?: string | null; address?: Record<string, string | null> | null } | null; autoShip: boolean; encounterId: string; testMode?: boolean }): { subject: string; text: string; html: string } {
   const full = `${a.firstName} ${a.lastName}`.trim();
   const initial = a.lastName ? ` ${a.lastName.trim().charAt(0).toUpperCase()}.` : '';
   const ad = a.ship?.address ?? {};
@@ -173,9 +173,65 @@ export function buildGlp1OrderEmail(a: { firstName: string; lastName: string; do
     ? [a.ship?.name || full, ad['line1'], ad['line2'], `${ad['city'] ?? ''}, ${ad['state'] ?? ''} ${ad['postal_code'] ?? ''}`.trim()].filter(Boolean).join('\n')
     : 'NO ADDRESS ON FILE: get the shipping address from the patient before ordering.';
   const text = `Place the pharmacy order for this approved GLP-1 patient. Nothing has been sent to any pharmacy.\n\nPatient: ${full}\nDOB: ${a.dob || '(none on file)'}\nProduct: ${a.productName}\nDose: ${a.dose}\nPhone: ${a.phone || '(none on file)'}\nAuto-ship: ${a.autoShip ? 'yes (every 4 weeks)' : 'no'}\n\nShip to:\n${addr}\n\nEncounter: ${a.encounterId}`;
-  return { subject: `[ACTION NEEDED] Place pharmacy order: ${a.firstName.trim()}${initial} · ${a.productName} · ${a.dose}`, text, html: toHtml(text) };
+  return { subject: `${a.testMode ? '[TEST] ' : ''}[ACTION NEEDED] Place pharmacy order: ${a.firstName.trim()}${initial} · ${a.productName} · ${a.dose}`, text, html: toHtml(text) };
 }
 export const sendGlp1OrderEmail = (a: Parameters<typeof buildGlp1OrderEmail>[0]): Promise<void> => {
   const m = buildGlp1OrderEmail(a);
   return send({ to: TJ, subject: m.subject, text: m.text, html: m.html });
 };
+
+// ---- Charge on approval: the card is saved at checkout and charged only after the physician approves. ----
+// Lane-aware: GLP-1 uses its footer and product name, no tagline; Push Patch matches today's emails.
+const isGlp1 = (sku: string) => sku.startsWith('glp1');
+const laneFooter = (sku: string) => (isGlp1(sku) ? GLP1_FOOTER : FOOTER);
+const laneLabel = (sku: string) => (isGlp1(sku) ? 'GLP-1' : 'Push Patch');
+const laneProduct = (sku: string) => (isGlp1(sku) ? glp1Name(sku) : `${blendFor(sku).name} Push Patch`);
+const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const HELP = 'Questions? Reply to this email or write to support@my4mlife.com. A real person reads it.';
+const SIGN = 'The My4MLife team';
+const linkButton = (url: string, label: string) => `<p><a href="${esc(url)}" style="display:inline-block;padding:10px 20px;background:#1a1a1a;color:#ffffff;text-decoration:none;border-radius:4px;">${esc(label)}</a></p>`;
+// Text carries the visible URL; html swaps the "Update your card: URL" paragraph for a button.
+const withUpdateLink = (to: string, subject: string, text: string, url: string) =>
+  mail(to, subject, text, toHtml(text.replace(`Update your card: ${url}\n\n`, '')).replace(/<p>Once|<p>This link/, (m) => `${linkButton(url, 'Update your card')}${m}`));
+
+export function sendApprovedCharged(to: string, firstName: string, sku: string, amountCents: number, opts: { autoShip: boolean; intervalDays: number }): Promise<void> {
+  const amt = usd(amountCents);
+  const ship = isGlp1(sku)
+    ? `Your medication ships after the pharmacy fills it. We are placing the order for you now, and it goes to the shipping address you confirmed. We'll email you tracking as soon as it ships.`
+    : `Your kit ships direct. Our pharmacy partner ships your six-patch set straight to the address you confirmed. Your kit is prepared within 1–3 business days and ships by ground; delivery typically takes 3–5 business days after it ships. You will get a shipping confirmation email with tracking.`;
+  const renew = opts.autoShip
+    ? `Your next order ships every ${opts.intervalDays} days at ${amt} until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.\n\n`
+    : '';
+  const text = `Hi ${firstName},\n\nOne of our network's licensed physicians has reviewed your answers and approved your ${laneProduct(sku)}. Your card was charged ${amt} today.\n\n` +
+    `What happens next\n${ship}\n\n${renew}${HELP}\n\n${SIGN}\n\n${laneFooter(sku)}`;
+  return mail(to, `Your ${laneLabel(sku)} is approved and your card was charged`, text);
+}
+
+export function sendDeclinedNothingCharged(to: string, firstName: string, sku: string): Promise<void> {
+  const text = `Hi ${firstName},\n\nYou weren't cleared for the ${laneLabel(sku)}. Nothing was charged, so there is no refund to wait for.\n\n` +
+    `One of our network's licensed physicians reviewed your ${laneProduct(sku)} order. Nothing has shipped.\n\n` +
+    `This is not a judgment about you. The review is a safety check. If your health changes, you are welcome to order again.\n\n` +
+    `Questions? Reply to this email or write to support@my4mlife.com. We cannot discuss health details by email or text; if we need to, we will ask you to call.\n\n${SIGN}\n\n${laneFooter(sku)}`;
+  return mail(to, `You weren't cleared for the ${laneLabel(sku)}. Nothing was charged`, text);
+}
+
+export function sendCardFailed(to: string, firstName: string, sku: string, amountCents: number, updateUrl: string): Promise<void> {
+  const text = `Hi ${firstName},\n\nThe physician approved your ${laneProduct(sku)}, but your card didn't go through for ${usd(amountCents)}. Sometimes the bank just wants you to confirm it's you. Nothing has been charged and nothing has shipped.\n\n` +
+    `Update your card: ${updateUrl}\n\nOnce the payment goes through, we place your order right away. This link works for 7 days.\n\n${HELP}\n\n${SIGN}\n\n${laneFooter(sku)}`;
+  return withUpdateLink(to, `Your ${laneLabel(sku)} is approved. We need a new card to finish your order`, text, updateUrl);
+}
+
+export function sendCardFailReminder(to: string, firstName: string, sku: string, amountCents: number, updateUrl: string, day: 1 | 3): Promise<void> {
+  const lead = day === 1
+    ? `A quick reminder: your ${laneProduct(sku)} is approved, but your card didn't go through for ${usd(amountCents)}. Nothing has been charged and nothing has shipped.`
+    : `Your ${laneProduct(sku)} is approved, but your card still hasn't gone through for ${usd(amountCents)}. Your order closes in 4 days. Nothing has been charged and nothing has shipped.`;
+  const text = `Hi ${firstName},\n\n${lead}\n\nUpdate your card: ${updateUrl}\n\nOnce the payment goes through, we place your order right away.\n\n${HELP}\n\n${SIGN}\n\n${laneFooter(sku)}`;
+  const subject = day === 1 ? `Reminder: update your card to finish your ${laneLabel(sku)} order` : `Last reminder: your ${laneLabel(sku)} order closes in 4 days`;
+  return withUpdateLink(to, subject, text, updateUrl);
+}
+
+export function sendChargeClosed(to: string, firstName: string, sku: string): Promise<void> {
+  const text = `Hi ${firstName},\n\nWe could not complete your ${laneProduct(sku)} order because your card didn't go through, so we have closed it. Nothing was charged and nothing shipped.\n\n` +
+    `Want to start again? Reply to this email or write to support@my4mlife.com and we will help you restart it.\n\n${SIGN}\n\n${laneFooter(sku)}`;
+  return mail(to, `Your ${laneLabel(sku)} order has closed. Nothing was charged`, text);
+}

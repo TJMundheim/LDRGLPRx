@@ -1,0 +1,101 @@
+// Charge-on-approval branch of decide(): approve = claim -> charge the saved card -> (paid) record the sale,
+// grant refills, fulfil, email the amount; (failed) card-failed email, nothing fulfilled. Decline = nothing charged.
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { getStripeClient } from '@my4mlife/stripe-client';
+import { sendApprovedCharged, sendCardFailed, sendDeclinedNothingCharged } from './emails';
+import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
+import { chargeApprovedOrder } from './charge';
+import { recordSale } from './record-sale';
+import { buildCardUpdateUrl } from './card-update-link';
+import { pickProvider } from './signing-provider';
+import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
+import { rxProduct } from './rx-products';
+import type { DecideArgs, Outcome } from './decide';
+
+export type Transition = (to: string, extra: Record<string, string>) => Promise<boolean>;
+type Ctx = { a: DecideArgs; enc: any; demo: any; sku: string; transition: Transition };
+const DEFAULT_REFILLS = 8;
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION ?? 'us-east-2' }));
+const TABLE = process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
+const allOk = async (jobs: Promise<void>[]): Promise<boolean> => (await Promise.allSettled(jobs)).every((r) => r.status === 'fulfilled');
+const lost: Outcome = { kind: 'already-decided', state: 'decided' };
+
+export async function approveNewFlow({ a, enc, demo, sku, transition }: Ctx): Promise<Outcome> {
+  const glp1 = enc.lane === 'glp1';
+  const dose = a.dose?.trim();
+  if (glp1 && !dose) return { kind: 'dose-required', message: 'A dose is required to approve a GLP-1 order.' };
+  const stripe = await getStripeClient({ modeOverride: enc.stripeMode });
+  const rawSession = await stripe.checkout.sessions.retrieve(enc.sessionId, {});
+  const autoShip = !!enc.quote?.autoShip; // the session is setup-mode; the quote is the truth
+  const session = { ...rawSession, metadata: { ...(rawSession.metadata ?? {}), autoShip: String(autoShip) } };
+  const prov = await pickProvider(a.providerId);
+  if (!(await transition('script-written', { decidedBy: a.decidedBy, ...(glp1 && { dose: dose as string }), ...(prov && { signedByProviderId: prov.id, signedByName: prov.name }) }))) return lost;
+
+  const r = await chargeApprovedOrder({ contactId: a.contactId, encounterId: a.encounterId });
+  if (r.kind === 'already') return lost;
+  if (r.kind === 'overquote') {
+    console.error('[decide] OVERQUOTE: invoice total exceeds the quote; nothing charged. Needs TJ.', { encounterId: a.encounterId, totalCents: r.totalCents });
+    return { kind: 'approved', mailOk: true, charge: 'overquote' };
+  }
+  if (r.kind === 'failed') return { kind: 'approved', mailOk: await handleChargeFailure(a), charge: 'failed' };
+  const mailOk = await settleApprovedCharge({ contactId: a.contactId, encounterId: a.encounterId, charge: r, refills: a.refills, provider: prov ?? undefined, session, dose });
+  return { kind: 'approved', mailOk, charge: 'paid' };
+}
+
+type Lookup = { enc: any; demo: any; sku: string };
+async function load(contactId: string, encounterId: string): Promise<Lookup> {
+  const get = async (sk: string) => (await ddb.send(new GetCommand({ TableName: TABLE, Key: { contactId, sk }, ConsistentRead: true }))).Item;
+  const enc = await get(`encounter#${encounterId}`);
+  if (!enc) throw new Error('encounter not found');
+  return { enc, demo: (await get('record'))?.demographics ?? {}, sku: String(enc.sku ?? '') };
+}
+
+// Card failed: email the patient a secure update link. Returns whether the email went out. Never throws.
+export async function handleChargeFailure(a: { contactId: string; encounterId: string; reason?: string }): Promise<boolean> {
+  try {
+    const { enc, demo, sku } = await load(a.contactId, a.encounterId);
+    const url = await buildCardUpdateUrl(a.contactId, a.encounterId, Date.now());
+    await sendCardFailed(demo.email, demo.firstName ?? '', sku, Number(enc.quote?.amountCents ?? 0), url);
+    return true;
+  } catch { console.error('[decide] CARD FAILED but the patient email could not be sent (update link or mail); contact the patient', { encounterId: a.encounterId }); return false; }
+}
+
+// Everything that follows a successful charge (approval, card-updated retry, stuck-charge reconcile). Idempotent:
+// recordSale keys on the invoice/subscription, an existing refillAuth is kept, and an encounter already stamped
+// genesisOrderSentAt skips fulfilment and the email. Returns mailOk.
+export async function settleApprovedCharge(a: { contactId: string; encounterId: string; charge: { amountCents: number; invoiceId?: string; subscriptionId?: string; promoHonored?: boolean };
+  refills?: number; provider?: { id: string; name: string }; session?: any; dose?: string }): Promise<boolean> {
+  const { enc, demo, sku } = await load(a.contactId, a.encounterId);
+  const glp1 = enc.lane === 'glp1';
+  const autoShip = !!enc.quote?.autoShip;
+  const stripe = await getStripeClient({ modeOverride: enc.stripeMode });
+  const raw = a.session ?? await stripe.checkout.sessions.retrieve(enc.sessionId, {});
+  const session = { ...raw, metadata: { ...(raw.metadata ?? {}), autoShip: String(autoShip) } };
+  const providerName = a.provider?.name ?? enc.signedByName;
+  const providerId = a.provider?.id ?? enc.signedByProviderId;
+  const dose = a.dose ?? enc.dose;
+  try { await recordSale({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); }
+  catch { console.error('[decide] record-sale-failed'); } // the charge stands; never block fulfilment
+  const refills = Math.min(8, Math.max(0, Math.floor(a.refills ?? DEFAULT_REFILLS)));
+  let granted = !!enc.refillAuth;
+  if (refills > 0 && !granted) {
+    try {
+      const partnerRef = enc.quote?.partnerRef ?? await partnerRefFromSession(session, stripe);
+      const auth = buildRefillAuth({ refills, sku, ...(glp1 && { product: sku }), authorizedBy: providerName ?? String(enc.decidedBy ?? 'physician'),
+        ...(providerId && { signedByProviderId: providerId }), partnerRef, now: new Date() });
+      await grantRefills(a.contactId, a.encounterId, glp1 && autoShip && a.charge.subscriptionId ? { ...auth, mode: 'auto', subscriptionId: a.charge.subscriptionId } : auth);
+      granted = true;
+    } catch { console.error('[decide] refill-grant-failed'); }
+  }
+  if (enc.genesisOrderSentAt) return true; // already fulfilled and emailed on an earlier pass
+  const ctx = { contactId: a.contactId, encounterId: a.encounterId, enc, demo, session, sku, granted, providerName, dose };
+  return allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
+    sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42 })]);
+}
+
+export async function declineNewFlow({ a, demo, sku, transition }: Ctx): Promise<Outcome> {
+  if (!(await transition('declined', { decidedBy: a.decidedBy, chargeStatus: 'not-charged', declinedAt: new Date().toISOString() }))) return lost;
+  const mailOk = await allOk([sendDeclinedNothingCharged(demo.email, demo.firstName ?? '', sku)]);
+  return { kind: 'declined', mailOk };
+}

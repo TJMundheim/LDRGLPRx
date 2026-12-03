@@ -188,8 +188,17 @@ async function ship(d: RefillDeps, r: Ref, encounterId: string, claim: { refillN
   return 'shipped';
 }
 
+export const APPROVAL_CHARGE_KIND = 'approval-charge';
+// Charge on approval: the charger records its own invoices synchronously, so they are ignored here.
+// Only renewals (subscription_cycle) of an approval-charge subscription are refills.
+const isApprovalCharge = (inv: any): boolean => invoiceMeta(inv)['kind'] === APPROVAL_CHARGE_KIND || inv?.metadata?.['kind'] === APPROVAL_CHARGE_KIND;
+
 export async function handleRefillInvoice(d: RefillDeps, type: string, inv: any): Promise<void> {
-  const m = invoiceMeta(inv);
+  let m = invoiceMeta(inv);
+  if (isApprovalCharge(inv)) {
+    if (inv.billing_reason !== 'subscription_cycle') { console.log('[refill] approval-charge-ignored'); return; }
+    m = { ...(inv.metadata ?? {}), ...m, kind: REFILL_KIND };
+  }
   if (m['kind'] !== REFILL_KIND || !m['contactId'] || !m['encounterId']) { console.log('[refill] invoice-skipped'); return; }
   const email = inv.customer_email ?? undefined;
   if (type === 'invoice.payment_failed') {
