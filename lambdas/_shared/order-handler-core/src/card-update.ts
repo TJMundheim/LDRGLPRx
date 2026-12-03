@@ -4,7 +4,7 @@ import { GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { chargeApprovedOrder, settleApprovedCharge, handleChargeFailure } from '@my4mlife/push-patch-decision-core';
 
 export const CARD_UPDATE_KIND = 'card-update';
-export type CardUpdateResult = 'paid' | 'failed' | 'already' | 'skipped';
+export type CardUpdateResult = 'paid' | 'failed' | 'already' | 'skipped' | 'pending' | 'review';
 const TABLE = () => process.env['PATIENT_RECORDS_TABLE'] ?? 'PatientRecords';
 
 export async function handleCardUpdate({ ddb, stripe, session }: { ddb: any; stripe: any; session: any }): Promise<CardUpdateResult> {
@@ -14,7 +14,12 @@ export async function handleCardUpdate({ ddb, stripe, session }: { ddb: any; str
   const Key = { contactId, sk: `encounter#${encounterId}` };
   const enc = (await ddb.send(new GetCommand({ TableName: TABLE(), Key }))).Item;
   if (!enc || enc.paymentFlow !== 'charge-on-approval') { console.log('order-handler: card-update for unknown encounter', { orderId: session.id }); return 'skipped'; }
-  if (enc.chargeStatus !== 'failed') return 'already'; // replay, or already charged/closed
+  if (enc.chargeStatus === 'paid' && !enc.genesisOrderSentAt) { // an earlier settle threw after the charge: finish it (idempotent)
+    await settleApprovedCharge({ contactId, encounterId, charge: { amountCents: Number(enc.chargedCents ?? enc.quote?.amountCents ?? 0),
+      ...(enc.chargeInvoiceId ? { invoiceId: enc.chargeInvoiceId } : {}), ...(enc.chargeSubscriptionId ? { subscriptionId: enc.chargeSubscriptionId } : {}) } });
+    return 'paid';
+  }
+  if (enc.chargeStatus !== 'failed') return 'already'; // replay, or already charged/closed/needs-review
 
   const si = await stripe.setupIntents.retrieve(siId);
   const pm: string | undefined = typeof si.payment_method === 'string' ? si.payment_method : si.payment_method?.id;
@@ -30,5 +35,7 @@ export async function handleCardUpdate({ ddb, stripe, session }: { ddb: any; str
     return 'paid';
   }
   if (r.kind === 'failed') { await handleChargeFailure({ contactId, encounterId, reason: r.reason }); return 'failed'; }
+  if (r.kind === 'pending') return 'pending'; // the reminder job's reconcile resolves it
+  if (r.kind === 'needs-review' || r.kind === 'overquote') return 'review'; // TJ already alerted by the charger
   return 'already';
 }

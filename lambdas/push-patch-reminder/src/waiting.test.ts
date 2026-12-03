@@ -100,6 +100,19 @@ describe('sweepWaiting', () => {
     expect(s.ExpressionAttributeValues[':p']).toBe('encounter#pp-');
     expect(s.FilterExpression).toContain('waitEmailSentAt');
     expect(s.FilterExpression).toContain('trackingNumber');
+    expect(s.FilterExpression).toContain('attribute_not_exists(chargeStatus) OR chargeStatus = :paid');
+    expect(s.ExpressionAttributeValues[':paid']).toBe('paid');
+  });
+
+  it.each(['failed', 'closed', 'needs-review', 'awaiting-approval'])('does not email a new-flow patient whose chargeStatus is %s', async (cs) => {
+    route([enc({ chargeStatus: cs })]);
+    expect((await sweepWaiting(deps, NOW)).sent).toBe(0);
+    expect(lambdaSend).not.toHaveBeenCalled();
+  });
+
+  it('emails a new-flow patient whose charge is paid', async () => {
+    route([enc({ chargeStatus: 'paid' })]);
+    expect((await sweepWaiting(deps, NOW)).sent).toBe(1);
   });
 
   it('does not send when already stamped', async () => {

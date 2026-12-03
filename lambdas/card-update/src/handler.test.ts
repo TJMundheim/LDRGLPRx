@@ -62,6 +62,14 @@ describe('card-update handler', () => {
     send.mockResolvedValue({ Item: enc({ chargeStatus: 'closed' }) });
     expect((await call('tok')).body).toContain('This order has closed. Reply to your last email to restart.');
   });
+  it('refuses a needs-review order with a friendly message and creates nothing', async () => {
+    send.mockResolvedValue({ Item: enc({ chargeStatus: 'needs-review' }) });
+    const r = await call('tok');
+    expect(r.statusCode).toBe(200);
+    expect(r.body).toContain('reviewing your order');
+    expect(r.body).toContain('be in touch');
+    expect(create).not.toHaveBeenCalled();
+  });
   it('treats a missing or legacy encounter as unavailable', async () => {
     send.mockResolvedValue({ Item: enc({ paymentFlow: undefined }) });
     expect((await call('tok')).statusCode).toBe(404);

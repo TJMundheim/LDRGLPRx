@@ -51,7 +51,7 @@ POLICY=$(cat <<EOF
     },
     {
       "Effect": "Allow",
-      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"],
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem"],
       "Resource": ["${PATIENT_RECORDS_ARN}"]
     },
     {

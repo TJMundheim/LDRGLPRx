@@ -44,7 +44,8 @@ vi.mock('./push-patch-refill.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./push-patch-refill.js')>()),
   handleRefillInvoice: mockRefillInvoice, handleRefillSession: mockRefillSession,
 }));
-vi.mock('@my4mlife/push-patch-decision-core', () => ({}));
+const { mockAlert } = vi.hoisted(() => ({ mockAlert: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('@my4mlife/push-patch-decision-core', () => ({ alertTj: mockAlert }));
 const { mockCardUpdate } = vi.hoisted(() => ({ mockCardUpdate: vi.fn().mockResolvedValue('paid') }));
 vi.mock('./card-update.js', () => ({ CARD_UPDATE_KIND: 'card-update', handleCardUpdate: mockCardUpdate }));
 
@@ -781,6 +782,36 @@ describe('setup-mode approval-order sessions (charge on approval)', () => {
     await processEvent({ id: 'evt_s1', type: 'checkout.session.completed', livemode: false });
     expect(mockSend).not.toHaveBeenCalled();
     expect(mockLambdaSend).toHaveBeenCalledTimes(2); // finalize only, both runs
+  });
+
+  describe('finalize "missing" (card saved, no order form)', () => {
+    const missing = () => mockLambdaSend.mockImplementation(async () => ({ Payload: new TextEncoder().encode(JSON.stringify({ result: 'missing' })) }));
+    beforeEach(() => { mockAlert.mockClear(); mockSend.mockReset(); });
+    it('alerts TJ once with contact + session ids only, in test mode for a test event', async () => {
+      missing(); mockSend.mockResolvedValue({});
+      await processEvent({ id: 'evt_m1', type: 'checkout.session.completed', livemode: false });
+      expect(mockAlert).toHaveBeenCalledTimes(1);
+      const [subject, text, testMode] = mockAlert.mock.calls[0];
+      expect(subject).toBe('[ACTION NEEDED] Card saved but order form missing');
+      expect(text).toContain('c_s'); expect(text).toContain('cs_setup_1'); expect(text).not.toContain('pat@example.com');
+      expect(testMode).toBe(true);
+      expect(mockSend.mock.calls[0][0].input.ConditionExpression).toBe('attribute_not_exists(sk)');
+    });
+    it('livemode event is not test mode', async () => {
+      missing(); mockSend.mockResolvedValue({});
+      await processEvent({ id: 'evt_m2', type: 'checkout.session.completed', livemode: true });
+      expect(mockAlert.mock.calls[0][2]).toBe(false);
+    });
+    it('a replayed session does not alert twice (marker already exists)', async () => {
+      missing(); mockSend.mockRejectedValue(Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' }));
+      await processEvent({ id: 'evt_m3', type: 'checkout.session.completed', livemode: false });
+      expect(mockAlert).not.toHaveBeenCalled();
+    });
+    it('alert failure removes the marker and throws so the event retries', async () => {
+      missing(); mockSend.mockResolvedValue({}); mockAlert.mockRejectedValueOnce(new Error('mail'));
+      await expect(processEvent({ id: 'evt_m4', type: 'checkout.session.completed', livemode: false })).rejects.toThrow();
+      expect(mockSend).toHaveBeenCalledTimes(2); // put marker, delete marker
+    });
   });
 
   it('finalize failure throws so the event retries', async () => {

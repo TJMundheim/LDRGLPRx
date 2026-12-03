@@ -24,6 +24,7 @@ export const handler = async (event: Evt): Promise<Res> => {
     if (!enc || enc.paymentFlow !== 'charge-on-approval') return page(404, 'Order not found', 'We could not find this order. Reply to your last email and we will help.');
     if (enc.chargeStatus === 'paid') return page(200, 'Thank you', 'Your order is already paid.');
     if (enc.chargeStatus === 'closed') return page(200, 'Order closed', 'This order has closed. Reply to your last email to restart.');
+    if (enc.chargeStatus === 'needs-review') return page(200, 'We are reviewing your order', "We're reviewing your order; we'll be in touch.");
     if (enc.chargeStatus !== 'failed') return page(200, 'Nothing to update', 'There is nothing to update on this order right now.');
     const stripe = await getStripeClient({ modeOverride: enc.stripeMode });
     const thanks = `${SITE}${enc.walkthrough ? '/walkthrough' : ''}/go/${enc.lane === 'glp1' ? 'glp-1' : 'push-patch'}/thank-you`;

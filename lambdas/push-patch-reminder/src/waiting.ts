@@ -9,7 +9,7 @@ const SENDER_FN = process.env['EMAIL_SENDER_FN'] ?? 'my4mlife-email-sender';
 const HOUR = 3600_000, MIN_AGE_MS = 48 * HOUR, MAX_AGE_MS = 10 * 24 * HOUR;
 
 export interface WaitingResult { scanned: number; sent: number; skipped: number; failed: number }
-interface Enc { contactId: string; sk: string; sku?: string; decidedAt?: string; trackingNumber?: string; waitEmailSentAt?: string; testOrder?: boolean }
+interface Enc { contactId: string; sk: string; sku?: string; decidedAt?: string; trackingNumber?: string; waitEmailSentAt?: string; testOrder?: boolean; chargeStatus?: string }
 
 const isCondFail = (e: unknown) => (e as { name?: string }).name === 'ConditionalCheckFailedException';
 
@@ -19,10 +19,10 @@ async function findCandidates({ ddb }: AbandonedDeps, now: Date, since: number):
   do {
     const r = await ddb.send(new ScanCommand({
       TableName: TABLE,
-      FilterExpression: 'begins_with(sk, :p) AND #s = :s AND decidedAt BETWEEN :from AND :to AND attribute_not_exists(trackingNumber) AND attribute_not_exists(waitEmailSentAt) AND (attribute_not_exists(testOrder) OR testOrder = :f)',
+      FilterExpression: 'begins_with(sk, :p) AND #s = :s AND decidedAt BETWEEN :from AND :to AND attribute_not_exists(trackingNumber) AND attribute_not_exists(waitEmailSentAt) AND (attribute_not_exists(testOrder) OR testOrder = :f) AND (attribute_not_exists(chargeStatus) OR chargeStatus = :paid)',
       ExpressionAttributeNames: { '#s': 'state' },
-      ExpressionAttributeValues: { ':p': 'encounter#pp-', ':s': 'script-written', ':f': false, ':from': new Date(Math.max(now.getTime() - MAX_AGE_MS, since)).toISOString(), ':to': new Date(now.getTime() - MIN_AGE_MS).toISOString() },
-      ProjectionExpression: 'contactId, sk, sku, decidedAt, trackingNumber, waitEmailSentAt, testOrder',
+      ExpressionAttributeValues: { ':p': 'encounter#pp-', ':s': 'script-written', ':f': false, ':paid': 'paid', ':from': new Date(Math.max(now.getTime() - MAX_AGE_MS, since)).toISOString(), ':to': new Date(now.getTime() - MIN_AGE_MS).toISOString() },
+      ProjectionExpression: 'contactId, sk, sku, decidedAt, trackingNumber, waitEmailSentAt, testOrder, chargeStatus',
       ...(key ? { ExclusiveStartKey: key } : {}),
     }));
     out.push(...((r?.Items ?? []) as Enc[]));
@@ -34,7 +34,8 @@ async function findCandidates({ ddb }: AbandonedDeps, now: Date, since: number):
 const eligible = (e: Enc, now: Date, since: number): boolean => {
   const at = Date.parse(e.decidedAt ?? '');
   const age = now.getTime() - at;
-  return at >= since && age >= MIN_AGE_MS && age <= MAX_AGE_MS && !e.trackingNumber && !e.waitEmailSentAt && !e.testOrder;
+  return at >= since && age >= MIN_AGE_MS && age <= MAX_AGE_MS && !e.trackingNumber && !e.waitEmailSentAt && !e.testOrder
+    && (!e.chargeStatus || e.chargeStatus === 'paid'); // new-flow patients whose charge failed/closed/needs review are not told a kit is coming
 };
 
 /** "While you wait" email, 48h to 10d after approval, until a tracking number lands. Stamp FIRST, then send:

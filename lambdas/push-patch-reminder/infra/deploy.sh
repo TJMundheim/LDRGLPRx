@@ -39,7 +39,7 @@ cd "$ROOT"
 echo "==> Build"
 pnpm install --frozen-lockfile
 pnpm build
-cd dist && zip -q -FS handler.zip handler.js && cd ..
+cd dist && zip -q -FS handler.zip handler.js genesis-order-form-2026.pdf && cd ..
 
 echo "==> Ensure IAM role"
 if ! aws iam get-role --role-name "$ROLE_NAME" >/dev/null 2>&1; then
@@ -58,7 +58,7 @@ POLICY_DOC=$(cat <<EOF
     {
       "Sid": "DDBTouchpoints",
       "Effect": "Allow",
-      "Action": ["dynamodb:Scan", "dynamodb:Query", "dynamodb:UpdateItem"],
+      "Action": ["dynamodb:Scan", "dynamodb:Query", "dynamodb:UpdateItem", "dynamodb:PutItem"],
       "Resource": "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/Touchpoints"
     },
     {
@@ -83,7 +83,7 @@ POLICY_DOC=$(cat <<EOF
       "Sid": "RefillLinkKey",
       "Effect": "Allow",
       "Action": "ssm:GetParameter",
-      "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/push-patch/refill-hmac-key", "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/provider/*"]
+      "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/genesis/*", "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/push-patch/refill-hmac-key", "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/my4mlife/provider/*"]
     },
     {
       "Sid": "StripeKeys",

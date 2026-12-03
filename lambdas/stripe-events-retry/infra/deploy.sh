@@ -86,7 +86,7 @@ aws iam put-role-policy \
       {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:PutItem\",\"dynamodb:UpdateItem\"],
         \"Resource\":[\"${CONTACT_ARN}\",\"${ORDERS_ARN}\",\"${SUBSCRIPTIONS_ARN}\",\"${TOUCHPOINTS_ARN}\"]},
       {\"Effect\":\"Allow\",\"Action\":\"lambda:InvokeFunction\",\"Resource\":[\"${EMAIL_SENDER_ARN}\",\"${PUSH_PATCH_INTAKE_ARN}\"]},
-      {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\"],\"Resource\":\"arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/PatientRecords\"},
+      {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:DeleteItem\"],\"Resource\":\"arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/PatientRecords\"},
       {\"Effect\":\"Allow\",\"Action\":\"dynamodb:GetItem\",\"Resource\":\"${CONTACT_ARN}\"},
       {\"Effect\":\"Allow\",\"Action\":\"dynamodb:DeleteItem\",\"Resource\":[\"${ORDERS_ARN}\",\"${TOUCHPOINTS_ARN}\"]},
       {\"Effect\":\"Allow\",\"Action\":\"ssm:GetParameter\",\"Resource\":[\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/genesis/*\",\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/push-patch/refill-hmac-key\",\"arn:aws:ssm:${REGION}:${ACCOUNT}:parameter/my4mlife/provider/*\"]}
