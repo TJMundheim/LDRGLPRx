@@ -104,3 +104,16 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - Menopause is named as a midlife change, with no hormone named.
 - Ch 15 ends exactly as planned: "Begin with the end in mind." then "Don't lose your identity and your dignity while you still have a choice." then "— Dr. TJ".
 - Randall's "Your story is not over." is on p.3 and p.166 of the proof.
+
+## Chapters 12–13 — Never Miss Twice / Your Team
+- Randall quotes p.65 and p.99 match the proof.
+- "Never miss twice" is labeled as your rule of thumb, not a research finding.
+- Elena's husband was renamed from Marcus to Rob, because Chapter 3 already has a Marcus.
+- Cut from Elena's week:
+  - all products, supplements and prescriptions;
+  - the sleep formula;
+  - the wine at dinner;
+  - the antidepressant line.
+- The restaurant scene is now a parking-lot talk with Dana from finance. It ends "Start with the assessment."
+- A "buddy" is described as someone you pick yourself. The app has no buddy feature.
+- The wording about privacy and the step challenge matches the website drafts that aren't live yet. Re-check it against the live product before print.
