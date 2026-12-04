@@ -6,6 +6,12 @@ published, no emails sent, no changes to Stripe or AWS.
 The easiest way to look at the pages: tell Claude **"show me the /work pages"**
 and it will open them in the browser pane beside the chat.
 
+
+> **Also ready: the *Still You* book, full first draft.** All 15 chapters plus the front and back pages, about 43,000 words.
+> - **Easiest way to read it:** say "open the Still You draft" and Claude opens the reading page, docs/book-at-work/reader/index.html, beside the chat. It has a "Your decisions" tab.
+> - **Prefer it on your phone?** Say "publish the Still You draft" and Claude makes it a private page only you can see.
+> - **Decisions to start with:** "START HERE" at the top of docs/book-at-work/draft/_NOTES-for-TJ.md.
+
 ---
 
 ## 1. What to look at
