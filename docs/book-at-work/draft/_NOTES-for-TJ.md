@@ -55,3 +55,15 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - "Marcus's grandson" clashes with Chapter 3's Marcus, who is caring for his dad. The consistency pass will rename one of them.
 - Purpose-and-Alzheimer's figure: about 2.4x (Boyle 2010), with its caveat (observational, older adults).
 - Line to note: "Your company made this book available to you. It is not the face. A company can be grateful for you. It can't miss you the way a person can."
+
+## Chapter 4 — Excuses Don't Get a Vote (Randall)
+- Nine short quotes, each marked [VERIFY p.N] and checked word for word against the proof. All of them need a page check against his published book. Everything else is in your words.
+- "Feeling terrible became normal" (p.27) is about hangovers in his book. Here it's used only as the general "getting used to feeling bad" line, with no alcohol context. Keep or cut?
+- "Mentee since high school": the draft says you mentored Randall from high school on. If it's the other way around, it's one sentence to flip.
+- Left out on purpose:
+  - his coaching-program message (profanity and alcohol);
+  - his unsourced statistics;
+  - faith;
+  - the abuse story;
+  - his restaurant story.
+- **Before print: Randall sees this chapter.** It's his story told in your words.
