@@ -74,21 +74,23 @@ and comparison view (planned, awaiting TJ's go). Without it, week 12 says "Retak
 3. **Your MindSpan results:** the score, your top 3 and the breakdown (the same cards as today).
 4. **Your first step this week: name the face.** One line on why, one line on how.
 5. **Open the app** (the one button).
-6. **The weekly group session:** Wednesdays, optional, always open.
-7. **One next step, only when the data fits.** If the score points at something a physician should look at, one line:
+6. **Your welcome book: *Begin with the End in Mind*** (PDF download link, the same signed link and covers the consumer
+   email uses). **TJ 2026-12-04: every employee gets it in the welcome email.**
+7. **The weekly group session:** Wednesdays, optional, always open.
+8. **One next step, only when the data fits.** If the score points at something a physician should look at, one line:
    "Want to talk it through? Book a free call with a care coordinator." Otherwise nothing.
-8. Close: "Begin with the end in mind." and the identity/dignity line.
+9. Close: "Begin with the end in mind." and the identity/dignity line.
 
 **Left out on purpose:** the product "stack" card, the Rx card, and the consumer Logbook (it carries the product
-protocol). The *Still You* book goes in once it is printed and downloadable (no "coming soon"). TJ decides whether the
-*Begin with the End in Mind* PDF goes in now (recommended: yes, it's free and has no product names).
+protocol). The *Still You* book goes in once it is printed and downloadable (no "coming soon").
 
 ## Decisions for TJ
 
 1. **The 12 weeks above:** approve, or change the order or any step.
-2. **The welcome email above:** approve. Include the *Begin with the End in Mind* PDF? (Recommended: yes.)
+2. **The welcome email above:** approve. ~~Include the *Begin with the End in Mind* PDF?~~ **DECIDED (TJ 2026-12-04): yes.**
 3. **An existing member who joins through a company keeps the standard track** (recommended), or switches to the work track?
-4. **Skip the consumer nurture emails for employees** (recommended).
+4. ~~**Skip the consumer nurture emails for employees.**~~ **DECIDED (TJ 2026-12-04): skip them.** Employees get the welcome
+   email, then the weekly Monday email in place of the three follow-ups.
 
 ---
 
@@ -120,8 +122,9 @@ lines; add no other logic to it.
 ### [P1] TEST: work welcome email builder  [parallel]
 model: sonnet
 New `lambdas/audit-complete/src/workWelcome.test.ts` for `buildWorkWelcomeHtml({firstName, company, top3, breakdown,
-totalScore, band, src, nextStep})`. Assert the output contains the company name (escaped), "Your employer never sees your
-results", a /work/privacy link, "name the face", one app.my4mlife.com button, and "Begin with the end in mind". Assert it
+totalScore, band, src, nextStep, bookUrl})`. Assert the output contains the company name (escaped), "Your employer never
+sees your results", a /work/privacy link, "name the face", one app.my4mlife.com button, the *Begin with the End in Mind*
+download link (bookUrl) and "Begin with the end in mind". With an empty bookUrl the book card is left out. Assert it
 does NOT contain "stack", "Rx", "Logbook", "$" or "coming soon". Assert the coordinator line appears only when `nextStep`
 is true.
 ✓ DONE WHEN: `pnpm --filter @ldrglprx/audit-complete test workWelcome` fails because the module is missing
@@ -129,7 +132,8 @@ is true.
 ### [P2] IMPL: workWelcome.ts + wire it  [sequential after P1 workWelcome TEST]
 model: sonnet
 Create `lambdas/audit-complete/src/workWelcome.ts` (under 100 lines) with the email TJ approved. Export the existing
-top3, breakdown and event-block builders from handler.ts or move them to a shared module; do not copy them. In
+top3, breakdown, book-card and event-block builders from handler.ts or move them to a shared module; do not copy them.
+Pass `getBookDownloadUrl()` as bookUrl. In
 `sendResultsEmail`, when `org` is set use the work subject and `buildWorkWelcomeHtml`; `nextStep = getRecommendedRx(...)
 !== null`.
 ✓ DONE WHEN: `pnpm --filter @ldrglprx/audit-complete test` exits 0
