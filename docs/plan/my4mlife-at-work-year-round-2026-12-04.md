@@ -140,3 +140,5 @@ month, matched to that month's theme.
 5. **Rewards in the beta:** none (recommended). Week streaks and anniversaries instead of points.
 6. **The step library:** I draft the 52 steps and you approve a month at a time?
 7. **The *Still You* book** (one line): its "After week 12" pages and Ch 15 would change to "the year ahead," a small edit once this is approved.
+
+**Employee lane (2026-12-04):** TJ asked whether employees are separated from individual members. Plan in docs/plan/at-work-employee-lane-2026-12-04.md: shared community, a work-track on-ramp, welcome email and no consumer nurture.
