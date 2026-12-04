@@ -5,6 +5,21 @@
 **Author:** Dr. TJ (never ", DC" in the text; the copyright-page disclaimer is the one exception).
 **Outline:** docs/book-at-work/outline-2026-12-03.md
 
+## TJ's spine for this book (2026-12-03, overrides anything below)
+- **The 4M is the foundation of everything.** Readers must come away knowing it, as a simple tool, not a lecture:
+  four words, one line each, plus a weekly check they can use. Keep it minimally detailed. *Begin with the End
+  in Mind* is the deep version; this book is the starter.
+- **The triple entendre stays:** begin with the end in mind. The journey ENDS with a great Mind, and it STARTS with
+  Motivate. The order is Motivate → Mitigate → Muscle → Mind. When the four are listed as the framework, they keep
+  the canonical order: Mind, Muscle, Mitigate, Motivate.
+- **Lead with the motivation pain points:**
+  - running from excuses (Randall);
+  - don't lose your family's money in your last decade (the decade nobody insured);
+  - don't spend your last years without your identity and your dignity.
+  Then turn to agency.
+- **Make raving fans who stay.** Invite readers into the cohort (the weekly group session and their team), to keep
+  going after week 12, to bring family, and to keep their account wherever they work.
+
 ## Who reads it
 A working adult who got this book as a gift from their employer. It could be anyone: hourly
 or salaried, office, warehouse, field or clinic. Men and women equally. Midlife, but **never
