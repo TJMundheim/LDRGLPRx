@@ -87,6 +87,25 @@ no countdowns, no discount bait.
 **What we measure (internal only):** card shown → clicked → ordered, by
 surface and by company code, so we learn which surfaces earn revenue.
 
+## Part 2c: The account belongs to the employee (TJ 2026-12-03)
+
+Any employee who signs up gets **personal access that they keep even after
+they leave the company.**
+- The company code is a tag on the person's account. It is not an access gate.
+  Leaving the company never locks, deletes or downgrades the account, history,
+  Logbook or results.
+- On leaving, the person simply drops out of that company's aggregate numbers
+  and challenge team. Anything the employer paid for, such as rewards, stops.
+  The free program and everything they built stays theirs.
+- The employer can never delete or see an employee's account. Removing someone
+  from a roster only removes the company tag.
+- If the person joins another participating company, their tag moves there.
+- Selling point: "It's yours. It goes with you." This is also back-end revenue
+  that outlives the employer contract.
+- Build note: no feature may check "is this person still employed" before
+  showing them their own data. Roster import (Phase 3) must only add or remove
+  tags, never accounts.
+
 ## Part 3: Build plan
 
 ### Phase 1: PEO beta (target: ready in ~30–45 days of TJ's go, mostly reuse)
