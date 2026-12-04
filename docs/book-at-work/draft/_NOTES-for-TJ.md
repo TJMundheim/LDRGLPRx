@@ -96,3 +96,11 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - Ch 11: Randall's "capacity" quote (p.92) is marked [VERIFY].
 - Product names removed: drink-tracking apps, wearable brands, creatine, hormone names, sleep supplements.
 - New character: Teresa in Ch 11. Ray turns up again in Ch 10; the consistency pass will sort out who's who.
+
+## Chapters 14–15 — When Habits Aren't Enough / Six Weeks, Six Months, Six Years
+- Ch 14 lists three answers a physician might give: "care," "this one belongs with your own doctor," or "keep doing what you're doing." It leaves out "let's get labs first" because we couldn't confirm whether labs cost the employee anything. Add it if they're free.
+- Ch 14 has you say "I'm not a physician. I'm the educator who built this program with a team." The review pass will soften the first sentence to "I don't provide medical care" so the word "physician" never sits next to your name.
+- Ch 14's home-environment section is plain guidance only: morning light, a dark bedroom, fresh air, the stove fan, damp, drinking water, the water utility's yearly report, private wells. No brands, EMF or grounding.
+- Menopause is named as a midlife change, with no hormone named.
+- Ch 15 ends exactly as planned: "Begin with the end in mind." then "Don't lose your identity and your dignity while you still have a choice." then "— Dr. TJ".
+- Randall's "Your story is not over." is on p.3 and p.166 of the proof.
