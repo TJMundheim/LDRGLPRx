@@ -159,6 +159,28 @@ describe('recordAdherence allow-list (year-round steps)', () => {
   }
 });
 
+describe('recordAdherence allow-list (My4MLife at Work employee on-ramp)', () => {
+  const src = readFileSync(join(__dirname, '../resolvers/recordAdherence.js'), 'utf8');
+  // Read inside `it` so a missing WORK_MOVES fails only these tests, not the whole file.
+  const extractIds = (): string[] => {
+    const program = readFileSync(join(__dirname, '../../../../apps/clientportal/src/lib/program.ts'), 'utf8');
+    const start = program.indexOf('export const WORK_MOVES');
+    if (start < 0) throw new Error('WORK_MOVES not found in program.ts');
+    const end = program.indexOf('];', start);
+    if (end < 0) throw new Error('WORK_MOVES array literal has no closing ];');
+    const block = program.slice(start, end);
+    return [...block.matchAll(/actionId:\s*'([^']+)'/g)].map((m) => m[1]);
+  };
+  it('WORK_MOVES in program.ts has exactly 12 actionIds', () => {
+    expect(extractIds()).toHaveLength(12);
+  });
+  it('every WORK_MOVES actionId is in ALLOWED_ACTIONS', () => {
+    for (const id of extractIds()) {
+      expect(src).toContain(`'${id}': true`);
+    }
+  });
+});
+
 describe('drawing admin queries schema', () => {
   // Checked against the .ts source (committed api-stack.js is stale; cdk runs the .ts via ts-node).
   it('are wired in api-stack.ts to the Contact data source', () => {

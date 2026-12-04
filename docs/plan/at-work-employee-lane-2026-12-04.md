@@ -12,7 +12,7 @@ employee lane only where it matters.
 |---|---|
 | The account (theirs, goes with them) | **Weeks 1–12:** a baby-step on-ramp, with nothing that needs a purchase |
 | MindSpan, Brain Risk Map, the five-box counts | **Daily row:** the morning walk, not "Gut protocol" |
-| The Wednesday group session | **Welcome email:** their company, the privacy promise, their first step |
+| The weekly group session | **Welcome email:** their company, the privacy promise, their first step |
 | Year-round weekly steps from week 13 | **No consumer nurture emails** (see the finding below) |
 | Next-step cards when the person's data fits | |
 
@@ -76,7 +76,7 @@ and comparison view (planned, awaiting TJ's go). Without it, week 12 says "Retak
 5. **Open the app** (the one button).
 6. **Your welcome book: *Begin with the End in Mind*** (PDF download link, the same signed link and covers the consumer
    email uses). **TJ 2026-12-04: every employee gets it in the welcome email.**
-7. **The weekly group session:** Wednesdays, optional, always open.
+7. **The weekly group session:** optional, always open; the time is in the app (no weekday named, per the 2026-11-04 no-fixed-day rule).
 8. **One next step, only when the data fits.** If the score points at something a physician should look at, one line:
    "Want to talk it through? Book a free call with a care coordinator." Otherwise nothing.
 9. Close: "Begin with the end in mind." and the identity/dignity line.

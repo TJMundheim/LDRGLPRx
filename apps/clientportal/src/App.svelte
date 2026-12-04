@@ -8,7 +8,7 @@
   import Sidebar from './lib/components/Sidebar.svelte';
   import AdminDashboard from './lib/components/admin/AdminDashboard.svelte';
   import { currentUser as currentUserLegacy } from './lib/integrations/auth';
-  import { getMyProfile, upsertMyProfile, recordAdherence } from './lib/api/operations';
+  import { getMyProfile, getMyOrgCode, upsertMyProfile, recordAdherence } from './lib/api/operations';
   import { cacheSex, readCachedSex, type Sex } from './lib/sex';
   import AuthGate from './lib/components/auth/AuthGate.svelte';
   import SettingsView from './lib/components/SettingsView.svelte';
@@ -163,10 +163,17 @@
   // null = unknown (profiles created before 2026-09-22) → paired fallback copy.
   let userSex = $state<Sex | null>(readCachedSex());
 
+  // UserProfile.programTrack via the fail-alone query; anything but 'work' = standard.
+  // myOrg: the ONE getMyOrgCode result (undefined = still loading, null = failed).
+  let myOrg = $state<{ orgCode?: string | null; programTrack?: string | null } | null | undefined>(undefined);
+  const userTrack = $derived<'work' | 'standard'>(myOrg?.programTrack === 'work' ? 'work' : 'standard');
+
   let renderTick = $state(0);
   let pageHtml = $state('');
   let navHtml = $state('');
   const stats = $derived(sidebarStats(workbook));
+  // Until the track resolves, render the work (tab-hidden) variant so w1-w4/regen never flash for a work member.
+  const ctxTrack = $derived<'work' | 'standard'>(myOrg === undefined ? 'work' : userTrack);
 
   $effect(() => {
     // Track only structural triggers.
@@ -175,8 +182,10 @@
     openFactor;
     factorTab;
     userSex;
+    userTrack;
+    myOrg;
     untrack(() => {
-      const ctx: RenderContext = { W: workbook, curTab, openFactor, factorTab, sex: userSex };
+      const ctx: RenderContext = { W: workbook, curTab, openFactor, factorTab, sex: userSex, track: ctxTrack };
       pageHtml = renderPage(ctx);
       navHtml = renderSidebar(ctx);
     });
@@ -680,6 +689,10 @@
           bonusTargetsEnabled = !!(profile as any).bonusTargetsEnabled;
           // Two literal values only; never logged.
           userSex = cacheSex((profile as any).sex);
+          Promise.race([
+            getMyOrgCode().then((r: any) => (r?.data?.getMyProfile ?? r?.getMyProfile) ?? null),
+            new Promise<null>(res => setTimeout(() => res(null), 3000)),
+          ]).then(p => { myOrg = p; }).catch(() => { myOrg = null; });
           profileLoaded = true;
         }
         // ── BUG 4 fix: hydrate intake completion + workbook from remote audit data ────
@@ -782,6 +795,7 @@
     }
     // If no user sub (signed out), workbook stays as placeholder and the
     // AuthGate / LockedGate below will prevent the workbook UI from mounting.
+    if (!profileLoaded) myOrg = null; // no profile (signed out / load failed): treat as standard
     renderTick++;
     await tick();
 
@@ -828,6 +842,7 @@
         {eatingWindowStart}
         {eatingWindowEnd}
         {bonusTargetsEnabled}
+        track={userTrack}
         onUpdated={applySettingsUpdate}
       />
     {:else}
@@ -835,8 +850,10 @@
         <!-- MindSpan Daily Brief leads the home screen (TJ 2026-07-04:
              the ring is the first thing every member sees). Workbook
              dashboard renders below it. -->
-        <VoiceLog week={programWeek} date={todayStr} onLog={setAdherence} />
-        <MissionControl firstName={(workbook.name || '').trim().split(' ')[0]} />
+        <VoiceLog week={programWeek} track={userTrack} date={todayStr} onLog={setAdherence} />
+        {#if myOrg !== undefined}
+          <MissionControl firstName={(workbook.name || '').trim().split(' ')[0]} {myOrg} />
+        {/if}
       {/if}
       {@html pageHtml}
     {/if}

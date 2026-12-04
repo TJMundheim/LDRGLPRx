@@ -24,20 +24,22 @@
   import { riskLoadFromScores, adherencePctForWindow } from '../mindspan.js';
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
   import {
-    MOVES, PROGRAM_WEEKS, moveForWeek, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
+    movesFor, PROGRAM_WEEKS, moveForWeek, completedOnRampIds, type ProgramTrack, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
     moveProgress, movesCompleted, programCumulativePct, programWeekRaw, daysHitInWeek,
     programMindspanScore, weeklyPctSeries, weeklyAggregate,
   } from '../program.js';
   import { pushToast } from '../toast/toast.svelte.js';
   import { yearViewModel } from '../yearView.js';
+  import { workWeekCopy } from '../content/workOnRamp.js';
   import CountsCard from './CountsCard.svelte';
   import BrainRiskMap from './BrainRiskMap.svelte';
   import CompanyChallengeCard from './CompanyChallengeCard.svelte';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
   import { weekSummary } from '../counts.js';
 
-  type Props = { firstName?: string };
-  const { firstName = '' }: Props = $props();
+  // myOrg: App's single getMyOrgCode result (null = fetch failed). undefined = fetch it here.
+  type Props = { firstName?: string; myOrg?: { orgCode?: string | null; programTrack?: string | null } | null };
+  const { firstName = '', myOrg = undefined }: Props = $props();
 
   function ymd(d: Date): string {
     const y = d.getFullYear();
@@ -64,7 +66,13 @@
   const anchor = $derived(programAnchor(profile?.createdAt ?? null, now));
   const signupDate = $derived(profile?.createdAt ? new Date(profile.createdAt as string) : undefined);
   const currentWeek = $derived(memberWeek(profile?.createdAt ?? null, now));
-  const move = $derived(moveForWeek(currentWeek));
+  // 'work' only when the profile says so; missing/failed/anything else = standard.
+  let programTrack = $state<string | null>(null);
+  const track = $derived<ProgramTrack>(programTrack === 'work' ? 'work' : 'standard');
+  const isWork = $derived(track === 'work');
+  const move = $derived(moveForWeek(currentWeek, track));
+  const isCountMove = $derived(move.actionId.startsWith('count-'));
+
   function weekStartOf(w: number): Date { return addDays(anchor, (w - 1) * 7); }
   // The member always works on THEIR current program week — grid, Move, and
   // scoring all measure the same window (audit #1/#19).
@@ -74,6 +82,7 @@
   // the calendar. Weeks 1-12: liveWeekStart === currentWeekStart.
   const pastOnRamp = $derived(programWeekRaw(profile?.createdAt ?? null, now) > PROGRAM_WEEKS);
   const liveWeekStart = $derived(pastOnRamp ? startOfWeekMon(now) : currentWeekStart);
+  const workCopy = $derived(isWork && !pastOnRamp ? workWeekCopy(currentWeek) : null);
 
   function entryDate(e: AdherenceEntry): string { return e.dateActionId.slice(0, 10); }
   function entryAction(e: AdherenceEntry): string {
@@ -109,10 +118,10 @@
   })();
 
   // ── MindSpan v2 ──
-  const ROLLING_IDS = ['biome-ns-ultra', 'eating-window', 'protein-breakfast'];
-  const cumulativePct = $derived(programCumulativePct(entries, now, currentWeek, anchor, signupDate));
-  const rollingPct = $derived(adherencePctForWindow(entries, now, 7, ROLLING_IDS));
-  const movesDone = $derived(movesCompleted(entries, now, currentWeek, anchor, signupDate));
+  const ROLLING_IDS = $derived(isWork ? ['morning-routine'] : ['biome-ns-ultra', 'eating-window', 'protein-breakfast']);
+  const cumulativePct = $derived(programCumulativePct(entries, now, currentWeek, anchor, signupDate, track));
+  const rollingPct = $derived(adherencePctForWindow(entries, now, 7, ROLLING_IDS, track));
+  const movesDone = $derived(movesCompleted(entries, now, currentWeek, anchor, signupDate, track));
   const msScore = $derived(programMindspanScore({ cumulativePct, rollingPct, riskLoad, movesDone }));
 
   const RING_R = 72;
@@ -121,7 +130,9 @@
 
   // ── week grid (tappable for the whole current week — backfill allowed) ──
   const GRID_ROWS = $derived.by(() => {
-    const rows: Array<{ id: string; label: string; cap: number; isMove: boolean }> = [
+    const rows: Array<{ id: string; label: string; cap: number; isMove: boolean }> = isWork ? [
+      { id: 'morning-routine', label: 'Morning walk', cap: 7, isMove: move.actionId === 'morning-routine' },
+    ] : [
       { id: 'biome-ns-ultra', label: 'Gut protocol', cap: 7, isMove: move.actionId === 'biome-ns-ultra' },
       { id: 'eating-window', label: 'Eating window', cap: 5, isMove: move.actionId === 'eating-window' },
       { id: 'protein-breakfast', label: 'Protein-first', cap: 7, isMove: move.actionId === 'protein-breakfast' },
@@ -129,7 +140,7 @@
       { id: 'strength', label: 'Strength', cap: 3, isMove: move.actionId === 'strength' },
       { id: 'morning-routine', label: 'Morning routine', cap: 7, isMove: move.actionId === 'morning-routine' },
     ];
-    if (!move.standing && !pastOnRamp) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
+    if (!move.standing && !pastOnRamp && !isCountMove) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
     return rows;
   });
   const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -145,13 +156,13 @@
     && new Date(profile.weeklyZoomAttestedAt).getTime() >= liveWeekStart.getTime());
 
   // ── trends ──
-  const DOT_BEHAVIORS: Array<[string, string]> = [
+  const DOT_BEHAVIORS = $derived<Array<[string, string]>>(isWork ? [['morning-routine', 'Morning walk']] : [
     ['biome-ns-ultra', 'Gut protocol'],
     ['eating-window', 'Eating window'],
     ['protein-breakfast', 'Protein-first'],
     ['fasted-walk', 'Walks'],
     ['morning-routine', 'Morning routine'],
-  ];
+  ]);
   const DOT_DAYS = 28;
   function dotRow(actionId: string): boolean[] {
     const out: boolean[] = [];
@@ -161,14 +172,14 @@
   function dotCount(actionId: string): number {
     return dotRow(actionId).filter(Boolean).length;
   }
-  const weekBars = $derived(weeklyPctSeries(entries, now, currentWeek, anchor, signupDate));
+  const weekBars = $derived(weeklyPctSeries(entries, now, currentWeek, anchor, signupDate, track));
   const canary = $derived.by(() => {
     const w = who(profile?.sex);
     if (w.showMensTrack && w.showWomensTrack) return 'the ED canary for men, the perimenopause and menopause canary for women';
     return w.showWomensTrack ? 'your perimenopause and menopause canary' : 'your ED canary';
   });
   function openWeek3(): void { (window as any).portalAction?.('goTo', 'w3'); }
-  function pastMove(w: number) { return moveProgress(entries, MOVES[w - 1], weekStartOf(w), signupDate); }
+  function pastMove(w: number) { return moveProgress(entries, movesFor(track)[w - 1], weekStartOf(w), signupDate); }
 
   // ── weekly measurements — logged daily, averaged per program week, charted
   //    across all 12 weeks (TJ 2026-07-08). Stored as Adherence rows
@@ -295,7 +306,7 @@
       return Array.isArray(arr) ? arr.map((x: any) => String(typeof x === 'string' ? x : x?.id ?? '')).filter(Boolean) : [];
     } catch { return []; }
   });
-  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds));
+  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds, isWork ? completedOnRampIds(entries, profile?.createdAt ?? null, now, track) : undefined));
   const yCard = $derived(yv.card);
   const stepDone = $derived(yCard?.kind === 'step'
     ? Math.min(daysHitInWeek(entries, yCard.step.actionId, liveWeekStart), yCard.step.target) : 0);
@@ -347,6 +358,23 @@
     const refresh = () => { if (!document.hidden) nowTick = new Date(); };
     document.addEventListener('visibilitychange', refresh);
     const iv = setInterval(refresh, 60_000);
+    // Fail-alone org/track query, started in parallel and settled before the
+    // first render so a work member never sees a flash of standard (gut
+    // protocol) copy. Capped at 3s so it can never hold the dashboard.
+    if (myOrg !== undefined) {
+      orgCode = myOrg?.orgCode ?? null;
+      programTrack = myOrg?.programTrack ?? null;
+    }
+    const orgReady = myOrg !== undefined ? Promise.resolve() : Promise.race([
+      getMyOrgCode()
+        .then(r => {
+          const p = (r as any)?.data?.getMyProfile ?? (r as any)?.getMyProfile;
+          orgCode = p?.orgCode ?? null;
+          programTrack = p?.programTrack ?? null;
+        })
+        .catch(() => { orgCode = null; programTrack = null; }),
+      new Promise<void>(res => setTimeout(res, 3000)),
+    ]);
     try {
       const prof = await getMyProfile();
       profile = ((prof as any)?.data?.getMyProfile ?? (prof as any)?.getMyProfile ?? null) as UserProfile | null;
@@ -368,11 +396,9 @@
     } catch (err) {
       console.error('[MissionControl] load failed', err);
     } finally {
+      await orgReady;
       loading = false;
     }
-    getMyOrgCode()
-      .then(r => { orgCode = ((r as any)?.data?.getMyProfile ?? (r as any)?.getMyProfile)?.orgCode ?? null; })
-      .catch(() => { orgCode = null; });
     return () => { document.removeEventListener('visibilitychange', refresh); clearInterval(iv); };
   });
 
@@ -389,7 +415,7 @@
     <p class="meta">Loading…</p>
   {:else}
     <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
-    <p class="sub">{headerDate} · {pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${move.theme} month`}</p>
+    <p class="sub">{headerDate} · {pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
 
     <div class="dash-grid">
       <div class="hero">
@@ -442,7 +468,11 @@
               <ul class="zm">{#each yCard.steps as st}<li>{st.title}</li>{/each}</ul>
             {:else}
               <div class="mtitle2">Keep what you've built</div>
-              <div class="zm">Keep your standing habits going: your eating window, protein first, your fasted walk, strength twice a week, and your morning routine.</div>
+              {#if isWork}
+                <div class="zm">Keep your standing habits going: your morning walk, your water, your sleep, and the small steps you built.</div>
+              {:else}
+                <div class="zm">Keep your standing habits going: your eating window, protein first, your fasted walk, strength twice a week, and your morning routine.</div>
+              {/if}
               <div class="zm">Sunday, do your 4M check. Motivate: read your why. Mitigate: what did I stop? Muscle: did I walk daily and lift twice? Mind: what do I notice?</div>
             {/if}
           </div>
@@ -455,8 +485,20 @@
             <div class="mco">Your whole cohort is on this Move this week — it comes up on this week's Zoom.</div>
           </div>
         </div>
+        {#if workCopy}
+          <div class="zoomcard" style="margin:0 0 12px">
+            <div class="zm">{workCopy.why}</div>
+            <ul class="zm">{#each workCopy.how as h}<li>{h}</li>{/each}</ul>
+            <div class="zm"><b>Tonight:</b> {workCopy.tonight}</div>
+          </div>
         {/if}
-        {#if currentWeek === 3}
+        {#if isCountMove}
+          <div class="zoomcard" style="margin:0 0 12px">
+            <div class="zm">Log this one in <b>My counts</b> below. {mvProgress.done} of {mvProgress.target} days hit this week.</div>
+          </div>
+        {/if}
+        {/if}
+        {#if currentWeek === 3 && !isWork}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="zt">Week 3 is the hormones week</div>
             <div class="zm">Ten honest markers for {canary}, your lab lane, and one decision: start with a free care coordinator call, or set a 90-day date.</div>
@@ -490,7 +532,11 @@
               {/each}
             </tbody>
           </table>
-          <p class="gridhint">Tap any day this week you completed it. Window goal is 5 of 7 (up to two off-days: breakfast with the kids or grandkids, then walk 30 minutes after).</p>
+          {#if isWork}
+            <p class="gridhint">{move.actionId === 'morning-routine' ? 'Tap any day this week you walked.' : "Tap each day you did this week's step."}</p>
+          {:else}
+            <p class="gridhint">Tap any day this week you completed it. Window goal is 5 of 7 (up to two off-days: breakfast with the kids or grandkids, then walk 30 minutes after).</p>
+          {/if}
         </div>
 
         <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
@@ -613,7 +659,7 @@
 
     <h2 class="sec">{pastOnRamp ? 'Your 12 Moves' : 'The 12 Moves'} <span class="secnote">one per week, whole cohort together</span></h2>
     <div class="wkcards">
-      {#each MOVES as m}
+      {#each movesFor(track) as m}
         <div class="wkcard" class:locked={m.week > currentWeek} class:current={!pastOnRamp && m.week === currentWeek}>
           <span class="wn">W{m.week}</span>
           <span class="wt">{m.title}<small>{m.theme}{!pastOnRamp && m.week === currentWeek ? ' · this week' : ''}</small></span>

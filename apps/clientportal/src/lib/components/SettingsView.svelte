@@ -17,6 +17,7 @@
     eatingWindowStart: string | null;
     eatingWindowEnd: string | null;
     bonusTargetsEnabled: boolean;
+    track?: 'work' | 'standard' | null;
     onUpdated: (patch: {
       eatingWindowStart?: string;
       eatingWindowEnd?: string;
@@ -24,7 +25,7 @@
     }) => void;
   }
 
-  let { email, eatingWindowStart, eatingWindowEnd, bonusTargetsEnabled, onUpdated }: Props = $props();
+  let { email, eatingWindowStart, eatingWindowEnd, bonusTargetsEnabled, track = null, onUpdated }: Props = $props();
 
   let bonusOn = $state(bonusTargetsEnabled);
   let bonusSaving = $state(false);
@@ -69,6 +70,7 @@
     <button class="signout" onclick={handleSignOut}>Sign Out</button>
   </section>
 
+  {#if track !== 'work'}
   <section class="card">
     <h2>Eating window</h2>
     <p class="sub">Your daily eating window anchors the Today view. Adjust anytime.</p>
@@ -80,6 +82,7 @@
     />
     {#if savedMsg}<div class="ok">{savedMsg}</div>{/if}
   </section>
+  {/if}
 
   <section class="card">
     <h2>Bonus targets</h2>

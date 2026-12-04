@@ -90,3 +90,25 @@ describe('real year-step content copy rules', () => {
     expect(text.match(banned)?.[0]).toBeUndefined();
   });
 });
+
+describe('yearStepForWeek twin skipping', () => {
+  const twin = { ...mk(1, 1), onRampTwin: 'work-name-the-face' };
+  const steps = [twin, mk(1, 2), mk(1, 3)];
+  const mon1 = new Date(2026, 0, 5); // first Monday of Jan 2026 -> index 1
+  it('without skipTwins the twin shows', () => {
+    const c = yearStepForWeek(mon1, steps, themes);
+    expect(c.kind === 'step' && c.step.id).toBe('m1-1');
+  });
+  it('skips a step whose twin is completed', () => {
+    const c = yearStepForWeek(mon1, steps, themes, [], new Set(['work-name-the-face']));
+    expect(c.kind === 'step' && c.step.id).toBe('m1-2');
+  });
+  it('returns keep when skipping empties the month', () => {
+    const c = yearStepForWeek(mon1, [twin], themes, [], new Set(['work-name-the-face']));
+    expect(c.kind).toBe('keep');
+  });
+  it('real data tags the two twins', () => {
+    expect(YEAR_STEPS.find(s => s.id === 'jan-1-name-the-face')?.onRampTwin).toBe('work-name-the-face');
+    expect(YEAR_STEPS.find(s => s.id === 'jan-3-keep-your-daily-slot')?.onRampTwin).toBe('morning-routine');
+  });
+});

@@ -34,7 +34,16 @@ Before print:
 (lambdas/nurture-worker/src/templates.ts) had men-only copy, a $199 consult, "order the matching supplement" and a discount.
 Now: one link (free coordinator call), both sexes, no prices or products, no health data in SMS. Review copy:
 docs/launch/nurture/nurture-rewrite-draft.md. No deploy script for nurture-worker exists yet; write one before deploying.
-**At Work employee lane plan (2026-12-04):** docs/plan/at-work-employee-lane-2026-12-04.md, awaiting TJ's approval of the 12 weeks + welcome email.
+**At Work employee lane — BUILT 2026-12-04, NOT DEPLOYED (TJ approved the 12 weeks, "go ahead and build it").** Plan:
+docs/plan/at-work-employee-lane-2026-12-04.md. Employees (new account + valid company code) get programTrack='work' (set once, if_not_exists):
+12 baby-step weeks (program.ts WORK_MOVES, copy content/workOnRamp.ts, TJ copy docs/at-work/on-ramp/work-on-ramp.md), "Morning walk" daily row,
+work welcome email (audit-complete workWelcome.ts; sample docs/at-work/samples/work-welcome-email-sample.html; includes the BWEM PDF; signed
+"The My4MLife at Work team"; no weekday named), NO consumer nurture. Email + nurture follow the resulting track (a work member's week-12 retake
+with no org still gets the work email). Product week tabs hidden from nav only (still routable; the track gates nothing). An existing member who
+joins via a company stays standard (decision 3 default; TJ has not said otherwise). DEPLOY ORDER on TJ's OK: (1) infra/clientportal (schema
+programTrack + recordAdherence allow-list work-* ids), (2) audit-complete Lambda, (3) clientportal app. Known open: week-12 "then vs now" needs
+assessment history (not built); SettingsView "Bonus targets" still shows for work; svelte-check 14 pre-existing errors.
+**Website first, book follows (TJ 2026-12-04):** finish the At Work site/app, then rewrite *Still You* to match.
 
 **Year-round At Work (TJ 2026-12-04): weekly forever, quarterly MindSpan retakes.**
 - Design: docs/plan/my4mlife-at-work-year-round-2026-12-04.md.

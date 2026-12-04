@@ -17,6 +17,10 @@ import {
   weeklyPctSeries,
   memberWeek,
   programWeekRaw,
+  WORK_MOVES,
+  movesFor,
+  totalProgramSlots,
+  completedOnRampIds,
 } from './program';
 
 // Wed 2026-07-08 — mid-week reference date
@@ -196,5 +200,74 @@ describe('programWeekRaw (unclamped, year-round)', () => {
   it('memberWeek still clamps to 12; missing createdAt is 1', () => {
     expect(memberWeek('2026-09-21T15:00:00Z', new Date(2026, 11, 14))).toBe(12);
     expect(programWeekRaw(null, new Date(2026, 9, 30))).toBe(1);
+  });
+});
+
+describe('work track', () => {
+  const ev = (date: string, id: string, value?: number) => ({ dateActionId: `${date}#${id}`, value });
+  const days = (id: string, n: number, value?: number) =>
+    Array.from({ length: n }, (_, i) => ev(`2026-07-${String(6 + i).padStart(2, '0')}`, id, value));
+
+  it('movesFor returns WORK_MOVES for work, MOVES otherwise', () => {
+    expect(movesFor('work')).toBe(WORK_MOVES);
+    expect(movesFor('standard')).toBe(MOVES);
+    expect(movesFor()).toBe(MOVES);
+    expect(movesFor(null)).toBe(MOVES);
+    expect(WORK_MOVES).toHaveLength(12);
+  });
+  it('WORK_MOVES: one per week, months 1-4/5-8/9-12 -> 1/2/3', () => {
+    expect(WORK_MOVES.map(m => m.week)).toEqual([1,2,3,4,5,6,7,8,9,10,11,12]);
+    expect(WORK_MOVES.map(m => m.month)).toEqual([1,1,1,1,2,2,2,2,3,3,3,3]);
+  });
+  it('moveForWeek is track-aware and standard unchanged', () => {
+    expect(moveForWeek(1, 'work').actionId).toBe('work-name-the-face');
+    expect(moveForWeek(5, 'work').actionId).toBe('count-sleep');
+    expect(moveForWeek(12, 'work').actionId).toBe('move-retake-assessment');
+    expect(moveForWeek(99, 'work').actionId).toBe('move-retake-assessment');
+    expect(moveForWeek(1).actionId).toBe('biome-ns-ultra');
+  });
+  it('minValue: only entries with value >= minValue count', () => {
+    expect(daysHitInWeek(days('count-water', 5, 1), 'count-water', MON, 2)).toBe(0);
+    expect(daysHitInWeek(days('count-water', 5, 2), 'count-water', MON, 2)).toBe(5);
+    expect(daysHitInWeek(days('count-water', 5), 'count-water', MON, 1)).toBe(0);
+    expect(daysHitInWeek(days('count-water', 3), 'count-water', MON)).toBe(3);
+    const water = WORK_MOVES[2]; // week 3
+    const WS = new Date(2026, 6, 6);
+    expect(moveProgress(days('count-water', 5, 1), water, MON).complete).toBe(false);
+    expect(moveProgress(days('count-water', 5, 2), water, MON).complete).toBe(true);
+  });
+  it('movesCompleted counts one work Move per week in its own week', () => {
+    const entries = [ev('2026-07-06', 'work-name-the-face'), ev('2026-07-14', 'morning-routine')];
+    expect(movesCompleted(entries, NOW, 1, MON, undefined, 'work')).toBe(1);
+    expect(movesCompleted(entries, NOW, 1, MON)).toBe(0);
+    // week-2 Move (morning-routine target 5) with only 1 day -> not complete
+    expect(movesCompleted(entries, NOW, 2, MON, undefined, 'work')).toBe(1);
+    const wk2 = Array.from({ length: 5 }, (_, i) => ev(`2026-07-${13 + i}`, 'morning-routine'));
+    expect(movesCompleted([...entries.slice(0, 1), ...wk2], NOW, 2, MON, undefined, 'work')).toBe(2);
+  });
+  it('total slots and percent: work = 7*12 + 12', () => {
+    expect(totalProgramSlots('work')).toBe(96);
+    expect(totalProgramSlots()).toBe(TOTAL_PROGRAM_SLOTS);
+    const entries = days('morning-routine', 3);
+    expect(programCumulativePct(entries, NOW, 1, MON, undefined, 'work')).toBe(Math.round(300 / 96) );
+    // standard ignores morning-routine
+    expect(programCumulativePct(entries, NOW, 1, MON)).toBe(0);
+  });
+  it('weeklyPctSeries for work uses 7 dailies + 1 Move', () => {
+    const entries = [...days('morning-routine', 7), ev('2026-07-06', 'work-name-the-face')];
+    const s = weeklyPctSeries(entries, new Date(2026, 6, 12), 1, MON, undefined, 'work');
+    expect(s[0]).toBe(Math.round((100 * 8) / 8));
+  });
+  it('completedOnRampIds: work only, own week', () => {
+    const created = '2026-07-06T12:00:00';
+    const entries = [ev('2026-07-06', 'work-name-the-face'), ev('2026-07-07', 'work-find-numbers')];
+    const ids = completedOnRampIds(entries, created, NOW, 'work');
+    expect(ids.has('work-name-the-face')).toBe(true);
+    expect(ids.has('morning-routine')).toBe(false);
+    expect(completedOnRampIds(entries, created, NOW, 'standard').size).toBe(0);
+    expect(completedOnRampIds(entries, created, NOW).size).toBe(0);
+  });
+  it('score weights still clamp for work', () => {
+    expect(programMindspanScore({ cumulativePct: 100, rollingPct: 100, riskLoad: 0, movesDone: 12 })).toBe(100);
   });
 });

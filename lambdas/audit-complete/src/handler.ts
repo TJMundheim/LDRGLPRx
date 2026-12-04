@@ -6,9 +6,10 @@ import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { v5 as uuidv5 } from 'uuid';
 import { buildStackCard } from './stackCard';
+import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
+import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { recordAssessmentContact, cleanSource } from './contact';
-import { buildEventBlock } from './eventBlock';
-import { resolveOrg } from './orgs';
+import { resolveOrg, ORGS } from './orgs';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';
 const CONTACT_TABLE = process.env.CONTACT_TABLE ?? 'Contact';
@@ -52,10 +53,11 @@ function randomPassword(len = 20): string {
   return out.join('');
 }
 
-async function ensureCognitoUser(email: string, firstName: string): Promise<string | null> {
+/** `created` = this call made the account (first signup); drives programTrack. */
+async function ensureCognitoUser(email: string, firstName: string): Promise<{ sub: string | null; created: boolean }> {
   try {
     const got = await cognito.send(new AdminGetUserCommand({ UserPoolId: USER_POOL_ID, Username: email }));
-    return got.UserAttributes?.find((a) => a.Name === 'sub')?.Value ?? null;
+    return { sub: got.UserAttributes?.find((a) => a.Name === 'sub')?.Value ?? null, created: false };
   } catch (e: any) {
     if (e?.name !== 'UserNotFoundException') throw e;
   }
@@ -70,7 +72,7 @@ async function ensureCognitoUser(email: string, firstName: string): Promise<stri
       { Name: 'given_name', Value: firstName },
     ],
   }));
-  return created.User?.Attributes?.find((a) => a.Name === 'sub')?.Value ?? null;
+  return { sub: created.User?.Attributes?.find((a) => a.Name === 'sub')?.Value ?? null, created: true };
 }
 
 async function seedUserProfile(args: {
@@ -78,8 +80,9 @@ async function seedUserProfile(args: {
   auditTop3: unknown; auditCompletedAt: string; intakeAnswers: unknown;
   consent?: unknown; consentedAt?: string | null; sex?: string;
   org?: { orgCode: string; peoId: string } | null;
+  newAccount?: boolean;
   mindspanScore?: number | null; mindspanBand?: string;
-}): Promise<void> {
+}): Promise<{ programTrack?: string; orgCode?: string }> {
   const now = new Date().toISOString();
   // Audit fields OVERWRITE on retake so the app always reflects the latest assessment.
   const sets: string[] = [
@@ -88,6 +91,7 @@ async function seedUserProfile(args: {
     '#firstName = if_not_exists(#firstName, :firstName)',
     '#phone = if_not_exists(#phone, :phone)',
     '#createdAt = if_not_exists(#createdAt, :createdAt)',
+    '#programTrack = if_not_exists(#programTrack, :programTrack)',
     '#updatedAt = :updatedAt',
     '#auditTop3 = :auditTop3',
     '#auditCompletedAt = :auditCompletedAt',
@@ -100,13 +104,14 @@ async function seedUserProfile(args: {
     ...(args.mindspanScore != null ? ['#mindspanScore = :mindspanScore'] : []),
     ...(args.mindspanBand ? ['#mindspanBand = :mindspanBand'] : []),
   ];
-  await ddb.send(new UpdateCommand({
+  const res: any = await ddb.send(new UpdateCommand({
     TableName: USER_PROFILE_TABLE,
     Key: { id: args.sub },
+    ReturnValues: 'ALL_NEW',
     UpdateExpression: 'SET ' + sets.join(', '),
     ExpressionAttributeNames: {
       '#owner': 'owner', '#primaryEmail': 'primaryEmail', '#firstName': 'firstName',
-      '#phone': 'phone', '#createdAt': 'createdAt', '#updatedAt': 'updatedAt',
+      '#phone': 'phone', '#createdAt': 'createdAt', '#programTrack': 'programTrack', '#updatedAt': 'updatedAt',
       '#auditTop3': 'auditTop3', '#auditCompletedAt': 'auditCompletedAt', '#intakeAnswers': 'intakeAnswers',
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
@@ -116,7 +121,7 @@ async function seedUserProfile(args: {
     },
     ExpressionAttributeValues: {
       ':owner': args.sub, ':primaryEmail': args.email, ':firstName': args.firstName,
-      ':phone': args.phone, ':createdAt': now, ':updatedAt': now,
+      ':phone': args.phone, ':createdAt': now, ':programTrack': args.org && args.newAccount ? 'work' : 'standard', ':updatedAt': now,
       ':auditTop3': JSON.stringify(args.auditTop3 ?? []),
       ':auditCompletedAt': args.auditCompletedAt,
       ':intakeAnswers': JSON.stringify(args.intakeAnswers ?? {}),
@@ -127,6 +132,8 @@ async function seedUserProfile(args: {
       ...(args.mindspanBand ? { ':mindspanBand': args.mindspanBand } : {}),
     },
   }));
+  const a = res?.Attributes;
+  return { programTrack: a?.programTrack, orgCode: a?.orgCode };
 }
 
 // COORDINATOR_MODE: has this contact already given us a care-coordinator
@@ -256,77 +263,14 @@ export function getRecommendedRx(scores: any, top3: any[]): RxRec | null {
   return RX_MAP[candidates[0].id];
 }
 
-type BreakdownItem = { id: string; label: string; pillar: string; score: number };
-
-const PILLAR_NAMES: Record<string, string> = {
-  mind: 'Mind — the destination',
-  muscle: 'Muscle — the engine',
-  mitigate: 'Mitigate — remove the harm',
-  motivate: 'Motivate — make it stick',
-};
-
-/** Pillar-grouped table of all 20 item scores (0-5 each, /100 total). */
-function buildBreakdownCard(breakdown: BreakdownItem[], totalScore: number | null, band: string): string {
-  if (!Array.isArray(breakdown) || breakdown.length === 0) return '';
-  const safe = (s: string) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] as string));
-  const scoreColor = (n: number) => (n <= 1 ? '#276749' : n <= 3 ? '#a37a14' : '#c0451c');
-  const sections = ['mind', 'muscle', 'mitigate', 'motivate'].map((p) => {
-    const items = breakdown.filter((b) => b && b.pillar === p);
-    if (items.length === 0) return '';
-    const rows = items.map((b) => {
-      const n = Math.max(0, Math.min(5, Number(b.score) || 0));
-      return `<tr><td style="padding:5px 8px;font-size:13px;color:#222;border-bottom:1px solid #eef1f5">${safe(b.label)}</td><td style="padding:5px 8px;font-size:13px;font-weight:700;text-align:right;color:${scoreColor(n)};border-bottom:1px solid #eef1f5;white-space:nowrap">${n} / 5</td></tr>`;
-    }).join('');
-    return `<tr><td colspan="2" style="padding:12px 8px 4px;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#1a3656">${safe(PILLAR_NAMES[p] || p)}</td></tr>${rows}`;
-  }).join('');
-  // "Prefer not to say" items are omitted from the breakdown (20 scored items in all).
-  const skippedCount = Math.max(0, 20 - breakdown.length);
-  const totalRow = totalScore != null
-    ? `<p style="margin:14px 0 0;font-size:14px;color:#0a1628;text-align:right"><strong>Total: ${Math.max(0, Math.min(100, Number(totalScore) || 0))} / 100</strong>${band ? ` &middot; ${safe(band)}` : ''} <span style="color:#777;font-size:12px">(lower is better)</span></p>`
-    : '';
-  return `<div style="margin:20px 0;padding:22px;border:1px solid #d7dee8;border-radius:10px;background:#fff">
-<p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Your Full Results</p>
-<h2 style="font-family:Georgia,serif;font-size:20px;color:#0a1628;margin:0 0 6px;line-height:1.2">${skippedCount > 0 ? 'Your Answers, By Pillar' : 'All 20 Questions, By Pillar'}</h2>
-<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 8px">This is your complete baseline — the number you'll retest against at the end of the 12-week program.${skippedCount > 0 ? ` You chose &ldquo;Prefer not to say&rdquo; on ${skippedCount} ${skippedCount === 1 ? 'question' : 'questions'}; ${skippedCount === 1 ? 'it is' : 'they are'} left out, and your total is scaled to the 100-point range.` : ''}</p>
-<table style="width:100%;border-collapse:collapse">${sections}</table>
-${totalRow}
-</div>`;
-}
-
-function buildResultsHtml(firstName: string, scores: any, top3: any[], bookUrl: string, workbookUrl: string, breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', coordinatorIntake: { bestTime?: string } | null = null, src = ''): string {
-  const safe = (s: string) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] as string));
+export function buildResultsHtml(firstName: string, scores: any, top3: any[], bookUrl: string, workbookUrl: string, breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', coordinatorIntake: { bestTime?: string } | null = null, src = ''): string {
   const appUrl = 'https://app.my4mlife.com';
   const rxRec = getRecommendedRx(scores, top3);
   const breakdownCard = buildBreakdownCard(breakdown, totalScore, band);
 
-  const top3Items = top3.map((t: any, i: number) => {
-    const label = safe(t?.label || t?.id || 'Priority ' + (i + 1));
-    return `<li style="margin:8px 0;font-size:15px"><strong>#${i + 1}.</strong> ${label}</li>`;
-  }).join('');
+  const top3Card = buildTop3Card(top3);
 
-  const top3Card = `<div style="margin:20px 0;padding:22px;border:2px solid #1a3656;border-radius:10px;background:#f4f6fa">
-<p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Your Top 3 Priorities</p>
-<h2 style="font-family:Georgia,serif;font-size:20px;color:#0a1628;margin:0 0 6px;line-height:1.2">From the MindSpan Assessment</h2>
-<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 12px">These are the areas where addressing the root cause will create the biggest ripple effect across your health.</p>
-<ol style="padding-left:18px;margin:0;color:#0a1628">${top3Items}</ol>
-</div>`;
-
-  const bookFrontUrl = 'https://my4mlife.com/images/book/cover-front-email.png';
-  const bookBackUrl = 'https://my4mlife.com/images/book/cover-back-email.png';
-  const bookCard = bookUrl
-    ? `<div style="margin:20px 0;padding:22px;border:2px solid #d4af5a;border-radius:10px;background:#fbf7ec">
-<p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#a37a14;text-transform:uppercase;margin:0 0 8px">Your Welcome Book</p>
-<h2 style="font-family:Georgia,serif;font-size:22px;color:#0a1628;margin:0 0 6px;line-height:1.2">Begin with the End in Mind</h2>
-<p style="font-style:italic;color:#666;font-size:14px;margin:0 0 14px;line-height:1.4">Don't lose your identity and your dignity while you still have a choice.</p>
-<div style="text-align:center;margin:0 0 16px">
-<img src="${bookFrontUrl}" width="150" alt="Begin with the End in Mind — front cover" style="width:150px;max-width:46%;height:auto;border-radius:4px;border:1px solid #e0d3a8;display:inline-block;vertical-align:top;margin:0 5px;box-shadow:0 4px 12px rgba(0,0,0,0.18)" />
-<img src="${bookBackUrl}" width="150" alt="Begin with the End in Mind — back cover" style="width:150px;max-width:46%;height:auto;border-radius:4px;border:1px solid #e0d3a8;display:inline-block;vertical-align:top;margin:0 5px;box-shadow:0 4px 12px rgba(0,0,0,0.18)" />
-</div>
-<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 16px">Dr. TJ's field guide to brain healthspan, organized around the 4M framework. The why behind the system.</p>
-<p style="margin:0"><a href="${bookUrl}" style="background:#d4af5a;color:#0a1628;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block;font-size:14px">Download the Book (PDF) &rarr;</a></p>
-<p style="color:#777;font-size:11px;margin:12px 0 0">Save the PDF — this download link is yours to keep and share.</p>
-</div>`
-    : '';
+  const bookCard = buildBookCard(bookUrl);
 
   const workbookCard = workbookUrl
     ? `<div style="margin:20px 0;padding:22px;border:2px solid #b87333;border-radius:10px;background:#fdf5ed">
@@ -396,7 +340,7 @@ ${buildStackCard()}
 </div>`;
 }
 
-async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = ''): Promise<void> {
+async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null): Promise<void> {
   let bookUrl = '';
   let workbookUrl = '';
   try { bookUrl = getBookDownloadUrl(); } catch (e) { console.warn('book URL build failed', e); }
@@ -405,6 +349,16 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
   let coordinatorIntake: { bestTime?: string } | null = null;
   if (COORDINATOR_MODE && contactId) {
     coordinatorIntake = await findCoordinatorIntake(contactId);
+  }
+
+  if (company !== null) {
+    const html = buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep: getRecommendedRx(scores, top3) !== null, bookUrl });
+    await lambda.send(new InvokeCommand({
+      FunctionName: EMAIL_SENDER_FN,
+      InvocationType: 'Event',
+      Payload: Buffer.from(JSON.stringify({ kind: 'info', to: email, subject: WORK_WELCOME_SUBJECT, html })),
+    }));
+    return;
   }
 
   const subject = `Welcome to My4MLife — your results, book, logbook, and app are ready`;
@@ -476,38 +430,51 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
     console.warn('coordinator-brief invoke failed', e?.message);
   }
 
+  // Resulting profile track drives email + nurture; null = seeding failed (fall back to org-based).
+  let seeded: { programTrack?: string; orgCode?: string } | null = null;
+  let isWork = !!org;
+  let workCompany = org?.company ?? '';
   if (email) {
     const rawScore = parsed.totalScore;
     const mindspanScore = (typeof rawScore === 'number' || (typeof rawScore === 'string' && rawScore.trim() !== '')) && Number.isFinite(Number(rawScore))
       ? Math.max(0, Math.min(100, Number(rawScore))) : null;
     const mindspanBand = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
     try {
-      const sub = await ensureCognitoUser(email, firstName || 'Friend');
+      // Track is chosen at first signup only: an existing member (even one with no
+      // programTrack yet, from before the field existed) never becomes 'work'.
+      const { sub, created } = await ensureCognitoUser(email, firstName || 'Friend');
       if (sub) {
-        await seedUserProfile({
+        seeded = await seedUserProfile({
           sub, email, firstName: firstName || 'Friend', phone,
           auditTop3: Array.isArray(top3) ? top3 : [],
           auditCompletedAt: ts,
           intakeAnswers: (scores && typeof scores === 'object') ? scores : {},
-          consent, consentedAt: consentAtServer, sex, org, mindspanScore, mindspanBand,
+          consent, consentedAt: consentAtServer, sex, org, newAccount: created, mindspanScore, mindspanBand,
         });
       }
     } catch (e) {
       console.warn('cognito/userprofile seed failed', e);
+    }
+    if (seeded?.programTrack) {
+      isWork = seeded.programTrack === 'work';
+      workCompany = (seeded.orgCode && Object.prototype.hasOwnProperty.call(ORGS, seeded.orgCode) ? ORGS[seeded.orgCode].company : '') || org?.company || 'Your company';
+    } else if (isWork) {
+      workCompany = org?.company ?? 'Your company';
     }
 
     try {
       const breakdown: BreakdownItem[] = Array.isArray(parsed.breakdown) ? parsed.breakdown.slice(0, 24) : [];
       const totalScore: number | null = Number.isFinite(Number(parsed.totalScore)) ? Number(parsed.totalScore) : null;
       const band: string = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
-      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src));
+      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null);
     } catch (e) {
       console.warn('results email invoke failed', e);
     }
   }
 
   const queueUrl = process.env.NURTURE_QUEUE_URL;
-  if (queueUrl) {
+  // Work track (TJ 2026-12-04): employees skip the consumer nurture emails.
+  if (queueUrl && !isWork) {
     try {
       await sqs.send(new SendMessageCommand({
         QueueUrl: queueUrl,

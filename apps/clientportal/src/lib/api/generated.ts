@@ -582,6 +582,7 @@ export type UserProfile = {
   glpStatus?: Maybe<Scalars['String']['output']>;
   /** Employer tag written by the assessment Lambda; display-only, never an access gate. */
   orgCode?: Maybe<Scalars['String']['output']>;
+  programTrack?: Maybe<Scalars['String']['output']>;
   weekUnlocked?: Maybe<Scalars['Int']['output']>;
   /** 'female' | 'male'; absent = unknown (profiles created before 2026-09-22). */
   sex?: Maybe<Scalars['String']['output']>;

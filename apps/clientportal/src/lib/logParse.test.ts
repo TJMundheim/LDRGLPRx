@@ -44,6 +44,30 @@ describe('todaysSchema', () => {
   });
 });
 
+describe('todaysSchema work track', () => {
+  const standing = [
+    { id: 'morning-routine', label: 'Morning walk' },
+    { id: 'protein-breakfast', label: 'Protein first' },
+    { id: 'strength', label: 'Strength' },
+  ];
+  it('week 1 = work standing + work-name-the-face', () => {
+    const a = todaysSchema(1, 'work').actions;
+    expect(a.slice(0, 3)).toEqual(standing);
+    expect(a.map(x => x.id)).toContain('work-name-the-face');
+  });
+  it('never exposes gut/window/fasted and skips count- Moves', () => {
+    for (let w = 1; w <= 12; w++) {
+      const a = todaysSchema(w, 'work').actions;
+      expect(a.slice(0, 3)).toEqual(standing);
+      expect(a.some(x => x.id.startsWith('count-'))).toBe(false);
+      for (const x of a) expect(`${x.id} ${x.label}`).not.toMatch(/gut|biome|eating-window|fasted/i);
+    }
+  });
+  it('standard track unchanged', () => {
+    expect(todaysSchema(4, 'standard')).toEqual(todaysSchema(4));
+  });
+});
+
 describe('parseDayLog', () => {
   it('POSTs text + date + schema to the log-parse endpoint', async () => {
     (fetch as any).mockResolvedValue(ok({ actions: {}, fields: {}, notes: '', unclear: [] }));

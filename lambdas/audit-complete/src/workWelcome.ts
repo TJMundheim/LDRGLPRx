@@ -1,0 +1,49 @@
+// My4MLife at Work: employee welcome email (TJ 2026-12-04). Signed by the team, never Dr. TJ.
+// Left out on purpose: product stack, Rx card, consumer Logbook, prices.
+import { safe, buildTop3Card, buildBreakdownCard, buildBookCard, type BreakdownItem } from './emailCards';
+
+export const WORK_WELCOME_SUBJECT = 'Welcome to My4MLife at Work: your results and your first step';
+
+type Args = {
+  firstName: string; company: string; top3: any[]; breakdown: BreakdownItem[];
+  totalScore: number | null; band: string; src: string; nextStep: boolean; bookUrl: string;
+};
+
+const btn = 'background:#00b894;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block;font-size:14px';
+
+export function buildWorkWelcomeHtml(a: Args): string {
+  const privacyCard = `<div style="margin:20px 0;padding:22px;border:2px solid #1a3656;border-radius:10px;background:#f0f5fb">
+<p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Private and yours</p>
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 12px">Your employer never sees your results. They see only group totals for 10 or more people. Your account is yours, and it goes with you if you change jobs.</p>
+<p style="margin:0"><a href="https://www.my4mlife.com/work/privacy" style="color:#1a3656;font-weight:600;font-size:14px;text-decoration:underline">Read how your privacy works &rarr;</a></p>
+</div>`;
+
+  const faceCard = `<div style="margin:20px 0;padding:22px;border:2px solid #d4af5a;border-radius:10px;background:#fbf7ec">
+<h2 style="font-family:Georgia,serif;font-size:22px;color:#0a1628;margin:0 0 8px;line-height:1.2">Your first step this week: name the face.</h2>
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 10px">People with a strong sense of purpose have about 2.4x lower Alzheimer's risk.</p>
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0">Write down the name of the one person you're doing this for.</p>
+</div>`;
+
+  const appCard = `<div style="margin:20px 0;padding:22px;border:2px solid #00b894;border-radius:10px;background:#f0fbf6;text-align:center">
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 16px">Sign in with this email address. We'll send a 6-digit code when you tap below. No password to remember.</p>
+<p style="margin:0"><a href="https://app.my4mlife.com" style="${btn}">Open the My4MLife App &rarr;</a></p>
+</div>`;
+
+  const nextStep = a.nextStep
+    ? `<p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222"><a href="https://www.my4mlife.com/consult" style="color:#1a3656;font-weight:600">Want to talk it through? Book a free call with a care coordinator.</a></p>`
+    : '';
+
+  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a">
+<h1 style="font-size:24px;color:#0a1628;margin:0 0 10px">Welcome, ${safe(a.firstName)}.</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55">${safe(a.company)} is offering My4MLife at Work to you, free.</p>
+${privacyCard}
+${buildTop3Card(a.top3)}
+${buildBreakdownCard(a.breakdown, a.totalScore, a.band)}
+${faceCard}
+${appCard}
+${buildBookCard(a.bookUrl)}
+<p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222">The weekly group session: optional, always open. You'll find the time in your app.</p>
+${nextStep}
+<p style="color:#666;font-size:13px;font-style:italic;margin:24px 0 0;text-align:center">Begin with the end in mind.<br>Don't lose your identity and your dignity while you still have a choice.<br>&mdash; The My4MLife at Work team</p>
+</div>`;
+}

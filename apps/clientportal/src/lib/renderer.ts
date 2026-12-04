@@ -28,6 +28,14 @@ export interface RenderContext {
   factorTab: 'imm' | 'tools' | 'adv' | 'res';
   /** From UserProfile.sex. Absent/null = unknown → paired fallback copy. */
   sex?: Sex | null;
+  /** UserProfile.programTrack. 'work' hides the product-led Month 1 week tabs. */
+  track?: 'work' | 'standard' | null;
+}
+
+// Product-led tabs (gut protocol Month 1 weeks + regenerative bonus) are not shown to the work track.
+const WORK_HIDDEN_TABS = new Set(['w1', 'w2', 'w3', 'w4', 'regen']);
+function tabsFor(track?: RenderContext['track']) {
+  return track === 'work' ? tabs.filter(t => !WORK_HIDDEN_TABS.has(t.id)) : tabs;
 }
 
 // Mission Control (Direction C) palette — used throughout inline styles below.
@@ -688,7 +696,7 @@ function vitalsTracker(W: Workbook): string {
     <div style="font-size:10px;color:${C.muted};font-style:italic;margin-top:8px">For your own tracking — not a medical device or diagnosis. Share these numbers with your physician.</div>
   </div>`;
 }
-function renderDash(W: Workbook): string {
+function renderDash(W: Workbook, track?: RenderContext['track']): string {
   // Use intake audit data (localStorage audit-v1) for dashboard stats
   const auditScores = loadAuditScores();
   const auditTotal200 = auditScores ? auditTotals(auditScores).total : null;
@@ -757,7 +765,7 @@ function renderDash(W: Workbook): string {
   <div class="card">
     <div class="card-title">Quick Navigation</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      ${tabs.slice(1).map(t =>
+      ${tabsFor(track).slice(1).map(t =>
         `<button class="btn" onclick="portalAction('goTo','${t.id}')">${t.icon} ${t.label}</button>`
       ).join('')}
     </div>
@@ -2299,12 +2307,12 @@ export function renderPage(ctx: RenderContext): string {
     case 'regen': return renderRegen(ctx.W, ctx.sex);
     case 'audit-review': return renderAuditReview();
     case 'dash':
-    default: return renderDash(ctx.W);
+    default: return renderDash(ctx.W, ctx.track);
   }
 }
 
 export function renderSidebar(ctx: RenderContext): string {
-  return tabs.map(t =>
+  return tabsFor(ctx.track).map(t =>
     `<div class="nav-item${ctx.curTab === t.id ? ' active' : ''}" onclick="portalAction('goTo','${t.id}')">
       <span class="icon">${t.icon}</span>
       <span>${t.label}</span>

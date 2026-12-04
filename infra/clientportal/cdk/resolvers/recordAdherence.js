@@ -22,6 +22,9 @@ const ALLOWED_ACTIONS = {
   // apps/clientportal/src/lib/content/yearSteps.ts; api.test.ts checks they match.
   'step-jan-1-name-the-face': true, 'step-jan-2-write-your-why': true,
   'step-jan-3-keep-your-daily-slot': true, 'step-jan-4-say-who-you-are': true,
+  // My4MLife at Work employee on-ramp (program.ts WORK_MOVES).
+  'work-name-the-face': true, 'work-find-numbers': true,
+  'work-stop-one-thing': true, 'work-bring-one': true,
 };
 
 export function request(ctx) {

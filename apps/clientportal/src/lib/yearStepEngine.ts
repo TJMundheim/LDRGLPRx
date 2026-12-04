@@ -30,10 +30,11 @@ export function yearStepForWeek(
   steps: YearStep[],
   themes: MonthTheme[],
   top3: string[] = [],
+  skipTwins?: Set<string>,
 ): WeekCard {
   const { month, index } = mondayOfMonthIndex(now);
   const theme = themes.find(t => t.month === month) ?? null;
-  const monthSteps = orderForMember(steps.filter(s => s.month === month), top3);
+  const monthSteps = orderForMember(steps.filter(s => s.month === month && !(s.onRampTwin && skipTwins?.has(s.onRampTwin))), top3);
   if (monthSteps.length === 0) return { kind: 'keep', theme };
   if (index > monthSteps.length) return { kind: 'review', theme, steps: monthSteps };
   return { kind: 'step', step: monthSteps[index - 1], theme, index };

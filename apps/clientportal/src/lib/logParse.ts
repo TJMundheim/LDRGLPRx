@@ -8,7 +8,7 @@
  * typed failure modes.
  */
 
-import { moveForWeek } from './program.js';
+import { moveForWeek, type ProgramTrack } from './program.js';
 
 const API_BASE =
   (import.meta.env.VITE_LEAD_CAPTURE_API_URL as string | undefined) ??
@@ -63,6 +63,13 @@ const STANDING: LogAction[] = [
   { id: 'fasted-walk', label: 'Fasted walk' },
 ];
 
+/** Work members: no gut/eating-window/fasted copy, ever. */
+const WORK_STANDING: LogAction[] = [
+  { id: 'morning-routine', label: 'Morning walk' },
+  { id: 'protein-breakfast', label: 'Protein first' },
+  { id: 'strength', label: 'Strength' },
+];
+
 export const LOG_FIELDS: LogField[] = [
   { id: 'sleepHours', label: 'Sleep', unit: 'hrs', min: 3, max: 12, step: 0.5 },
   { id: 'walkMinutes', label: 'Walk', unit: 'min', min: 0, max: 180, step: 5 },
@@ -74,10 +81,13 @@ export const LOG_FIELDS: LogField[] = [
  * Actions + numeric fields for the member's current program week: the 5
  * standing actions plus this week's Move when it isn't already one of them.
  */
-export function todaysSchema(week: number): LogSchema {
-  const move = moveForWeek(week);
-  const actions = STANDING.slice();
-  if (!actions.some(a => a.id === move.actionId)) {
+export function todaysSchema(week: number, track?: ProgramTrack | null): LogSchema {
+  const work = track === 'work';
+  const move = moveForWeek(week, track);
+  const actions = (work ? WORK_STANDING : STANDING).slice();
+  if (work && move.actionId.startsWith('count-')) {
+    // count Moves are logged in My counts
+  } else if (!actions.some(a => a.id === move.actionId)) {
     actions.push({ id: move.actionId, label: move.title });
   }
   return { actions, fields: LOG_FIELDS.map(f => ({ ...f })) };

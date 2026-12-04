@@ -41,7 +41,9 @@ export interface MindspanEntry {
 }
 
 const EXPECTED_ACTION_IDS = ['biome-ns-ultra', 'eating-window'];
-const SLOTS_PER_DAY = EXPECTED_ACTION_IDS.length;
+const WORK_ACTION_IDS = ['morning-routine'];
+
+export type MindspanTrack = 'work' | 'standard';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -104,11 +106,13 @@ function parseDateActionId(dateActionId: string): { dateStr: string; actionId: s
 /**
  * Percent (0-100, rounded) of expected daily action slots completed within
  * a trailing window of `days` ending on `endDate` (inclusive).
- * Expected slots = SLOTS_PER_DAY per day in the window (biome-ns-ultra,
- * eating-window). Duplicate same-day/same-action entries count once.
+ * Expected slots = one per action id per day in the window (the standard
+ * daily ids, or the work-track ids when track is 'work').
+ * Duplicate same-day/same-action entries count once.
  * Entries outside the window or for unrecognized action ids are ignored.
  */
-export function adherencePctForWindow(entries: MindspanEntry[], endDate: Date, days = 7, actionIds: string[] = EXPECTED_ACTION_IDS): number {
+export function adherencePctForWindow(entries: MindspanEntry[], endDate: Date, days = 7, actionIds?: string[], track?: MindspanTrack | null): number {
+  if (!actionIds) actionIds = track === 'work' ? WORK_ACTION_IDS : EXPECTED_ACTION_IDS;
   const windowDateStrs = new Set<string>();
   for (let o = 0; o < days; o++) {
     windowDateStrs.add(toDateStr(addDays(endDate, -o)));
@@ -136,9 +140,11 @@ export function adherencePctForWindow(entries: MindspanEntry[], endDate: Date, d
 export function streakDays(
   entries: MindspanEntry[],
   endDate: Date,
-  actionId = 'biome-ns-ultra',
-  lookback = 14
+  actionId?: string,
+  lookback = 14,
+  track?: MindspanTrack | null,
 ): number {
+  if (!actionId) actionId = track === 'work' ? 'morning-routine' : 'biome-ns-ultra';
   const completedDateStrs = new Set<string>();
   for (const e of entries) {
     const parsed = parseDateActionId(e.dateActionId);
@@ -170,13 +176,14 @@ export function mindspanSeries(
   entries: MindspanEntry[],
   riskLoad: number,
   endDate: Date,
-  days = 7
+  days = 7,
+  track?: MindspanTrack | null,
 ): number[] {
   const series: number[] = [];
   for (let o = days - 1; o >= 0; o--) {
     const dayEnd = addDays(endDate, -o);
-    const adherencePct = adherencePctForWindow(entries, dayEnd, days);
-    const streak = streakDays(entries, dayEnd, 'biome-ns-ultra', 14);
+    const adherencePct = adherencePctForWindow(entries, dayEnd, days, undefined, track);
+    const streak = streakDays(entries, dayEnd, undefined, 14, track);
     series.push(mindspanScore({ adherencePct, riskLoad, streakDays: streak }));
   }
   return series;

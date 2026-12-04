@@ -33,6 +33,7 @@ export interface YearStep {
   actionId: string; // exactly 'step-' + id
   target: number; // distinct days that week to count it done (1-7)
   factors?: string[]; // MindSpan factor slugs this step serves (for personalization)
+  onRampTwin?: string; // work on-ramp Move actionId that covers the same ground (skipped once that Move is done)
 }
 
 /** Year 1 monthly theme calendar (draft for TJ). */
@@ -74,6 +75,7 @@ export const YEAR_STEPS: YearStep[] = [
     ],
     tonight: 'Say the name out loud. Then write it down: "I am doing this for ____."',
     actionId: 'step-jan-1-name-the-face',
+    onRampTwin: 'work-name-the-face',
     target: 1,
     factors: ['purpose-accountability', 'social-connection'],
   },
@@ -112,6 +114,7 @@ export const YEAR_STEPS: YearStep[] = [
     ],
     tonight: "Put your shoes by the door and set an alarm for tomorrow's slot.",
     actionId: 'step-jan-3-keep-your-daily-slot',
+    onRampTwin: 'morning-routine',
     target: 5,
     factors: ['purpose-accountability'],
   },

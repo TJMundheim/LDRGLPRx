@@ -195,3 +195,22 @@ describe('weeklyDelta', () => {
     expect(weeklyDelta([50, 50, 50])).toBe(0);
   });
 });
+
+describe('work track', () => {
+  const end = new Date(2026, 6, 8);
+  const mk = (d: string, id: string) => ({ dateActionId: `${d}#${id}`, completedAt: '' });
+  it('adherence uses morning-routine only for work', () => {
+    const entries = ['02', '03', '04', '05', '06', '07', '08'].map(d => mk(`2026-07-${d}`, 'morning-routine'));
+    expect(adherencePctForWindow(entries, end, 7, undefined, 'work')).toBe(100);
+    expect(adherencePctForWindow(entries, end, 7)).toBe(0);
+  });
+  it('streak defaults to morning-routine for work', () => {
+    const entries = ['06', '07', '08'].map(d => mk(`2026-07-${d}`, 'morning-routine'));
+    expect(streakDays(entries, end, undefined, 14, 'work')).toBe(3);
+    expect(streakDays(entries, end)).toBe(0);
+  });
+  it('series scores differ by track', () => {
+    const entries = ['02', '03', '04', '05', '06', '07', '08'].map(d => mk(`2026-07-${d}`, 'morning-routine'));
+    expect(mindspanSeries(entries, 50, end, 7, 'work')[6]).toBeGreaterThan(mindspanSeries(entries, 50, end, 7)[6]);
+  });
+});

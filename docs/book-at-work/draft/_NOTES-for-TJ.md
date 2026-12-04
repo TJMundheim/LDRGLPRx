@@ -170,3 +170,14 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - The restaurant scene is now a parking-lot talk with Dana from finance. It ends "Start with the assessment."
 - A "buddy" is described as someone you pick yourself. The app has no buddy feature.
 - The wording about privacy and the step challenge matches the website drafts that aren't live yet. Re-check it against the live product before print.
+
+---
+
+## TJ 2026-12-04: website first, the book follows
+Keep working on the employee website and app until they're right, then rewrite *Still You* to match (the way *Begin with
+the End in Mind* was done). Book changes the platform already implies, to apply in that rewrite and not before:
+- The employee on-ramp is now 12 baby steps (docs/plan/at-work-employee-lane-2026-12-04.md): name the face, daily slot +
+  10-minute walk, water, find your numbers, wake time, chew to 32, sit-to-stands, +500 steps, protein first, stop one
+  thing, bring one person, retake MindSpan. Each chapter's "In the program" and Tonight's count should line up with it.
+- After week 12 there is a weekly step every week, for years (year-round plan), so "After Week 12" becomes "the year ahead."
+- MindSpan retakes are quarterly.

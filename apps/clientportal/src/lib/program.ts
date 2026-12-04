@@ -23,7 +23,7 @@
 export interface ProgramMove {
   week: number;
   month: 1 | 2 | 3;
-  theme: 'MITIGATE' | 'MUSCLE' | 'MOTIVATE → MIND';
+  theme: 'MITIGATE' | 'MUSCLE' | 'MOTIVATE → MIND' | 'MOTIVATE' | 'MIND';
   title: string;
   /** adherence actionId that measures this Move */
   actionId: string;
@@ -33,7 +33,11 @@ export interface ProgramMove {
   standing: boolean;
   /** short row name in the weekly grid for one-off Moves (no standing row to ride) */
   gridLabel?: string;
+  /** when set, a day counts only if that day's entry has value >= minValue (count fields) */
+  minValue?: number;
 }
+
+export type ProgramTrack = 'work' | 'standard';
 
 export const PROGRAM_WEEKS = 12;
 
@@ -52,9 +56,29 @@ export const MOVES: ProgramMove[] = [
   { week: 12, month: 3, theme: 'MOTIVATE → MIND', title: 'Retake the assessment — new MindSpan baseline', actionId: 'move-retake-assessment', target: 1, standing: false, gridLabel: 'Retake assessment' },
 ];
 
-export function moveForWeek(week: number): ProgramMove {
+/** Employee ("work") on-ramp: no product steps. */
+export const WORK_MOVES: ProgramMove[] = [
+  { week: 1,  month: 1, theme: 'MOTIVATE', title: 'Name the face — write down who you’re doing this for', actionId: 'work-name-the-face', target: 1, standing: false, gridLabel: 'Name the face' },
+  { week: 2,  month: 1, theme: 'MOTIVATE', title: 'Pick your daily slot, then walk 10 minutes in it', actionId: 'morning-routine', target: 5, standing: true },
+  { week: 3,  month: 1, theme: 'MITIGATE', title: 'Two glasses of water before noon', actionId: 'count-water', target: 5, standing: false, gridLabel: 'Water before noon', minValue: 2 },
+  { week: 4,  month: 1, theme: 'MITIGATE', title: 'Find your numbers — last BP and A1C, or check BP at a pharmacy', actionId: 'work-find-numbers', target: 1, standing: false, gridLabel: 'Find your numbers' },
+  { week: 5,  month: 2, theme: 'MITIGATE', title: 'Same wake time every day — and log your sleep', actionId: 'count-sleep', target: 5, standing: false, gridLabel: 'Sleep logged', minValue: 1 },
+  { week: 6,  month: 2, theme: 'MITIGATE', title: 'Chew to 32', actionId: 'count-chews', target: 5, standing: false, gridLabel: 'Chews logged', minValue: 1 },
+  { week: 7,  month: 2, theme: 'MUSCLE', title: '10 sit-to-stands', actionId: 'strength', target: 3, standing: false, gridLabel: 'Sit-to-stands' },
+  { week: 8,  month: 2, theme: 'MUSCLE', title: 'Beat yesterday by 500 steps', actionId: 'count-steps', target: 5, standing: false, gridLabel: 'Steps logged', minValue: 1 },
+  { week: 9,  month: 3, theme: 'MITIGATE', title: 'Protein first at your first meal', actionId: 'protein-breakfast', target: 5, standing: false, gridLabel: 'Protein first' },
+  { week: 10, month: 3, theme: 'MITIGATE', title: 'Stop one thing that’s hurting you — name it, skip it', actionId: 'work-stop-one-thing', target: 5, standing: false, gridLabel: 'Skipped it' },
+  { week: 11, month: 3, theme: 'MOTIVATE', title: 'Bring one person — invite a coworker or join the company challenge', actionId: 'work-bring-one', target: 1, standing: false, gridLabel: 'Bring one person' },
+  { week: 12, month: 3, theme: 'MIND', title: 'Retake MindSpan — see where you stand now', actionId: 'move-retake-assessment', target: 1, standing: false, gridLabel: 'Retake MindSpan' },
+];
+
+export function movesFor(track?: ProgramTrack | null): ProgramMove[] {
+  return track === 'work' ? WORK_MOVES : MOVES;
+}
+
+export function moveForWeek(week: number, track?: ProgramTrack | null): ProgramMove {
   const w = Math.min(PROGRAM_WEEKS, Math.max(1, Math.round(week)));
-  return MOVES[w - 1];
+  return movesFor(track)[w - 1];
 }
 
 // ── date helpers (local time, mirror mindspan.ts) ───────────────────────────
@@ -143,13 +167,15 @@ function parse(e: EntryLike): { date: string; actionId: string } | null {
 }
 
 /** Distinct days with `actionId` inside [weekStart, weekStart+6]. */
-export function daysHitInWeek(entries: EntryLike[], actionId: string, weekStart: Date): number {
+export function daysHitInWeek(entries: EntryLike[], actionId: string, weekStart: Date, minValue?: number): number {
   const days = new Set<string>();
   for (let i = 0; i < 7; i++) days.add(toDateStr(addDays(weekStart, i)));
   const hits = new Set<string>();
   for (const e of entries) {
     const p = parse(e);
-    if (p && p.actionId === actionId && days.has(p.date)) hits.add(p.date);
+    if (!p || p.actionId !== actionId || !days.has(p.date)) continue;
+    if (minValue !== undefined && !(typeof e.value === 'number' && e.value >= minValue)) continue;
+    hits.add(p.date);
   }
   return hits.size;
 }
@@ -173,19 +199,35 @@ export function effectiveTarget(move: ProgramMove, weekStart: Date, signupDate?:
 
 export function moveProgress(entries: EntryLike[], move: ProgramMove, weekStart: Date, signupDate?: Date): MoveProgress {
   const target = effectiveTarget(move, weekStart, signupDate);
-  const done = Math.min(daysHitInWeek(entries, move.actionId, weekStart), target);
+  const done = Math.min(daysHitInWeek(entries, move.actionId, weekStart, move.minValue), target);
   return { done, target, complete: done >= target };
 }
 
-/** Number of Moves (weeks 1..upToWeek) whose target was hit in their own week. */
-export function movesCompleted(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date): number {
+/** Number of Moves (weeks 1..currentWeek) whose target was hit in their own week. */
+export function movesCompleted(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date, track?: ProgramTrack | null): number {
   const start = startDate ?? programStart(now, currentWeek);
   let done = 0;
+  const moves = movesFor(track);
   for (let w = 1; w <= Math.min(currentWeek, PROGRAM_WEEKS); w++) {
     const ws = addDays(start, (w - 1) * 7);
-    if (moveProgress(entries, MOVES[w - 1], ws, signupDate).complete) done++;
+    if (moveProgress(entries, moves[w - 1], ws, signupDate).complete) done++;
   }
   return done;
+}
+
+/** actionIds of work Moves completed in their own week (empty for standard). */
+export function completedOnRampIds(entries: EntryLike[], createdAt: string | Date | null | undefined, now: Date, track?: ProgramTrack | null): Set<string> {
+  const out = new Set<string>();
+  if (track !== 'work') return out;
+  const anchor = programAnchor(createdAt, now);
+  const cw = calendarWeekRaw(anchor, now);
+  const signup = createdAt ? new Date(createdAt) : undefined;
+  const signupDate = signup && !Number.isNaN(signup.getTime()) ? signup : undefined;
+  for (const m of WORK_MOVES) {
+    if (m.week > Math.min(cw, PROGRAM_WEEKS)) continue;
+    if (moveProgress(entries, m, addDays(anchor, (m.week - 1) * 7), signupDate).complete) out.add(m.actionId);
+  }
+  return out;
 }
 
 // Program slot model (TJ 2026-07-06): 2 dailies × 84 days + (window 5 +
@@ -194,13 +236,19 @@ export function movesCompleted(entries: EntryLike[], now: Date, currentWeek: num
 const DAILY_IDS = ['biome-ns-ultra', 'protein-breakfast'];
 const WEEKLY_TARGETS: Array<[string, number]> = [['eating-window', 5], ['fasted-walk', 2], ['strength', 3]];
 export const TOTAL_PROGRAM_SLOTS = 2 * 7 * PROGRAM_WEEKS + 10 * PROGRAM_WEEKS + PROGRAM_WEEKS; // 300
+const WORK_DAILY_IDS = ['morning-routine'];
+const WORK_TOTAL_SLOTS = 7 * PROGRAM_WEEKS + WORK_MOVES.length; // 96
+
+function dailyIdsFor(track?: ProgramTrack | null): string[] { return track === 'work' ? WORK_DAILY_IDS : DAILY_IDS; }
+function weeklyTargetsFor(track?: ProgramTrack | null): Array<[string, number]> { return track === 'work' ? [] : WEEKLY_TARGETS; }
+export function totalProgramSlots(track?: ProgramTrack | null): number { return track === 'work' ? WORK_TOTAL_SLOTS : TOTAL_PROGRAM_SLOTS; }
 
 /**
  * Percent (0-100) of the WHOLE program completed so far. The denominator is
  * always the full 12 weeks — this is the "ring slowly fills over three months"
  * semantic, not a rolling-quality number.
  */
-export function programCumulativePct(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date): number {
+export function programCumulativePct(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date, track?: ProgramTrack | null): number {
   const start = startDate ?? programStart(now, currentWeek);
   const today = toDateStr(now);
   let hits = 0;
@@ -209,7 +257,7 @@ export function programCumulativePct(entries: EntryLike[], now: Date, currentWee
   const dailySeen = new Set<string>();
   for (const e of entries) {
     const p = parse(e);
-    if (!p || !DAILY_IDS.includes(p.actionId)) continue;
+    if (!p || !dailyIdsFor(track).includes(p.actionId)) continue;
     if (p.date < toDateStr(start) || p.date > today) continue;
     dailySeen.add(`${p.date}#${p.actionId}`);
   }
@@ -218,13 +266,13 @@ export function programCumulativePct(entries: EntryLike[], now: Date, currentWee
   // weeklies: capped per week
   for (let w = 1; w <= Math.min(currentWeek, PROGRAM_WEEKS); w++) {
     const ws = addDays(start, (w - 1) * 7);
-    for (const [id, cap] of WEEKLY_TARGETS) {
+    for (const [id, cap] of weeklyTargetsFor(track)) {
       hits += Math.min(daysHitInWeek(entries, id, ws), cap);
     }
   }
 
-  hits += movesCompleted(entries, now, currentWeek, start, signupDate);
-  return Math.round((100 * hits) / TOTAL_PROGRAM_SLOTS);
+  hits += movesCompleted(entries, now, currentWeek, start, signupDate, track);
+  return Math.round((100 * hits) / totalProgramSlots(track));
 }
 
 /**
@@ -276,7 +324,7 @@ export interface ProgramScoreInputs {
   cumulativePct: number; // 0-100
   rollingPct: number;    // 0-100 trailing 7-day adherence
   riskLoad: number;      // 0-100, higher worse
-  movesDone: number;     // 0-12
+  movesDone: number;     // 0-12 (work track: 0-12 as well)
 }
 
 /** MindSpan Score v2 — program-paced. See module header for weights. */
@@ -289,18 +337,18 @@ export function programMindspanScore({ cumulativePct, rollingPct, riskLoad, move
   return Math.min(100, Math.max(0, Math.round(raw)));
 }
 
-/** Per-week adherence % (of that week's 3×7 + 4 + 1 = 26 slots) for the 12-week bars. */
-export function weeklyPctSeries(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date): number[] {
+/** Per-week adherence % (standard: 26 slots; work: 7 dailies + 1 Move) for the 12-week bars. */
+export function weeklyPctSeries(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date, track?: ProgramTrack | null): number[] {
   const start = startDate ?? programStart(now, currentWeek);
   const out: number[] = [];
   for (let w = 1; w <= PROGRAM_WEEKS; w++) {
     if (w > currentWeek) { out.push(0); continue; }
     const ws = addDays(start, (w - 1) * 7);
     let hits = 0;
-    for (const id of DAILY_IDS) hits += daysHitInWeek(entries, id, ws);
-    for (const [id, cap] of WEEKLY_TARGETS) hits += Math.min(daysHitInWeek(entries, id, ws), cap);
-    if (moveProgress(entries, MOVES[w - 1], ws, signupDate).complete) hits += 1;
-    out.push(Math.round((100 * hits) / (2 * 7 + 10 + 1)));
+    for (const id of dailyIdsFor(track)) hits += daysHitInWeek(entries, id, ws);
+    for (const [id, cap] of weeklyTargetsFor(track)) hits += Math.min(daysHitInWeek(entries, id, ws), cap);
+    if (moveProgress(entries, movesFor(track)[w - 1], ws, signupDate).complete) hits += 1;
+    out.push(Math.round((100 * hits) / (track === 'work' ? 7 + 1 : 2 * 7 + 10 + 1)));
   }
   return out;
 }

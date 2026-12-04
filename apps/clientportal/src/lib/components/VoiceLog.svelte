@@ -12,17 +12,21 @@
    * so trackers elsewhere can pick them up without a reload.
    */
   import * as speech from '../speech.js';
+  import type { ProgramTrack } from '../program.js';
   import { parseDayLog, todaysSchema, LogParseError, type LogParseResult, type LogSchema } from '../logParse.js';
   import Chips from './Chips.svelte';
 
   interface Props {
     week: number;
+    track?: ProgramTrack | null;
     date: string;
     onLog: (actionId: string, completed: boolean) => void | Promise<void>;
   }
-  let { week, date, onLog }: Props = $props();
+  let { week, track = null, date, onLog }: Props = $props();
 
-  const schema = $derived<LogSchema>(todaysSchema(week));
+  const schema = $derived<LogSchema>(todaysSchema(week, track));
+
+  const example = $derived(track === 'work' ? 'morning walk 30 minutes, protein first, skipped strength' : 'fasted walk 30 minutes, protein after, skipped strength');
 
   const CHIP_OPTIONS: Record<string, number[]> = {
     sleepHours: [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9],
@@ -200,7 +204,7 @@
 
 <section class="vl-card" aria-label="Tell Dr. TJ's AI">
   <h2 class="vl-title">Tell Dr. TJ's AI</h2>
-  <p class="vl-help">Say or type what you did — e.g. “fasted walk 30 minutes, protein after, skipped strength.”</p>
+  <p class="vl-help">Say or type what you did — e.g. “{example}.”</p>
 
   {#if !preview}
     <div class="vl-capture">
@@ -235,7 +239,7 @@
       id="vl-textarea"
       bind:value={text}
       rows="3"
-      placeholder="Type or tap the mic… e.g. fasted walk 30 minutes, protein after, skipped strength"
+      placeholder={`Type or tap the mic… e.g. ${example}`}
     ></textarea>
 
     {#if errorMsg}

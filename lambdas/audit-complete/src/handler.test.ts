@@ -657,7 +657,7 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     const u = usersCalls()[0];
     expect(u.UpdateExpression).not.toMatch(/org|peo/i);
     expect(Object.keys(u.ExpressionAttributeValues).sort()).toEqual(
-      [':auditCompletedAt', ':auditTop3', ':createdAt', ':firstName', ':intakeAnswers', ':owner', ':phone', ':primaryEmail', ':updatedAt'].sort());
+      [':auditCompletedAt', ':auditTop3', ':createdAt', ':firstName', ':intakeAnswers', ':owner', ':phone', ':primaryEmail', ':programTrack', ':updatedAt'].sort());
   });
 
   it('org is a tag only: valid, unknown and absent org give identical account/profile/email/queue behavior', async () => {
@@ -683,10 +683,114 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     const { strip: _b, ...unknown } = await run('nope-co');
     const { strip: _c, ...valid } = await run('test-co');
     expect(unknown).toEqual(none);
-    expect(valid).toEqual(none);
+    // Work track (TJ 2026-12-04): employees skip the consumer nurture queue; everything else is identical.
+    expect(valid).toEqual({ ...none, sqs: 0 });
     expect(none.status).toBe(200);
     expect(none.cognito).toBeGreaterThan(0);
     expect(none.sqs).toBe(1);
+  });
+
+  // First signup: AdminGetUser says not found, AdminCreateUser returns the new sub.
+  const asNewAccount = () => cognitoSendMock.mockImplementation(async (cmd: any) => {
+    if ('TemporaryPassword' in (cmd?.input ?? {})) return { User: { Attributes: [{ Name: 'sub', Value: 'sub-new' }] } };
+    throw Object.assign(new Error('nope'), { name: 'UserNotFoundException' });
+  });
+
+  it('programTrack: written once via if_not_exists; work for a known org, standard otherwise', async () => {
+    asNewAccount();
+    await handler(evt({ email: 'pt-work@example.com', scores: {}, top3, org: 'test-co' }));
+    let u = usersCalls().at(-1);
+    expect(u.UpdateExpression).toContain('#programTrack = if_not_exists(#programTrack, :programTrack)');
+    expect(u.ExpressionAttributeNames['#programTrack']).toBe('programTrack');
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+    sendMock.mockClear();
+    for (const org of [undefined, 'nope-co']) {
+      sendMock.mockClear();
+      await handler(evt({ email: 'pt-std@example.com', scores: {}, top3, ...(org ? { org } : {}) }));
+      u = usersCalls().at(-1);
+      expect(u.UpdateExpression).toContain('#programTrack = if_not_exists(#programTrack, :programTrack)');
+      expect(u.ExpressionAttributeValues[':programTrack']).toBe('standard');
+    }
+  });
+
+  it('programTrack: an existing account joining through a company stays standard (even with no programTrack yet)', async () => {
+    // Default mock = AdminGetUser finds the user (existing member, e.g. signed up before programTrack existed).
+    await handler(evt({ email: 'pt-existing@example.com', scores: {}, top3, org: 'test-co' }));
+    const u = usersCalls().at(-1);
+    expect(u.UpdateExpression).toContain('#programTrack = if_not_exists(#programTrack, :programTrack)');
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('standard');
+    // The company tag is still written; the track just does not flip.
+    expect(u.ExpressionAttributeValues[':orgCode']).toBe('test-co');
+  });
+
+  it('nurture: work signup sends no SQS message; standard signup still does', async () => {
+    process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
+    await handler(evt({ email: 'nu-work@example.com', scores: {}, top3, org: 'test-co' }));
+    expect(sqsSendMock).not.toHaveBeenCalled();
+    await handler(evt({ email: 'nu-std@example.com', scores: {}, top3 }));
+    expect(sqsSendMock).toHaveBeenCalledTimes(1);
+  });
+
+  const emailCall = () => lambdaSendMock.mock.calls
+    .map((c: any) => JSON.parse(Buffer.from(c[0].input.Payload).toString()))
+    .find((p: any) => p.kind === 'info');
+
+  it('email: work signup gets the work welcome; standard keeps the consumer subject', async () => {
+    await handler(evt({ email: 'em-work@example.com', firstName: 'Pat', scores: { 'gut-microbiome': 4 }, top3, org: 'test-co' }));
+    let p = emailCall();
+    expect(p.subject).toBe('Welcome to My4MLife at Work: your results and your first step');
+    expect(p.html).toContain('Test Company is offering My4MLife at Work to you, free.');
+    expect(p.html).toContain('care coordinator');
+    expect(p.html).toContain('Download the Book');
+    lambdaSendMock.mockClear();
+    await handler(evt({ email: 'em-std@example.com', firstName: 'Pat', scores: {}, top3 }));
+    p = emailCall();
+    expect(p.subject).toBe('Welcome to My4MLife — your results, book, logbook, and app are ready');
+    expect(p.html).toContain("You're officially a My4MLife Protégé");
+  });
+
+  // Users-table UpdateCommand returns the resulting profile (ReturnValues ALL_NEW).
+  const withProfile = (attrs: any) => sendMock.mockImplementation(async (cmd: any) =>
+    cmd.input.TableName === 'Users' ? { Attributes: attrs } : {});
+
+  it('track-driven: seed asks for ALL_NEW', async () => {
+    await handler(evt({ email: 'rv@example.com', scores: {}, top3 }));
+    expect(usersCalls().at(-1).ReturnValues).toBe('ALL_NEW');
+  });
+
+  it('track-driven: a work member retaking with no org gets the work email and no SQS', async () => {
+    process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
+    withProfile({ programTrack: 'work', orgCode: 'test-co' });
+    await handler(evt({ email: 'retake-work@example.com', firstName: 'Pat', scores: {}, top3 }));
+    const p = emailCall();
+    expect(p.subject).toBe('Welcome to My4MLife at Work: your results and your first step');
+    expect(p.html).toContain('Test Company is offering My4MLife at Work to you, free.');
+    expect(sqsSendMock).not.toHaveBeenCalled();
+  });
+
+  it('track-driven: an existing standard member joining via a company gets the standard email and SQS', async () => {
+    process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
+    withProfile({ programTrack: 'standard', orgCode: 'test-co' });
+    await handler(evt({ email: 'std-org@example.com', firstName: 'Pat', scores: {}, top3, org: 'test-co' }));
+    expect(emailCall().subject).toBe('Welcome to My4MLife — your results, book, logbook, and app are ready');
+    expect(sqsSendMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('track-driven: new account with an org behaves as before (work email, no SQS)', async () => {
+    process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
+    withProfile({ programTrack: 'work', orgCode: 'test-co' });
+    await handler(evt({ email: 'new-org@example.com', firstName: 'Pat', scores: {}, top3, org: 'test-co' }));
+    expect(emailCall().subject).toContain('at Work');
+    expect(sqsSendMock).not.toHaveBeenCalled();
+  });
+
+  it('track-driven: company falls back to the current org, then "Your company"', async () => {
+    withProfile({ programTrack: 'work', orgCode: 'gone-co' });
+    await handler(evt({ email: 'fb1@example.com', scores: {}, top3, org: 'test-co' }));
+    expect(emailCall().html).toContain('Test Company is offering');
+    lambdaSendMock.mockClear();
+    await handler(evt({ email: 'fb2@example.com', scores: {}, top3 }));
+    expect(emailCall().html).toContain('Your company is offering');
   });
 
   it('scores and answers never land on Contact even with an org', async () => {
