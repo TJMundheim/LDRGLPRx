@@ -170,11 +170,11 @@ Other consistency fixes: morning-light timing (Ch 10 vs Ch 8/14), window light (
 - 09-ch09.md:52 [SOURCE NEEDED] (A1C 5.7% prediabetes flag; ADA Standards of Care, current edition)
 - 11-ch11.md:29 [SOURCE NEEDED] (1–2% muscle lost per year after about fifty)
 - 11-ch11.md:90 [VERIFY p.92]
-- 12-ch12.md:95 [VERIFY p.65] *(added)*; :145 [VERIFY p.99] *(added)*
+- 12-ch12.md:95 [VERIFY p.65] *(added)*; :147 [VERIFY p.99] *(added)*
 - 15-ch15.md:117 [VERIFY] ("Your story is not over," p.3 and p.166)
-- 16-back-matter.md:188 and :199 [SOURCE NEEDED] (the same two gaps, carried into the printed Sources list so they can't be missed)
+- 16-back-matter.md:214 and :225 [SOURCE NEEDED] (the same two gaps, carried into the printed Sources list so they can't be missed)
 
-**In _MASTER.md** (line): 39 ISBN; 811, 815, 833, 835, 851, 877, 881, 895, 905, 915, 935 (Ch 4); 1223 (Ch 6); 1774 (Ch 9 SOURCE NEEDED); 2103 (Ch 11 SOURCE NEEDED); 2164 (Ch 11); 2331, 2381 (Ch 12); 2921 (Ch 15); 3187, 3198 (Sources SOURCE NEEDED).
+**In _MASTER.md** (line, after the 4M restructure rebuild): 39 ISBN; 855, 859, 877, 879, 895, 921, 925, 939, 949, 959, 979 (Ch 4); 1267 (Ch 6); 1792 (Ch 9 SOURCE NEEDED); 2121 (Ch 11 SOURCE NEEDED); 2182 (Ch 11); 2351, 2403 (Ch 12); 2955 (Ch 15); 3259, 3270 (Sources SOURCE NEEDED).
 
 Totals in the printed text: 16 [VERIFY], 4 [SOURCE NEEDED] (2 unique gaps), 1 ISBN placeholder. More [VERIFY]/[SOURCE NEEDED] notes sit inside the SOURCES comments; they are copied in the appendix below.
 
@@ -182,7 +182,7 @@ Also check before print (internal notes, not markers): the Randall page list in 
 
 ## 7. Word count
 
-_MASTER.md, excluding HTML comments: **43,200 words**. Excluding HTML tags as well: 43,110. The Sources section is about 1,290 of those. Chapters run about 2,200–2,930 words each.
+_MASTER.md, excluding HTML comments: **43,512 words** after the 4M restructure (43,200 before it). Excluding HTML tags as well: 43,419. The Sources section is about 1,290 of those. Chapters run about 2,200–2,930 words each.
 
 ## 8. Problems for TJ (couldn't resolve without you)
 
@@ -191,12 +191,76 @@ _MASTER.md, excluding HTML comments: **43,200 words**. Excluding HTML tags as we
 3. **Family links.** Ch 3's box and Ch 13's Tonight's count send spouses, parents and friends to my4mlife.com/assessment, because a non-employee can't use the company code. That page is live, but its meta copy offers the Protégé app and *Begin with the End in Mind*. Confirm that's where family should go, or give a family path under /work.
 4. **The drinking scale.** Ch 10 says "The MindSpan assessment asks one question about drinking" and prints a 0–5 scale (from BWEM). Confirm the workplace MindSpan assessment has it.
 5. **"Charged only if a physician approves care."** This now appears only in Ch 14 (and in the privacy and front-matter wording). The drafters' notes say it needs your OK; Ch 14's source note says it was cleared in the brief. Please confirm.
-6. **Part 2 title** "Who Do I Have to Become?" (from the outline) is Randall's question. It's credited in Ch 4, but the Part title page carries no credit. Keep it (and tell Randall), or retitle Part 2.
+6. ~~**Part 2 title** was Randall's question with no credit.~~ RESOLVED by the 4M restructure: Part 2 is now "Motivate: Decide."
 7. **Ch 1, your note:** "with help from a physician I trusted" hints at a treatment. Keep or cut. The note still needs your own reason for doing this work (drafters' flag).
 8. **Two men at distribution sites:** Daniel (distribution company) and Marcus (distribution center) remain; both jobs were left as drafted. Ray was moved to a food-processing plant. Change one if you want more variety.
 9. Carried from the drafters' notes, still open: Ch 2 "age fifty-five"; Ch 3's $35/hour and Medicare lines; the Ch 4 mentor direction and the "Feeling terrible became normal" context; Randall's permission (back-matter comment); Fort Worth in About Dr. TJ; ISBN; Ch 14's possible "let's get labs first" answer; Randall to see Ch 4 before print.
 
 ---
+
+## TJ 4M restructure (2026-12-03)
+
+Done on TJ's new direction ("TJ's spine for this book" in STYLE.md). The 4M is now the book's spine and tool, and the journey runs Motivate → Mitigate → Muscle → Mind. Nothing was committed, pushed or deployed. Every [VERIFY] and [SOURCE NEEDED] marker was kept; none were added or removed.
+
+**R1. New front-matter page, "The 4M on One Page"** (00-front-matter-and-ch01.md, right after "How to use this book"; about 250 words). It holds:
+- the four words in canonical order (Mind, Muscle, Mitigate, Motivate), one plain line each;
+- the order you travel them (Motivate → Mitigate → Muscle → Mind);
+- the triple meaning of "Begin with the end in mind" in three short lines;
+- "This book starts where everyone has to start: with Motivate";
+- a pointer to the 4M Weekly Check.
+
+"Motivate" is described as "what keeps you going," not "fuel," because Ch 6 says motivation isn't the fuel.
+
+**R2. "How to use this book":** the "five steps" paragraph now describes the 4M journey and points to the one-pager.
+
+**R3. Part pages retitled, each with one "Where you are in the 4M" line** (in _MASTER.md, generated by the assembler). Contents updated:
+- Part 1: Motivate: Why This, Why Now (Ch 1–3)
+- Part 2: Motivate: Decide (Ch 4–6). Its line names Randall Beasley's excuses as where deciding starts. This resolves the uncredited-Randall-question title.
+- Part 3: Mitigate and Muscle: The Simple Method (Ch 7–11)
+- Part 4: Motivate: Keep Going, Together (Ch 12–14)
+- Part 5: Mind: The End You Had in Mind (Ch 15)
+
+**Ch 14 stays in Part 4.** Moving it into Part 3 would put Renee's story (her streak, her Logbook, her step-challenge manager) before Never Miss Twice and Your Team introduce those ideas. It would also force renumbering Ch 12–14 and their cross-references. Chapter numbers are unchanged, so no cross-reference broke.
+
+**R4. Ch 7 rewritten shorter: about 2,200 → 1,494 words.**
+- Kept: the GPS opener, Covey's story, the default-settings destination, the end-state paragraph and both "Tuesday at 80" examples, the boat image, "Stop hurting yourself first. Then add what works.," "eliminate the insulting behavior" (Ch 10 points back to it), "Pull one out and it sags," and "Whoever runs the loop longest wins."
+- Cut: the "Three meanings in six words" section and the long four-Ms definitions, both now on the one-pager, and the "next four chapters are the map" paragraph.
+- New: "Step one: name the end" and "Step two: work backward to Monday," which walks the 4M in journey order and points to Ch 5, 6, 8, 10 and 11.
+- New: the chapter now ends with **The 4M Weekly Check** (Motivate: Did I read my why this week? / Mitigate: What one thing did I stop? / Muscle: Did I walk daily and lift twice? / Mind: What do I notice? Is it time to retake the MindSpan assessment?), done Sunday night after reading your why, which ties to Ch 5. The two boxes follow.
+- SOURCES comment updated. The appendix below keeps Ch 7's pre-restructure SOURCES comment as the record.
+- The pre-restructure Ch 7 (after the first edit pass) is at git HEAD: `git show HEAD:docs/book-at-work/draft/07-ch07.md`.
+
+**R5. Ch 1, identity pain point:** added "Of living your last years without your identity and without your dignity." after "…while your body is still in the room," right before the cover line.
+
+**R6. Ch 3, money pain point:** added two short paragraphs after the cost section:
+- "This is the decade nobody insured": it goes through the savings and the money meant for the kids, then the caregiver's working years (Cindy's last five years of wages, Marcus's vacation days). "Nobody sends a bill for that part. The family pays it anyway."
+- Then a turn to agency.
+
+No new numbers.
+
+**R7. Ch 12:** one short paragraph links the program's three Sunday questions to the 4M Weekly Check from Ch 7, so readers don't see two competing weekly rituals.
+
+**R8. Ch 13, new section "Your crew"** (before "Invite one"): the weekly group session and team as your crew; "a long voyage," "the long haul," Twelve weeks as "the first leg," Elena's one line in the chat, and becoming the one who says "Hang on." Light nautical vocabulary only, with no mythology and no "Captain."
+
+**R9. Ch 15, new section "After week 12"** (before "Where this was always going"):
+- keep going with the Weekly Check and the weekly group session;
+- retake the MindSpan assessment to see the score move;
+- the account goes with you wherever you work;
+- bring family through the free assessment at my4mlife.com/assessment;
+- become the person who brings others, ending "Pass it on," which echoes the note from Dr. TJ.
+
+**R10. Back matter, new page "After Week 12"** (after My Finish Line): six short bullets (keep going, stay with your crew, retake MindSpan, account goes with you, bring family, bring someone else) and **The 4M Weekly Check** as a tear-out card table. The Contents picks it up.
+
+**R11.** Rebuilt _MASTER.md; updated the markers, word count and open problems above.
+
+**Words:** _MASTER.md is now 43,512, excluding HTML comments (was 43,200). Ch 7 went down by about 700; the new pages and sections added about 1,000.
+
+**New items for TJ from this pass:**
+- The weekly group session continuing after week 12 is described as "still there" (Ch 15 and the After Week 12 page). Confirm it's ongoing and not a 12-week cohort only.
+- "Retake the MindSpan assessment whenever you want": confirm retakes are unlimited, or give a cadence.
+- The family link (my4mlife.com/assessment) now appears in Ch 3, Ch 13, Ch 15 and the After Week 12 page. Problem 3 above still applies.
+- "crew" now carries the cohort idea, but it's also used for job crews (Daniel's crew, Ray's maintenance crew, Marcus's crew). It reads fine in context. Say if you'd rather keep "crew" for the cohort only.
+- Ch 14 placement: kept in Part 4 (reasons above). Say if you want it moved to Part 3.
 
 ## Appendix: internal source notes (verbatim copy)
 

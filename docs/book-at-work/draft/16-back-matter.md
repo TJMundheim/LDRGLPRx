@@ -64,6 +64,32 @@ ______________________________________________________________
 
 ---
 
+# After Week 12
+
+Week 12 is the end of the first loop, not the last one.
+
+- **Keep going.** Same walk, same time slot, same face.
+- **Stay with your crew.** The weekly group session is still there.
+- **Retake the MindSpan assessment** whenever you want to see your score move.
+- **Your account goes with you.** New job, retirement, a move: your history and progress come along.
+- **Bring family.** A spouse, parent or grown kid can take the free MindSpan assessment at my4mlife.com/assessment.
+- **Bring someone else.** Four words do it: "Start with the assessment."
+
+## The 4M Weekly Check
+
+*Tear this out. Sunday night, right after you read your why. About two minutes.*
+
+| | The question | This week |
+|---|---|---|
+| **Motivate** | Did I read my why? | |
+| **Mitigate** | What one thing did I stop? | |
+| **Muscle** | Did I walk daily and lift twice? | |
+| **Mind** | What do I notice? Is it time to retake the MindSpan assessment? | |
+
+A "no" isn't a failure. It's next week's one adjustment.
+
+---
+
 # I am doing this for
 
 **The face I'm doing this for:** ______________________________

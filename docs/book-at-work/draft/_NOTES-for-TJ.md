@@ -6,13 +6,39 @@
 3. **Your personal note.** It needs your own reason for doing this work, in your words. Also: keep or cut "with help from a physician I trusted"?
 4. **Randall.**
    - He needs to OK the quotes and read Chapter 4, which is his story.
-   - Part 2 is titled with his question, "Who Do I Have to Become?" Keep it and credit him, or retitle?
    - Which way did the mentoring run, you mentoring him or him mentoring you?
    - Keep "Feeling terrible became normal"? In his book that line is about hangovers.
 5. **Small keep-or-cut calls:**
    - "age fifty-five" in Chapter 2;
    - the $35-an-hour aide and the Medicare line in Chapter 3;
    - "Fort Worth" on the About page.
+
+6. **Your 4M note from last night is applied** (full list: "TJ 4M restructure" in _EDIT-LOG.md). Please confirm two facts it relies on:
+   - The weekly group session keeps going after week 12. It's the ongoing weekly Zoom, so I believe yes.
+   - People can retake MindSpan whenever they want. If not, what schedule?
+
+   What changed:
+   - **New "The 4M on One Page" tool** right after "How to use this book."
+   - **Parts renamed to the 4M journey:**
+     - Part 1: Motivate: Why This, Why Now
+     - Part 2: Motivate: Decide
+     - Part 3: Mitigate and Muscle: The Simple Method
+     - Part 4: Motivate: Keep Going, Together
+     - Part 5: Mind: The End You Had in Mind
+
+     This also settles the Part 2 title question (it used Randall's question with no credit).
+   - **Chapter 7 cut to about 1,500 words**, ending with a tear-out **4M Weekly Check**:
+     - Motivate: did I read my why?
+     - Mitigate: what one thing did I stop?
+     - Muscle: did I walk daily and lift twice?
+     - Mind: what do I notice, and is it time to retake MindSpan?
+   - **Pain points sharpened:**
+     - Chapter 1: your last years without your identity and dignity.
+     - Chapter 3: the decade nobody insured, which eats the family's savings and the caregiver's working years.
+   - **Raving fans:**
+     - "Your crew" in Chapter 13.
+     - "After week 12" in Chapter 15.
+     - A new "After Week 12" back page.
 
 Already checked overnight:
 - The app features the book mentions all exist today: day streak; step, chew, water and sleep counts; weekly "what worked" questions; your why statement.

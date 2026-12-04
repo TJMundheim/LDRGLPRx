@@ -115,7 +115,7 @@ Every chapter ends with two boxes:
 - **Tonight's count:** one small thing to do before bed, in under ten minutes.
 - **In the program:** where that idea lives inside My4MLife at Work, so you know where to find it.
 
-The book moves in five steps. First, why now, and why this matters to you and the people who count on you. Then who you have to become to make it stick. Then the simple method: one walk, a few numbers, and the habits that protect your brain. Then how to keep going on the days you don't feel like it, with your team beside you. And last, what it all pays back: in six weeks, six months, and six years.
+The book follows the 4M, which you'll find on one page right after this one. It starts with Motivate: why this matters now, to you and the people who count on you, and how to decide. Then Mitigate and Muscle, the simple method: one walk, a few numbers, and the habits that protect your brain. Then Motivate again: how to keep going on the days you don't feel like it, with your team beside you. And it ends with Mind: what it all pays back, in six weeks, six months, and six years.
 
 Do the count. That's the whole trick. Reading feels like progress. The counts are progress. A chapter a night plus one small count is how a book turns into a habit.
 
@@ -126,6 +126,40 @@ Keep your Logbook close. It's where you'll write down your numbers, your counts,
 You don't have to agree with every page. You don't have to change everything at once. You just have to start, and then keep going a little longer than feels natural.
 
 Turn the page. Let's begin with the end in mind.
+
+<div style="page-break-before: always;"></div>
+
+# The 4M on One Page
+
+Everything in this book hangs on four words. When I list them, they always go in this order:
+
+- **Mind.** The destination: staying sharp, present and yourself for every year you have.
+- **Muscle.** The engine: a strong body that keeps you on your feet and on your own.
+- **Mitigate.** The defense: stop doing the things that quietly hurt you.
+- **Motivate.** What keeps you going: a reason, a routine, and people who notice.
+
+## The order you travel them
+
+The list starts with the destination. The trip starts at the other end.
+
+1. **Motivate.** Why you'll start, and why you'll keep going.
+2. **Mitigate.** Stop what hurts.
+3. **Muscle.** Build the engine.
+4. **Mind.** Arrive where you meant to go.
+
+## One line, three meanings
+
+*Begin with the end in mind.*
+
+1. Picture where you want to end up, and work backward to Monday.
+2. The end *is* the Mind. The other three exist to protect it.
+3. The loop closes. Reach the Mind, then go around again, for as long as you live.
+
+## Where this book starts
+
+This book starts where everyone has to start: with Motivate. Not with a diet or a gym. With the reason you'll get up on a cold Tuesday in February when you don't feel like it.
+
+Once a week, check yourself against the four words. The 4M Weekly Check is at the end of Chapter 7, and on a tear-out card at the back of this book.
 
 <div style="page-break-before: always;"></div>
 
@@ -217,7 +251,7 @@ They're afraid of looking at their own grandkids and not finding the names. They
 
 > They are not afraid of dying. They are afraid of disappearing before they die.
 
-That's the fear. Name it plainly. It's the fear of losing who you are while your body is still in the room.
+That's the fear. Name it plainly. It's the fear of losing who you are while your body is still in the room. Of living your last years without your identity and without your dignity.
 
 It's the fear behind the title of this book, and it's the reason for the line on the cover: *Don't lose your identity and your dignity while you still have a choice.*
 

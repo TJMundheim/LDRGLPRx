@@ -115,7 +115,7 @@ Every chapter ends with two boxes:
 - **Tonight's count:** one small thing to do before bed, in under ten minutes.
 - **In the program:** where that idea lives inside My4MLife at Work, so you know where to find it.
 
-The book moves in five steps. First, why now, and why this matters to you and the people who count on you. Then who you have to become to make it stick. Then the simple method: one walk, a few numbers, and the habits that protect your brain. Then how to keep going on the days you don't feel like it, with your team beside you. And last, what it all pays back: in six weeks, six months, and six years.
+The book follows the 4M, which you'll find on one page right after this one. It starts with Motivate: why this matters now, to you and the people who count on you, and how to decide. Then Mitigate and Muscle, the simple method: one walk, a few numbers, and the habits that protect your brain. Then Motivate again: how to keep going on the days you don't feel like it, with your team beside you. And it ends with Mind: what it all pays back, in six weeks, six months, and six years.
 
 Do the count. That's the whole trick. Reading feels like progress. The counts are progress. A chapter a night plus one small count is how a book turns into a habit.
 
@@ -129,26 +129,61 @@ Turn the page. Let's begin with the end in mind.
 
 <div style="page-break-before: always;"></div>
 
+# The 4M on One Page
+
+Everything in this book hangs on four words. When I list them, they always go in this order:
+
+- **Mind.** The destination: staying sharp, present and yourself for every year you have.
+- **Muscle.** The engine: a strong body that keeps you on your feet and on your own.
+- **Mitigate.** The defense: stop doing the things that quietly hurt you.
+- **Motivate.** What keeps you going: a reason, a routine, and people who notice.
+
+## The order you travel them
+
+The list starts with the destination. The trip starts at the other end.
+
+1. **Motivate.** Why you'll start, and why you'll keep going.
+2. **Mitigate.** Stop what hurts.
+3. **Muscle.** Build the engine.
+4. **Mind.** Arrive where you meant to go.
+
+## One line, three meanings
+
+*Begin with the end in mind.*
+
+1. Picture where you want to end up, and work backward to Monday.
+2. The end *is* the Mind. The other three exist to protect it.
+3. The loop closes. Reach the Mind, then go around again, for as long as you live.
+
+## Where this book starts
+
+This book starts where everyone has to start: with Motivate. Not with a diet or a gym. With the reason you'll get up on a cold Tuesday in February when you don't feel like it.
+
+Once a week, check yourself against the four words. The 4M Weekly Check is at the end of Chapter 7, and on a tear-out card at the back of this book.
+
+<div style="page-break-before: always;"></div>
+
 # Contents
 
 A gift  
 What stays private  
 A note from Dr. TJ  
-How to use this book
+How to use this book  
+The 4M on One Page
 
-**Part 1. Why Now**
+**Part 1. Motivate: Why This, Why Now**
 
 Chapter 1. The Word You Forgot  
 Chapter 2. Written in Midlife  
 Chapter 3. The Second Patient
 
-**Part 2. Who Do I Have to Become?**
+**Part 2. Motivate: Decide**
 
 Chapter 4. Excuses Don't Get a Vote  
 Chapter 5. The Face  
 Chapter 6. The Tuesday in February
 
-**Part 3. The Simple Method**
+**Part 3. Mitigate and Muscle: The Simple Method**
 
 Chapter 7. Begin with the End in Mind  
 Chapter 8. One Walk, Five Boxes  
@@ -156,13 +191,13 @@ Chapter 9. Know Your Numbers
 Chapter 10. Stop Hurting Yourself First  
 Chapter 11. Strong Body, Sharp Mind
 
-**Part 4. Keep Going, Together**
+**Part 4. Motivate: Keep Going, Together**
 
 Chapter 12. Never Miss Twice  
 Chapter 13. Your Team  
 Chapter 14. When Habits Aren't Enough
 
-**Part 5. The Dividend**
+**Part 5. Mind: The End You Had in Mind**
 
 Chapter 15. Six Weeks, Six Months, Six Years
 
@@ -171,6 +206,7 @@ Chapter 15. Six Weeks, Six Months, Six Years
 Start Monday  
 My Starting Line  
 My Finish Line (Week 12)  
+After Week 12  
 I am doing this for  
 About Dr. TJ  
 About Randall Beasley  
@@ -179,7 +215,9 @@ Sources
 
 <div style="page-break-before: always;"></div>
 
-# Part 1. Why Now
+# Part 1. Motivate: Why This, Why Now
+
+*Where you are in the 4M: Motivate. First, the reasons that make this worth starting.*
 
 <div style="page-break-before: always;"></div>
 
@@ -271,7 +309,7 @@ They're afraid of looking at their own grandkids and not finding the names. They
 
 > They are not afraid of dying. They are afraid of disappearing before they die.
 
-That's the fear. Name it plainly. It's the fear of losing who you are while your body is still in the room.
+That's the fear. Name it plainly. It's the fear of losing who you are while your body is still in the room. Of living your last years without your identity and without your dignity.
 
 It's the fear behind the title of this book, and it's the reason for the line on the cover: *Don't lose your identity and your dignity while you still have a choice.*
 
@@ -712,6 +750,10 @@ For a working family, the cost shows up in places that never get added up:
 
 There's a good study of this from a related disease. In Parkinson's, more than one in five care partners retired early or cut back their work hours to give care. It's a different illness, but anyone who has done it will recognize the pattern.
 
+So here it is, plainly. This is the decade nobody insured. It doesn't stop at one person's health. It goes through the savings you built for the trip and the money you meant to leave your kids. Then it takes the working years of whoever stands next to the bed: Cindy's last five years of wages, Marcus's vacation days, the promotion somebody quietly let go by. Nobody sends a bill for that part. The family pays it anyway.
+
+That's a pain worth getting ahead of. Not with a policy. With the years you have right now.
+
 ## The second patient
 
 Cindy was never diagnosed with anything. She was never in Bill's chart. Nobody wrote her a care plan.
@@ -782,7 +824,9 @@ You are the one holding the pen in your house. Write the next part on purpose.
 
 <div style="page-break-before: always;"></div>
 
-# Part 2. Who Do I Have to Become?
+# Part 2. Motivate: Decide
+
+*Where you are in the 4M: still Motivate. Now you decide, starting with Randall Beasley's excuses and how he stopped running from them.*
 
 <div style="page-break-before: always;"></div>
 
@@ -1365,7 +1409,9 @@ You can start building it tonight. It takes about two minutes.
 
 <div style="page-break-before: always;"></div>
 
-# Part 3. The Simple Method
+# Part 3. Mitigate and Muscle: The Simple Method
+
+*Where you are in the 4M: Mitigate, then Muscle. Stop what hurts, then build the engine.*
 
 <div style="page-break-before: always;"></div>
 
@@ -1375,23 +1421,19 @@ Nobody types "somewhere" into a GPS.
 
 You don't back out of the driveway and hope. You pick the address first. Then the phone works backward from it: turn left here, merge there, stay in the right lane for two miles. The destination writes the directions.
 
-You already live this way in almost every part of your life. You plan a project at work from the deadline backward. You plan a trip from the date you have to be home. You plan a kitchen remodel from the picture on the fridge. If you have kids, you've probably done some quiet math about what school costs and when.
+You already live this way in almost every part of your life. You plan a project at work from the deadline backward. You plan a trip from the date you have to be home. You plan a kitchen remodel from the picture on the fridge.
 
-There is one place most people never run that exercise. The body and brain that are supposed to show up for all those plans.
+There is one place most people never run that exercise: the body and brain that are supposed to show up for all those plans.
 
-This chapter is short on science and long on one idea. It's the idea underneath everything else in this book, and it fits in six words.
+You've seen the 4M on one page at the front of this book. This chapter is about how to use it.
 
 ## Where the line comes from
 
-It may look like I stole the line. I didn't, and that's the part I still find remarkable.
+I had been saying *begin with the end in mind* for years before someone pointed out that the exact phrase already had a famous owner. Stephen Covey put it on the page in 1989 as the second of his seven habits, and a generation of people read it, underlined it and taped it inside a desk drawer. When it was brought to my attention, I didn't feel caught. I felt confirmed. If I had landed on the same words as one of the most influential writers ever on living with purpose, maybe I was on the right track.
 
-I had been saying *begin with the end in mind* for years before someone pointed out that the exact phrase already had a famous owner. Stephen Covey put it on the page in 1989 as the second of his seven habits, and a generation of people read it, underlined it and taped it inside a desk drawer. When it was brought to my attention, I didn't feel caught. I felt confirmed. If I had landed on the same words as one of the most influential writers ever on living with purpose, maybe I was on the right track. Or maybe I had read it somewhere decades ago and filed it so deep I forgot it was borrowed. Either way, it felt like a green light.
+Covey's argument, stripped down, goes like this. Most people drift. They react to whatever is in front of them: the next deadline, the next bill, the next quiet weekend. Then one day they look up and realize they spent thirty years climbing a ladder leaned against the wrong wall. His fix was to start from the end and walk backward from there into your calendar, into this week, into Monday morning.
 
-Covey's argument, stripped down, goes like this. Most people drift. They react to whatever is in front of them: the next deadline, the next bill, the next quiet weekend. Then one day they look up and realize they spent thirty years climbing a ladder leaned against the wrong wall. His fix was to start from the end. Picture your own funeral. Picture four people standing up to speak about you. Ask what you'd want them to be able to say honestly. Then walk backward from there into your calendar, into this week, into Monday morning.
-
-It's a brilliant frame for a career. It's a brilliant frame for raising kids. It's a brilliant frame for almost everything except the one thing it was never written to address: your biology.
-
-So I took Covey's habit and pointed it at the brain.
+It's a brilliant frame for a career. It's a brilliant frame for raising kids. So I took Covey's habit and pointed it at the brain.
 
 Here's what nobody tells you at thirty. You are going to arrive somewhere at eighty. You are arriving somewhere right now. The question isn't whether you have a destination. You do. The question is whether you *chose* it, or whether you're letting the default settings of modern life choose it for you.
 
@@ -1399,63 +1441,7 @@ Those default settings have a destination too. The drive-through dinner. Six hou
 
 You didn't pick that address. But if you don't pick another one, that's where the car goes.
 
-## Three meanings in six words
-
-I locked *Begin with the end in mind* as the line for everything I do, and I haven't let anyone change it. It does three jobs at once. Once you see all three, you can't unsee them.
-
-**The first meaning is Covey's.** Start from the destination and work backward. You already do this at work and at home. This book asks you to do it for the one system you probably run on autopilot: your own body and brain. Decide where you want to end up, then build the weeks that get you there.
-
-**The second meaning is in the capital letter.** Read it again: *Begin with the end in Mind.* The end *is* the Mind. The framework in this book has four parts, and only one of them is the destination. That's the Mind: being sharp, present and capable at seventy and eighty and beyond. Knowing the people who love you. Telling the stories. Still being the one the family leans on. The other three parts exist to protect it.
-
-**The third meaning is that the loop closes.** If the Mind is where you start and also where you finish, then this isn't a straight line. It's a circle. You begin by naming what you're protecting. You work through the other three parts. And you come back around to the Mind a little sharper than you started, because the work itself protects the brain. Then you go around again.
-
-There's no graduation day. There's no "I did the program, I'm done." The loop runs as long as you're alive.
-
-Whoever runs the loop longest wins.
-
-## The four Ms
-
-I call the framework the 4M. Here it is in plain words. It always goes in this order.
-
-**Mind: the destination.** This is what we're protecting. Your memory, your focus, your judgment, your sense of humor, the way you finish other people's sentences at the dinner table. Every habit in this book serves this one destination, not just this year but at seventy, at eighty, on your last ordinary Tuesday. Sleep lives here, and so does stress, and so does the question of whether you have something to get up for.
-
-**Muscle: the engine.** Strong body, sharp mind. Muscle isn't vanity, and it isn't just for people who like gyms. A body that can carry groceries up the stairs, get up off the floor and stay steady on ice is a body that keeps you independent, and independence is half of what we're protecting. If the Mind is the destination, Muscle is the engine that gets you there. Chapter 11 is all Muscle, and you won't need a gym membership for it.
-
-**Mitigate: the defense.** This is the part most people skip, because it isn't exciting. You can't build anything on a foundation that's being damaged every day. The phrase I use over and over is *eliminate the insulting behavior*. Find the thing that's hurting you and take it away. The short nights. The hours of sitting. The drinking you've stopped noticing. The numbers nobody is watching. Take away the insult, and the body's own repair crews get to do their job.
-
-**Motivate: what keeps it running.** Every plan in the world fails without one thing: showing up over time. Not motivation as a feeling. You already know from Chapter 6 that feelings are weather. Motivation as a system: a face you're doing this for, a team that notices when you're missing, a habit that becomes part of who you are instead of something you're trying. Motivate is what turns week one into week twelve, and week twelve into year five.
-
-Mind. Muscle. Mitigate. Motivate. That's the order, every time.
-
-## Stop hurting yourself first
-
-If you take one rule from this chapter, take this one:
-
-> Stop hurting yourself first. Then add what works.
-
-Most people get this backward. They decide to "get healthy," and the first thing they do is *add* something. A new class. A new app. A new rule about breakfast. They stack it on top of a life that's still doing the old damage every day, and they wonder why nothing seems to move.
-
-Think of a boat taking on water. You can paint it. You can add a new sail. You can mount a better compass. None of it matters until somebody plugs the hole. Plug the hole first, and suddenly everything else you add actually holds.
-
-That's why the order matters. Mitigate before you optimize. Plug the holes, and then build on something solid. Chapter 10 is where we go hunting for the holes, honestly and without scolding.
-
-## How the four hand off
-
-None of the four works alone. This is the part people miss when they pick one favorite and ignore the rest.
-
-A sharp mind in a body that's breaking down still declines, because the brain depends on the body that carries it.
-
-Someone getting stronger while still sleeping five hours a night plateaus, gets frustrated and quits. The insult eats the progress.
-
-Someone who knows exactly what to stop doing will stop for six weeks. Then work gets hard, or home gets hard, and the old habits drift back, because nothing made the change part of who they are.
-
-And discipline without a destination is just grinding. It's habits with no clear answer to the question "for what?"
-
-Pull any one out and the whole thing sags. Muscle builds the body the brain needs. Mitigate removes the damage. Motivate keeps you going long enough for the other two to work. And all of it leads back to the Mind, which gives the other three their reason to exist.
-
-The body is the delivery system. The mind is what we're protecting. The loop is how you keep both running.
-
-## The end, stated
+## Step one: name the end
 
 So let's state the end. Not the funeral. That's the wrong end for this exercise. The end that decides everything is the stretch of years just before it.
 
@@ -1467,42 +1453,74 @@ Read it again and notice something that took me an embarrassingly long time to s
 
 "On my feet" sounds like a body sentence. But staying on your feet at eighty takes a brain that still runs your balance. "In my own home" is only in there because living on your own requires that you can still be trusted with a stove, the bills and the front door. "Making my own decisions" is the whole job of the mind. The destination isn't the house, or the savings, or the body. The destination is a mind that can still enjoy all of them.
 
-Think about what you go to work for. Maybe it's a paid-off house. Maybe it's kids through school, a parent you're helping, a trip you keep pushing to next year, or a retirement with time in it. Every one of those plans quietly assumes a future version of you who can still show up and enjoy it. You've been working hard for that person for years. This book is about making sure that person is still *you* when you get there.
-
-It helps to make the picture small and specific. Big goals like "be healthy" don't pull anyone out of bed. A Tuesday does.
-
-Here are two examples, just to get you started:
+It helps to make the picture small and specific. Big goals like "be healthy" don't pull anyone out of bed. A Tuesday does. Two examples, just to get you started:
 
 *"I'm eighty. It's a Tuesday in March. I'm at the hardware store arguing with the kid at the paint counter about the right blue for my porch. I drove myself there. My daughter's meeting me for lunch after, and I'm paying."*
 
 *"I'm eighty, on the back step with my coffee, teaching my grandson a card game, and I'm winning. Later I'll walk over to my sister's place, and we'll do the crossword. In pen."*
 
-Notice what isn't in either one. No mention of weight. No numbers. No fancy trip. Just an ordinary day, run by the person living it. That's the whole goal.
+No weight. No numbers. No fancy trip. Just an ordinary day, run by the person living it. That's the whole goal.
 
-## You're already headed somewhere
+## Step two: work backward to Monday
 
-Here's where you are right now.
+Once you know the end, the 4M gives you the route. You start at the far end from the destination, with the part that gets you moving.
 
-You have a destination. Whether you've named it or not, your body and brain are heading somewhere. On the default settings, the odds aren't great, and Chapter 2 gave you those odds straight.
+**Motivate gets you out the door.** You've already built this part: the face from Chapter 5, the time slot and the minimum day from Chapter 6. Not motivation as a feeling. You know from Chapter 6 that feelings are weather. Motivation as a system.
 
-You also have a choice. The brain you'll have at eighty isn't finished yet. The habits that are hurting you can still be stopped. The strength you haven't built can still be built. The person you're doing this for is still in the room. None of this is a guarantee. It's better odds, and better odds are worth having.
+**Mitigate clears the road.** The phrase I use over and over is *eliminate the insulting behavior*. Find the thing that's hurting you and take it away. Think of a boat taking on water. You can paint it. You can add a new sail. You can mount a better compass. None of it matters until somebody plugs the hole.
 
-And you have a map. The next four chapters are the map: one daily walk that carries five habits, the four numbers that tell you how your brain is doing, the insults to stop, and the strength to build. After that, we'll talk about how to keep going when life gets in the way.
+> Stop hurting yourself first. Then add what works.
 
-But the map only works once you know the address.
+Chapter 10 is where we go hunting for the holes, honestly and without scolding.
 
-So write it down. One sentence. Not a resolution. A picture.
+**Muscle is the engine.** A daily walk, which is Chapter 8, and a little strength work twice a week, which is Chapter 11. A body that can carry groceries up the stairs and get up off the floor is a body that keeps you independent, and independence is half of what we're protecting.
+
+**Mind is where you arrive, and how you check your heading.** Your MindSpan Score is one gauge. You have your own gauges too: the word that shows up when you reach for it, the name that holds, the afternoon that doesn't fog over.
+
+## Pull one out and it sags
+
+None of the four works alone. This is the part people miss when they pick one favorite and ignore the rest.
+
+Someone getting stronger while still sleeping five hours a night plateaus, gets frustrated and quits. The insult eats the progress.
+
+Someone who knows exactly what to stop will stop for six weeks. Then work gets hard, or home gets hard, and the old habits drift back, because nothing made the change part of who they are.
+
+And discipline without a destination is just grinding. It's habits with no clear answer to the question "for what?"
+
+Muscle builds the body the brain needs. Mitigate removes the damage. Motivate keeps you going long enough for the other two to work. And all of it leads back to the Mind, which gives the other three their reason to exist.
+
+## Whoever runs the loop longest wins
+
+If the Mind is where you start, because you named it first, and also where you finish, then this isn't a straight road. It's a loop. You name the end. You work the other three. You come back around a little sharper than you started, because the work itself protects the brain. Then you go around again.
+
+There's no graduation day. There's no "I did the program, I'm done." The loop runs as long as you're alive.
+
+Whoever runs the loop longest wins.
+
+The way you keep it running is a short check, once a week. It takes about two minutes. Do it on Sunday night, right after you read your why.
+
+## The 4M Weekly Check
+
+- **Motivate:** Did I read my why this week?
+- **Mitigate:** What one thing did I stop?
+- **Muscle:** Did I walk daily and lift twice?
+- **Mind:** What do I notice? Is it time to retake the MindSpan assessment?
+
+Four questions. No score and no grade. A "no" isn't a failure. It's next week's one adjustment. The same check is on a tear-out card at the back of this book, on the "After Week 12" page, because it's the one tool you'll keep using long after you've finished reading.
+
+The map only works once you know the address. So write it down tonight. One sentence. Not a resolution. A picture.
 
 > **Tonight's count:** write one sentence describing yourself at 80 on an ordinary Tuesday: where you are, what you're doing, who's with you.
 >
-> **In the program:** your MindSpan Score is how you measure the Mind; you retake it to see it move.
+> **In the program:** your MindSpan Score is how you measure the Mind; retake the MindSpan assessment to see it move.
 
 <!-- SOURCES:
-- "Begin with the end in mind" as Habit 2: Covey SR, The 7 Habits of Highly Effective People, Free Press, 1989. Funeral / four-speakers exercise paraphrased from Covey as retold in UD Ch 12 and BWEM Ch 2. No numbers drawn from Covey.
-- Title story, triple meaning, 4M order and definitions, "Whoever runs the loop longest wins," "eliminate the insulting behavior," "Stop hurting yourself first. Then add what works.": adapted from BWEM (docs/book/draft/_MASTER.md) Ch 1 close and Ch 2.
+- "Begin with the end in mind" as Habit 2: Covey SR, The 7 Habits of Highly Effective People, Free Press, 1989. Funeral / four-speakers exercise from Covey (as retold in UD Ch 12 and BWEM Ch 2) summarized here as "start from the end and walk backward." No numbers drawn from Covey.
+- Title story, 4M order and definitions, "Whoever runs the loop longest wins," "eliminate the insulting behavior," "Stop hurting yourself first. Then add what works.": adapted from BWEM (docs/book/draft/_MASTER.md) Ch 1 close and Ch 2. The triple meaning now lives on the front-matter page "The 4M on One Page" (TJ 4M restructure, 2026-12-03); this chapter shows how to use it.
+- 4M Weekly Check (one question per pillar): TJ's restructure brief, 2026-12-03. Not a research claim.
 - End-state paragraph: adapted from UD (docs/book-uninsured-decade/draft/_MASTER.md) Ch 12, "The end, actually stated"; reshaped gender-neutral, partner line widened to "the people I love."
 - The two "Tuesday at 80" sentences are illustrative composites written for this book, presented as examples, not as named people or research.
-- No statistics are used in this chapter. The odds referred to ("Chapter 2 gave you those odds") are sourced in Ch 2 (Fang et al., Nature Medicine 2025).
+- No statistics are used in this chapter.
 -->
 
 <div style="page-break-before: always;"></div>
@@ -2230,7 +2248,9 @@ That's the whole point. Not the muscle for its own sake. The capacity to keep sh
 
 <div style="page-break-before: always;"></div>
 
-# Part 4. Keep Going, Together
+# Part 4. Motivate: Keep Going, Together
+
+*Where you are in the 4M: Motivate again. This is what keeps the loop running, with your crew beside you.*
 
 <div style="page-break-before: always;"></div>
 
@@ -2361,6 +2381,8 @@ The program asks you three questions at the end of every week. They're short, an
 3. *What's one small adjustment for next week?*
 
 That's all. One adjustment, not five. Small, not heroic.
+
+If you're doing the 4M Weekly Check from Chapter 7, these three sit right beside it. The check tells you where you stand on the four. These three tell you what to change.
 
 Here's what James wrote the Sunday after the birthday party:
 
@@ -2586,6 +2608,16 @@ Your company sees only group totals: how many people have joined, the group's av
 
 I want to say that clearly, because I know some of you are skeptical of anything that comes from work. That's fair. Being skeptical is how you protect yourself. But you can be on the team without handing anyone your health. The team sees your effort. Your health stays yours.
 
+## Your crew
+
+Here's how I'd like you to think about all of it. The weekly group session and your team are your crew.
+
+This is a long voyage. Twelve weeks is the first leg, not the whole trip. Nobody sails the long haul alone, and nobody on a good crew asks who's fastest. They ask who's aboard, who's missing this week, and who needs a hand.
+
+You'll start as the new hand who mostly watches. That's fine. Elena typed one line in the chat in week eight. Then one week someone new will show up, nervous and quiet, and you'll be the one who says, *It stopped in week three for me. Hang on.*
+
+That's what a crew is: people who keep showing up for each other, long after anyone is keeping score.
+
 ## Invite one
 
 So who's your one?
@@ -2798,7 +2830,9 @@ That's not failure. That's what knowing your numbers is for.
 
 <div style="page-break-before: always;"></div>
 
-# Part 5. The Dividend
+# Part 5. Mind: The End You Had in Mind
+
+*Where you are in the 4M: Mind. The destination, and the start of the next loop.*
 
 <div style="page-break-before: always;"></div>
 
@@ -2954,6 +2988,18 @@ That's the whole thing. None of it needs a gym membership or a new personality. 
 
 At week 12, take the MindSpan assessment again. Put the two scores side by side. Look at your top three and see which ones moved. Then look at the Day 30 note in your Logbook, the one where you wrote down that you were sleeping. That's two kinds of proof: the one on paper, and the one you can feel.
 
+## After week 12
+
+Week 12 isn't the finish line. It's the end of the first loop.
+
+Keep going. Run the 4M Weekly Check on Sunday nights. Keep coming to the weekly group session; your crew will still be there. Come back to the MindSpan assessment whenever you want to see where you stand, and watch the score move.
+
+Your account is yours. If you change jobs, retire or move across the country, it goes with you, along with your history and your progress. You don't start over. You pick up where you left off.
+
+Bring your family. A spouse, a parent or a grown kid can take the free MindSpan assessment at my4mlife.com/assessment. Do it at the same kitchen table, the way Marcus and his dad did.
+
+And somewhere along the way, become the person who brings others. The coworker who says, "Start with the assessment." The one waiting by the side door at lunch. That's how this spreads: not from a company, but from one person to the next. Pass it on.
+
 ## Where this was always going
 
 I've spent this whole book telling you that the person your family counts on, the one who walks into work and reads the room, the one who remembers, is the thing worth protecting. The body is how that person gets around. The habits are how you keep both running.
@@ -3060,6 +3106,32 @@ ______________________________________________________________
 ______________________________________________________________
 
 ______________________________________________________________
+
+---
+
+# After Week 12
+
+Week 12 is the end of the first loop, not the last one.
+
+- **Keep going.** Same walk, same time slot, same face.
+- **Stay with your crew.** The weekly group session is still there.
+- **Retake the MindSpan assessment** whenever you want to see your score move.
+- **Your account goes with you.** New job, retirement, a move: your history and progress come along.
+- **Bring family.** A spouse, parent or grown kid can take the free MindSpan assessment at my4mlife.com/assessment.
+- **Bring someone else.** Four words do it: "Start with the assessment."
+
+## The 4M Weekly Check
+
+*Tear this out. Sunday night, right after you read your why. About two minutes.*
+
+| | The question | This week |
+|---|---|---|
+| **Motivate** | Did I read my why? | |
+| **Mitigate** | What one thing did I stop? | |
+| **Muscle** | Did I walk daily and lift twice? | |
+| **Mind** | What do I notice? Is it time to retake the MindSpan assessment? | |
+
+A "no" isn't a failure. It's next week's one adjustment.
 
 ---
 
