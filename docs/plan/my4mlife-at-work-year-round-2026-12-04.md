@@ -130,10 +130,13 @@ month, matched to that month's theme.
 - **Phase C, around the beta's 6-month mark:** build item 8, Year 2 "level two" steps and the CYS app link.
 
 ## Decisions for TJ
-1. **Cadence.** Recommended: the weekly step forever (2 minutes), with a "monthly summary only" opt-in. The alternative is a DPP taper: weekly for 6 months, monthly after.
+1. ~~**Cadence.**~~ **DECIDED (TJ 2026-12-04): weekly forever.** Was recommended: the weekly step forever (2 minutes), with a "monthly summary only" opt-in. The alternative is a DPP taper: weekly for 6 months, monthly after.
 2. **Month theme calendar** above: approve, or reorder.
 3. **Names.** Recommended: "This week's one thing" and "the 4M Weekly Check." Should the Odyssey voyage words (first voyage, legs) carry into the year?
-4. **MindSpan retake:** every quarter (recommended) or twice a year?
+4. ~~**MindSpan retake.**~~ **DECIDED (TJ 2026-12-04): every quarter.** GAP FOUND 2026-12-04: a retake OVERWRITES the last result
+   (audit-complete writes auditTop3 / intakeAnswers / mindspanScore / mindspanBand onto the user profile with a plain SET; no
+   history is kept anywhere), and there is no side-by-side "last time vs now" view. Needed: save every completed assessment as a
+   dated record (never on Contact), then a then-vs-now view in the app (score, band, each area, top 3).
 5. **Rewards in the beta:** none (recommended). Week streaks and anniversaries instead of points.
 6. **The step library:** I draft the 52 steps and you approve a month at a time?
 7. **The *Still You* book** (one line): its "After week 12" pages and Ch 15 would change to "the year ahead," a small edit once this is approved.

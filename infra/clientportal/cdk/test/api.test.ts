@@ -145,6 +145,20 @@ describe('recordAdherence allow-list (My counts)', () => {
   }
 });
 
+describe('recordAdherence allow-list (year-round steps)', () => {
+  const src = readFileSync(join(__dirname, '../resolvers/recordAdherence.js'), 'utf8');
+  const content = readFileSync(join(__dirname, '../../../../apps/clientportal/src/lib/content/yearSteps.ts'), 'utf8');
+  const ids = [...content.matchAll(/actionId:\s*'(step-[a-z0-9-]+)'/g)].map((m) => m[1]);
+  it('finds the step action ids in the content file', () => {
+    expect(ids.length).toBeGreaterThan(0);
+  });
+  for (const id of ids) {
+    it(`allows ${id}`, () => {
+      expect(src).toContain(`'${id}': true`);
+    });
+  }
+});
+
 describe('drawing admin queries schema', () => {
   // Checked against the .ts source (committed api-stack.js is stale; cdk runs the .ts via ts-node).
   it('are wired in api-stack.ts to the Contact data source', () => {

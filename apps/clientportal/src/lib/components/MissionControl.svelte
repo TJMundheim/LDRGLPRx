@@ -25,10 +25,11 @@
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
   import {
     MOVES, PROGRAM_WEEKS, moveForWeek, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
-    moveProgress, movesCompleted, programCumulativePct,
+    moveProgress, movesCompleted, programCumulativePct, programWeekRaw, daysHitInWeek,
     programMindspanScore, weeklyPctSeries, weeklyAggregate,
   } from '../program.js';
   import { pushToast } from '../toast/toast.svelte.js';
+  import { yearViewModel } from '../yearView.js';
   import CountsCard from './CountsCard.svelte';
   import BrainRiskMap from './BrainRiskMap.svelte';
   import CompanyChallengeCard from './CompanyChallengeCard.svelte';
@@ -68,6 +69,11 @@
   // The member always works on THEIR current program week — grid, Move, and
   // scoring all measure the same window (audit #1/#19).
   const currentWeekStart = $derived(weekStartOf(currentWeek));
+  // Past the 12-week on-ramp the program week stays clamped at 12 (Moves, ring),
+  // but every "this week" surface (grid, counts, cohort tick, one thing) follows
+  // the calendar. Weeks 1-12: liveWeekStart === currentWeekStart.
+  const pastOnRamp = $derived(programWeekRaw(profile?.createdAt ?? null, now) > PROGRAM_WEEKS);
+  const liveWeekStart = $derived(pastOnRamp ? startOfWeekMon(now) : currentWeekStart);
 
   function entryDate(e: AdherenceEntry): string { return e.dateActionId.slice(0, 10); }
   function entryAction(e: AdherenceEntry): string {
@@ -123,20 +129,20 @@
       { id: 'strength', label: 'Strength', cap: 3, isMove: move.actionId === 'strength' },
       { id: 'morning-routine', label: 'Morning routine', cap: 7, isMove: move.actionId === 'morning-routine' },
     ];
-    if (!move.standing) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
+    if (!move.standing && !pastOnRamp) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
     return rows;
   });
   const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const weekDates = $derived.by(() => {
     const out: string[] = [];
-    for (let i = 0; i < 7; i++) out.push(ymd(addDays(currentWeekStart, i)));
+    for (let i = 0; i < 7; i++) out.push(ymd(addDays(liveWeekStart, i)));
     return out;
   });
   const mvProgress = $derived(moveProgress(entries, move, currentWeekStart, signupDate));
   const mvRingDeg = $derived(Math.round((mvProgress.done / Math.max(1, mvProgress.target)) * 360));
 
   const weeklyZoomAttested = $derived(!!profile?.weeklyZoomAttestedAt
-    && new Date(profile.weeklyZoomAttestedAt).getTime() >= currentWeekStart.getTime());
+    && new Date(profile.weeklyZoomAttestedAt).getTime() >= liveWeekStart.getTime());
 
   // ── trends ──
   const DOT_BEHAVIORS: Array<[string, string]> = [
@@ -264,7 +270,7 @@
   // ── Brain Risk Map inputs: everything from data the app already holds ──
   const riskMember = $derived.by(() => {
     const avg = (id: string) => { const w = weeklyAggregate(entries, `measure-${id}`, anchor, 'average', PROGRAM_WEEKS).filter((v): v is number => v !== null); return w.length ? w[w.length - 1] : null; };
-    const sum = weekSummary(entries, currentWeekStart);
+    const sum = weekSummary(entries, liveWeekStart);
     let top3: string[] = [];
     try {
       const raw = profile?.auditTop3;
@@ -280,6 +286,19 @@
     };
   });
 
+  // Past the 12-week on-ramp: a separate view model drives header + "one thing" card.
+  // Year steps are tagged with assessment category ids (auditTop3 row `id`), not solution slugs.
+  const auditIds = $derived.by(() => {
+    try {
+      const raw = profile?.auditTop3;
+      const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return Array.isArray(arr) ? arr.map((x: any) => String(typeof x === 'string' ? x : x?.id ?? '')).filter(Boolean) : [];
+    } catch { return []; }
+  });
+  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds));
+  const yCard = $derived(yv.card);
+  const stepDone = $derived(yCard?.kind === 'step'
+    ? Math.min(daysHitInWeek(entries, yCard.step.actionId, liveWeekStart), yCard.step.target) : 0);
   // Employer tag: display-only for the step-challenge card; nothing else reads it.
   let orgCode = $state<string | null>(null);
 
@@ -339,7 +358,8 @@
       ]);
       entries = ((adh as any)?.data?.listMyAdherence ?? (adh as any)?.listMyAdherence ?? []) as AdherenceEntry[];
       const evList = ((evs as any)?.data?.upcomingEvents ?? (evs as any)?.upcomingEvents ?? []) as Event[];
-      const wkStart = weekStartOf(calendarWeek(anchorMon, new Date()));
+      const wkStart = programWeekRaw((profile as any)?.createdAt ?? null, new Date()) > PROGRAM_WEEKS
+        ? startOfWeekMon(new Date()) : weekStartOf(calendarWeek(anchorMon, new Date()));
       weeklyEvent = evList.find(e => {
         if (e.type !== 'zoom-weekly') return false;
         const t = new Date(e.startsAt).getTime();
@@ -369,7 +389,7 @@
     <p class="meta">Loading…</p>
   {:else}
     <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
-    <p class="sub">{headerDate} · Week {currentWeek} of {PROGRAM_WEEKS} · {move.theme} month</p>
+    <p class="sub">{headerDate} · {pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${move.theme} month`}</p>
 
     <div class="dash-grid">
       <div class="hero">
@@ -385,7 +405,7 @@
           <text class="ring-num" x="84" y="95" text-anchor="middle">{msScore}</text>
           <text class="ring-unit" x="84" y="114" text-anchor="middle">of 100</text>
         </svg>
-        <div class="caption">The ring fills as you complete the 12-week program. 100 means you finished — and lowered your risk.</div>
+        <div class="caption">{pastOnRamp ? 'Your first 12 weeks are in the ring. Keep it full one week at a time.' : 'The ring fills as you complete the 12-week program. 100 means you finished — and lowered your risk.'}</div>
         <div class="drivers">
           <div class="drv"><div class="dl">Program completed</div><div class="dv">{cumulativePct}%</div></div>
           <div class="drv"><div class="dl">Moves done</div><div class="dv" class:g={movesDone >= currentWeek - 1}>{movesDone} of {PROGRAM_WEEKS}</div></div>
@@ -400,11 +420,33 @@
               <div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>
             {/each}
           </div>
-          <div class="drivers-note">Your top risk areas, from your assessment. You retest in Week 12.</div>
+          <div class="drivers-note">Your top risk areas, from your assessment. {pastOnRamp ? 'Retake your assessment every quarter.' : 'You retest in Week 12.'}</div>
         {/if}
       </div>
 
       <div>
+        {#if pastOnRamp && yCard}
+          <div class="zoomcard" style="margin:0 0 12px">
+            <div class="mtag">This week's one thing</div>
+            {#if yCard.kind === 'step'}
+              <div class="mtitle2">{yCard.step.title}</div>
+              <div class="zm">{yCard.step.why}</div>
+              <ul class="zm">{#each yCard.step.how as h}<li>{h}</li>{/each}</ul>
+              <div class="zm"><b>Tonight:</b> {yCard.step.tonight}</div>
+              <button class="zbtn" style="border:none;cursor:pointer"
+                disabled={hasOn(yCard.step.actionId, today) || !!saving[`${today}#${yCard.step.actionId}`]}
+                onclick={() => logAction(yCard.step.actionId, today)}>{hasOn(yCard.step.actionId, today) ? '✓ Done today' : 'I did it today'}</button>
+              <div class="zm">{stepDone}/{yCard.step.target} days this week</div>
+            {:else if yCard.kind === 'review'}
+              <div class="mtitle2">Keep all of this month's steps going</div>
+              <ul class="zm">{#each yCard.steps as st}<li>{st.title}</li>{/each}</ul>
+            {:else}
+              <div class="mtitle2">Keep what you've built</div>
+              <div class="zm">Keep your standing habits going: your eating window, protein first, your fasted walk, strength twice a week, and your morning routine.</div>
+              <div class="zm">Sunday, do your 4M check. Motivate: read your why. Mitigate: what did I stop? Muscle: did I walk daily and lift twice? Mind: what do I notice?</div>
+            {/if}
+          </div>
+        {:else}
         <div class="movebanner">
           <div class="mring" style="background: conic-gradient(var(--mc-gold) {mvRingDeg}deg, var(--mc-line-soft) 0)"><b>{mvProgress.done}/{mvProgress.target}</b></div>
           <div>
@@ -413,6 +455,7 @@
             <div class="mco">Your whole cohort is on this Move this week — it comes up on this week's Zoom.</div>
           </div>
         </div>
+        {/if}
         {#if currentWeek === 3}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="zt">Week 3 is the hormones week</div>
@@ -450,7 +493,7 @@
           <p class="gridhint">Tap any day this week you completed it. Window goal is 5 of 7 (up to two off-days: breakfast with the kids or grandkids, then walk 30 minutes after).</p>
         </div>
 
-        <CountsCard {entries} {today} {weekDates} weekStart={currentWeekStart} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
+        <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
 
         <h2 class="sec">Measurements <span class="secnote">log today · dashboard shows each week's average</span></h2>
         <div class="measure-entry">
@@ -525,12 +568,13 @@
           {/each}
         </div>
 
+        {#if pastOnRamp}<h2 class="sec">Your first 12 weeks</h2>{/if}
         <h2 class="sec">Program arc <span class="secnote">each bar = one week's adherence</span></h2>
         <div class="strip">
-          <div class="shead"><b>Weekly adherence</b><span>week {currentWeek} of {PROGRAM_WEEKS}</span></div>
+          <div class="shead"><b>Weekly adherence</b><span>{pastOnRamp ? 'your first 12 weeks' : `week ${currentWeek} of ${PROGRAM_WEEKS}`}</span></div>
           <div class="bars">
             {#each weekBars as pct, i}
-              <div class="bar" class:f={i < currentWeek - 1} class:now={i === currentWeek - 1}
+              <div class="bar" class:f={pastOnRamp || i < currentWeek - 1} class:now={!pastOnRamp && i === currentWeek - 1}
                 style="height:{Math.max(8, pct)}%" title="W{i + 1}: {pct}%"></div>
             {/each}
           </div>
@@ -538,7 +582,7 @@
       </div>
     </div>
 
-    {#if move.actionId === 'move-retake-assessment'}
+    {#if move.actionId === 'move-retake-assessment' && !pastOnRamp}
       <div class="zoomcard">
         <div class="zt">Close the loop</div>
         <div class="zm">Retake the assessment, then tap the Move — your new score against Week 1 is the whole point.</div>
@@ -557,7 +601,7 @@
         <div class="zm">Weekly Zoom, scheduled based on demand; recording available if you can't attend</div>
       {/if}
       {#if weeklyZoomAttested}
-        <div class="attested">✓ Attended. {currentWeek < PROGRAM_WEEKS ? `Week ${currentWeek + 1}'s Move appears here Monday morning — same tape, one new Move.` : 'Final week — see you on the call.'}</div>
+        <div class="attested">✓ Attended. {pastOnRamp ? 'See you on the call.' : currentWeek < PROGRAM_WEEKS ? `Week ${currentWeek + 1}'s Move appears here Monday morning — same tape, one new Move.` : 'Final week — see you on the call.'}</div>
       {:else}
         <label class="attest-row">
           <input type="checkbox" checked={false} disabled={!!saving['__zoom']}
@@ -567,14 +611,14 @@
       {/if}
     </div>
 
-    <h2 class="sec">The 12 Moves <span class="secnote">one per week, whole cohort together</span></h2>
+    <h2 class="sec">{pastOnRamp ? 'Your 12 Moves' : 'The 12 Moves'} <span class="secnote">one per week, whole cohort together</span></h2>
     <div class="wkcards">
       {#each MOVES as m}
-        <div class="wkcard" class:locked={m.week > currentWeek} class:current={m.week === currentWeek}>
+        <div class="wkcard" class:locked={m.week > currentWeek} class:current={!pastOnRamp && m.week === currentWeek}>
           <span class="wn">W{m.week}</span>
-          <span class="wt">{m.title}<small>{m.theme}{m.week === currentWeek ? ' · this week' : ''}</small></span>
+          <span class="wt">{m.title}<small>{m.theme}{!pastOnRamp && m.week === currentWeek ? ' · this week' : ''}</small></span>
           <span class="pc">
-            {#if m.week < currentWeek}{pastMove(m.week).complete ? '✓ done' : `${pastMove(m.week).done}/${pastMove(m.week).target}`}
+            {#if m.week < currentWeek || pastOnRamp}{pastMove(m.week).complete ? '✓ done' : `${pastMove(m.week).done}/${pastMove(m.week).target}`}
             {:else if m.week === currentWeek}{mvProgress.done}/{mvProgress.target}
             {:else}—{/if}
           </span>

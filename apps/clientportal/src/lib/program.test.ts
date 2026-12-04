@@ -16,6 +16,7 @@ import {
   programMindspanScore,
   weeklyPctSeries,
   memberWeek,
+  programWeekRaw,
 } from './program';
 
 // Wed 2026-07-08 — mid-week reference date
@@ -181,5 +182,19 @@ describe('one-off Moves name themselves in the weekly grid (TJ 2026-11-02)', () 
   });
   it('week 7 reads as the intensity day', () => {
     expect(moveForWeek(7).gridLabel).toBe('Intensity day');
+  });
+});
+
+describe('programWeekRaw (unclamped, year-round)', () => {
+  it('counts past 12 on the same Monday-anchored calendar', () => {
+    const c = '2026-09-21T15:00:00Z'; // Monday Sep 21 2026
+    expect(programWeekRaw(c, new Date(2026, 8, 24))).toBe(1);
+    expect(programWeekRaw(c, new Date(2026, 11, 7))).toBe(12);
+    expect(programWeekRaw(c, new Date(2026, 11, 14))).toBe(13);
+    expect(programWeekRaw(c, new Date(2026, 8, 21 + 59 * 7))).toBe(60);
+  });
+  it('memberWeek still clamps to 12; missing createdAt is 1', () => {
+    expect(memberWeek('2026-09-21T15:00:00Z', new Date(2026, 11, 14))).toBe(12);
+    expect(programWeekRaw(null, new Date(2026, 9, 30))).toBe(1);
   });
 });

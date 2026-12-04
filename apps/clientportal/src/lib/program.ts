@@ -101,8 +101,17 @@ function dayDiff(a: Date, b: Date): number {
 
 /** Calendar program week (1-12) elapsed since the anchor Monday. */
 export function calendarWeek(anchor: Date, now: Date): number {
-  const weeks = Math.floor(dayDiff(anchor, startOfWeekMon(now)) / 7) + 1;
-  return Math.min(PROGRAM_WEEKS, Math.max(1, weeks));
+  return Math.min(PROGRAM_WEEKS, calendarWeekRaw(anchor, now));
+}
+
+/** Unclamped calendar week (>=1) elapsed since the anchor Monday. */
+export function calendarWeekRaw(anchor: Date, now: Date): number {
+  return Math.max(1, Math.floor(dayDiff(anchor, startOfWeekMon(now)) / 7) + 1);
+}
+
+/** Unclamped member week (13+ = year-round phase). */
+export function programWeekRaw(createdAt: string | Date | null | undefined, now: Date): number {
+  return calendarWeekRaw(programAnchor(createdAt, now), now);
 }
 
 /** The member's program week. The calendar alone paces it (TJ 2026-10-30):

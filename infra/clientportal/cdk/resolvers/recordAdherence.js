@@ -18,6 +18,10 @@ const ALLOWED_ACTIONS = {
   // Lab results (My4MLife at Work Brain Risk Map): baseline + week-12 recheck only.
   'measure-a1c-baseline': true, 'measure-a1c-week12': true,
   'measure-ldl-baseline': true, 'measure-ldl-week12': true,
+  // Year-round weekly steps (My4MLife at Work, week 13+). One line per step in
+  // apps/clientportal/src/lib/content/yearSteps.ts; api.test.ts checks they match.
+  'step-jan-1-name-the-face': true, 'step-jan-2-write-your-why': true,
+  'step-jan-3-keep-your-daily-slot': true, 'step-jan-4-say-who-you-are': true,
 };
 
 export function request(ctx) {
