@@ -1,5 +1,32 @@
 # *Still You* — drafting notes for TJ (overnight 2026-12-03 → 12-04)
 
+## START HERE — the decisions that matter most
+1. **Length.** The full draft runs about 43,000 words, or roughly 150 printed pages, longer than the 30–35k planned. Keep that, or trim every chapter by about 20%?
+2. **The line "You're charged only if a physician approves care"** now appears only in Chapter 14. Do you OK it for print?
+3. **Your personal note.** It needs your own reason for doing this work, in your words. Also: keep or cut "with help from a physician I trusted"?
+4. **Randall.**
+   - He needs to OK the quotes and read Chapter 4, which is his story.
+   - Part 2 is titled with his question, "Who Do I Have to Become?" Keep it and credit him, or retitle?
+   - Which way did the mentoring run, you mentoring him or him mentoring you?
+   - Keep "Feeling terrible became normal"? In his book that line is about hangovers.
+5. **Small keep-or-cut calls:**
+   - "age fifty-five" in Chapter 2;
+   - the $35-an-hour aide and the Medicare line in Chapter 3;
+   - "Fort Worth" on the About page.
+
+Already checked overnight:
+- The app features the book mentions all exist today: day streak; step, chew, water and sleep counts; weekly "what worked" questions; your why statement.
+- The assessment has the 0–5 drinking question Chapter 10 mentions.
+
+Before print, not your decision:
+- 16 Randall page checks against his published book.
+- 2 missing sources: the ADA 5.7% cutoff and 1–2% muscle loss a year.
+- 2 citations to complete: Lowe 2020 and FINGER.
+- The ISBN, if we want one for a gift-only book.
+
+---
+
+
 Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 
 ## Chapter 2 — Written in Midlife

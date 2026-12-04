@@ -84,7 +84,7 @@ So go ahead and be honest with it. The program can only help with what you tell 
 
 # A note from Dr. TJ
 
-I've spent more than thirty years in practice. I'm not a medical doctor, and I'm not your doctor. I'm an educator. My job in this book is to tell you what I've learned and to point you toward people and tools that can help.
+I've spent more than thirty years in practice. I don't provide medical care, and I'm not your doctor. I'm an educator. My job in this book is to tell you what I've learned and to point you toward people and tools that can help.
 
 Here's why I do it.
 
@@ -203,7 +203,7 @@ Maybe it's moved under you, too. Maybe it hasn't, and you picked this book up be
 
 ## What the fear is actually about
 
-I've spent more than thirty years in practice. I've sat across from thousands of people. And here is what almost every wellness book gets wrong:
+In all those years, I've sat across from thousands of people. And here is what almost every wellness book gets wrong:
 
 Most of the people I talk to are not afraid of dying.
 
@@ -219,7 +219,7 @@ They're afraid of looking at their own grandkids and not finding the names. They
 
 That's the fear. Name it plainly. It's the fear of losing who you are while your body is still in the room.
 
-It's the fear in the subtitle of this book, and it's the reason for the line on the cover: *Don't lose your identity and your dignity while you still have a choice.*
+It's the fear behind the title of this book, and it's the reason for the line on the cover: *Don't lose your identity and your dignity while you still have a choice.*
 
 Notice the last four words. *While you still have a choice.* Hold on to them. We'll come back to them before this chapter ends.
 
@@ -303,7 +303,7 @@ Then do one thing about it tonight.
 
 > **Tonight's count:** take the 7-minute MindSpan assessment (use the code on the card in the front of this book, or my4mlife.com/work).
 >
-> **In the program:** The MindSpan assessment is free and takes about seven minutes. You get your MindSpan Score and your top three priorities, and your results go to you, never to your employer.
+> **In the program:** the MindSpan assessment is free and takes about seven minutes. You get your MindSpan Score and your top three priorities, and your results go to you, never to your employer.
 
 <!-- SOURCES:
 Ch 1 uses no statistics. One research finding is stated without a number:
