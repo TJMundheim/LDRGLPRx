@@ -30,6 +30,17 @@ Before print:
 - lambdas/work-challenge-board (35-line handler; companies in same PEO by avg steps; <5 people = warming up). HR report: `node infra/scripts/work-hr-report.mjs --org CODE --company "Name" --out DIR [--live]` (min 10, read-only).
 - Talk deck: `WORK_ORG=<code> python3 qr.py talk-<code>` then `WORK_ORG=<code> node build.js out.pptx` (closing slide 34 swapped; guest edition skips slide 34).
 - ConnectedMind block reworded to their guidelines (removed "clinical-grade", "best tool we've found"); still hidden until Christian's link (CONNECTEDMIND_URL in assessment.astro).
+**Year-round At Work (TJ 2026-12-04): weekly forever, quarterly MindSpan retakes.**
+- Design: docs/plan/my4mlife-at-work-year-round-2026-12-04.md.
+- Phase A1 is BUILT and NOT deployed (commit fd4b0446): the week-12 dead end is fixed, "This week's one thing" shows from week 13, and January's four steps plus 12 month themes are in.
+- TJ is to approve docs/at-work/year-steps/2027-01-january.md.
+- Deploy: the infra/clientportal resolver goes first (step ids are on the allow-list), then the app.
+- Next:
+  - Phase A2: Monday email sender plus email preferences.
+  - Assessment history plus a "Last time vs now" view. A retake currently OVERWRITES the last result on the profile, so nothing is kept. Awaiting TJ's go.
+  - February's steps.
+- Book: *Still You* figures were restored from TJ's books on 2026-12-04, with no citation policing.
+
 **Overnight 2026-12-03 (TJ: take the website portion as far as possible, no publishing):** + /work/privacy page, /work + one-pager polish, sleep-week + hydration challenges (`CHALLENGE_METRIC=steps|sleep|water` on the challenge deploy), *Still You* insert-card generator (docs/at-work/insert-card/, `python3 make_card.py <company>.json --sample`), fake-data HR report sample (docs/at-work/samples/hr-report-sample.html). **TJ's morning list: docs/plan/at-work-morning-review-2026-12-04.md.** **Deploy order (only on TJ's OK):** clientportal AppSync/CDK (schema orgCode + lab ids in recordAdherence) → audit-complete → email-sender → website → clientportal app → work-challenge-board infra/deploy.sh. **Open TJ items:** name (working "My4MLife at Work"), $0 vs $3–6 PEPM, co-brand vs PEO brand, employee pricing vs no-discount rule (PEO talking points: https://claude.ai/artifact/82mKRvwCmVCYQ8igEZYpnm); /work copy approval; keep "private mental-health screen" on /work before the ConnectedMind link exists?; beta company codes; confirm labs baseline + week 12. Gaps: no `pnpm lint` script exists; Users has no peoId index (scan OK at beta scale).
 
 **Direction (TJ, 2026-11-20):** speaking is the business engine. TJ in a room → free MindSpan assessment (QR `talk-<event>`) → Monday Zoom (7 p.m. Central) → care-coordinator call → patients and buyers. Goal from Jan 2027: 3 talks + 1 volunteer commitment a week. Don't let TJ procrastinate.
