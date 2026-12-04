@@ -44,3 +44,8 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - The copyright page uses the same formal disclaimer as Count Yourself Skinny, plus a line that medical care in the program comes from independent licensed physicians. Publisher: "My4MLife Press, an imprint of My4MLIFE LLC." The ISBN is a placeholder (gift-only, so it may not need one).
 - The privacy page in the book matches the website's draft privacy page (/work/privacy). If one changes, both must.
 - Cut three claims the source book doesn't back up (for example "2% of body weight, 20% of energy").
+
+## Chapter 6 — The Tuesday in February
+- Randall quote "Motivation comes and goes; discipline quietly stays." checked against the proof: printed p.58. Careful: the proof has a near-twin on p.51 ("Motivation comes and goes. Commitment stays."). Check the page against his published edition.
+- Your Uninsured Decade line is adapted: "At six-fifteen on a Tuesday in February, a thing you're doing to avoid a statistic twenty years from now loses to a warm bed."
+- Habit study (66 days) keeps its honest caveats. "21 days" is named only as a myth.
