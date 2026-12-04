@@ -484,3 +484,24 @@ ISBN 979-8-XXXXXXX-XX-X (paperback). If no ISBN is used for the gift edition, de
 ```
 TJ must confirm with Randall, before print, that he gives permission for his ideas and quotes to appear in this book, and that the description above is right.
 ```
+
+---
+
+## TJ sources direction (2026-12-04)
+
+TJ: "I'm not worried about citing sources for every little detail that is commonly accepted knowledge. I want this to mirror the book. Or the books in every way." Figures dropped or flagged only because TJ's books gave no citation are restored in the books' wording. Every edit was made in the chapter file and in the same passage of `_MASTER.md` (edited in place, not regenerated). Each chapter's SOURCES comment now names the BWEM/CYS location; no "NOT used" or [SOURCE NEEDED] language remains. Nothing was committed, pushed or rebuilt.
+
+- **02-ch02.md:** "the process has been running for about twenty years" before diagnosis (BWEM Opening ~L495).
+- **09-ch09.md:** [SOURCE NEEDED] removed from the 5.7% prediabetes line (standard knowledge).
+- **10-ch10.md (sleep):** latency 5–20 minutes healthy, under 5 = running short; deep sleep often lost after fifty, under about 60 minutes a night too little (tracker brands left out); outdoor morning light 10,000–25,000 lux even when cloudy vs 300–500 indoors; body cools a degree or two, bedroom at 72 works against you, 65–68 works for you (BWEM Ch 6 ~L933–963).
+- **10-ch10.md (smoking):** smokers carry roughly a 60–70% higher dementia risk; quit success in the single digits on willpower alone vs 30–40% with stacked support (BWEM Ch 9 ~L1407–1409). 1-800-QUIT-NOW kept; quit-smoking drug names still out.
+- **11-ch11.md:** [SOURCE NEEDED] removed from the 1–2% muscle-loss line; "by seventy, that adds up to thirty to forty percent" restored (BWEM ~L2056); new short paragraph on muscle mass and grip strength as strong predictors of how long and how well people live after fifty (BWEM ~L435, ~L1701, ~L2088); protein first now "thirty to forty grams" with BWEM's food examples (BWEM ~L1727–1739), also on the index-card summary.
+- **14-ch14.md:** morning light outdoors "ten to fifty times brighter" than kitchen lights (BWEM ~L1037); "about ninety percent of our time indoors" and indoor air "two to five times more polluted" (BWEM ~L1045); plain PFAS "forever chemicals" line in Water (BWEM ~L1059). Wavelengths, Kelvin, PM2.5 detail, fluoride and all brands still out. "No [SOURCE NEEDED] items" line removed from SOURCES.
+- **15-ch15.md:** "No [SOURCE NEEDED] items" line removed from SOURCES (no printed change).
+- **16-back-matter.md:** Start Monday item 1 now "Walk twenty minutes fasted at first light, before breakfast"; item 3 adds "Optional (see Chapter 8 first): eat inside a nine-to-six window" (BWEM Start Monday card ~L93–95; kept optional to match Ch 8). Printed Sources list: the two [SOURCE NEEDED] entries (ADA 5.7%, muscle loss) removed; cited entries kept.
+- **STYLE.md:** "Sources" section rewritten: mirror the books; commonly accepted book figures go in without citation or marker; short back-of-book Sources list for studies the books cite; no invented sources; [VERIFY] only for Randall quote page checks.
+- **_NOTES-for-TJ.md:** the Ch 2, Ch 9, Ch 10 (smoking, sleep), Ch 11 and Start Monday bullets now say "restored per TJ 2026-12-04"; a Ch 14 line added; "2 missing sources" removed from the before-print list.
+
+Not restored, on purpose: quit-smoking drug names, sleep-tracker and filter brands, wavelengths and Kelvin ratings, fluoride, PM2.5/olfactory-nerve detail, and Randall Beasley's statistics (quote-only). The [VERIFY] page-check markers on Randall quotes are unchanged.
+
+After this pass: `grep -c "SOURCE NEEDED" _MASTER.md` = 0. The appendix above (copied SOURCES comments) is the pre-2026-12-04 record and still shows the old wording.

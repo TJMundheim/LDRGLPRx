@@ -46,7 +46,6 @@ Already checked overnight:
 
 Before print, not your decision:
 - 16 Randall page checks against his published book.
-- 2 missing sources: the ADA 5.7% cutoff and 1–2% muscle loss a year.
 - 2 citations to complete: Lowe 2020 and FINGER.
 - The ISBN, if we want one for a gift-only book.
 
@@ -59,7 +58,7 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - One mention of "age fifty-five": the starting point of the lifetime-risk study, not the reader's age. Keep, or rewrite as "followed from midlife on"?
 - Plain-word versions of the risk factors: "not moving enough," "carrying too much weight."
 - "Write it while you can" appears exactly once, at the turn.
-- Left out claims the source books don't cite (for example "twenty years before diagnosis").
+- "About twenty years before diagnosis" is restored from your book, per TJ 2026-12-04.
 
 ## Chapter 3 — The Second Patient
 - New characters:
@@ -80,7 +79,7 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
   6. Tell one person.
   7. Name the face.
 
-  Dropped: "walk fasted" and the 9-to-6 eating window, because they read as fasting rules.
+  Restored per TJ 2026-12-04: "walk twenty minutes fasted at first light" (item 1) and the nine-to-six window, marked optional to match Chapter 8 (item 3).
 - About Dr. TJ: says he lives and works in Fort Worth (from the Uninsured Decade author page). Keep or cut?
 - About Randall: says his ideas appear with his permission. **TJ to confirm with Randall before print**, and to confirm the description of him is right. Left out "faith-informed."
 - The disclaimer lives on the copyright page, not the back.
@@ -122,7 +121,7 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - **Before print: Randall sees this chapter.** It's his story told in your words.
 
 ## Chapter 9 — Know Your Numbers
-- One [SOURCE NEEDED]: "lab reports flag prediabetes at 5.7%." That's the American Diabetes Association's standard; its citation gets added before print.
+- The 5.7% prediabetes line is standard knowledge; its marker is removed per TJ 2026-12-04.
 - Your targets are labeled as yours: BP under 120/80, A1C under 5.5%, LDL under 100, waist under half your height. Then "your clinician sets yours."
 - The physician paragraph says you're charged only if a physician approves. **Your OK is needed to print that line.** It also says the account goes with you if you change jobs.
 - Characters: Ray (A1C 5.6 → 5.9 → 6.2, never opened his patient portal) and Denise (BP 142/91 on a pharmacy machine). Ray and Denise also appear in Chapters 1 and 5 with different jobs, so the consistency pass will make each one a single person.
@@ -143,9 +142,9 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - **Corrections to your own *Begin with the End in Mind*, worth fixing at its next revision:**
   - **Brain clearing during sleep (Xie et al., 2013):** the study found the space between brain cells grows about 60% during sleep. Your book says "glial cells shrink by about 60%." The new book follows the paper and says plainly that the study was done in mice.
   - **Alcohol (Lancet 2018):** the study found the drinking level with the lowest overall health loss was zero. It didn't say "cognitive outcomes" specifically, as your book does.
-- Ch 10 drops your book's smoking figure, which has no source ("60–70% higher dementia risk"), and the names of quit-smoking drugs. It uses the Lancet risk-factor list and the 1-800-QUIT-NOW line instead.
-- Ch 10 also drops the sleep figures your book gives without a source: minutes to fall asleep, deep-sleep minutes, light levels, bedroom temperature.
-- Ch 11: "1–2% of muscle lost per year after 50" is marked [SOURCE NEEDED]; your book has no citation for it.
+- Ch 10: your smoking figure ("60–70% higher dementia risk") and quit-success figures (single digits alone, 30–40% with stacked support) are restored per TJ 2026-12-04. Quit-smoking drug names stay out; 1-800-QUIT-NOW stays.
+- Ch 10: your sleep figures (5–20 minutes to fall asleep, under 60 minutes of deep sleep, outdoor vs indoor lux, 65–68 degree bedroom) are restored per TJ 2026-12-04.
+- Ch 11: the 1–2% muscle-loss line, "30–40% by seventy," the muscle and grip-strength predictor points, and 30–40 grams of protein first are restored per TJ 2026-12-04.
 - Ch 11: Randall's "capacity" quote (p.92) is marked [VERIFY].
 - Product names removed: drink-tracking apps, wearable brands, creatine, hormone names, sleep supplements.
 - New character: Teresa in Ch 11. Ray turns up again in Ch 10; the consistency pass will sort out who's who.
@@ -154,6 +153,7 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - Ch 14 lists three answers a physician might give: "care," "this one belongs with your own doctor," or "keep doing what you're doing." It leaves out "let's get labs first" because we couldn't confirm whether labs cost the employee anything. Add it if they're free.
 - Ch 14 has you say "I'm not a physician. I'm the educator who built this program with a team." The review pass will soften the first sentence to "I don't provide medical care" so the word "physician" never sits next to your name.
 - Ch 14's home-environment section is plain guidance only: morning light, a dark bedroom, fresh air, the stove fan, damp, drinking water, the water utility's yearly report, private wells. No brands, EMF or grounding.
+- Ch 14: your environment figures (outdoor light 10–50x brighter, 90% of time indoors, indoor air 2–5x more polluted) and a plain PFAS line are restored per TJ 2026-12-04. Wavelengths, Kelvin and fluoride stay out.
 - Menopause is named as a midlife change, with no hormone named.
 - Ch 15 ends exactly as planned: "Begin with the end in mind." then "Don't lose your identity and your dignity while you still have a choice." then "— Dr. TJ".
 - Randall's "Your story is not over." is on p.3 and p.166 of the proof.

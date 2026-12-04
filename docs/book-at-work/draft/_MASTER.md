@@ -436,7 +436,7 @@ Read that one twice, because it turns the usual picture upside down.
 
 We file dementia under old age. We picture it in a recliner, in a facility, in somebody's grandparent. That picture is right about when it *shows*. It's wrong about when it *starts*.
 
-The changes that end in memory loss don't arrive with the first symptom. The damage to small blood vessels, the slow buildup of proteins the brain should have cleared, the low-grade inflammation that never quite switches off, the nights of short sleep stacked on top of each other: all of that is laid down in midlife. Quietly. For years. By the time a doctor has a name to give it, the process has been running a long time and has already taken more than it will give back.
+The changes that end in memory loss don't arrive with the first symptom. The damage to small blood vessels, the slow buildup of proteins the brain should have cleared, the low-grade inflammation that never quite switches off, the nights of short sleep stacked on top of each other: all of that is laid down in midlife. Quietly. For years. By the time a doctor has a name to give it, the process has been running for about twenty years and has already taken more than it will give back.
 
 That's the cruel design of this disease. The symptoms show up last, and by the time they show up, most of the leverage is gone.
 
@@ -617,6 +617,7 @@ The first line is a small one, and you can write it tonight.
 - ~30% personal relative risk reduction: BWEM / UD working assumption, an extrapolation from multidomain RCT evidence (US POINTER, FINGER); stated as a working number, not a trial result.
 - US POINTER: 2,111 participants, 2-year RCT; structured and self-guided multidomain lifestyle programs both improved global cognition, structured significantly more; consistent across age, sex, ethnicity, cardiovascular status and APOE-ε4. Protection from decline, NOT dementia prevention. Baker LD, et al., JAMA 2025;334(8):681–691. doi:10.1001/jama.2025.12923. Built on FINGER (Ngandu T, et al., The Lancet 2015).
 - Stone Soup: traditional folk tale, retold from BWEM "Opening."
+- Disease process running about twenty years before diagnosis: BWEM "Opening" ("Alzheimer's is a disease of middle age that presents when we are older," docs/book/draft/_MASTER.md ~L495). Commonly accepted; printed without a citation, as in BWEM (TJ sources direction 2026-12-04).
 -->
 
 <div style="page-break-before: always;"></div>
@@ -1789,7 +1790,7 @@ She did feel fine. That's the point. Blood pressure almost never announces itsel
 
 A1C is a blood test that shows your average blood sugar over about the last three months. It's reported as a percentage. One number, a three-month average, which is why it's so useful: one good or bad day can't fool it.
 
-Most lab reports start to flag prediabetes at 5.7 percent [SOURCE NEEDED]. That's the line where your report turns a number bold or adds an "H" next to it.
+Most lab reports start to flag prediabetes at 5.7 percent. That's the line where your report turns a number bold or adds an "H" next to it.
 
 **My target is stricter: under 5.5 percent.** I'd rather you start steering while the number is still quiet than wait for the first flag. The slide from "normal" into "borderline" usually takes years, and you rarely feel any of it.
 
@@ -1907,7 +1908,7 @@ You cannot protect what you never measured.
 - Type 2 diabetes age at diagnosis and later dementia: diagnosed before 50, HR 1.90 vs diagnosis at >=70; obesity plus diabetes before 50, HR 3.05 vs non-obese diagnosed >=50. Qi X, et al., PLOS ONE 2024;19(11):e0310964. doi:10.1371/journal.pone.0310964. CAVEAT kept in text: observational association, not proof of causation, not a personal risk prediction. (Carried from UD Ch 7 / Ch 10 and UD sources.)
 - "Borderline, heard as fine" A1C beat: adapted from Bill in The Uninsured Decade (A1c 5.9 called borderline, heard as fine; drift over three draws). Ray and Denise are composite illustrative characters; their readings are illustrative, not data.
 - Dr. TJ's targets (BP under 120/80; A1C under 5.5%; LDL-C under 100 mg/dL; waist under half height at navel; resting heart rate 50–70 bpm; sleep 7–8 h): Begin with the End in Mind, "Your Numbers" table. These are Dr. TJ's general educational targets, labeled as his in text, stricter than some lab ranges; "your clinician sets yours" kept.
-- A1C 5.7% as the point where lab reports flag prediabetes: [SOURCE NEEDED] — not cited in BWEM, UD or CYS. Standard clinical cutoff is from the American Diabetes Association Standards of Care; add the current edition citation before print.
+- A1C 5.7% as the point where lab reports flag prediabetes: the standard clinical cutoff (American Diabetes Association). Commonly accepted; printed without a citation, as TJ's books do (TJ sources direction 2026-12-04).
 - Visceral fat as active, inflammatory tissue driving insulin resistance in body and brain; scale steady while waist worsens: qualitative, carried from UD Ch 9 "Visceral fat" section. No numeric claim.
 - "Walk into any clinician's office with this list and you change the appointment..." and "You cannot protect what you never measured": Dr. TJ, Begin with the End in Mind, "Your Numbers."
 - Employer never sees results (the "charged only if a physician approves" line was moved to Ch 14 at the edit pass): program terms per docs/plan/my4mlife-at-work-product-plan-2026-12-03.md (Parts 2b, 2c). Outline Ch 14 flagged the "charged only if approved" line as "if TJ OKs saying that in print."
@@ -1963,11 +1964,11 @@ Think of it as the night crew. The night crew can only work when the store is cl
 
 When people tell me they sleep fine, I don't ask how many hours. I ask four questions, because sleep can break in four different ways.
 
-**1. How long does it take you to fall asleep?** This is called latency, which just means the delay. If you're out the instant your head hits the pillow, every single night, that's not a gift. It usually means you're running short. If you lie there for half an hour or more most nights, staring at the ceiling, something is keeping your system switched on at the wrong hour.
+**1. How long does it take you to fall asleep?** This is called latency, which just means the delay. Healthy is somewhere between five and twenty minutes. If you're out in under five, the instant your head hits the pillow, every single night, that's not a gift. It usually means you're running short. If you lie there for half an hour or more most nights, staring at the ceiling, something is keeping your system switched on at the wrong hour.
 
 **2. How many times do you wake up?** This is continuity. One trip to the bathroom is normal for a lot of adults. Waking up again and again, checking the clock, is broken sleep. Broken sleep doesn't give your brain the long, unbroken stretches it needs, even when the total hours look fine on paper.
 
-**3. What does the inside of the night look like?** This is architecture: the pattern of light sleep, deep sleep and dreaming sleep that repeats through the night. You can't feel it directly. But you can notice the clues. Do you wake up rested? Or do you wake up after eight hours feeling like you got four?
+**3. What does the inside of the night look like?** This is architecture: the pattern of light sleep, deep sleep and dreaming sleep that repeats through the night. You can't feel it directly. But you can notice the clues. Do you wake up rested? Or do you wake up after eight hours feeling like you got four? Many people over fifty have lost a good share of their deep sleep without ever noticing. If you wear a sleep tracker, deep sleep is the number I'd watch. Under about sixty minutes a night is too little.
 
 **4. When do you sleep?** This is timing. Midnight to seven is not the same as ten to five, even though both are seven hours. Your body runs on an internal clock, and it does its best work when sleep lines up with that clock and stays lined up, seven days a week. Sleeping until noon on Saturday to "catch up" doesn't pay back the week. It just moves the clock twice a week, and the clock never settles.
 
@@ -1979,11 +1980,11 @@ If you work nights or rotating shifts, you're not off the hook and you're not do
 
 Your body clock gets set by three signals. Most of us ignore all three and then wonder why sleep won't come. None of them needs a prescription. All of them are free or close to it.
 
-**Anchor 1: Morning light.** Within an hour of waking, get ten minutes of real outdoor light into your eyes. Not through a window, and not through sunglasses. Outdoor light is many times brighter than any room in your house, even on a cloudy day, and it tells your brain, "This is morning. Start the clock." This is why the morning walk in Chapter 8 does double duty. You collect your steps and set your clock in the same ten minutes.
+**Anchor 1: Morning light.** Within an hour of waking, get ten minutes of real outdoor light into your eyes. Not through a window, and not through sunglasses. Brightness is measured in lux. Outdoor morning light runs around 10,000 to 25,000 lux, even on a cloudy day. The lights in your kitchen give you 300 to 500. That bright outdoor light tells your brain, "This is morning. Start the clock." This is why the morning walk in Chapter 8 does double duty. You collect your steps and set your clock in the same ten minutes.
 
 **Anchor 2: An eating window.** Every organ in your body runs its own small clock, and those clocks take a cue from when food arrives. A big meal late at night tells your gut it's the middle of the day right when your brain is trying to shut down. Keep your meals inside a steady daytime window and let your last bite come a few hours before bed. Ray's midnight dinner on the couch was one of his biggest insults, and it didn't feel like one at all.
 
-**Anchor 3: A cool, dark bedroom.** To fall into deep sleep, your body has to cool down a little. A warm bedroom fights that. Turn the thermostat down at night, block the light from the window and the hallway, and move the phone out of the room. If the phone is your alarm, a cheap alarm clock does the job and doesn't offer you one more video at 1 a.m.
+**Anchor 3: A cool, dark bedroom.** To fall into deep sleep, your body has to cool down by a degree or two. A warm bedroom fights that. A bedroom at 72 degrees works against you. Somewhere around 65 to 68 degrees works for you. Turn the thermostat down at night, block the light from the window and the hallway, and move the phone out of the room. If the phone is your alarm, a cheap alarm clock does the job and doesn't offer you one more video at 1 a.m.
 
 Light in the morning. Food in a window. Cool and dark at night. Three anchors. Many people who fix only the morning light tell me they sleep better within a week or two.
 
@@ -2038,11 +2039,11 @@ If you already suspect your number is a problem, or you've tried to cut back and
 
 If smoking or vaping is part of your life, you've heard the lung and heart lectures for years. I'll skip them and talk about your brain.
 
-Smoking is on the same *Lancet* list of fourteen risk factors as drinking. Nicotine works on the small blood vessels that feed the brain, and the brain depends on those vessels every second of every day.
+Smoking is on the same *Lancet* list of fourteen risk factors as drinking. Nicotine works on the small blood vessels that feed the brain, and the brain depends on those vessels every second of every day. People who smoke carry roughly a 60 to 70 percent higher risk of dementia than people who don't.
 
 Vaping skips the tar, but not the nicotine, and the long-term research on what decades of vaping does is still being gathered. A lot of people switched because they thought it was a safe upgrade. Nobody can promise you that yet.
 
-Quitting is one of the highest-payoff moves in this book. It's also one of the hardest, and willpower alone is the weakest way to try. Stack your support. Call the free national quit line at 1-800-QUIT-NOW. Talk to your doctor. Use the program's physician-led support. Tell a coworker. Your odds are better with help than alone.
+Quitting is one of the highest-payoff moves in this book. It's also one of the hardest, and willpower alone is the weakest way to try. On willpower alone, the success rate is in the single digits. With support stacked together, it's 30 to 40 percent. Stack your support. Call the free national quit line at 1-800-QUIT-NOW. Talk to your doctor. Use the program's physician-led support. Tell a coworker. Your odds are better with help than alone.
 
 ## The chair
 
@@ -2077,13 +2078,13 @@ Stop hurting yourself first. Then add what works. In the next chapter, we add.
 <!-- SOURCES:
 - "Stop hurting yourself first. Then add what works." and "eliminate the insulting behavior": Dr. TJ, Begin with the End in Mind (BWEM), Ch 1 "The pivot" and Ch 2 "Mitigate" (docs/book/draft/_MASTER.md ~L357, ~L439, ~L1009).
 - Glymphatic system; interstitial space increased ~60% during sleep; CSF influx far greater asleep than awake; amyloid-beta cleared faster in sleep: Xie L, Kang H, Xu Q, et al., "Sleep drives metabolite clearance from the adult brain," Science 2013;342(6156):373–377 (University of Rochester, Nedergaard lab). CAVEAT kept in text: studied in mice; human mechanism and stage-dependence still under study. NOTE: BWEM ~L919 says "glial cells shrink by about 60%"; the paper reports the interstitial (between-cell) space expanding ~60%, which is what this chapter says.
-- Four sleep questions (latency, continuity, architecture, timing) and three circadian anchors (morning light, eating window, cool dark bedroom): BWEM Ch 6 (~L929–965). Practice guidance; deliberately no uncited clinical thresholds printed (latency minutes, deep-sleep minutes, lux, bedroom temperature omitted). "Ten minutes of outdoor light within ~30 minutes of waking" kept as action guidance from BWEM, not a study claim.
+- Four sleep questions (latency, continuity, architecture, timing) and three circadian anchors (morning light, eating window, cool dark bedroom): BWEM Ch 6 (~L929–965). Figures from BWEM Ch 6, printed without a citation as in BWEM (TJ sources direction 2026-12-04): healthy sleep latency 5–20 minutes, under 5 = running short, 30+ = clock or nervous system off (BWEM ~L933); deep sleep often reduced after fifty, under ~60 minutes a night too little (BWEM ~L937; wearable brands left out); outdoor morning light ~10,000–25,000 lux even when cloudy vs 300–500 indoors (BWEM ~L959); core temperature drops 1–2°F for deep sleep, bedroom at 72°F works against it, 65–68°F supports it (BWEM ~L963). "Ten minutes of outdoor light" kept as action guidance from BWEM.
 - Drinking too much alcohol, smoking, and physical inactivity on the list of 14 modifiable dementia risk factors: Livingston G, et al., "Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission," The Lancet 2024;404(10452):572–628.
 - Safest level of drinking = zero (level minimizing overall health loss): GBD 2016 Alcohol Collaborators, "Alcohol use and burden for 195 countries and territories, 1990–2016: a systematic analysis for the Global Burden of Disease Study 2016," The Lancet 2018;392(10152):1015–1035. Text frames it as total health loss (not a cognition-specific finding) and "not a moral claim," per BWEM ~L1355.
 - Alcohol sedation vs. sleep; later-night fragmentation: BWEM Ch 6 and Ch 9 (~L991, ~L1351); qualitative only, no percentages printed.
 - 0–5 drinking scale: My4MLife MindSpan assessment audit question, as printed in BWEM Ch 9 (~L1371).
 - Thirty dry days, track every drink, swap the ritual not the moment, pre-decide social events, "Nobody at the table cares what is in your glass" (reworded at edit to "what you're drinking," no-alcohol-imagery rule): BWEM Ch 9 (~L1377–1389). App brand names from BWEM removed (de-brand rule).
-- Smoking/vaping: BWEM Ch 9 (~L1407). BWEM's "60–70% higher dementia risk" figure has no source and is NOT used; text relies on the Lancet 2024 list instead. Quit-success percentages in BWEM also unsourced and not used. Quit line 1-800-QUIT-NOW: US national tobacco quitline (CDC / NCI). Cessation drug names removed (no treatment names rule).
+- Smoking/vaping: BWEM Ch 9 (~L1405–1409). "Roughly 60–70% higher dementia risk" for smokers: BWEM Ch 9 (~L1407), printed as in BWEM (applied to smokers only here, since the text says long-term vaping data are still being gathered). Quit success "single digits" on willpower alone vs "30–40%" with stacked support: BWEM Ch 9 (~L1409). Both printed without a citation, as in BWEM (TJ sources direction 2026-12-04). Quit line 1-800-QUIT-NOW: US national tobacco quitline (CDC / NCI). Cessation drug names removed (no treatment names rule).
 - "Beat yesterday by 500" and the morning walk: Chapter 8 of this book (from Count Yourself Skinny).
 - Ray is a composite (same Ray as Ch 5 and Ch 9).
 -->
@@ -2118,9 +2119,11 @@ You're not lifting to look like anything. You're lifting because your brain is w
 
 Here is what happens when you don't ask your muscles to work.
 
-After about age fifty, without some kind of strength work, the average person loses roughly one to two percent of their muscle each year [SOURCE NEEDED]. Quietly. Painlessly. Under your clothes, where nobody notices, including you. The medical word for it is sarcopenia, which simply means age-related muscle loss.
+After about age fifty, without some kind of strength work, the average person loses roughly one to two percent of their muscle each year. Quietly. Painlessly. Under your clothes, where nobody notices, including you. By seventy, that adds up to thirty to forty percent of the muscle they carried at fifty. The medical word for it is sarcopenia, which simply means age-related muscle loss.
 
 That loss isn't just about strength. Muscle is where your body puts a lot of the sugar from your meals. Remember the A1C from Chapter 9, your three-month blood sugar number? Muscle is one of the biggest places that sugar goes. Less muscle, fewer places for it to go. Muscle is also what catches you when you trip on the back step. It's what lets you lift your carry-on into the overhead bin, carry your own groceries up the stairs, and get up off the floor after playing with a four-year-old.
+
+And muscle is about more than the next fall. How much muscle you carry is one of the strongest predictors of how long, and how well, people live after fifty. Even grip strength, the simple squeeze of your hand, is one of the cleanest single predictors there is.
 
 None of this announces itself. There's no symptom on the way. There's just one day when you notice you put a hand on the couch to stand up.
 
@@ -2209,7 +2212,7 @@ The second kitchen rule is just as simple. At your first meal of the day, eat th
 
 Protein is the building material for muscle. You can do every sit-to-stand in this chapter, but if your body doesn't have the raw material, it can't build much with the message you sent. And many of us start the day with almost none: toast, a muffin, cereal, coffee and nothing else until lunch.
 
-So at your first meal, put a real protein on the plate and eat it before anything else. Eggs. Fish. Chicken or turkey. Beans. Yogurt. Cottage cheese. Leftover dinner. It doesn't need to be fancy, expensive or special. It needs to come first.
+So at your first meal, put a real protein on the plate and eat it before anything else. Aim for thirty to forty grams. That's about five ounces of chicken, turkey or fish, five or six eggs, or a cup and a half of Greek yogurt. Beans, cottage cheese and leftover dinner count too. It doesn't need to be fancy, expensive or special. It needs to come first.
 
 Protein first has a bonus. It tends to keep you full longer, so the rest of the meal, and the rest of the morning, gets easier. Put the protein first and the chew rule together, and you've changed the pace and the order of a meal without giving up a single food you like.
 
@@ -2219,7 +2222,7 @@ Put it all together and the Muscle pillar fits on an index card:
 
 - Two or three times a week, twenty minutes of the five moves.
 - Fork down. Chew to thirty-two, until slow becomes normal.
-- Protein first at your first meal.
+- Protein first at your first meal: thirty to forty grams.
 - The sit-to-stand and the floor test now, and again in twelve weeks.
 
 None of it needs a gym. None of it needs special food. All of it compounds. Every session sends the message to your brain again. Every slow meal and every protein-first breakfast gives your muscles what they need to answer.
@@ -2234,14 +2237,14 @@ That's the whole point. Not the muscle for its own sake. The capacity to keep sh
 
 <!-- SOURCES:
 - "Strong body, sharp mind. Resistance training is neuroprotection." and myokine/BDNF signaling: Dr. TJ, Begin with the End in Mind (BWEM) Ch 13 (docs/book/draft/_MASTER.md ~L2036–2052). Simplified to one paragraph; no specific myokines named. CAVEAT kept in text: much of the signaling mapped in animal models (BWEM notes cathepsin B neurogenesis "in animal models"); no numeric claim made.
-- Muscle loss ~1–2% per year after about 50 without resistance training: BWEM Ch 13 (~L2056). BWEM gives NO citation; flagged inline [SOURCE NEEDED]. BWEM's "30–40% by seventy" extrapolation NOT used. Grip-strength and lean-mass mortality claims in BWEM NOT used (unsourced).
+- Muscle loss ~1–2% per year after about 50 without resistance training, and "thirty to forty percent by seventy": BWEM Ch 13 (~L2056). Lean muscle mass as one of the strongest predictors of all-cause mortality and healthspan after fifty: BWEM Ch 2 / Ch 11 (~L435, ~L1701). Grip strength as one of the cleanest single predictors of all-cause mortality after fifty: BWEM Ch 13 (~L2088) and "Your Numbers" table (~L3102). All printed without a citation, as in BWEM (TJ sources direction 2026-12-04).
 - Muscle as a major site of glucose disposal: BWEM Ch 12/13 (~L1994, ~L2060); qualitative, no number.
 - Five movement patterns (squat, hinge, push, pull, carry), 2–3 sessions a week, progressive overload, stop short of failure, rest between sessions: BWEM Ch 13 (~L2078–2096). No-equipment versions, rep range (8–12) and ~20-minute session are practical adaptations for this book, not study claims.
 - Sit-to-stand and floor get-up used as personal baseline self-checks only; no norms, no mortality claims.
 - Chew rule, 50% more chews ≈ 10% less eaten, doubled chews ≈ 15% less (single lab lunch, 45 adults): Zhu Y, Hollis JH, "Increasing the number of chews before swallowing reduces meal size in normal-weight, overweight, and obese adults," Journal of the Academy of Nutrition and Dietetics 2014;114(6):926–931.
 - Older-adult caveat (slowed eating rate, did not reduce meal size): Zhu Y, Hollis JH, "Chewing thoroughly reduces eating rate and postprandial food palatability but does not influence meal size in older adults," Physiology & Behavior 2014;123:62–66.
 - "A limit, not a score" / let the number go if counting feels like pressure: adapted from Dr. TJ's chew-rule text (CYS Ch 2; book not named here).
-- Protein first at the first meal: BWEM Ch 11 protein-first rule (~L1725–1741), made generic per brief: no grams, no brands, no fasting prescription; satiety benefit stated qualitatively (hormone names omitted).
+- Protein first at the first meal, thirty to forty grams, and the food examples (five ounces of chicken, turkey or fish; five to six eggs; a cup and a half of Greek yogurt): BWEM Ch 11 protein-first rule (~L1727–1741). No brands, no supplements, no fasting prescription; satiety benefit stated qualitatively (hormone names left out under the no-treatment-names rule).
 - Randall Beasley quote: Beasley R, Running From Excuses (pre-publication proof), p. 92 [VERIFY p.92 against the published edition; proof printed page = PDF page − 4].
 - Teresa is a composite.
 -->
@@ -2723,7 +2726,7 @@ Most of us have that backwards. We go from a dim bedroom to a car to an office a
 
 The fix costs nothing:
 
-- **Morning:** get outside for about ten minutes within an hour of waking. Cloudy days count. Even an overcast sky is far brighter than the lights in your kitchen. Your morning walk already does this if you take it outdoors.
+- **Morning:** get outside for about ten minutes within an hour of waking. Cloudy days count. Even an overcast morning outdoors is ten to fifty times brighter than the lights in your kitchen. Your morning walk already does this if you take it outdoors.
 - **Evening:** dim the house after dinner. Use lamps instead of the overhead lights. Put the phone down well before bed.
 - **Night:** make the bedroom dark. Cover the little glowing lights. If you need a nightlight to get to the bathroom, keep it low and warm-colored.
 
@@ -2731,7 +2734,9 @@ Anchor in the morning. Go dark at night.
 
 ### Air
 
-Air pollution is on the *Lancet* Commission's list of fourteen risk factors for dementia that you read about in Chapter 2. You can't fix the air in your city tonight. You can do a few simple things about the air inside your house:
+Air pollution is on the *Lancet* Commission's list of fourteen risk factors for dementia that you read about in Chapter 2. And here's the part that surprises people. Most of us spend about ninety percent of our time indoors, and indoor air is often measured at two to five times more polluted than the air outside. The air you breathe most is the air in your own home and workplace.
+
+You can't fix the air in your city tonight. You can do a few simple things about the air inside your house:
 
 - **Open the windows** for ten or twenty minutes a day when the outdoor air is decent.
 - **Run the fan over the stove** when you cook, or crack a window. Cooking puts more into the air than most people realize.
@@ -2744,7 +2749,7 @@ The simplest one of all.
 
 Drink it. Many of us walk around a little dry all day, running on coffee and whatever came with lunch, and wonder why we're foggy by mid-afternoon. Start the day with a full glass before the coffee. Keep a bottle where you work and refill it on purpose.
 
-If you want to know what's in your tap water, your local water utility publishes a yearly report. Look it up once. If your home is on a private well, have it tested.
+If you want to know what's in your tap water, your local water utility publishes a yearly report. Look it up once. One name worth knowing is PFAS, the so-called "forever chemicals," which have now been found in the blood of nearly every American tested. If your home is on a private well, have it tested.
 
 That's it. Light, air, water. Ten minutes outside, a dark bedroom, an open window, a full glass. If you've done Renee's eleven weeks without these, add them before you decide anything else. Then look at your numbers again.
 
@@ -2818,14 +2823,13 @@ That's not failure. That's what knowing your numbers is for.
 
 <!-- SOURCES:
 - Fourteen modifiable dementia risk factors, including air pollution and smoking (no percentage used here): Livingston G, et al., "Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission," The Lancet, 2024;404(10452):572–628. Cross-referenced to Chapter 2.
-- Light (morning outdoor light within an hour of waking, ~10 minutes, cloudy days count; dim and dark at night; sleep as the brain's overnight repair window): adapted from Begin with the End in Mind Ch 7 ("Light — the master clock signal"). Plain lay guidance only; BWEM's specific figures (wavelengths, Kelvin ratings, "10–50x brighter") and all product/brand recommendations deliberately omitted. "Far brighter" used without a number.
-- Air (open windows 10–20 minutes a day when outdoor air permits; cooking fumes; moisture/mold): adapted from BWEM Ch 7 ("Air"). BWEM's EPA "2–5x more polluted indoors" and "90% of time indoors" figures, PM2.5/olfactory-nerve claims and filter brands omitted. EMF and grounding skipped per brief.
-- Water (drink water; utilities publish a yearly water-quality report; test private wells): adapted from BWEM Ch 7 ("Water") in lay terms only. The yearly report is the EPA-required Consumer Confidence Report for community water systems (40 CFR Part 141, Subpart O). BWEM's PFAS/fluoride/filtration claims and brands omitted.
+- Light (morning outdoor light within an hour of waking, ~10 minutes, cloudy days count; dim and dark at night; sleep as the brain's overnight repair window): adapted from Begin with the End in Mind Ch 7 ("Light — the master clock signal"). Plain lay guidance. "Ten to fifty times brighter" outdoors on an overcast morning than indoor lighting: BWEM Ch 7 (~L1037), printed without a citation as in BWEM (TJ sources direction 2026-12-04). Wavelengths and Kelvin ratings left out as too technical for a starter book; product/brand recommendations left out (no-brands rule).
+- Air (open windows 10–20 minutes a day when outdoor air permits; cooking fumes; moisture/mold): adapted from BWEM Ch 7 ("Air"). "About ninety percent of our time indoors" and indoor air "two to five times more polluted" than outdoor air: BWEM Ch 7 (~L1045, from EPA data), printed without a citation as in BWEM (TJ sources direction 2026-12-04). PM2.5/olfactory-nerve detail left out as too technical; filter brands left out (no-brands rule). EMF and grounding skipped per brief.
+- Water (drink water; utilities publish a yearly water-quality report; test private wells): adapted from BWEM Ch 7 ("Water") in lay terms only. The yearly report is the EPA-required Consumer Confidence Report for community water systems (40 CFR Part 141, Subpart O). PFAS ("forever chemicals" found in the blood of essentially every American tested): BWEM Ch 7 (~L1059), printed without a citation as in BWEM (TJ sources direction 2026-12-04). Fluoride left out (politically charged); filtration advice and brands left out (no-brands rule).
 - "Stop hurting yourself first. Then add what works." BWEM Ch 7 epigraph and Mitigate pillar; also this book's Ch 10. (Paraphrased here at the edit pass to thin the repeat.)
 - "Borderline heard as fine": The Uninsured Decade (Bill), placed in this book's Ch 9.
 - Physician-led path (one next-step card; employee chooses; short private health form; independent licensed physician review; charged only if the physician approves care; employer never sees it; account belongs to the employee and survives a job change): docs/plan/my4mlife-at-work-product-plan-2026-12-03.md Parts 2, 2b, 2c. "Charged only if approved" cleared for print per the drafting brief.
 - Renee is a composite. No numbers are attached to her labs on purpose.
-- No [SOURCE NEEDED] items in this chapter.
 -->
 
 <div style="page-break-before: always;"></div>
@@ -3038,7 +3042,6 @@ Don't lose your identity and your dignity while you still have a choice.
 - Renee (Ch 14), Marcus (Ch 3), Daniel (Ch 1) are composites; callbacks only.
 - "Monday" recap: callbacks to this book's Ch 5 (the face), Ch 6 (the slot), Ch 8 (one walk, five boxes; "beat yesterday by 500" from Count Yourself Skinny), Ch 9 (numbers), Ch 10 (stop one thing), Ch 12 ("never miss twice," "shrink the day, not the streak"), Ch 13 (team; the CYS 95% vs 76% completion figure is cited there, not repeated here), Ch 14. No new numbers.
 - Closing lines: tagline "Begin with the end in mind" and the identity/dignity line, per STYLE.md.
-- No [SOURCE NEEDED] items in this chapter.
 -->
 
 <div style="page-break-before: always;"></div>
@@ -3047,9 +3050,9 @@ Don't lose your identity and your dignity while you still have a choice.
 
 ## Start Monday. Read the rest as you go.
 
-1. Put your shoes by the door tonight. Walk twenty minutes at first light.
+1. Put your shoes by the door tonight. Walk twenty minutes fasted at first light, before breakfast.
 2. Thirty-two chews, fork down, every bite.
-3. Lights out seven and a half hours before your alarm. Last bite three hours before that.
+3. Lights out seven and a half hours before your alarm. Last bite three hours before that. Optional (see Chapter 8 first): eat inside a nine-to-six window.
 4. Find your last blood pressure, A1C and cholesterol numbers. If you don't have them, put a lab visit on your calendar.
 5. Stand up from a chair ten times, no hands. Do it again tomorrow.
 6. Tell one person you are starting.
@@ -3256,7 +3259,6 @@ Where this book gives a target or a rule of thumb (the step ladder, "beat yester
 
 - Blood pressure, diabetes, high LDL cholesterol and excess weight as changeable dementia risk factors (high LDL added in 2024): Livingston G, et al., *The Lancet* 2024.
 - Age at type 2 diabetes diagnosis and later dementia: Qi X, et al. *PLOS ONE* 2024;19(11):e0310964. doi:10.1371/journal.pone.0310964. An observational study.
-- A1C of 5.7% as the point where lab reports flag prediabetes: American Diabetes Association, Standards of Care in Diabetes. [SOURCE NEEDED]
 
 ## Chapter 10. Stop Hurting Yourself First
 
@@ -3267,7 +3269,6 @@ Where this book gives a target or a rule of thumb (the step ladder, "beat yester
 
 ## Chapter 11. Strong Body, Sharp Mind
 
-- Muscle lost each year after about age fifty without strength work: [SOURCE NEEDED]
 - Chewing and meal size: Zhu Y, Hollis JH. "Increasing the number of chews before swallowing reduces meal size in normal-weight, overweight, and obese adults." *Journal of the Academy of Nutrition and Dietetics* 2014;114(6):926–931.
 - Chewing in older adults: Zhu Y, Hollis JH. "Chewing thoroughly reduces eating rate and postprandial food palatability but does not influence meal size in older adults." *Physiology & Behavior* 2014;123:62–66.
 - Beasley R. *Running From Excuses*, p. 92.

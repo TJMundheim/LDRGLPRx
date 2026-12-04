@@ -2,9 +2,9 @@
 
 ## Start Monday. Read the rest as you go.
 
-1. Put your shoes by the door tonight. Walk twenty minutes at first light.
+1. Put your shoes by the door tonight. Walk twenty minutes fasted at first light, before breakfast.
 2. Thirty-two chews, fork down, every bite.
-3. Lights out seven and a half hours before your alarm. Last bite three hours before that.
+3. Lights out seven and a half hours before your alarm. Last bite three hours before that. Optional (see Chapter 8 first): eat inside a nine-to-six window.
 4. Find your last blood pressure, A1C and cholesterol numbers. If you don't have them, put a lab visit on your calendar.
 5. Stand up from a chair ten times, no hands. Do it again tomorrow.
 6. Tell one person you are starting.
@@ -211,7 +211,6 @@ Where this book gives a target or a rule of thumb (the step ladder, "beat yester
 
 - Blood pressure, diabetes, high LDL cholesterol and excess weight as changeable dementia risk factors (high LDL added in 2024): Livingston G, et al., *The Lancet* 2024.
 - Age at type 2 diabetes diagnosis and later dementia: Qi X, et al. *PLOS ONE* 2024;19(11):e0310964. doi:10.1371/journal.pone.0310964. An observational study.
-- A1C of 5.7% as the point where lab reports flag prediabetes: American Diabetes Association, Standards of Care in Diabetes. [SOURCE NEEDED]
 
 ## Chapter 10. Stop Hurting Yourself First
 
@@ -222,7 +221,6 @@ Where this book gives a target or a rule of thumb (the step ladder, "beat yester
 
 ## Chapter 11. Strong Body, Sharp Mind
 
-- Muscle lost each year after about age fifty without strength work: [SOURCE NEEDED]
 - Chewing and meal size: Zhu Y, Hollis JH. "Increasing the number of chews before swallowing reduces meal size in normal-weight, overweight, and obese adults." *Journal of the Academy of Nutrition and Dietetics* 2014;114(6):926–931.
 - Chewing in older adults: Zhu Y, Hollis JH. "Chewing thoroughly reduces eating rate and postprandial food palatability but does not influence meal size in older adults." *Physiology & Behavior* 2014;123:62–66.
 - Beasley R. *Running From Excuses*, p. 92.

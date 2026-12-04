@@ -69,10 +69,20 @@ nothing that doesn't exist today, and never say "coming soon."
 - Advisors, attorneys, insurance shopping, Medicaid spend-down rules.
 - Anything religious or political.
 
-## Sources
-- Use only facts the source books cite, and keep their caveats.
-- After each chapter add `<!-- SOURCES: ... -->` with author, journal and year for every number used.
-- A number with no source gets `[SOURCE NEEDED]` inline. Do not invent sources.
+## Sources (TJ 2026-12-04: mirror the books, not a research paper)
+- Mirror TJ's books. A commonly accepted figure or claim from BWEM, UD or CYS goes in, in the book's own
+  wording where it fits the plain voice, with no inline citation and no marker. "We're trying to help
+  people here, not write a scientific research paper."
+- Keep a short Sources list in the back for the studies the books do cite (author, journal, year), and
+  keep their caveats (mice, observational, odds as odds).
+- After each chapter, a `<!-- SOURCES: ... -->` comment says where each number came from (the study, or
+  "BWEM/UD/CYS Ch N"). It is a note for editors, not printed.
+- Do not invent sources. `[SOURCE NEEDED]` is retired.
+- `[VERIFY]` stays only for page checks on Randall Beasley quotes. His book is quote-only: none of his
+  statistics are used.
+- The basic rules in "Never in print" still bind (no product, drug, supplement or brand names; no age
+  range; no alcohol imagery; nothing religious or political). Skip a book figure that is too technical
+  for a starter book.
 
 ## Reusing TJ's books
 TJ wrote BWEM, UD and CYS, so adapt freely: rewrite for this audience, keep the best lines
