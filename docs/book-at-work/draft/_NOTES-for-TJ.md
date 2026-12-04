@@ -73,3 +73,15 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - Your targets are labeled as yours: BP under 120/80, A1C under 5.5%, LDL under 100, waist under half your height. Then "your clinician sets yours."
 - The physician paragraph says you're charged only if a physician approves. **Your OK is needed to print that line.** It also says the account goes with you if you change jobs.
 - Characters: Ray (A1C 5.6 → 5.9 → 6.2, never opened his patient portal) and Denise (BP 142/91 on a pharmacy machine). Ray and Denise also appear in Chapters 1 and 5 with different jobs, so the consistency pass will make each one a single person.
+
+## Chapters 7–8 — Begin with the End in Mind / One Walk, Five Boxes
+- Ch 7's end-state line now reads "the people I love spend those years with me, not taking care of me," in place of "partner, not nurse," so it works for single readers too.
+- Ch 8: the eating window is clearly optional, with four cautions, and says the evidence is mixed. Its rules of thumb are labeled as yours:
+  - 10 minutes of light;
+  - two glasses of water before noon;
+  - the step ladder;
+  - "beat yesterday by 500";
+  - 7-hour nights;
+  - the 12-hour window.
+- Ch 8 has sections for night shifts, early starts, lunch walks, bad weather and bad knees.
+- The "10,000 steps" history is credited to Tudor-Locke 2004, taken from Count Yourself Skinny. Check it against the paper before print.
