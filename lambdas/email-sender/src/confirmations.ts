@@ -11,7 +11,7 @@ const FROM_DRTJ: Record<string, Compose> = {
 };
 
 // Public forms that carry the honeypot (hp) + timing (t) fields.
-export const BOT_CHECKED = new Set(['partner-application', 'speaking-inquiry']);
+export const BOT_CHECKED = new Set(['partner-application', 'speaking-inquiry', 'work-pilot']);
 
 export function drtjConfirmation(formId: string, fields: Record<string, unknown>) {
   const compose = FROM_DRTJ[formId];

@@ -127,6 +127,9 @@ type UserProfile {
   bonusTargetsEnabled: Boolean
   glpStatus: String
   weekUnlocked: Int
+  # My4MLife at Work company tag (written by my4mlife-audit-complete). Display
+  # only: never an access gate; the account belongs to the employee.
+  orgCode: String
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }

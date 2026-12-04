@@ -1,0 +1,198 @@
+---
+// /work: My4MLife at Work (working name). DRAFT copy pending Dr. TJ approval. No price shown.
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const mission = "Don't lose your identity and your dignity while you still have a choice.";
+const familiar = [
+  'A health assessment (the MindSpan assessment)',
+  'Step challenges',
+  'Biometrics: weight, waist, blood pressure',
+  'Lab values such as A1C and cholesterol',
+  'A private mental-health screen',
+  'Education: a book, a Logbook and a weekly Zoom',
+];
+const better = [
+  { h: 'One outcome number', p: "Other programs report participation: how many people logged steps. We report the company's average MindSpan Score and how it moves over time. HR sees a brain-health trend, not a login count." },
+  { h: 'The Brain Risk Map', p: 'The 2024 Lancet Commission named 14 modifiable risk factors. It estimates about 45% of dementia cases are potentially preventable by addressing them. Blood pressure, blood sugar, cholesterol, inactivity and weight are already on that list. Each employee sees the same numbers every program tracks, explained as what they mean for their mind.' },
+  { h: 'A structured 12-week program', p: 'In the US POINTER trial (JAMA, 2025), a structured program beat a self-guided one. Others hand out an app. We run a 12-week voyage: a weekly Zoom, a Logbook, a baseline and the same measurements every week.' },
+  { h: 'A physician-led path behind every number', p: 'When a number is off, the employee gets a clear next step with a licensed physician, not a "see your doctor" message. Many treatments are charged only if the physician approves.' },
+  { h: 'Help for caregivers', p: 'Many midlife employees are caring for an aging parent. The same education helps them understand what their parent is facing, and they can help that parent take the MindSpan assessment and join the free program too.' },
+  { h: 'Dr. TJ in the room', p: 'A kickoff lunch-and-learn from Dr. TJ for your company. No pitch from the stage.' },
+];
+const privacy = [
+  'HR gets group totals only.',
+  'Nothing is reported for any group under 10 people.',
+  'Every employee owns their account and keeps it, even if they change jobs.',
+  'The employer can never see or delete an account.',
+];
+---
+<BaseLayout
+  title="My4MLife at Work: Brain Health for Your People | My4MLife"
+  description="Everyone else tracks activity. We track what it protects: your people's minds. Ask about a pilot for your company or your clients."
+  canonical="https://www.my4mlife.com/work"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">MY4MLIFE AT WORK</p>
+    <h1>Everyone else tracks activity. We track what it protects: your people&rsquo;s minds.</h1>
+    <p class="wk-line">Steps, blood pressure, blood sugar and sleep all feed one number, the MindSpan Score, with a physician-led path when a number is off.</p>
+    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+  </div>
+</section>
+
+<section class="wk-band"><div class="container wk-narrow"><p>{mission}</p></div></section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What your people expect</h2>
+    <p class="wk-intro">The familiar features are all here.</p>
+    <ul class="wk-list">{familiar.map((f) => <li>{f}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What is better</h2>
+    <div class="wk-cards">
+      {better.map((b) => (
+        <div class="wk-card" id={b.h === 'Dr. TJ in the room' ? 'lunch-and-learn' : undefined}>
+          <h3>{b.h}</h3><p>{b.p}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section" id="privacy">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Privacy</h2>
+    <p class="wk-big">Your employer never sees your data.</p>
+    <ul class="wk-list">{privacy.map((p) => <li>{p}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="pilot">
+  <div class="container wk-form-wrap">
+    <h2 class="wk-h2">Ask about a pilot</h2>
+    <p class="wk-intro">Tell us about your company. Dr. TJ&rsquo;s team will set up a short call to describe the pilot. <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>
+    <form id="work-form" novalidate>
+      <div class="wk-field"><label for="wk-name">Your name <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-name" name="name" autocomplete="name" required aria-required="true" /></div>
+      <div class="wk-field"><label for="wk-email">Work email <span class="wk-req" aria-hidden="true">*</span></label><input type="email" id="wk-email" name="email" autocomplete="email" required aria-required="true" /></div>
+      <div class="wk-field"><label for="wk-company">Company <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-company" name="company" autocomplete="organization" required aria-required="true" /></div>
+      <div class="wk-field"><label for="wk-size">Number of employees <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-size" name="employees" inputmode="numeric" required aria-required="true" /></div>
+      <div class="wk-field"><label for="wk-phone">Phone (optional)</label><input type="tel" id="wk-phone" name="phone" autocomplete="tel" inputmode="tel" /></div>
+      <label class="wk-check"><input type="checkbox" id="wk-consent" name="consent" required /><span>I consent to receive AI-assisted health communications from My4MLife. I may opt out at any time. <span class="wk-req">Required.</span></span></label>
+      <p class="wk-missing" id="wk-missing" role="alert"></p>
+      <button type="submit" class="wk-btn wk-submit" id="wk-submit">Request a pilot call</button>
+      <p class="wk-form-error" id="wk-form-error" role="alert" hidden></p>
+    </form>
+    <div class="wk-success" id="wk-success" role="status" tabindex="-1" hidden>
+      <h3>Thank you. Dr. TJ&rsquo;s team will reply within two business days to set up your pilot call.</h3>
+    </div>
+    <p class="wk-note">Prefer to talk first? <a href="/consult?src=work">Book a call</a>. Printable summary for your clients: <a href="/work-one-pager">one-page overview</a>.</p>
+  </div>
+</section>
+
+<section class="wk-fine"><div class="container wk-narrow"><p>My4MLife provides health education and coaching. Medical care is provided by a contracted licensed telemedicine practice. Dr. TJ speaks as a health-span educator and does not provide medical care through this platform.</p></div></section>
+</BaseLayout>
+
+<script>
+  import { attachHoneypot, botFields, LEAD_CAPTURE_ERROR } from '../scripts/lead-capture';
+  const API_BASE: string =
+    (import.meta as any).env?.PUBLIC_LEAD_CAPTURE_API_URL ??
+    'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
+  const form = document.getElementById('work-form') as HTMLFormElement | null;
+  if (form) {
+    attachHoneypot(form);
+    const submit = document.getElementById('wk-submit') as HTMLButtonElement;
+    const formError = document.getElementById('wk-form-error') as HTMLElement;
+    const missing = document.getElementById('wk-missing') as HTMLElement;
+    const success = document.getElementById('wk-success') as HTMLElement;
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+    form.addEventListener('input', () => { missing.textContent = ''; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      const email = val('wk-email');
+      const ok1 = val('wk-name') && val('wk-company') && val('wk-size') && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+        && (document.getElementById('wk-consent') as HTMLInputElement).checked;
+      if (!ok1) {
+        missing.textContent = 'A few answers are still missing: name, a valid email, company, number of employees, and the consent box.';
+        return;
+      }
+      const { hp, t } = botFields(form);
+      const fields = {
+        name: val('wk-name'), email, company: val('wk-company'), employees: val('wk-size'),
+        phone: val('wk-phone'), source: 'work', consent: true, hp, t,
+      };
+      submit.disabled = true;
+      let ok = false;
+      try {
+        const res = await fetch(API_BASE + '/api/contact-form', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'form', formId: 'work-pilot', fields }),
+        });
+        ok = res.ok;
+      } catch (_) { ok = false; }
+      submit.disabled = false;
+      if (!ok) {
+        formError.textContent = LEAD_CAPTURE_ERROR + ' Your answers are still here.';
+        formError.hidden = false;
+        return;
+      }
+      form.hidden = true;
+      success.hidden = false;
+      success.focus({ preventScroll: true });
+      (window as any).posthog?.capture?.('work_pilot_submitted');
+    });
+  }
+</script>
+
+<style>
+.wk-hero { background: linear-gradient(160deg, #102842 0%, #0a1628 55%, #050b16 100%); padding: 7rem 0 3.5rem; }
+.wk-narrow { max-width: 720px; }
+.wk-wide { max-width: 1000px; }
+.wk-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; color: #d4af5a; margin: 0 0 0.9rem; }
+.wk-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.15; color: #fff; margin: 0 0 1rem; text-wrap: balance; }
+.wk-line { font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.6; color: rgba(255,255,255,0.85); margin: 0 0 1.75rem; }
+.wk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 1rem 2.2rem; border-radius: 40px; font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 700; text-decoration: none; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.wk-btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.wk-btn:disabled { opacity: 0.6; cursor: wait; }
+.wk-band { background: #0a1628; border-top: 1px solid rgba(212,175,90,0.4); border-bottom: 1px solid rgba(212,175,90,0.4); padding: 2.2rem 0; text-align: center; }
+.wk-band p { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.2rem, 3.8vw, 1.7rem); line-height: 1.4; color: #d4af5a; margin: 0; text-wrap: balance; }
+.wk-section { padding: 3.5rem 0; background: #fff; }
+.wk-soft { background: var(--bg-soft); }
+.wk-h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--dark); margin: 0 0 1.2rem; padding-bottom: 0.5rem; border-bottom: 2px solid #d4af5a; display: inline-block; }
+.wk-intro { color: var(--text-light); margin: 0 0 1.2rem; line-height: 1.6; }
+.wk-big { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 4vw, 1.9rem); color: var(--dark); margin: 0 0 1rem; }
+.wk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.wk-list li { position: relative; padding-left: 1.5rem; line-height: 1.6; color: var(--text); }
+.wk-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.wk-cards { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+.wk-card { padding: 1.25rem; background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 14px; scroll-margin-top: 6rem; }
+.wk-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--dark); margin: 0 0 0.5rem; }
+.wk-card p { margin: 0; line-height: 1.6; color: var(--text); font-size: 0.95rem; }
+.wk-form-wrap { max-width: 680px; }
+.wk-field { margin-bottom: 1.1rem; }
+.wk-field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--dark); margin-bottom: 0.4rem; }
+.wk-field input { width: 100%; min-height: 44px; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem; background: #fff; color: var(--text); }
+.wk-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wk-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.5; }
+.wk-check input { margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
+.wk-req { color: #c0392b; font-weight: 700; }
+.wk-missing { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; font-weight: 700; color: #c0392b; background: rgba(231,76,60,0.08); border: 1px solid #e74c3c; border-radius: 8px; }
+.wk-missing:empty { display: none; }
+.wk-submit { width: 100%; }
+.wk-form-error { color: #c0392b; margin: 0.9rem 0 0; text-align: center; }
+.wk-success { text-align: center; padding: 2.5rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 14px; background: #fff; }
+.wk-success h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; line-height: 1.5; color: var(--dark); margin: 0; }
+.wk-note { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--text-light); }
+.wk-fine { background: var(--bg-soft); border-top: 1px solid var(--border); padding: 1.75rem 0; }
+.wk-fine p { font-size: 0.85rem; color: var(--text-light); line-height: 1.7; margin: 0; }
+@media (min-width: 900px) {
+  .wk-hero { padding: 9rem 0 5rem; }
+  .wk-section { padding: 5rem 0; }
+  .wk-cards { grid-template-columns: repeat(2, 1fr); }
+}
+</style>

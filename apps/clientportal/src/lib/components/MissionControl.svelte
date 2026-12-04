@@ -16,6 +16,7 @@
     upcomingEvents,
     upsertMyProfile,
     getMyProfile,
+    getMyOrgCode,
   } from '../api/operations.js';
   import type { AdherenceEntry, Event, UserProfile } from '../api/generated.js';
   import { factorLabel } from '../factorLabels.js';
@@ -29,6 +30,10 @@
   } from '../program.js';
   import { pushToast } from '../toast/toast.svelte.js';
   import CountsCard from './CountsCard.svelte';
+  import BrainRiskMap from './BrainRiskMap.svelte';
+  import CompanyChallengeCard from './CompanyChallengeCard.svelte';
+  import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
+  import { weekSummary } from '../counts.js';
 
   type Props = { firstName?: string };
   const { firstName = '' }: Props = $props();
@@ -231,6 +236,53 @@
     }
   }
 
+  // ── labs: baseline + week-12 recheck only (the one exception to the weekly-identical rule) ──
+  let labInputs = $state<Record<string, string>>({});
+  let labSaving = $state(false);
+  let labError = $state('');
+  async function saveLabs(): Promise<void> {
+    if (labSaving) return;
+    labError = '';
+    const todo: Array<[string, number]> = [];
+    for (const f of LAB_FIELDS) {
+      for (const [phase] of LAB_PHASES) {
+        const k = `${f.id}-${phase}`;
+        const r = parseLab(f.id as LabId, labInputs[k]);
+        if (!r.ok) { labError = r.error; return; }
+        if (r.value !== null) todo.push([labActionId(f.id as LabId, phase as LabPhase), r.value]);
+      }
+    }
+    labSaving = true;
+    try {
+      for (const [id, v] of todo) await logMeasurement(id, v);
+      labInputs = {};
+      if (todo.length) pushToast({ message: 'Lab results saved.' });
+    } finally { labSaving = false; }
+  }
+  const labSaved = (id: LabId, phase: LabPhase) => latestLab(entries, id, phase);
+
+  // ── Brain Risk Map inputs: everything from data the app already holds ──
+  const riskMember = $derived.by(() => {
+    const avg = (id: string) => { const w = weeklyAggregate(entries, `measure-${id}`, anchor, 'average', PROGRAM_WEEKS).filter((v): v is number => v !== null); return w.length ? w[w.length - 1] : null; };
+    const sum = weekSummary(entries, currentWeekStart);
+    let top3: string[] = [];
+    try {
+      const raw = profile?.auditTop3;
+      const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      // auditTop3 rows are {id, label, slug, score}; the next-step picker speaks solution slugs.
+      if (Array.isArray(arr)) top3 = arr.map((x: any) => String(typeof x === 'string' ? x : x?.slug ?? x?.id ?? '')).filter(Boolean);
+    } catch { /* ignore */ }
+    return {
+      sex: normalizeSex(profile?.sex), top3,
+      a1c: currentLab(entries, 'a1c'), ldl: currentLab(entries, 'ldl'),
+      sys: avg('sys'), dia: avg('dia'), waistIn: avg('waist'),
+      avgSteps: sum.avgSteps, sleepAvgH: sum.avgSleep,
+    };
+  });
+
+  // Employer tag: display-only for the step-challenge card; nothing else reads it.
+  let orgCode = $state<string | null>(null);
+
   // ── mutations ──
   async function logAction(actionId: string, dateStr: string): Promise<void> {
     const saveKey = `${dateStr}#${actionId}`;
@@ -298,6 +350,9 @@
     } finally {
       loading = false;
     }
+    getMyOrgCode()
+      .then(r => { orgCode = ((r as any)?.data?.getMyProfile ?? (r as any)?.getMyProfile)?.orgCode ?? null; })
+      .catch(() => { orgCode = null; });
     return () => { document.removeEventListener('visibilitychange', refresh); clearInterval(iv); };
   });
 
@@ -414,6 +469,24 @@
           </button>
           <p class="me-hint">Measure blood pressure, pulse, and SpO₂ whenever you like — the dashboard averages each week's readings and charts week 1 through 12.</p>
         </div>
+        <div class="measure-entry labs">
+          <div class="me-title">From your lab results <span class="secnote">enter once at the start, once at week 12</span></div>
+          <div class="me-grid">
+            {#each LAB_FIELDS as f}
+              {#each LAB_PHASES as [phase, plabel]}
+                <label class="me-field">
+                  <span>{f.label} · {plabel} <em>{f.unit}</em></span>
+                  <input type="number" inputmode="decimal" min={f.min} max={f.max} step="any"
+                    placeholder={labSaved(f.id as LabId, phase as LabPhase)?.toString() ?? '—'}
+                    bind:value={labInputs[`${f.id}-${phase}`]} />
+                </label>
+              {/each}
+            {/each}
+          </div>
+          {#if labError}<p class="me-hint" role="alert">{labError}</p>{/if}
+          <button class="me-save" onclick={saveLabs} disabled={labSaving}>{labSaving ? 'Saving…' : 'Save lab results'}</button>
+          <p class="me-hint">A1C and LDL come from a blood test, so you only add them twice. They feed your Brain Risk Map below.</p>
+        </div>
         <div class="vitals">
           {#each trackedVitals as vm}
             <div class="vit" class:empty={!vm.latest}>
@@ -436,6 +509,9 @@
             </div>
           {/each}
         </div>
+
+        <BrainRiskMap member={riskMember} />
+        <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} />
 
         <h2 class="sec">This month <span class="secnote">one dot per day · gold = done</span></h2>
         <div class="strips">

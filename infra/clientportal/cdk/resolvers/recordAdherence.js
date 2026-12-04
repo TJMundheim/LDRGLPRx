@@ -15,6 +15,9 @@ const ALLOWED_ACTIONS = {
   // Bonus action the app auto-logs at 10,000 steps.
   '10k-steps': true,
   'measure-spo2': true, 'measure-weight': true, 'measure-waist': true,
+  // Lab results (My4MLife at Work Brain Risk Map): baseline + week-12 recheck only.
+  'measure-a1c-baseline': true, 'measure-a1c-week12': true,
+  'measure-ldl-baseline': true, 'measure-ldl-week12': true,
 };
 
 export function request(ctx) {

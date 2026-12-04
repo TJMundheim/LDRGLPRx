@@ -1,0 +1,66 @@
+---
+// Printable one-page overview of /work for PEOs to hand to client companies. DRAFT, noindex, no price.
+import BaseLayout from '../layouts/BaseLayout.astro';
+const mission = "Don't lose your identity and your dignity while you still have a choice.";
+---
+<BaseLayout
+  title="My4MLife at Work: One-Page Overview | My4MLife"
+  description="One-page overview of My4MLife at Work."
+  canonical="https://www.my4mlife.com/work-one-pager"
+  robots="noindex, nofollow"
+  hideChrome
+>
+<main class="op">
+  <p class="op-kicker">MY4MLIFE AT WORK</p>
+  <h1>Everyone else tracks activity. We track what it protects: your people&rsquo;s minds.</h1>
+  <div class="op-grid">
+    <section>
+      <h2>What your people expect</h2>
+      <p>A health assessment, step challenges, biometrics, lab values, a private mental-health screen and education.</p>
+      <h2>What is better</h2>
+      <ul>
+        <li><b>One outcome number.</b> The company&rsquo;s average MindSpan Score over time, not a login count.</li>
+        <li><b>Brain Risk Map.</b> The 2024 Lancet Commission names 14 modifiable risk factors; about 45% of dementia cases are potentially preventable.</li>
+        <li><b>Structured 12-week program.</b> In US POINTER (JAMA, 2025), structured beat self-guided.</li>
+        <li><b>Physician-led path</b> behind every number. Many treatments are charged only if the physician approves.</li>
+        <li><b>Help for caregivers.</b> Employees caring for an aging parent get the same education, and can help that parent take MindSpan and join free.</li>
+        <li><b>Dr. TJ kickoff talk</b> for your company. No pitch from the stage.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Privacy</h2>
+      <p class="op-big">Your employer never sees your data.</p>
+      <ul>
+        <li>HR gets group totals only. Nothing for groups under 10.</li>
+        <li>Every employee owns their account and keeps it, even if they change jobs.</li>
+        <li>The employer can never see or delete an account.</li>
+      </ul>
+      <h2>Next step</h2>
+      <p>Ask about a pilot at <b>my4mlife.com/work</b></p>
+    </section>
+  </div>
+  <p class="op-mission">{mission}</p>
+  <p class="op-fine">My4MLife provides health education and coaching. Medical care is provided by a contracted licensed telemedicine practice.</p>
+  <button class="op-print" onclick="window.print()">Print this page</button>
+</main>
+</BaseLayout>
+
+<style>
+.op { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 3rem; color: var(--text); }
+.op-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; color: #8a6d1f; margin: 0 0 0.5rem; }
+.op h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; color: var(--dark); margin: 0 0 1.25rem; }
+.op h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--dark); margin: 1rem 0 0.4rem; border-bottom: 2px solid #d4af5a; padding-bottom: 0.25rem; }
+.op p, .op li { font-size: 0.95rem; line-height: 1.5; }
+.op ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
+.op-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+.op-big { font-family: 'Playfair Display', serif; font-size: 1.3rem !important; color: var(--dark); }
+.op-mission { font-family: 'Playfair Display', serif; font-style: italic; text-align: center; margin: 1.5rem 0 0.5rem; }
+.op-fine { font-size: 0.75rem !important; color: var(--text-light); text-align: center; }
+.op-print { display: block; margin: 1.5rem auto 0; padding: 0.8rem 1.6rem; border-radius: 30px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+@media (min-width: 700px) { .op-grid { grid-template-columns: 1fr 1fr; } }
+@media print {
+  .op-print { display: none; }
+  .op { padding: 0; max-width: none; }
+  .op p, .op li { font-size: 10.5pt; }
+}
+</style>

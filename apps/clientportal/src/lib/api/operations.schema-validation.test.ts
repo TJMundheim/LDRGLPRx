@@ -32,6 +32,7 @@ import {
   updateEncounterStateAdmin,
   listDrawingEvents,
   listDrawingEntrants,
+  getMyOrgCode,
 } from './operations.js';
 
 // ─── Build the schema from the real SDL + AppSync preamble ─────────────────────
@@ -117,6 +118,11 @@ describe('EMR admin operations validate against the deployed AppSync schema', ()
       const query = await captureQuery(fn);
       expect(validate(schema, parse(query)).map((e) => e.message)).toEqual([]);
     }
+  });
+
+  it('getMyOrgCode is a valid document (UserProfile.orgCode exists)', async () => {
+    const query = await captureQuery(() => getMyOrgCode());
+    expect(validate(schema, parse(query)).map((e) => e.message)).toEqual([]);
   });
 
   it('sanity: the validator actually rejects a known-bad document', () => {

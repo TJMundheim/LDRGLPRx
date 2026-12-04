@@ -1,0 +1,87 @@
+---
+/**
+ * NextStepCard.astro
+ *
+ * The ONE "here is what helps" card. Rendered hidden; the processed script
+ * below fills it from pickNextStep() when the page announces results
+ * (CustomEvent my4m:results-ready, slugs + sex only). Styling follows
+ * MiniTwoPaths. keep-it-up cards (href null) show no button.
+ */
+---
+<aside class="next-step-card" data-next-step-card aria-label="Your next step" hidden>
+  <p class="next-step-eyebrow">Your next step</p>
+  <h3 class="next-step-title" data-ns-title></h3>
+  <p class="next-step-body" data-ns-body></p>
+  <a class="next-step-btn" data-ns-cta href="#" hidden></a>
+</aside>
+
+<script>
+  import { pickNextStep } from '@my4mlife/next-step';
+  import { RESULTS_READY_EVENT, buildResultsInput, track } from '../lib/nextStepCard';
+  import { readOrgCode } from '../lib/orgCode';
+
+  let shown = false; // next_step_shown once per results view
+  document.addEventListener(RESULTS_READY_EVENT, (e) => {
+    if (shown) return;
+    const root = document.querySelector<HTMLElement>('[data-next-step-card]');
+    if (!root) return;
+    const d = (e as CustomEvent).detail || {};
+    const card = pickNextStep(buildResultsInput(d.top3, d.sex));
+    let org: string | null = null;
+    try { org = readOrgCode(new URL(location.href), sessionStorage); } catch { /* no storage */ }
+
+    root.querySelector('[data-ns-title]')!.textContent = card.title;
+    root.querySelector('[data-ns-body]')!.textContent = card.body;
+    const cta = root.querySelector<HTMLAnchorElement>('[data-ns-cta]')!;
+    if (card.href && card.ctaLabel) {
+      cta.href = card.href;
+      cta.textContent = card.ctaLabel + ' →';
+      cta.hidden = false;
+      cta.addEventListener('click', () => track((window as any).posthog, 'next_step_click', card, org));
+    }
+    root.hidden = false;
+    shown = true;
+    track((window as any).posthog, 'next_step_shown', card, org);
+  });
+</script>
+
+<style is:global>
+.next-step-card {
+  margin: 2rem 0;
+  padding: 1.1rem 1.3rem;
+  background: linear-gradient(135deg, rgba(26,54,93,0.06), rgba(0,184,148,0.06));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.next-step-card[hidden] { display: none; }
+.next-step-eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0;
+}
+.next-step-title { margin: 0; font-size: 1.15rem; }
+.next-step-body { margin: 0; line-height: 1.55; }
+.next-step-btn {
+  align-self: flex-start;
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.75rem 1.2rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.next-step-btn[hidden] { display: none; }
+.next-step-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.next-step-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 480px) { .next-step-btn { align-self: stretch; text-align: center; } }
+</style>

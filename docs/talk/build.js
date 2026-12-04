@@ -14,6 +14,8 @@ const ARG = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").sli
 const ED = ARG("edition") || "main";
 if (!["main", "evening", "guest"].includes(ED)) throw new Error("--edition must be main, evening or guest");
 const HOST = ARG("host");
+// Workplace variant: WORK_ORG=<code> swaps the closing slide for the "My4MLife at Work" company-kickoff close (needs qr_work.png: WORK_ORG=<code> python3 qr.py talk-<code>).
+const WORK_ORG = process.env.WORK_ORG || "";
 const SKIP = { main: [], evening: [10, 11, 12, 18, 19] };
 const GUEST = [3, 4, 15, 23, 24, 25, 26, 27, 29];
 let cur = 0; // main-deck slide number of the block being built (0 = edition-only slide)
@@ -573,7 +575,21 @@ async function icon(name, color) {
     s.addNotes(note(31, "New in v4: the books moved here from the old two-things slide. Signed copies of all three are at the table tonight, and every book is on Amazon in Kindle and paperback, and Begin with the End in Mind also in hardcover."));
   };
   if (inc(33) && ED !== "evening") drawing();
-  if (inc(34)) {
+  if (inc(34) && WORK_ORG) {
+    const s = slide("FREE_TITLE", "Close");
+    kicker(s, "MY4MLIFE AT WORK", K.gold, 0.8);
+    big(s, "Your company is giving you this free.", { x: M + 0.2, y: 1.25, w: 8.3, h: 1.7, fontSize: 40, valign: "top" });
+    const b = [["FaBrain", "Take MindSpan"], ["FaMapMarkedAlt", "Get your private Brain Risk Map"], ["FaWalking", "Join your company's step challenge"]];
+    for (let i = 0; i < 3; i++) {
+      const y = 3.15 + i * 0.78;
+      await ring(s, b[i][0], M + 0.2, y, 0.62, K.gold, "Work step " + (i + 1));
+      txt(s, b[i][1], { x: M + 1.05, y, w: 7.4, h: 0.62, fontSize: 24, color: "FFFFFF", valign: "middle" });
+    }
+    txt(s, "No pitch from the stage.", { x: M + 0.2, y: 5.65, w: 7.8, h: 0.5, fontSize: 24, italic: true, color: K.goldL, valign: "middle" });
+    txt(s, "Education, not medical, financial, or legal advice.", { x: M + 0.2, y: 6.2, w: 7.8, h: 0.4, fontSize: 13, italic: true, color: K.muted, valign: "top" });
+    qr(s, "qr_work.png", 9.35, 1.4, 3.1, "Scan to join free", "my4mlife.com/work/join");
+    s.addNotes("Workplace close. Your company is covering this, so you pay nothing. Scan the code, which is tied to your company, and do three things: take the MindSpan assessment, get your private Brain Risk Map, and join your company's step challenge. Your results are private to you. No pitch from the stage.");
+  } else if (inc(34)) {
     const s = slide("FREE_TITLE", "Close");
     s.addImage({ path: "emblem.png", x: M + 0.2, y: 1.0, w: 1.2, h: 1.2, objectName: "4M emblem" });
     big(s, "Begin with the end in mind.", { x: M + 0.2, y: 2.45, w: 8.3, h: 1.0, fontSize: 40, valign: "middle" });

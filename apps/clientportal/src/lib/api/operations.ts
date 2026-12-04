@@ -127,6 +127,17 @@ export async function getMyProfile(opts?: ClientOptions) {
   });
 }
 
+/**
+ * Employer tag for the At Work step-challenge card. Kept OUT of PROFILE_FIELDS
+ * on purpose: if the AppSync schema lacks `orgCode` this query fails alone and
+ * the card just does not render — profile loading is never affected.
+ */
+export async function getMyOrgCode(opts?: ClientOptions) {
+  return client(opts)<{ getMyProfile: { orgCode?: string | null } }>({
+    query: `query GetMyOrgCode { getMyProfile { orgCode } }`,
+  });
+}
+
 export async function upsertMyProfile(
   input: import('./generated.js').UpsertMyProfileInput,
   opts?: ClientOptions,

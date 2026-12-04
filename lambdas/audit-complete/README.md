@@ -1,38 +1,32 @@
 # audit-complete Lambda
 
-Marks the Contact row as having completed the 4M audit. Called by the audit results page
-after `scoreToTop3` runs.
+`POST /api/audit-complete` is called by the MindSpan assessment when a person finishes.
+Contact-write rules: `docs/plan/contact-schema-spec.md`.
 
-## Request
+## Request (JSON)
 
-`POST /api/audit-complete`
+`email` (required; `contactId` is derived from it server-side), `firstName`, `phone`, `sex`
+(`female`|`male`), `scores`, `top3`, `breakdown`, `totalScore`, `band`, `consent`, `src`
+(campaign tag; also `?src=`), and optional `org` (company code, see below).
 
-```json
-{ "contactId": "uuid-v5", "scores": { "gut": 4, "weight": 2, ... }, "top3": ["gut","weight","hormones"] }
-```
+## What it writes
 
-## Behavior
+- **Contact** (marketing list, never scores or answers): via `upsertContact` (source, firstName, phone,
+  tags = top-3 category slugs, stage `protege`, `protege` flag, `assessment-complete` event); first
+  consent record (`consent`, `consentedAt`, `aiCommsConsent`, `protegeConsent`) set once.
+- **Cognito user** (created if missing, no invite email) and **Users** profile: `auditTop3`,
+  `intakeAnswers` (both JSON strings; scores live here), `auditCompletedAt`, `consent`, `consentedAt`, `sex`.
+- Fires `coordinator-brief`, the welcome/results email (`email-sender`), and an SQS nurture message
+  (`NURTURE_QUEUE_URL`, 900s delay).
 
-`UpdateCommand` on `Contact`:
+## Company tag (My4MLife at Work)
 
-- `auditCompletedAt = <ISO ts>`
-- `intakeAnswers = scores`
-- `auditTop3 = top3`
-- `updatedAt = <ISO ts>`
-
-No condition expression — idempotent rewrite is intentional (per
-`docs/plan/contact-schema-spec.md`). Downstream nurture worker dedups via `nurtureSent`.
-
-The Contact row is expected to already exist (created by `lead-capture` upstream).
+A body `org` that matches `src/orgs.ts` (re-validated `^[a-z0-9-]{2,32}$`, lowercased) adds the Contact tag
+`org:<code>` and SETs `orgCode` + `peoId` on both Contact and Users (plain SET: changing employers
+re-tags). Unknown/invalid values are ignored silently. The tag is never an access gate: employees own
+their account and keep it after leaving the company.
 
 ## Env vars
 
-- `CONTACT_TABLE` — DynamoDB table (default `Contact`)
-- `AWS_REGION` — default `us-east-2`
-
-## Eventual P2 addition
-
-After the Contact update, a follow-up task will call `SendMessageCommand` against an SQS
-queue (`my4mlife-nurture-queue`) with `DelaySeconds: 1800` and body `{ contactId }`.
-That triggers `nurture-worker` 30 minutes later to send the intro-Zoom email+SMS to
-leads who have not yet purchased. See the `TODO` in `src/handler.ts`.
+`CONTACT_TABLE` (default `Contact`), `AWS_REGION` (default `us-east-2`), `NURTURE_QUEUE_URL`, plus the
+user-pool, Users table, and function-name vars read at the top of `src/handler.ts`.

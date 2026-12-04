@@ -1,0 +1,51 @@
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import type { Row, UserTag, Window } from './board';
+
+const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const USERS = process.env.USERS_TABLE ?? 'Users';
+const ADHERENCE = process.env.ADHERENCE_TABLE ?? 'Adherence';
+
+export async function getUser(id: string): Promise<UserTag | null> {
+  const r = await db.send(new GetCommand({ TableName: USERS, Key: { id }, ProjectionExpression: 'id, orgCode, peoId' }));
+  return (r.Item as UserTag) ?? null;
+}
+
+/** All members tagged into one PEO. Users has no orgCode/peoId GSI; a filtered scan is fine at beta scale. */
+export async function usersInPeo(peoId: string): Promise<UserTag[]> {
+  const out: UserTag[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const r = await db.send(new ScanCommand({
+      TableName: USERS, ExclusiveStartKey: key, ProjectionExpression: 'id, orgCode, peoId',
+      FilterExpression: 'peoId = :p', ExpressionAttributeValues: { ':p': peoId },
+    }));
+    out.push(...((r.Items ?? []) as UserTag[]));
+    key = r.LastEvaluatedKey;
+  } while (key);
+  return out;
+}
+
+/** Adherence PK userId, SK `YYYY-MM-DD#actionId`: one key-range Query per member for the window. */
+async function stepsFor(userId: string, w: Window): Promise<Row[]> {
+  const rows: Row[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const r = await db.send(new QueryCommand({
+      TableName: ADHERENCE, ExclusiveStartKey: key, ProjectionExpression: 'userId, dateActionId, #v',
+      KeyConditionExpression: 'userId = :u AND dateActionId BETWEEN :s AND :e',
+      FilterExpression: 'contains(dateActionId, :a)', ExpressionAttributeNames: { '#v': 'value' },
+      ExpressionAttributeValues: { ':u': userId, ':s': w.start, ':e': `${w.end}~`, ':a': '#count-steps' },
+    }));
+    rows.push(...((r.Items ?? []) as Row[]));
+    key = r.LastEvaluatedKey;
+  } while (key);
+  return rows;
+}
+
+export async function stepRows(userIds: string[], w: Window): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let i = 0; i < userIds.length; i += 20)
+    out.push(...(await Promise.all(userIds.slice(i, i + 20).map(id => stepsFor(id, w)))).flat());
+  return out;
+}

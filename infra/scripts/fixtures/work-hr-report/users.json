@@ -1,0 +1,184 @@
+{
+  "challenge": {
+    "test-co": {
+      "rank": 3,
+      "of": 12
+    }
+  },
+  "users": [
+    {
+      "id": "fixture-user-0",
+      "primaryEmail": "person0@example.test",
+      "firstName": "Person0",
+      "phone": "555-0100",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 10,
+      "mindspanBand": "Sharp",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"weight-body-fat\",\"label\":\"Weight and body fat\",\"score\":4},{\"id\":\"stress\",\"label\":\"Stress\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-20"
+    },
+    {
+      "id": "fixture-user-1",
+      "primaryEmail": "person1@example.test",
+      "firstName": "Person1",
+      "phone": "555-0101",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 14,
+      "mindspanBand": "Sharp",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"sleep\",\"label\":\"Sleep\",\"score\":4},{\"id\":\"cognitive\",\"label\":\"Memory and focus\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-21"
+    },
+    {
+      "id": "fixture-user-2",
+      "primaryEmail": "person2@example.test",
+      "firstName": "Person2",
+      "phone": "555-0102",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 18,
+      "mindspanBand": "Early drift",
+      "auditTop3": "[{\"id\":\"sleep\",\"label\":\"Sleep\",\"score\":4},{\"id\":\"stress\",\"label\":\"Stress\",\"score\":4},{\"id\":\"nutrition\",\"label\":\"Nutrition\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-22"
+    },
+    {
+      "id": "fixture-user-3",
+      "primaryEmail": "person3@example.test",
+      "firstName": "Person3",
+      "phone": "555-0103",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 22,
+      "mindspanBand": "Early drift",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"cognitive\",\"label\":\"Memory and focus\",\"score\":4},{\"id\":\"environment\",\"label\":\"Environment\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-23"
+    },
+    {
+      "id": "fixture-user-4",
+      "primaryEmail": "person4@example.test",
+      "firstName": "Person4",
+      "phone": "555-0104",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 26,
+      "mindspanBand": "Early drift",
+      "auditTop3": "[{\"id\":\"cognitive\",\"label\":\"Memory and focus\",\"score\":4},{\"id\":\"nutrition\",\"label\":\"Nutrition\",\"score\":4},{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-24"
+    },
+    {
+      "id": "fixture-user-5",
+      "primaryEmail": "person5@example.test",
+      "firstName": "Person5",
+      "phone": "555-0105",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 30,
+      "mindspanBand": "Early drift",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"environment\",\"label\":\"Environment\",\"score\":4},{\"id\":\"weight-body-fat\",\"label\":\"Weight and body fat\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-25"
+    },
+    {
+      "id": "fixture-user-6",
+      "primaryEmail": "person6@example.test",
+      "firstName": "Person6",
+      "phone": "555-0106",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 34,
+      "mindspanBand": "Early drift",
+      "auditTop3": "[{\"id\":\"environment\",\"label\":\"Environment\",\"score\":4},{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"sleep\",\"label\":\"Sleep\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-26"
+    },
+    {
+      "id": "fixture-user-7",
+      "primaryEmail": "person7@example.test",
+      "firstName": "Person7",
+      "phone": "555-0107",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 38,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"weight-body-fat\",\"label\":\"Weight and body fat\",\"score\":4},{\"id\":\"stress\",\"label\":\"Stress\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-27"
+    },
+    {
+      "id": "fixture-user-8",
+      "primaryEmail": "person8@example.test",
+      "firstName": "Person8",
+      "phone": "555-0108",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 42,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"weight-body-fat\",\"label\":\"Weight and body fat\",\"score\":4},{\"id\":\"sleep\",\"label\":\"Sleep\",\"score\":4},{\"id\":\"cognitive\",\"label\":\"Memory and focus\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-28"
+    },
+    {
+      "id": "fixture-user-9",
+      "primaryEmail": "person9@example.test",
+      "firstName": "Person9",
+      "phone": "555-0109",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 46,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"stress\",\"label\":\"Stress\",\"score\":4},{\"id\":\"nutrition\",\"label\":\"Nutrition\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-20"
+    },
+    {
+      "id": "fixture-user-10",
+      "primaryEmail": "person10@example.test",
+      "firstName": "Person10",
+      "phone": "555-01010",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 50,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"stress\",\"label\":\"Stress\",\"score\":4},{\"id\":\"cognitive\",\"label\":\"Memory and focus\",\"score\":4},{\"id\":\"environment\",\"label\":\"Environment\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-21"
+    },
+    {
+      "id": "fixture-user-11",
+      "primaryEmail": "person11@example.test",
+      "firstName": "Person11",
+      "phone": "555-01011",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 54,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"nutrition\",\"label\":\"Nutrition\",\"score\":4},{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-22"
+    },
+    {
+      "id": "fixture-user-12",
+      "primaryEmail": "person12@example.test",
+      "firstName": "Person12",
+      "phone": "555-01012",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 58,
+      "mindspanBand": "Time for a plan",
+      "auditTop3": "[{\"id\":\"nutrition\",\"label\":\"Nutrition\",\"score\":4},{\"id\":\"environment\",\"label\":\"Environment\",\"score\":4},{\"id\":\"weight-body-fat\",\"label\":\"Weight and body fat\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-23"
+    },
+    {
+      "id": "fixture-user-13",
+      "primaryEmail": "person13@example.test",
+      "firstName": "Person13",
+      "phone": "555-01013",
+      "orgCode": "test-co",
+      "peoId": "peo-demo",
+      "mindspanScore": 62,
+      "mindspanBand": "Act now",
+      "auditTop3": "[{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"gut-microbiome\",\"label\":\"Gut health\",\"score\":4},{\"id\":\"sleep\",\"label\":\"Sleep\",\"score\":4}]",
+      "auditCompletedAt": "2026-11-24"
+    },
+    {
+      "id": "other-1",
+      "orgCode": "other-co",
+      "mindspanScore": 50,
+      "auditTop3": "[]"
+    }
+  ]
+}

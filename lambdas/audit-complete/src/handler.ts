@@ -8,6 +8,7 @@ import { v5 as uuidv5 } from 'uuid';
 import { buildStackCard } from './stackCard';
 import { recordAssessmentContact, cleanSource } from './contact';
 import { buildEventBlock } from './eventBlock';
+import { resolveOrg } from './orgs';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';
 const CONTACT_TABLE = process.env.CONTACT_TABLE ?? 'Contact';
@@ -76,6 +77,8 @@ async function seedUserProfile(args: {
   sub: string; email: string; firstName: string; phone: string;
   auditTop3: unknown; auditCompletedAt: string; intakeAnswers: unknown;
   consent?: unknown; consentedAt?: string | null; sex?: string;
+  org?: { orgCode: string; peoId: string } | null;
+  mindspanScore?: number | null; mindspanBand?: string;
 }): Promise<void> {
   const now = new Date().toISOString();
   // Audit fields OVERWRITE on retake so the app always reflects the latest assessment.
@@ -91,6 +94,11 @@ async function seedUserProfile(args: {
     '#intakeAnswers = :intakeAnswers',
     ...(args.consent ? ['#consent = :consent', '#consentedAt = :consentedAt'] : []),
     ...(args.sex ? ['#sex = :sex'] : []),
+    // Plain SET: changing employers re-tags. Tag only, never an access gate.
+    ...(args.org ? ['#orgCode = :orgCode', '#peoId = :peoId'] : []),
+    // Profile fact (overwrites on retake); never written to Contact.
+    ...(args.mindspanScore != null ? ['#mindspanScore = :mindspanScore'] : []),
+    ...(args.mindspanBand ? ['#mindspanBand = :mindspanBand'] : []),
   ];
   await ddb.send(new UpdateCommand({
     TableName: USER_PROFILE_TABLE,
@@ -102,6 +110,9 @@ async function seedUserProfile(args: {
       '#auditTop3': 'auditTop3', '#auditCompletedAt': 'auditCompletedAt', '#intakeAnswers': 'intakeAnswers',
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
+      ...(args.org ? { '#orgCode': 'orgCode', '#peoId': 'peoId' } : {}),
+      ...(args.mindspanScore != null ? { '#mindspanScore': 'mindspanScore' } : {}),
+      ...(args.mindspanBand ? { '#mindspanBand': 'mindspanBand' } : {}),
     },
     ExpressionAttributeValues: {
       ':owner': args.sub, ':primaryEmail': args.email, ':firstName': args.firstName,
@@ -111,6 +122,9 @@ async function seedUserProfile(args: {
       ':intakeAnswers': JSON.stringify(args.intakeAnswers ?? {}),
       ...(args.consent ? { ':consent': JSON.stringify(args.consent), ':consentedAt': args.consentedAt ?? now } : {}),
       ...(args.sex ? { ':sex': args.sex } : {}),
+      ...(args.org ? { ':orgCode': args.org.orgCode, ':peoId': args.org.peoId } : {}),
+      ...(args.mindspanScore != null ? { ':mindspanScore': args.mindspanScore } : {}),
+      ...(args.mindspanBand ? { ':mindspanBand': args.mindspanBand } : {}),
     },
   }));
 }
@@ -436,13 +450,16 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   if (!contactId) return reply(400, { error: 'valid email required' }, origin);
 
   // Consent timestamp is stamped by the server, never trusted from the client.
+  // Optional company tag; unknown/invalid is ignored silently (raw value never logged).
+  const org = resolveOrg(parsed.org);
+
   const ts = new Date().toISOString();
   const consentAtServer = ts;
 
   await recordAssessmentContact({
     ddb, table: CONTACT_TABLE, contactId, email, firstName, phone, top3,
     src: parsed.src ?? event.queryStringParameters?.src,
-    consent, aiComms: aiCommsConsent, protege: protegeTermsConsent, now: consentAtServer,
+    consent, aiComms: aiCommsConsent, protege: protegeTermsConsent, now: consentAtServer, org,
   });
 
   // Fire-and-forget: let coordinator-brief regenerate any pre-call brief for
@@ -460,6 +477,10 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   }
 
   if (email) {
+    const rawScore = parsed.totalScore;
+    const mindspanScore = (typeof rawScore === 'number' || (typeof rawScore === 'string' && rawScore.trim() !== '')) && Number.isFinite(Number(rawScore))
+      ? Math.max(0, Math.min(100, Number(rawScore))) : null;
+    const mindspanBand = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
     try {
       const sub = await ensureCognitoUser(email, firstName || 'Friend');
       if (sub) {
@@ -468,7 +489,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
           auditTop3: Array.isArray(top3) ? top3 : [],
           auditCompletedAt: ts,
           intakeAnswers: (scores && typeof scores === 'object') ? scores : {},
-          consent, consentedAt: consentAtServer, sex,
+          consent, consentedAt: consentAtServer, sex, org, mindspanScore, mindspanBand,
         });
       }
     } catch (e) {

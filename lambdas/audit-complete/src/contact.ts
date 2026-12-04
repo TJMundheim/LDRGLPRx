@@ -1,5 +1,6 @@
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { upsertContact } from '@my4mlife/contact-upsert';
+import type { resolveOrg } from './orgs';
 
 type Ddb = { send: (cmd: any) => Promise<any> };
 
@@ -16,6 +17,8 @@ export type AssessmentContact = {
   aiComms: boolean;
   protege: boolean;
   now: string;
+  /** Result of resolveOrg(); a tag only, never an access gate. */
+  org?: ReturnType<typeof resolveOrg>;
 };
 
 /** `src` is a campaign tag (e.g. "uninsured-decade"); anything odd falls back. */
@@ -43,11 +46,22 @@ export async function recordAssessmentContact(a: AssessmentContact): Promise<voi
     source: cleanSource(a.src),
     ...(a.firstName ? { firstName: a.firstName } : {}),
     ...(a.phone ? { phone: a.phone } : {}),
-    tags: top3Slugs(a.top3),
+    tags: [...top3Slugs(a.top3), ...(a.org ? [`org:${a.org.orgCode}`] : [])],
     stage: 'protege',
     protege: true,
     event: { type: 'assessment-complete', at: a.now },
   }, { table: a.table, now: a.now });
+
+  if (a.org) {
+    // Plain SET (not if_not_exists): a person changing employers re-tags.
+    await a.ddb.send(new UpdateCommand({
+      TableName: a.table,
+      Key: { contactId: a.contactId },
+      UpdateExpression: 'SET #oc = :oc, #peo = :peo',
+      ExpressionAttributeNames: { '#oc': 'orgCode', '#peo': 'peoId' },
+      ExpressionAttributeValues: { ':oc': a.org.orgCode, ':peo': a.org.peoId },
+    }));
+  }
 
   if (!a.consent) return;
   // Compliance record: the first consent captured is kept, never overwritten.

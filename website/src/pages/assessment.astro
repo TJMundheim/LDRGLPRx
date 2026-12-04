@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { AUDIT_QUESTIONS, AUDIT_PILLARS, DIAGNOSED_QUESTION } from '../data/audit-questions';
+import NextStepCard from '../components/NextStepCard.astro';
 import { COORDINATOR_MODE, ZOOM_TIME } from '../lib/siteMode';
 
 // Intimate items that get a "Prefer not to say" option in every mode.
@@ -212,6 +213,8 @@ const robots = "index, follow";
       <p class="results-top3-why" id="results-top3-why" hidden>Why this order? Gut health and weight move up our list whenever you score them above 0, because we see them as touching so many of the other areas.</p>
     </div>
 
+    <NextStepCard />
+
     <div class="results-diag-banner" id="results-diag-banner" data-rx-lane hidden>
       <h3>Thank you for telling us about your diagnosis</h3>
       <p>Regenerative medicine is the conversation we'd suggest starting with. Read about it when you're ready, and bring your questions.</p>
@@ -222,7 +225,7 @@ const robots = "index, follow";
          consumer URL is configured — see CONNECTEDMIND_URL in the script) -->
     <div class="results-cm-block" id="results-cm-block" hidden>
       <h3>Worth a closer look: your mental health</h3>
-      <p>Mental health — especially depression and anxiety — is one of the most under-recognized contributors to cognitive decline. If that's on your mind, <strong>ConnectedMind</strong> is a clinical-grade screening you can complete in minutes and take to your own doctor. It's the best tool we've found for this.</p>
+      <p>Mental health — especially depression and anxiety — is one of the most under-recognized contributors to cognitive decline. If that's on your mind, <strong>ConnectedMind</strong> offers a mental-health screening you can complete in minutes and take to your own doctor.</p>
       <a id="results-cm-link" href="#" target="_blank" rel="noopener" class="btn btn-primary">Open the ConnectedMind screening &rarr;</a>
       <p class="results-cm-external">Opens in a new tab — you'll be leaving My4MLife.</p>
       <p class="results-cm-boundary">This is a screening resource to share with your physician. My4MLife does not diagnose or treat mental-health conditions.</p>
@@ -263,7 +266,7 @@ const robots = "index, follow";
     )}
 
     <p class="results-cm-quiet" id="results-cm-quiet" hidden>
-      Optional: <a id="results-cm-quiet-link" href="#" target="_blank" rel="noopener">take the ConnectedMind mental-health screening</a> — a clinical-grade screen to share with your own doctor. (Opens in a new tab; My4MLife does not diagnose or treat mental-health conditions.)
+      Optional: <a id="results-cm-quiet-link" href="#" target="_blank" rel="noopener">take the ConnectedMind mental-health screening</a> — a screening to share with your own doctor. (Opens in a new tab; My4MLife does not diagnose or treat mental-health conditions.)
     </p>
 
     <p class="results-disclaimer">
@@ -334,6 +337,22 @@ const robots = "index, follow";
       else v = sessionStorage.getItem('my4m_src');
     } catch (e) {}
     return v || '';
+  }
+  // ── Company code (My4MLife at Work): ?org= or /work/<code>, kept for the session.
+  // Mirrors src/lib/orgCode.ts (same regex + key; tests/org-code.test.ts keeps them in sync). ──
+  function orgCode() {
+    var RE = /^[a-z0-9-]{2,32}$/;
+    var raw = null;
+    try {
+      raw = new URLSearchParams(location.search).get('org');
+      if (!raw) { var m = location.pathname.match(/^\/work\/([^/]+)\/?$/); if (m) raw = m[1]; }
+    } catch (e) {}
+    var v = (raw || '').toLowerCase();
+    try {
+      if (RE.test(v)) { sessionStorage.setItem('my4m_org', v); return v; }
+      var s = sessionStorage.getItem('my4m_org');
+      return s && RE.test(s) ? s : '';
+    } catch (e) { return RE.test(v) ? v : ''; }
   }
   function isEvent() { return /^talk(-|$)/i.test(eventSrc()); }
   if (isEvent()) document.documentElement.classList.add('event-mode');
@@ -823,6 +842,7 @@ const robots = "index, follow";
           sex: userSex,
           consent: consentPayload,
           src: eventSrc() || undefined,
+          org: orgCode() || undefined,
         }),
       }).then(function (r) {
         phCapture(r && r.ok ? 'assessment_submitted' : 'assessment_submit_failed');
@@ -906,6 +926,9 @@ const robots = "index, follow";
       var diagBanner = document.getElementById('results-diag-banner');
       if (diagBanner) diagBanner.hidden = false;
     }
+
+    // Tell the next-step card (processed script) results are ready: slugs + sex only.
+    document.dispatchEvent(new CustomEvent('my4m:results-ready', { detail: { top3: top3.map(function (t) { return t.slug; }), sex: userSex } }));
 
     // ConnectedMind module — only when the consumer URL is configured.
     if (CONNECTEDMIND_URL) {

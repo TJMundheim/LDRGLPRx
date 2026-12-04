@@ -202,6 +202,17 @@ describe('audit-complete handler', () => {
     expect(typeof v[':auditCompletedAt']).toBe('string');
   });
 
+  it('stores mindspanScore and mindspanBand on Users only, never on Contact', async () => {
+    await handler(evt({ email: 'score@example.com', top3: [], totalScore: 42, band: 'Watch' }));
+    const u = sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users')[0][0].input;
+    expect(u.UpdateExpression).toContain('#mindspanScore = :mindspanScore');
+    expect(u.UpdateExpression).toContain('#mindspanBand = :mindspanBand');
+    expect(u.ExpressionAttributeValues[':mindspanScore']).toBe(42);
+    expect(u.ExpressionAttributeValues[':mindspanBand']).toBe('Watch');
+    const c = sendMock.mock.calls.filter((x: any) => x[0].input.TableName === 'Contact');
+    expect(JSON.stringify(c.map((x: any) => x[0].input))).not.toMatch(/mindspan|:totalScore/i);
+  });
+
   it('omits placeholder phones and blank names from the upsert input', async () => {
     await handler(evt({ email: 'ph@example.com', phone: '+10000000000', top3: [] }));
     const input = (upsertContact as any).mock.calls[0][1];
@@ -589,6 +600,100 @@ describe('audit-complete handler — talk event src + welcome email', () => {
       expect(html).not.toContain('signed-book drawing');
       expect(html).not.toContain('on Zoom with Dr. TJ. Every session');
       expect(html).not.toContain('consult?src=');
+    }
+  });
+});
+
+describe('audit-complete handler — org tag (My4MLife at Work)', () => {
+  const top3 = [{ id: 'gut-microbiome', label: 'Gut', slug: 'gut', score: 5 }];
+  const contactCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Contact').map((c: any) => c[0].input);
+  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users').map((c: any) => c[0].input);
+
+  it('known org: tags the Contact org:<code> and SETs orgCode + peoId on Contact and Users', async () => {
+    const email = 'org-known@example.com';
+    const res: any = await handler(evt({ email, scores: { gut: 4 }, top3, org: 'test-co' }));
+    expect(res.statusCode).toBe(200);
+    expect((upsertContact as any).mock.calls[0][1].tags).toEqual(['gut', 'org:test-co']);
+
+    const orgWrite = contactCalls().find((i: any) => Object.values(i.ExpressionAttributeNames ?? {}).includes('orgCode'));
+    expect(orgWrite).toBeDefined();
+    expect(orgWrite.Key).toEqual({ contactId: cidFor(email) });
+    expect(orgWrite.UpdateExpression).toMatch(/^SET /);
+    expect(orgWrite.UpdateExpression).not.toContain('if_not_exists');
+    expect(Object.values(orgWrite.ExpressionAttributeValues).sort()).toEqual(['test-co', 'test-peo']);
+    expect(JSON.stringify(orgWrite)).not.toMatch(/score|intakeAnswers|auditTop3/);
+
+    const u = usersCalls();
+    expect(u).toHaveLength(1);
+    expect(Object.values(u[0].ExpressionAttributeNames)).toEqual(expect.arrayContaining(['orgCode', 'peoId']));
+    expect(u[0].ExpressionAttributeValues[':orgCode']).toBe('test-co');
+    expect(u[0].ExpressionAttributeValues[':peoId']).toBe('test-peo');
+  });
+
+  it('org code is case-insensitive', async () => {
+    await handler(evt({ email: 'org-case@example.com', scores: {}, top3, org: 'TEST-CO' }));
+    expect((upsertContact as any).mock.calls[0][1].tags).toContain('org:test-co');
+  });
+
+  it.each(['nope-co', '', 'x', 'bad code!', 'a'.repeat(40), 42, null, { a: 1 }])('ignores unknown/invalid org %j silently', async (org) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const res: any = await handler(evt({ email: 'org-bad@example.com', scores: { gut: 4 }, top3, org }));
+    expect(res.statusCode).toBe(200);
+    expect((upsertContact as any).mock.calls[0][1].tags).toEqual(['gut']);
+    expect(contactCalls()).toHaveLength(2);
+    expect(JSON.stringify(sendMock.mock.calls.map((c: any) => c[0].input))).not.toMatch(/orgCode|peoId|org:/);
+    expect(JSON.stringify([...warn.mock.calls, ...log.mock.calls])).not.toContain('nope-co');
+    warn.mockRestore(); log.mockRestore();
+  });
+
+  it('no org: exact DynamoDB inputs are unchanged (no extra writes, no org attributes)', async () => {
+    await handler(evt({ email: 'org-none@example.com', scores: { gut: 4 }, top3 }));
+    expect(contactCalls()).toHaveLength(2);
+    expect((upsertContact as any).mock.calls[0][1]).toEqual({
+      email: 'org-none@example.com', source: 'assessment', tags: ['gut'], stage: 'protege', protege: true,
+      event: { type: 'assessment-complete', at: expect.any(String) },
+    });
+    const u = usersCalls()[0];
+    expect(u.UpdateExpression).not.toMatch(/org|peo/i);
+    expect(Object.keys(u.ExpressionAttributeValues).sort()).toEqual(
+      [':auditCompletedAt', ':auditTop3', ':createdAt', ':firstName', ':intakeAnswers', ':owner', ':phone', ':primaryEmail', ':updatedAt'].sort());
+  });
+
+  it('org is a tag only: valid, unknown and absent org give identical account/profile/email/queue behavior', async () => {
+    process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
+    const run = async (org: unknown) => {
+      sendMock.mockClear(); cognitoSendMock.mockClear(); lambdaSendMock.mockClear(); sqsSendMock.mockClear();
+      const body: any = { email: 'parity@example.com', firstName: 'Pat', scores: { gut: 4 }, top3 };
+      if (org !== undefined) body.org = org;
+      const res: any = await handler(evt(body));
+      const strip = (o: any) => JSON.parse(JSON.stringify(o, (k, v) => (['updatedAt', 'createdAt', 'auditCompletedAt', 'at', 'now'].includes(k) || (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)) ? 'T' : v)));
+      const users = usersCalls()[0];
+      return {
+        status: res.statusCode,
+        cognito: cognitoSendMock.mock.calls.length,
+        email: lambdaSendMock.mock.calls.filter((c: any) => c[0].input.FunctionName !== 'coordinator-brief').length,
+        sqs: sqsSendMock.mock.calls.length,
+        usersAttrs: Object.values(users.ExpressionAttributeNames).filter((n) => n !== 'orgCode' && n !== 'peoId'),
+        tags: (upsertContact as any).mock.calls.at(-1)[1].tags.filter((t: string) => !t.startsWith('org:')),
+        strip,
+      };
+    };
+    const { strip: _a, ...none } = await run(undefined);
+    const { strip: _b, ...unknown } = await run('nope-co');
+    const { strip: _c, ...valid } = await run('test-co');
+    expect(unknown).toEqual(none);
+    expect(valid).toEqual(none);
+    expect(none.status).toBe(200);
+    expect(none.cognito).toBeGreaterThan(0);
+    expect(none.sqs).toBe(1);
+  });
+
+  it('scores and answers never land on Contact even with an org', async () => {
+    await handler(evt({ email: 'org-phi@example.com', scores: { gut: 4 }, top3, org: 'test-co', totalScore: 77, band: 'high' }));
+    for (const i of contactCalls()) {
+      const blob = JSON.stringify(i);
+      for (const banned of ['intakeAnswers', 'auditTop3', '"gut":4', 'totalScore', 'band', '"high"']) expect(blob).not.toContain(banned);
     }
   });
 });

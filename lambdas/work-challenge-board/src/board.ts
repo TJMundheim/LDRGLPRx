@@ -1,0 +1,60 @@
+/** Pure ranking core. No I/O. Output carries company-level aggregates only. */
+export interface Row { userId: string; dateActionId: string; value?: number | null }
+export interface UserTag { id: string; orgCode?: string | null; peoId?: string | null }
+export type Registry = Record<string, { company: string; peoId: string }>;
+export interface Window { start: string; end: string }
+export interface CompanyRow { company: string; rank: number | null; avgSteps: number | null; status: 'ranked' | 'warming-up' }
+
+export const MIN_PARTICIPANTS = 5;
+export const STEPS_ACTION = 'count-steps';
+
+export function currentMonthWindow(now = new Date()): Window {
+  const y = now.getUTCFullYear(), m = now.getUTCMonth();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-${pad(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}` };
+}
+
+export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry, win: Window, peoId: string): CompanyRow[] {
+  const codeOf = new Map<string, string>();
+  for (const u of users) {
+    const reg = u.orgCode ? registry[u.orgCode] : undefined;
+    if (reg && reg.peoId === peoId && u.peoId === peoId) codeOf.set(u.id, u.orgCode as string);
+  }
+  const perUser = new Map<string, { sum: number; days: number }>();
+  for (const r of rows) {
+    const i = r.dateActionId.indexOf('#');
+    if (i < 0 || !codeOf.has(r.userId)) continue;
+    const date = r.dateActionId.slice(0, i);
+    if (r.dateActionId.slice(i + 1) !== STEPS_ACTION || date < win.start || date > win.end) continue;
+    if (typeof r.value !== 'number' || !(r.value > 0)) continue;
+    const a = perUser.get(r.userId) ?? { sum: 0, days: 0 };
+    a.sum += r.value; a.days += 1;
+    perUser.set(r.userId, a);
+  }
+  const perCo = new Map<string, number[]>();
+  for (const [id, a] of perUser) {
+    const code = codeOf.get(id)!;
+    perCo.set(code, [...(perCo.get(code) ?? []), a.sum / a.days]);
+  }
+  const all = Object.entries(registry).filter(([, v]) => v.peoId === peoId).map(([code, v]) => {
+    const p = perCo.get(code) ?? [];
+    const ok = p.length >= MIN_PARTICIPANTS;
+    return { code, company: v.company, avg: ok ? Math.round(p.reduce((s, x) => s + x, 0) / p.length) : null };
+  });
+  const ranked = all.filter(c => c.avg !== null).sort((x, y) => y.avg! - x.avg! || x.company.localeCompare(y.company));
+  const warming = all.filter(c => c.avg === null).sort((x, y) => x.company.localeCompare(y.company));
+  const out = ranked.map((c, i) => ({ ...c, rank: i > 0 && ranked[i - 1].avg === c.avg ? 0 : i + 1 }));
+  out.forEach((c, i) => { if (c.rank === 0) c.rank = out[i - 1].rank; });
+  return [
+    ...out.map(c => ({ company: c.company, rank: c.rank as number, avgSteps: c.avg, status: 'ranked' as const })),
+    ...warming.map(c => ({ company: c.company, rank: null, avgSteps: null, status: 'warming-up' as const })),
+  ];
+}
+
+export function buildBoard(rows: Row[], users: UserTag[], registry: Registry, win: Window, orgCode: string, updatedAt: string) {
+  const reg = registry[orgCode];
+  if (!reg) return null;
+  const companies = rankCompanies(rows, users, registry, win, reg.peoId);
+  const me = companies.find(c => c.company === reg.company)!;
+  return { peoId: reg.peoId, window: win, mine: { orgCode, company: reg.company, rank: me.rank, status: me.status }, companies, updatedAt };
+}

@@ -40,6 +40,11 @@ describe('captureFormContact', () => {
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'pat@org.com', source: 'form:speaking-inquiry', stage: 'lead', firstName: 'Pat', lastName: 'Lee', tags: ['speaking'] });
   });
 
+  it('work-pilot: name split, work-pilot tag, no company/employees/phone fields', async () => {
+    await captureFormContact(ddb, { formId: 'work-pilot', fields: { name: 'Sam Hill', email: 'Sam@Corp.com', company: 'Corp', employees: '75', phone: '+15125550100', consent: true } });
+    expect(upsert.mock.calls[0][1]).toEqual({ email: 'sam@corp.com', source: 'form:work-pilot', stage: 'lead', firstName: 'Sam', lastName: 'Hill', tags: ['work-pilot'] });
+  });
+
   it('splits a single "name" into first and last on the first space', async () => {
     await captureFormContact(ddb, { formId: 'contact', fields: { name: 'Mary Ann van Dyke', email: 'm@x.com', message: 'hi', subject: 's' } });
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'm@x.com', source: 'form:contact', stage: 'lead', firstName: 'Mary', lastName: 'Ann van Dyke' });

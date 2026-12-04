@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav robots="noindex, follow">
+  <main class="wrap">
+    <h1>Welcome</h1>
+    <p>Your company is offering this free through My4MLife at Work.</p>
+    <p><a class="btn btn-primary" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
+  </main>
+  <script is:inline>
+    (function () {
+      var RE = /^[a-z0-9-]{2,32}$/;
+      var v = '', src = '';
+      try {
+        var q = new URLSearchParams(location.search);
+        v = (q.get('org') || '').toLowerCase();
+        src = q.get('src') || ''; // e.g. talk-<code>: kept so talk attribution reaches the assessment POST
+      } catch (e) {}
+      var out = new URLSearchParams();
+      if (RE.test(v)) {
+        try { sessionStorage.setItem('my4m_org', v); } catch (e) {}
+        out.set('org', v);
+      }
+      if (src) out.set('src', src);
+      var qs = out.toString();
+      setTimeout(function () { location.replace('/assessment' + (qs ? '?' + qs : '')); }, 1500);
+    })();
+  </script>
+</BaseLayout>

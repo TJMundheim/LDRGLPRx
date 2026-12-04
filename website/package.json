@@ -16,7 +16,8 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@my4mlife/legal-consents": "workspace:*",
-    "astro": "^7.4.2"
+    "astro": "^7.4.2",
+    "@my4mlife/next-step": "workspace:*"
   },
   "devDependencies": {
     "pagefind": "^1.5.2",
