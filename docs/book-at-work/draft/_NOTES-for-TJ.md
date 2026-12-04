@@ -49,3 +49,9 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - Randall quote "Motivation comes and goes; discipline quietly stays." checked against the proof: printed p.58. Careful: the proof has a near-twin on p.51 ("Motivation comes and goes. Commitment stays."). Check the page against his published edition.
 - Your Uninsured Decade line is adapted: "At six-fifteen on a Tuesday in February, a thing you're doing to avoid a statistic twenty years from now loses to a warm bed."
 - Habit study (66 days) keeps its honest caveats. "21 days" is named only as a myth.
+
+## Chapter 5 — The Face
+- New characters: Tasha (single mom, daughter Maya), Ray (wife Linda, kids grown), Joan (her own self at 80).
+- "Marcus's grandson" clashes with Chapter 3's Marcus, who is caring for his dad. The consistency pass will rename one of them.
+- Purpose-and-Alzheimer's figure: about 2.4x (Boyle 2010), with its caveat (observational, older adults).
+- Line to note: "Your company made this book available to you. It is not the face. A company can be grateful for you. It can't miss you the way a person can."
