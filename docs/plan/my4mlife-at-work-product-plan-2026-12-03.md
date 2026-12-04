@@ -108,6 +108,9 @@ they leave the company.**
 
 ## Part 3: Build plan
 
+**2026-12-04 (TJ):** employees get a year-round weekly and monthly drip of baby steps, not a 12-week stop.
+See docs/plan/my4mlife-at-work-year-round-2026-12-04.md (theme calendar, reuse vs build, Phases A–C).
+
 ### Phase 1: PEO beta (target: ready in ~30–45 days of TJ's go, mostly reuse)
 1. `/work` (or `/employers`) page for companies + one page the PEO can hand to its clients.
 2. Company-code signup → workplace MindSpan → results.
