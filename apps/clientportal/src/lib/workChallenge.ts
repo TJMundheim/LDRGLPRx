@@ -6,7 +6,11 @@
 import { pickNextStep, type NextStepCard } from '@my4mlife/next-step';
 
 export interface ChallengeCompany { company: string; rank: number | null; avgSteps: number | null; status: 'ranked' | 'warming-up' }
+export type ChallengeMetric = 'steps' | 'sleep' | 'water';
 export interface ChallengeBoard {
+  /** Absent on older deployments: treated as 'steps'. */
+  metric?: ChallengeMetric;
+  unit?: string;
   peoId: string;
   window: { start: string; end: string };
   mine: { orgCode: string; company: string; rank: number | null; status: 'ranked' | 'warming-up' };
@@ -46,22 +50,32 @@ export type ChallengeView =
   | { kind: 'ranked'; text: string }
   | { kind: 'finished'; card: NextStepCard };
 
+const LABEL: Record<ChallengeMetric, { name: string; team: string }> = {
+  steps: { name: 'the step challenge', team: 'team' },
+  sleep: { name: 'the sleep week', team: 'team' },
+  water: { name: 'the hydration challenge', team: 'team' },
+};
+
 export function challengeView(
   board: ChallengeBoard | null,
   now: Date,
-  ctx: { sex?: 'male' | 'female' | null; top3?: string[] } = {},
+  ctx: { sex?: 'male' | 'female' | null; top3?: string[]; sleepAvgH?: number | null } = {},
 ): ChallengeView {
   if (!board) return { kind: 'none' };
+  const metric: ChallengeMetric = board.metric && board.metric in LABEL ? board.metric : 'steps';
   const end = new Date(`${board.window.end}T23:59:59`);
   if (now.getTime() > end.getTime()) {
     return {
       kind: 'finished',
-      card: pickNextStep({ surface: 'challenge', sex: ctx.sex ?? undefined, top3: ctx.top3, flags: { challengeFinished: true } }),
+      card: pickNextStep({ surface: 'challenge', sex: ctx.sex ?? undefined, top3: ctx.top3, flags: { challengeFinished: true },
+        ...(metric === 'sleep' && typeof ctx.sleepAvgH === 'number' ? { vitals: { sleepAvgH: ctx.sleepAvgH } } : {}) }),
     };
   }
   if (board.mine.status === 'warming-up' || board.mine.rank === null) {
-    return { kind: 'warming-up', text: "Your company's team is warming up — fewer than 5 people so far." };
+    return { kind: 'warming-up', text: metric === 'steps'
+      ? "Your company's team is warming up — fewer than 5 people so far."
+      : `Your company's team is warming up in ${LABEL[metric].name} — fewer than 5 people so far.` };
   }
   const n = board.companies.filter(c => c.status === 'ranked').length;
-  return { kind: 'ranked', text: `Your company: #${board.mine.rank} of ${n} in the step challenge` };
+  return { kind: 'ranked', text: `Your company: #${board.mine.rank} of ${n} in ${LABEL[metric].name}` };
 }

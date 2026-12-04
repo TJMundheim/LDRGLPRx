@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * "Your company: #N of M in the step challenge". Display-only: renders
+   * "Your company: #N of M in the step challenge" (or sleep week / hydration challenge, per board.metric). Display-only: renders
    * nothing without an orgCode or when the fetch fails. orgCode is never an
    * access gate; nothing else in the app reads it.
    */
@@ -8,8 +8,8 @@
   import { siteHref } from '../brainRiskMap.js';
   import { fetchChallengeBoard, challengeView, CHALLENGE_API_BASE, type ChallengeView } from '../workChallenge.js';
 
-  type Props = { orgCode?: string | null; sex?: 'male' | 'female' | null; top3?: string[]; now?: Date; apiBase?: string };
-  const { orgCode = null, sex = null, top3 = [], now = new Date(), apiBase = CHALLENGE_API_BASE }: Props = $props();
+  type Props = { orgCode?: string | null; sex?: 'male' | 'female' | null; top3?: string[]; sleepAvgH?: number | null; now?: Date; apiBase?: string };
+  const { orgCode = null, sex = null, top3 = [], sleepAvgH = null, now = new Date(), apiBase = CHALLENGE_API_BASE }: Props = $props();
 
   let view = $state<ChallengeView>({ kind: 'none' });
 
@@ -19,7 +19,7 @@
     let live = true;
     if (!code) { view = { kind: 'none' }; return; }
     fetchChallengeBoard({ orgCode: code, apiBase, getToken: getIdToken }).then((board) => {
-      if (live) view = challengeView(board, now, { sex, top3 });
+      if (live) view = challengeView(board, now, { sex, top3, sleepAvgH });
     });
     return () => { live = false; };
   });

@@ -2,9 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('./data', () => ({
   getUser: vi.fn(async (id: string) => (id === 'u1' ? { id, orgCode: 'test-co', peoId: 'test-peo' } : id === 'u2' ? { id } : null)),
   usersInPeo: vi.fn(async () => [{ id: 'u1', orgCode: 'test-co', peoId: 'test-peo' }]),
-  stepRows: vi.fn(async () => []),
+  metricRows: vi.fn(async () => []),
 }));
 import { handler, challengeWindow } from './handler';
+import { metricRows } from './data';
 
 const ev = (sub?: string) => ({ requestContext: { authorizer: { jwt: { claims: sub ? { sub } : {} } } } }) as never;
 
@@ -21,6 +22,32 @@ describe('handler', () => {
     const b = JSON.parse(r.body);
     expect(b.peoId).toBe('test-peo');
     expect(b.mine).toMatchObject({ orgCode: 'test-co', company: 'Test Company', rank: null, status: 'warming-up' });
+  });
+});
+
+describe('CHALLENGE_METRIC', () => {
+  const run = async (m?: string) => {
+    if (m === undefined) delete process.env.CHALLENGE_METRIC; else process.env.CHALLENGE_METRIC = m;
+    vi.mocked(metricRows).mockClear();
+    const b = JSON.parse(((await handler(ev('u1'))) as { body: string }).body);
+    return { b, action: vi.mocked(metricRows).mock.calls[0][2] };
+  };
+  it('defaults to steps', async () => {
+    const { b, action } = await run();
+    expect(action).toBe('count-steps');
+    expect(b).toMatchObject({ metric: 'steps', unit: 'steps/day' });
+  });
+  it('sleep and water select their actionIds', async () => {
+    expect((await run('sleep')).action).toBe('count-sleep');
+    const w = await run('water');
+    expect(w.action).toBe('count-water');
+    expect(w.b).toMatchObject({ metric: 'water', unit: 'glasses/day' });
+  });
+  it('invalid falls back to steps', async () => {
+    const { b, action } = await run('bogus');
+    expect(action).toBe('count-steps');
+    expect(b.metric).toBe('steps');
+    delete process.env.CHALLENGE_METRIC;
   });
 });
 

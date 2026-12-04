@@ -68,6 +68,7 @@ const privacy = [
     <h2 class="wk-h2">Privacy</h2>
     <p class="wk-big">Your employer never sees your data.</p>
     <ul class="wk-list">{privacy.map((p) => <li>{p}</li>)}</ul>
+    <p class="wk-more"><a href="/work/privacy">Read exactly what your company sees &rarr;</a></p>
   </div>
 </section>
 
@@ -75,11 +76,11 @@ const privacy = [
   <div class="container wk-form-wrap">
     <h2 class="wk-h2">Ask about a pilot</h2>
     <p class="wk-intro">Tell us about your company. Dr. TJ&rsquo;s team will set up a short call to describe the pilot. <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>
-    <form id="work-form" novalidate>
+    <form id="work-form" novalidate aria-label="Ask about a pilot">
       <div class="wk-field"><label for="wk-name">Your name <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-name" name="name" autocomplete="name" required aria-required="true" /></div>
       <div class="wk-field"><label for="wk-email">Work email <span class="wk-req" aria-hidden="true">*</span></label><input type="email" id="wk-email" name="email" autocomplete="email" required aria-required="true" /></div>
       <div class="wk-field"><label for="wk-company">Company <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-company" name="company" autocomplete="organization" required aria-required="true" /></div>
-      <div class="wk-field"><label for="wk-size">Number of employees <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-size" name="employees" inputmode="numeric" required aria-required="true" /></div>
+      <div class="wk-field"><label for="wk-size">Number of employees <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="wk-size" name="employees" inputmode="numeric" autocomplete="off" required aria-required="true" /></div>
       <div class="wk-field"><label for="wk-phone">Phone (optional)</label><input type="tel" id="wk-phone" name="phone" autocomplete="tel" inputmode="tel" /></div>
       <label class="wk-check"><input type="checkbox" id="wk-consent" name="consent" required /><span>I consent to receive AI-assisted health communications from My4MLife. I may opt out at any time. <span class="wk-req">Required.</span></span></label>
       <p class="wk-missing" id="wk-missing" role="alert"></p>
@@ -87,7 +88,7 @@ const privacy = [
       <p class="wk-form-error" id="wk-form-error" role="alert" hidden></p>
     </form>
     <div class="wk-success" id="wk-success" role="status" tabindex="-1" hidden>
-      <h3>Thank you. Dr. TJ&rsquo;s team will reply within two business days to set up your pilot call.</h3>
+      <p class="wk-success-msg">Thank you. Dr. TJ&rsquo;s team will reply within two business days to set up your pilot call.</p>
     </div>
     <p class="wk-note">Prefer to talk first? <a href="/consult?src=work">Book a call</a>. Printable summary for your clients: <a href="/work-one-pager">one-page overview</a>.</p>
   </div>
@@ -178,15 +179,18 @@ const privacy = [
 .wk-field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--dark); margin-bottom: 0.4rem; }
 .wk-field input { width: 100%; min-height: 44px; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem; background: #fff; color: var(--text); }
 .wk-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.wk-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.5; }
-.wk-check input { margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
+.wk-check { min-height: 44px; display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.5; }
+.wk-check input { margin-top: 3px; width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
 .wk-req { color: #c0392b; font-weight: 700; }
 .wk-missing { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; font-weight: 700; color: #c0392b; background: rgba(231,76,60,0.08); border: 1px solid #e74c3c; border-radius: 8px; }
 .wk-missing:empty { display: none; }
 .wk-submit { width: 100%; }
 .wk-form-error { color: #c0392b; margin: 0.9rem 0 0; text-align: center; }
 .wk-success { text-align: center; padding: 2.5rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 14px; background: #fff; }
-.wk-success h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; line-height: 1.5; color: var(--dark); margin: 0; }
+.wk-success-msg { font-family: 'Playfair Display', serif; font-size: 1.3rem; line-height: 1.5; color: var(--dark); margin: 0; }
+.wk-more { margin: 1.4rem 0 0; }
+.wk-more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.wk-note a { display: inline-block; padding: 0.7rem 0; }
 .wk-note { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--text-light); }
 .wk-fine { background: var(--bg-soft); border-top: 1px solid var(--border); padding: 1.75rem 0; }
 .wk-fine p { font-size: 0.85rem; color: var(--text-light); line-height: 1.7; margin: 0; }

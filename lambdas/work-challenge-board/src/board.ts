@@ -8,13 +8,26 @@ export interface CompanyRow { company: string; rank: number | null; avgSteps: nu
 export const MIN_PARTICIPANTS = 5;
 export const STEPS_ACTION = 'count-steps';
 
+export type Metric = 'steps' | 'sleep' | 'water';
+/** actionIds match apps/clientportal counts.ts COUNT_FIELDS. decimals = rounding of the company average. */
+export const METRICS: Record<Metric, { actionId: string; unit: string; decimals: number }> = {
+  steps: { actionId: 'count-steps', unit: 'steps/day', decimals: 0 },
+  sleep: { actionId: 'count-sleep', unit: 'hours/night', decimals: 1 },
+  water: { actionId: 'count-water', unit: 'glasses/day', decimals: 0 },
+};
+export function parseMetric(v?: string | null): Metric {
+  return v && Object.prototype.hasOwnProperty.call(METRICS, v) ? (v as Metric) : 'steps';
+}
+
 export function currentMonthWindow(now = new Date()): Window {
   const y = now.getUTCFullYear(), m = now.getUTCMonth();
   const pad = (n: number) => String(n).padStart(2, '0');
   return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-${pad(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}` };
 }
 
-export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry, win: Window, peoId: string): CompanyRow[] {
+export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry, win: Window, peoId: string, metric: Metric = 'steps'): CompanyRow[] {
+  const { actionId, decimals } = METRICS[metric];
+  const f = 10 ** decimals;
   const codeOf = new Map<string, string>();
   for (const u of users) {
     const reg = u.orgCode ? registry[u.orgCode] : undefined;
@@ -25,7 +38,7 @@ export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry,
     const i = r.dateActionId.indexOf('#');
     if (i < 0 || !codeOf.has(r.userId)) continue;
     const date = r.dateActionId.slice(0, i);
-    if (r.dateActionId.slice(i + 1) !== STEPS_ACTION || date < win.start || date > win.end) continue;
+    if (r.dateActionId.slice(i + 1) !== actionId || date < win.start || date > win.end) continue;
     if (typeof r.value !== 'number' || !(r.value > 0)) continue;
     const a = perUser.get(r.userId) ?? { sum: 0, days: 0 };
     a.sum += r.value; a.days += 1;
@@ -39,7 +52,7 @@ export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry,
   const all = Object.entries(registry).filter(([, v]) => v.peoId === peoId).map(([code, v]) => {
     const p = perCo.get(code) ?? [];
     const ok = p.length >= MIN_PARTICIPANTS;
-    return { code, company: v.company, avg: ok ? Math.round(p.reduce((s, x) => s + x, 0) / p.length) : null };
+    return { code, company: v.company, avg: ok ? Math.round((p.reduce((s, x) => s + x, 0) / p.length) * f) / f : null };
   });
   const ranked = all.filter(c => c.avg !== null).sort((x, y) => y.avg! - x.avg! || x.company.localeCompare(y.company));
   const warming = all.filter(c => c.avg === null).sort((x, y) => x.company.localeCompare(y.company));
@@ -51,10 +64,10 @@ export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry,
   ];
 }
 
-export function buildBoard(rows: Row[], users: UserTag[], registry: Registry, win: Window, orgCode: string, updatedAt: string) {
+export function buildBoard(rows: Row[], users: UserTag[], registry: Registry, win: Window, orgCode: string, updatedAt: string, metric: Metric = 'steps') {
   const reg = registry[orgCode];
   if (!reg) return null;
-  const companies = rankCompanies(rows, users, registry, win, reg.peoId);
+  const companies = rankCompanies(rows, users, registry, win, reg.peoId, metric);
   const me = companies.find(c => c.company === reg.company)!;
-  return { peoId: reg.peoId, window: win, mine: { orgCode, company: reg.company, rank: me.rank, status: me.status }, companies, updatedAt };
+  return { peoId: reg.peoId, metric, unit: METRICS[metric].unit, window: win, mine: { orgCode, company: reg.company, rank: me.rank, status: me.status }, companies, updatedAt };
 }

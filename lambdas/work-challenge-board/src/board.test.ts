@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rankCompanies, buildBoard, currentMonthWindow, type Row } from './board';
+import { rankCompanies, buildBoard, currentMonthWindow, parseMetric, type Row } from './board';
 
 const reg = {
   a: { company: 'Alpha', peoId: 'p1' },
@@ -113,5 +113,41 @@ describe('currentMonthWindow', () => {
   it('spans the calendar month (UTC)', () => {
     expect(currentMonthWindow(new Date('2026-02-14T12:00:00Z'))).toEqual({ start: '2026-02-01', end: '2026-02-28' });
     expect(currentMonthWindow(new Date('2026-12-03T00:00:00Z'))).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+  });
+});
+
+describe('metrics', () => {
+  const ua = mk(5, 'a'), ub = mk(5, 'b');
+  const mrow = (u: { id: string }, v: number, a: string, d = '2026-12-05') => row(u.id, d, v, a);
+  it('sleep ranks by average nightly hours, rounded to 1 decimal, ignoring steps rows', () => {
+    const rows = [
+      ...ua.map(u => mrow(u, 7.25, 'count-sleep')), ...ua.map(u => mrow(u, 7.26, 'count-sleep', '2026-12-06')),
+      ...ub.map(u => mrow(u, 6.5, 'count-sleep')), ...ub.map(u => mrow(u, 99999, 'count-steps')),
+    ];
+    const out = rankCompanies(rows, [...ua, ...ub], reg, win, 'p1', 'sleep');
+    expect(out.find(c => c.company === 'Alpha')).toMatchObject({ rank: 1, avgSteps: 7.3 });
+    expect(out.find(c => c.company === 'Beta')).toMatchObject({ rank: 2, avgSteps: 6.5 });
+  });
+  it('water ranks by average glasses, rounded to an integer', () => {
+    const rows = [...ua.map(u => mrow(u, 5, 'count-water')), ...ua.map(u => mrow(u, 6, 'count-water', '2026-12-06')), ...ub.map(u => mrow(u, 3, 'count-water'))];
+    const out = rankCompanies(rows, [...ua, ...ub], reg, win, 'p1', 'water');
+    expect(out.find(c => c.company === 'Alpha')).toMatchObject({ rank: 1, avgSteps: 6 });
+    expect(out.find(c => c.company === 'Beta')!.avgSteps).toBe(3);
+  });
+  it('sleep keeps the <5 participants warming-up rule and value > 0 rule', () => {
+    const rows = [...ua.slice(0, 4).map(u => mrow(u, 8, 'count-sleep')), mrow(ua[4], 0, 'count-sleep')];
+    expect(rankCompanies(rows, ua, reg, win, 'p1', 'sleep').find(c => c.company === 'Alpha')!.status).toBe('warming-up');
+  });
+  it('parseMetric defaults and falls back to steps', () => {
+    expect(parseMetric(undefined)).toBe('steps');
+    expect(parseMetric('bogus')).toBe('steps');
+    expect(parseMetric('toString')).toBe('steps');
+    expect(parseMetric('sleep')).toBe('sleep');
+    expect(parseMetric('water')).toBe('water');
+  });
+  it('buildBoard carries metric and unit, defaulting to steps', () => {
+    const rows = ua.map(u => mrow(u, 8, 'count-sleep'));
+    expect(buildBoard(rows, ua, reg, win, 'a', 'x', 'sleep')).toMatchObject({ metric: 'sleep', unit: 'hours/night', mine: { rank: 1 } });
+    expect(buildBoard([], ua, reg, win, 'a', 'x')).toMatchObject({ metric: 'steps', unit: 'steps/day' });
   });
 });

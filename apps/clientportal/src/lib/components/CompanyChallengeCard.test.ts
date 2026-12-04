@@ -19,6 +19,15 @@ describe('CompanyChallengeCard', () => {
     render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
     await waitFor(() => expect(screen.getByText('Your company: #4 of 5 in the step challenge')).toBeTruthy());
   });
+  it('adapts the label to the sleep and water metrics', async () => {
+    mockFetch({ ...board('ranked'), metric: 'sleep' });
+    const a = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your company: #4 of 5 in the sleep week')).toBeTruthy());
+    a.unmount();
+    mockFetch({ ...board('ranked'), metric: 'water' });
+    render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your company: #4 of 5 in the hydration challenge')).toBeTruthy());
+  });
   it('shows warming up', async () => {
     mockFetch(board('warming-up'));
     render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });

@@ -28,6 +28,34 @@ describe('challengeView', () => {
   it('null board -> none', () => expect(challengeView(null, now)).toEqual({ kind: 'none' }));
 });
 
+describe('challengeView metrics', () => {
+  it('sleep and water labels', () => {
+    const v = challengeView({ ...board(), metric: 'sleep' }, now);
+    expect(v.kind === 'ranked' && v.text).toBe('Your company: #2 of 2 in the sleep week');
+    const w = challengeView({ ...board(), metric: 'water' }, now);
+    expect(w.kind === 'ranked' && w.text).toBe('Your company: #2 of 2 in the hydration challenge');
+  });
+  it('warming-up line adapts, steps/missing metric unchanged', () => {
+    const wu = { rank: null, status: 'warming-up' as const };
+    expect(challengeView({ ...board(wu), metric: 'sleep' }, now)).toEqual({ kind: 'warming-up', text: "Your company's team is warming up in the sleep week — fewer than 5 people so far." });
+    expect(challengeView({ ...board(wu), metric: 'water' }, now)).toMatchObject({ text: expect.stringContaining('hydration challenge') });
+    expect(challengeView({ ...board(wu), metric: 'steps' }, now)).toMatchObject({ text: "Your company's team is warming up — fewer than 5 people so far." });
+  });
+  it('unknown metric is treated as steps', () => {
+    const v = challengeView({ ...board(), metric: 'bogus' as never }, now);
+    expect(v.kind === 'ranked' && v.text).toBe('Your company: #2 of 2 in the step challenge');
+  });
+  it('finished sleep challenge with a short sleeper yields the sleep card; long sleeper does not', () => {
+    const done = { ...board({}, '2026-12-05'), metric: 'sleep' as const };
+    const short = challengeView(done, now, { sleepAvgH: 5.5 });
+    expect(short.kind === 'finished' && short.card.id).toBe('vitals-sleep');
+    const ok = challengeView(done, now, { sleepAvgH: 8 });
+    expect(ok.kind === 'finished' && ok.card.id).toBe('flag-challenge-finished');
+    const steps = challengeView({ ...board({}, '2026-12-05'), metric: 'steps' }, now, { sleepAvgH: 5.5 });
+    expect(steps.kind === 'finished' && steps.card.id).toBe('flag-challenge-finished');
+  });
+});
+
 describe('fetchChallengeBoard', () => {
   it('returns null with no orgCode or no base, without fetching', async () => {
     const f = vi.fn();

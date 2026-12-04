@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { ORGS } from '../../audit-complete/src/orgs';
-import { buildBoard, currentMonthWindow, type Window } from './board';
-import { getUser, stepRows, usersInPeo } from './data';
+import { buildBoard, currentMonthWindow, METRICS, parseMetric, type Window } from './board';
+import { getUser, metricRows, usersInPeo } from './data';
 
 const HEADERS = { 'content-type': 'application/json', 'cache-control': 'private, max-age=60' };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -26,8 +26,9 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
     if (!me || !reg) return reply(200, { mine: null });
     const win = challengeWindow();
     const users = await usersInPeo(reg.peoId);
-    const rows = await stepRows(users.filter(u => u.orgCode && ORGS[u.orgCode]).map(u => u.id), win);
-    return reply(200, buildBoard(rows, users, ORGS, win, orgCode, new Date().toISOString()));
+    const metric = parseMetric(process.env.CHALLENGE_METRIC);
+    const rows = await metricRows(users.filter(u => u.orgCode && ORGS[u.orgCode]).map(u => u.id), win, METRICS[metric].actionId);
+    return reply(200, buildBoard(rows, users, ORGS, win, orgCode, new Date().toISOString(), metric));
   } catch (err) {
     console.error('challenge-board failed', (err as Error).name);
     return reply(500, { error: 'server_error' });

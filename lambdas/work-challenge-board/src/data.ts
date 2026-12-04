@@ -27,7 +27,7 @@ export async function usersInPeo(peoId: string): Promise<UserTag[]> {
 }
 
 /** Adherence PK userId, SK `YYYY-MM-DD#actionId`: one key-range Query per member for the window. */
-async function stepsFor(userId: string, w: Window): Promise<Row[]> {
+async function rowsFor(userId: string, w: Window, actionId: string): Promise<Row[]> {
   const rows: Row[] = [];
   let key: Record<string, unknown> | undefined;
   do {
@@ -35,7 +35,7 @@ async function stepsFor(userId: string, w: Window): Promise<Row[]> {
       TableName: ADHERENCE, ExclusiveStartKey: key, ProjectionExpression: 'userId, dateActionId, #v',
       KeyConditionExpression: 'userId = :u AND dateActionId BETWEEN :s AND :e',
       FilterExpression: 'contains(dateActionId, :a)', ExpressionAttributeNames: { '#v': 'value' },
-      ExpressionAttributeValues: { ':u': userId, ':s': w.start, ':e': `${w.end}~`, ':a': '#count-steps' },
+      ExpressionAttributeValues: { ':u': userId, ':s': w.start, ':e': `${w.end}~`, ':a': `#${actionId}` },
     }));
     rows.push(...((r.Items ?? []) as Row[]));
     key = r.LastEvaluatedKey;
@@ -43,9 +43,9 @@ async function stepsFor(userId: string, w: Window): Promise<Row[]> {
   return rows;
 }
 
-export async function stepRows(userIds: string[], w: Window): Promise<Row[]> {
+export async function metricRows(userIds: string[], w: Window, actionId = 'count-steps'): Promise<Row[]> {
   const out: Row[] = [];
   for (let i = 0; i < userIds.length; i += 20)
-    out.push(...(await Promise.all(userIds.slice(i, i + 20).map(id => stepsFor(id, w)))).flat());
+    out.push(...(await Promise.all(userIds.slice(i, i + 20).map(id => rowsFor(id, w, actionId)))).flat());
   return out;
 }

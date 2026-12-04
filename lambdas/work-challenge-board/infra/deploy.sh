@@ -12,6 +12,8 @@ POOL_ID="us-east-2_kIpKnr17R"
 # Challenge window (ISO dates). Leave empty to default to the current calendar month.
 CHALLENGE_START="${CHALLENGE_START:-}"
 CHALLENGE_END="${CHALLENGE_END:-}"
+# Active challenge: steps (default) | sleep | water. Invalid values fall back to steps in the Lambda.
+CHALLENGE_METRIC="${CHALLENGE_METRIC:-steps}"
 ROUTE_KEY="GET /api/work/challenge-board"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -47,7 +49,7 @@ $AWS iam put-role-policy --role-name "$ROLE_NAME" --policy-name "${ROLE_NAME}-po
 ROLE_ARN="arn:aws:iam::$AWS_ACCOUNT_ID:role/$ROLE_NAME"
 
 log "Deploying Lambda $FUNCTION_NAME..."
-ENV_VARS="Variables={USERS_TABLE=Users,ADHERENCE_TABLE=Adherence,CHALLENGE_START=$CHALLENGE_START,CHALLENGE_END=$CHALLENGE_END}"
+ENV_VARS="Variables={USERS_TABLE=Users,ADHERENCE_TABLE=Adherence,CHALLENGE_START=$CHALLENGE_START,CHALLENGE_END=$CHALLENGE_END,CHALLENGE_METRIC=$CHALLENGE_METRIC}"
 if $AWS lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
   $AWS lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$SCRIPT_DIR/dist/handler.zip" >/dev/null
   $AWS lambda wait function-updated --function-name "$FUNCTION_NAME"

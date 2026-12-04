@@ -511,7 +511,7 @@
         </div>
 
         <BrainRiskMap member={riskMember} />
-        <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} />
+        <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} sleepAvgH={riskMember.sleepAvgH} />
 
         <h2 class="sec">This month <span class="secnote">one dot per day · gold = done</span></h2>
         <div class="strips">

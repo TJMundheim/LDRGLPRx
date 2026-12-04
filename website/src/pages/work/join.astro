@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <main class="wrap">
     <h1>Welcome</h1>
     <p>Your company is offering this free through My4MLife at Work.</p>
+    <p class="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
     <p><a class="btn btn-primary" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
   </main>
   <script is:inline>
@@ -27,3 +28,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     })();
   </script>
 </BaseLayout>
+<style>
+.wj-priv a { display: inline-block; padding: 0.7rem 0; font-size: 0.9rem; }
+</style>
