@@ -51,6 +51,42 @@ number is off there is a physician-led path to fix it, not a "see your doctor" m
 6. **Dr. TJ in the room.** Kickoff lunch-and-learn from the existing talk deck
    ("No pitch from the stage."). Platforms send a login email; we send a person.
 
+## Part 2b: Back-end monetization (TJ 2026-12-03)
+
+Employers pay little or nothing up front, so employee purchases fund the program.
+TJ: every action and every educational tool carries a subtle guide back to the
+support tools (GLP-1s, peptides, gut repair, environmental changes); be a little
+aggressive about getting them there when appropriate, without looking like selling.
+
+**The rule: one earned next step.** Every surface ends with ONE "your next step"
+card, picked by the employee's own data. No banners, no several offers at once,
+no countdowns, no discount bait.
+
+| Surface | Trigger (employee's own data) | Next step it points to |
+|---|---|---|
+| MindSpan results | Top-3 factors | The matching solution for factor #1, then #2, #3 |
+| Brain Risk Map: A1C, weight, waist | A1C ≥ 5.7, or waist/weight above target | GLP-1 (/go/glp-1), charged only on approval |
+| Brain Risk Map: BP | Above 130/80 | Free consult |
+| Gut / mood / brain fog answers | Gut factor in top 3 | Gut repair kit |
+| Sleep (counts + assessment) | Sleep under 7 h average | Sleep solution |
+| Energy, recovery, skin | Assessment answers | Push Patch (peptides) |
+| Environment lessons | Any environment lesson finished | Environmental tools (light, air, water) |
+| Step challenge | Plateau or finish | Strength / movement protocol, then the factor-matched product |
+| Weekly Zoom + emails | Week's topic | That topic's tool, linking to a my4mlife.com page (never Amazon in email) |
+| HR report | Company-level heat map | "Lunch-and-learn on the top risk" (Dr. TJ) |
+
+**How it stays subtle:**
+- The card reads like the educator talking: "Here's what helps with this," then
+  one link. It sits after the useful content, never in front of it.
+- It only appears when the data says it fits. Someone with healthy numbers sees
+  a "keep it up" card instead. That restraint is what makes the cards trusted.
+- The path is short: straight to the order page or the free consult, with
+  "charged only if the physician approves" where it applies.
+- Privacy is a selling point: the employer never sees who bought what.
+
+**What we measure (internal only):** card shown → clicked → ordered, by
+surface and by company code, so we learn which surfaces earn revenue.
+
 ## Part 3: Build plan
 
 ### Phase 1: PEO beta (target: ready in ~30–45 days of TJ's go, mostly reuse)
