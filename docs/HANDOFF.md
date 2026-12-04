@@ -30,7 +30,7 @@ Before print:
 - lambdas/work-challenge-board (35-line handler; companies in same PEO by avg steps; <5 people = warming up). HR report: `node infra/scripts/work-hr-report.mjs --org CODE --company "Name" --out DIR [--live]` (min 10, read-only).
 - Talk deck: `WORK_ORG=<code> python3 qr.py talk-<code>` then `WORK_ORG=<code> node build.js out.pptx` (closing slide 34 swapped; guest edition skips slide 34).
 - ConnectedMind block reworded to their guidelines (removed "clinical-grade", "best tool we've found"); still hidden until Christian's link (CONNECTEDMIND_URL in assessment.astro).
-**Nurture emails rewritten (2026-12-04), NOT DEPLOYED, awaiting TJ's copy approval.** The three follow-up emails + texts
+**Nurture emails rewritten (2026-12-04), COPY APPROVED by TJ 2026-12-04; NOT DEPLOYED.** The three follow-up emails + texts
 (lambdas/nurture-worker/src/templates.ts) had men-only copy, a $199 consult, "order the matching supplement" and a discount.
 Now: one link (free coordinator call), both sexes, no prices or products, no health data in SMS. Review copy:
 docs/launch/nurture/nurture-rewrite-draft.md. No deploy script for nurture-worker exists yet; write one before deploying.

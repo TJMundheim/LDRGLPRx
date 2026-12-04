@@ -1,6 +1,6 @@
 # Nurture emails rewrite: draft for TJ (2026-12-04)
 
-NOT DEPLOYED. Nothing is sent until TJ approves this copy and OKs the deploy.
+**COPY APPROVED by TJ 2026-12-04 ("The 3 emails look good").** NOT DEPLOYED: needs a deploy script and TJ's OK to deploy.
 
 **Why:** the old copy went to every new member 15 minutes after the assessment. It said "Most men get results like this," sold a "$199 Comprehensive Consult," told people to "order the matching supplement," and offered a "first-purchase discount." All of that is superseded: both sexes since 2026-09-22, coordinator mode (one CTA, the free call) since 2026-09-11, discounts killed 2026-06-09.
 
