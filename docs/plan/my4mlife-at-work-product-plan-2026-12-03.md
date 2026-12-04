@@ -1,0 +1,84 @@
+# My4MLife at Work — product plan (2026-12-03)
+
+Working name. PLANNING ONLY: nothing gets built until TJ says go.
+Builds on: docs/plan/corporate-wellness-vertical-draft.md,
+docs/plan/employer-edition-brainstorm-2026-08-05.md, docs/employer-brief/draft/_MASTER.md.
+First customer: a PEO CEO with 75 client companies, open to a beta.
+
+## The idea in one line
+
+Everyone else tracks activity. We track what the activity protects: your mind.
+Every familiar wellness feature feeds one number, the MindSpan Score, and when a
+number is off there is a physician-led path to fix it, not a "see your doctor" message.
+
+## Part 1: Table stakes (what HR expects to see)
+
+| Feature HR expects | What we have today | Gap |
+|---|---|---|
+| Health risk assessment | MindSpan 20-question assessment + score | Neutral-voice workplace variant, company code |
+| Mental-health screen | ConnectedMind (link-only, private report) | Christian's dedicated link (comes last) |
+| Step tracking | App logs daily steps, 10k-step action | Apple Health / Google Fit sync |
+| Biometrics | App: weight, waist, BP, pulse, oxygen; baseline + weekly | Lab values (A1C, cholesterol) as entry fields |
+| Labs | Screening ladder defined (free / insurance-covered / cash-pay) | Lab-ordering partner for at-home or walk-in A1C + lipids |
+| Challenges and games | Daily actions, streak-style logging | Team step challenge, company leaderboard (opt-in), badges |
+| Education library | Book, Logbook, Monday Zoom, talk deck | Workplace edition of book + Logbook |
+| Rewards | None | Employer-funded points or rewards (not our discounts) |
+| HR dashboard | None | Aggregate-only report, hidden below ~10 people |
+| Privacy | Consent stages, PHI kept off contact lists | Plain-language "your employer never sees your data" page |
+
+## Part 2: The edge (why we are not a wannabe)
+
+1. **One outcome number.** Competitors report participation ("62% logged steps").
+   We report the company's average MindSpan Score moving over time. HR gets a
+   brain-health trend, not a login count.
+2. **Every metric is a brain metric.** The 2024 Lancet Commission names 14
+   modifiable risk factors behind roughly 45% of dementia cases: high blood
+   pressure, diabetes, high LDL cholesterol, inactivity, obesity, smoking,
+   excess alcohol, depression, social isolation, hearing loss, vision loss,
+   head injury, air pollution, less education. Steps, BP, A1C and cholesterol
+   are already on that list. We show each employee a "Brain Risk Map": the same
+   numbers every program tracks, explained as what they mean for their mind.
+3. **Structured beats self-guided.** US POINTER (JAMA 2025): a structured
+   program beat a self-guided one. Competitors hand out an app. We run a
+   12-week voyage with a weekly Zoom, a Logbook and a baseline plus identical
+   weekly measurements.
+4. **A clinical path behind every number.** High A1C or weight → GLP-1 review.
+   Gut, sleep, testosterone, ED → existing Rx lanes. Charged only on physician
+   approval. This is also the revenue engine (employer pays little; employees buy).
+5. **Caregivers.** Many midlife employees are caring for an aging parent. A
+   caregiver track (education + "help your parent start too") is something
+   step-challenge platforms don't offer, and it cuts absenteeism.
+6. **Dr. TJ in the room.** Kickoff lunch-and-learn from the existing talk deck
+   ("No pitch from the stage."). Platforms send a login email; we send a person.
+
+## Part 3: Build plan
+
+### Phase 1: PEO beta (target: ready in ~30–45 days of TJ's go, mostly reuse)
+1. `/work` (or `/employers`) page for companies + one page the PEO can hand to its clients.
+2. Company-code signup → workplace MindSpan → results.
+3. ConnectedMind step on results, built to their guidelines now: plain link, URL
+   untouched, no framing or embedding, 988 crisis line beside it. Hidden until
+   Christian sends the link (one-line switch).
+4. App: add A1C + cholesterol entry fields and the Brain Risk Map view.
+5. One company step challenge: team totals, opt-in leaderboard.
+6. HR report: monthly aggregate (participation, average MindSpan, risk-factor
+   heat map), nothing shown below ~10 people. First one assembled by hand.
+7. Kickoff talk for each beta company.
+
+### Phase 2: after the beta proves engagement
+- Apple Health / Google Fit step sync (the iOS app already exists for Count Yourself Skinny).
+- Lab-ordering partner (A1C + lipids), results flow into the Brain Risk Map.
+- Rewards: employer-funded points.
+- More challenges (sleep week, hydration, walking meetings).
+- Live HR login.
+
+### Phase 3: scale
+- Roster import, single sign-on, security certification (SOC 2), multi-PEO admin, broker channel.
+
+## Open decisions for TJ
+- Name (working: My4MLife at Work).
+- Price per employee per month: $0 wedge vs $3–6.
+- Co-brand vs the PEO's own brand.
+- Employee pricing vs the no-discount rule.
+- Who funds rewards (employer vs none in beta).
+- Lab partner (at-home kit vs walk-in lab).
