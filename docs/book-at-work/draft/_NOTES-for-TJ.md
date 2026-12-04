@@ -85,3 +85,14 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
   - the 12-hour window.
 - Ch 8 has sections for night shifts, early starts, lunch walks, bad weather and bad knees.
 - The "10,000 steps" history is credited to Tudor-Locke 2004, taken from Count Yourself Skinny. Check it against the paper before print.
+
+## Chapters 10–11 — Stop Hurting Yourself First / Strong Body, Sharp Mind
+- **Corrections to your own *Begin with the End in Mind*, worth fixing at its next revision:**
+  - **Brain clearing during sleep (Xie et al., 2013):** the study found the space between brain cells grows about 60% during sleep. Your book says "glial cells shrink by about 60%." The new book follows the paper and says plainly that the study was done in mice.
+  - **Alcohol (Lancet 2018):** the study found the drinking level with the lowest overall health loss was zero. It didn't say "cognitive outcomes" specifically, as your book does.
+- Ch 10 drops your book's smoking figure, which has no source ("60–70% higher dementia risk"), and the names of quit-smoking drugs. It uses the Lancet risk-factor list and the 1-800-QUIT-NOW line instead.
+- Ch 10 also drops the sleep figures your book gives without a source: minutes to fall asleep, deep-sleep minutes, light levels, bedroom temperature.
+- Ch 11: "1–2% of muscle lost per year after 50" is marked [SOURCE NEEDED]; your book has no citation for it.
+- Ch 11: Randall's "capacity" quote (p.92) is marked [VERIFY].
+- Product names removed: drink-tracking apps, wearable brands, creatine, hormone names, sleep supplements.
+- New character: Teresa in Ch 11. Ray turns up again in Ch 10; the consistency pass will sort out who's who.
