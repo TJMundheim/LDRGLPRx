@@ -16,3 +16,18 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - The stages of care read "paying for things / hours / a bed with staff attached" instead of "buying," to stay clear of the no-"buy" rule.
 - Kept one care cost ("an in-home aide costs about $35 an hour") and one Medicare.gov line on custodial care. Cut either if they feel too much like money talk.
 - "In the program" points to the free assessment for a parent or spouse. The caregiver track isn't built yet, and the no-"coming soon" rule applies.
+
+## Back matter
+- Start Monday card, seven actions. Numbers 4–6 are new; please check them:
+  1. Shoes by the door, 20-minute walk at first light.
+  2. 32 chews.
+  3. Lights out 7.5 hours before the alarm, last bite 3 hours before that.
+  4. Find your BP / A1C / cholesterol, or book a lab visit.
+  5. Ten sit-to-stands.
+  6. Tell one person.
+  7. Name the face.
+
+  Dropped: "walk fasted" and the 9-to-6 eating window, because they read as fasting rules.
+- About Dr. TJ: says he lives and works in Fort Worth (from the Uninsured Decade author page). Keep or cut?
+- About Randall: says his ideas appear with his permission. **TJ to confirm with Randall before print**, and to confirm the description of him is right. Left out "faith-informed."
+- The disclaimer lives on the copyright page, not the back.

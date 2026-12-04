@@ -72,11 +72,11 @@ Let's get this out of the way first, because it's the first thing a lot of peopl
 
 **Your results go to you.** Your MindSpan Score, your numbers, your Logbook, anything you tell the program: that's yours. Your employer never sees it. Not your manager, not HR, not the person who handed you this book.
 
-**Your employer sees only group totals.** Things like how many people joined and how far the company walked together. Your health results are never attached to your name in anything your employer sees.
+**Your employer sees only group totals.** Things like how many people joined, the group's average score, and how the company ranks in the step challenge. Nothing about any one person.
 
-**If you ever use physician-led support,** that stays between you and the physician.
+**If you ever use physician-led support,** that stays between you and the physician. Your employer doesn't even see whether you talked to one.
 
-**It's yours. It goes with you.** Your account belongs to you, not to your job. If you change jobs, retire, or move across the country, your account, your history, and your progress come with you.
+**It's yours. It goes with you.** Your account belongs to you, not to your job. Your company can't see it or delete it. If you change jobs, retire, or move across the country, your account, your history, and your progress come with you.
 
 So go ahead and be honest with it. The program can only help with what you tell it.
 
@@ -93,6 +93,8 @@ When I was forty, the bottom fell out. For most of my life I had been the guy wi
 I have never forgotten what it felt like to not feel like myself. That's where the title of this book comes from.
 
 Since then I've watched many versions of cognitive decline: in people who came to me for help, in friends, in family. I've sat with the families afterward. I built this program because I do not want to watch any more of it happen to people who had a choice and did not know it was a choice.
+
+For most of my career, people found me when they were already scared. By then the work was harder and the road was shorter. Coming to you through your workplace is how I get to meet you earlier: on an ordinary weekday, while you feel fine, while the small things still do the most good. That's the best time to start, and it's the time almost nobody uses.
 
 My parents set the bar for me. When it came to showing up for the people who counted on them, they set it out of reach. They were present. That's what I want for you: to stay yourself, and to stay present for the people who count on you, for as long as you possibly can.
 
@@ -112,6 +114,8 @@ Every chapter ends with two boxes:
 
 - **Tonight's count:** one small thing to do before bed, in under ten minutes.
 - **In the program:** where that idea lives inside My4MLife at Work, so you know where to find it.
+
+The book moves in five steps. First, why now, and why this matters to you and the people who count on you. Then who you have to become to make it stick. Then the simple method: one walk, a few numbers, and the habits that protect your brain. Then how to keep going on the days you don't feel like it, with your team beside you. And last, what it all pays back: in six weeks, six months, and six years.
 
 Do the count. That's the whole trick. Reading feels like progress. The counts are progress. A chapter a night plus one small count is how a book turns into a habit.
 
@@ -195,7 +199,7 @@ Denise had read that the change of life can fog a woman's thinking for a while, 
 
 Daniel and Denise never met. They work in different industries, in different towns. They used almost the same words. Different lives, same floor moving.
 
-Maybe it's moved under you, too. Maybe it hasn't, and you picked this book up because it was free and you had a few minutes. Either way, keep reading. This chapter is the hardest one. It gets better from here.
+Maybe it's moved under you, too. Maybe it hasn't, and you picked this book up because someone handed it to you and you had a few minutes. Either way, keep reading. This chapter is the hardest one. It gets better from here.
 
 ## What the fear is actually about
 
@@ -241,7 +245,7 @@ Your labs came back inside the normal range. That range was built mostly to catc
 
 "Normal" means typical. Typical isn't the same as protected.
 
-Your doctor isn't the enemy here, and I'm not telling you to be afraid of yours. Most doctors are doing their best with fifteen minutes and a waiting room full of people who are already sick. I'm telling you something about how the system is built:
+Your doctor isn't the enemy here, and I'm not telling you to be afraid of yours. Most doctors are doing their best with short appointments and a waiting room full of people who are already sick. I'm telling you something about how the system is built:
 
 > The standard system was built to keep you alive. It was not built to keep you *you*.
 
