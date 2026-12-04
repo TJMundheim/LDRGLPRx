@@ -31,3 +31,16 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
 - About Dr. TJ: says he lives and works in Fort Worth (from the Uninsured Decade author page). Keep or cut?
 - About Randall: says his ideas appear with his permission. **TJ to confirm with Randall before print**, and to confirm the description of him is right. Left out "faith-informed."
 - The disclaimer lives on the copyright page, not the back.
+
+## Front matter + Chapter 1 — The Word You Forgot
+- **Your personal note needs your own story.** The source book has no story about your own father declining (that line belongs to Daniel), so the drafter didn't invent one. Your note uses:
+  - your parents setting a high bar and being present (from the dedication);
+  - "pass it on."
+
+  Add the real reason you do this work, in your words.
+- Your note mentions the year you lost your drive, "with help from a physician I trusted," with no treatment named. Keep or cut?
+- Daniel is now an operations supervisor who stayed after one of your talks, rather than a patient. That makes him a composite, so the copyright page says names and details have been changed. Is that honest enough?
+- New woman character: Denise, a payroll lead caring for her mother, with one line on menopause fog.
+- The copyright page uses the same formal disclaimer as Count Yourself Skinny, plus a line that medical care in the program comes from independent licensed physicians. Publisher: "My4MLife Press, an imprint of My4MLIFE LLC." The ISBN is a placeholder (gift-only, so it may not need one).
+- The privacy page in the book matches the website's draft privacy page (/work/privacy). If one changes, both must.
+- Cut three claims the source book doesn't back up (for example "2% of body weight, 20% of energy").
