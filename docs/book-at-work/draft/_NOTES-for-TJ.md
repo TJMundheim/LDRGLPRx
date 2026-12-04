@@ -67,3 +67,9 @@ Judgment calls the drafters made. Each one is a quick yes or no for TJ.
   - the abuse story;
   - his restaurant story.
 - **Before print: Randall sees this chapter.** It's his story told in your words.
+
+## Chapter 9 — Know Your Numbers
+- One [SOURCE NEEDED]: "lab reports flag prediabetes at 5.7%." That's the American Diabetes Association's standard; its citation gets added before print.
+- Your targets are labeled as yours: BP under 120/80, A1C under 5.5%, LDL under 100, waist under half your height. Then "your clinician sets yours."
+- The physician paragraph says you're charged only if a physician approves. **Your OK is needed to print that line.** It also says the account goes with you if you change jobs.
+- Characters: Ray (A1C 5.6 → 5.9 → 6.2, never opened his patient portal) and Denise (BP 142/91 on a pharmacy machine). Ray and Denise also appear in Chapters 1 and 5 with different jobs, so the consistency pass will make each one a single person.
