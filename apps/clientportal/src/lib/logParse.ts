@@ -8,7 +8,7 @@
  * typed failure modes.
  */
 
-import { moveForWeek, type ProgramTrack } from './program.js';
+import { moveForWeek, bridgeMoveForWeek, workDailyTargets, WORK_ON_RAMP_WEEKS, PROGRAM_WEEKS, type ProgramTrack, type ProgramMove } from './program.js';
 
 const API_BASE =
   (import.meta.env.VITE_LEAD_CAPTURE_API_URL as string | undefined) ??
@@ -63,12 +63,12 @@ const STANDING: LogAction[] = [
   { id: 'fasted-walk', label: 'Fasted walk' },
 ];
 
-/** Work members: no gut/eating-window/fasted copy, ever. */
+/** Work members (Count Yourself Skinny): no gut/eating-window/fasted copy, ever. */
 const WORK_STANDING: LogAction[] = [
   { id: 'morning-routine', label: 'Morning walk' },
-  { id: 'protein-breakfast', label: 'Protein first' },
-  { id: 'strength', label: 'Strength' },
+  { id: 'cys-light', label: 'Morning light' },
 ];
+const WORK_THREE_HOURS: LogAction = { id: 'cys-3-hours', label: '3 hours before bed' };
 
 export const LOG_FIELDS: LogField[] = [
   { id: 'sleepHours', label: 'Sleep', unit: 'hrs', min: 3, max: 12, step: 0.5 },
@@ -83,11 +83,15 @@ export const LOG_FIELDS: LogField[] = [
  */
 export function todaysSchema(week: number, track?: ProgramTrack | null): LogSchema {
   const work = track === 'work';
-  const move = moveForWeek(week, track);
   const actions = (work ? WORK_STANDING : STANDING).slice();
-  if (work && move.actionId.startsWith('count-')) {
+  if (work && workDailyTargets(week).threeHours) actions.push(WORK_THREE_HOURS);
+  // Work: weeks 13-18 use the bridge step; past 18 there is no on-ramp Move.
+  const move: ProgramMove | null = work
+    ? (week > PROGRAM_WEEKS ? (week <= WORK_ON_RAMP_WEEKS ? bridgeMoveForWeek(week) : null) : moveForWeek(week, track))
+    : moveForWeek(week, track);
+  if (move && work && move.actionId.startsWith('count-')) {
     // count Moves are logged in My counts
-  } else if (!actions.some(a => a.id === move.actionId)) {
+  } else if (move && !actions.some(a => a.id === move.actionId)) {
     actions.push({ id: move.actionId, label: move.title });
   }
   return { actions, fields: LOG_FIELDS.map(f => ({ ...f })) };

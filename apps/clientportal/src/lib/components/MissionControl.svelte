@@ -24,7 +24,7 @@
   import { riskLoadFromScores, adherencePctForWindow } from '../mindspan.js';
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
   import {
-    movesFor, PROGRAM_WEEKS, moveForWeek, completedOnRampIds, type ProgramTrack, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
+    movesFor, PROGRAM_WEEKS, moveForWeek, completedOnRampIds, bridgeMoveForWeek, workDailyTargets, type ProgramTrack, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
     moveProgress, movesCompleted, programCumulativePct, programWeekRaw, daysHitInWeek,
     programMindspanScore, weeklyPctSeries, weeklyAggregate,
   } from '../program.js';
@@ -72,6 +72,7 @@
   const isWork = $derived(track === 'work');
   const move = $derived(moveForWeek(currentWeek, track));
   const isCountMove = $derived(move.actionId.startsWith('count-'));
+  const workTargets = $derived(workDailyTargets(programWeekRaw(profile?.createdAt ?? null, now)));
 
   function weekStartOf(w: number): Date { return addDays(anchor, (w - 1) * 7); }
   // The member always works on THEIR current program week — grid, Move, and
@@ -82,7 +83,6 @@
   // the calendar. Weeks 1-12: liveWeekStart === currentWeekStart.
   const pastOnRamp = $derived(programWeekRaw(profile?.createdAt ?? null, now) > PROGRAM_WEEKS);
   const liveWeekStart = $derived(pastOnRamp ? startOfWeekMon(now) : currentWeekStart);
-  const workCopy = $derived(isWork && !pastOnRamp ? workWeekCopy(currentWeek) : null);
 
   function entryDate(e: AdherenceEntry): string { return e.dateActionId.slice(0, 10); }
   function entryAction(e: AdherenceEntry): string {
@@ -130,8 +130,11 @@
 
   // ── week grid (tappable for the whole current week — backfill allowed) ──
   const GRID_ROWS = $derived.by(() => {
+    const mv = (id: string) => !pastOnRamp && move.actionId === id;
     const rows: Array<{ id: string; label: string; cap: number; isMove: boolean }> = isWork ? [
-      { id: 'morning-routine', label: 'Morning walk', cap: 7, isMove: move.actionId === 'morning-routine' },
+      { id: 'morning-routine', label: 'Morning walk', cap: 7, isMove: mv('morning-routine') },
+      { id: 'cys-light', label: '10 min morning light', cap: 7, isMove: false },
+      ...(workTargets.threeHours ? [{ id: 'cys-3-hours', label: '3 hours before bed', cap: 7, isMove: mv('cys-3-hours') }] : []),
     ] : [
       { id: 'biome-ns-ultra', label: 'Gut protocol', cap: 7, isMove: move.actionId === 'biome-ns-ultra' },
       { id: 'eating-window', label: 'Eating window', cap: 5, isMove: move.actionId === 'eating-window' },
@@ -140,7 +143,7 @@
       { id: 'strength', label: 'Strength', cap: 3, isMove: move.actionId === 'strength' },
       { id: 'morning-routine', label: 'Morning routine', cap: 7, isMove: move.actionId === 'morning-routine' },
     ];
-    if (!move.standing && !pastOnRamp && !isCountMove) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
+    if (!move.standing && !pastOnRamp && !isCountMove && !rows.some(r => r.id === move.actionId)) rows.push({ id: move.actionId, label: move.gridLabel ?? 'The Move', cap: move.target, isMove: true });
     return rows;
   });
   const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -156,7 +159,7 @@
     && new Date(profile.weeklyZoomAttestedAt).getTime() >= liveWeekStart.getTime());
 
   // ── trends ──
-  const DOT_BEHAVIORS = $derived<Array<[string, string]>>(isWork ? [['morning-routine', 'Morning walk']] : [
+  const DOT_BEHAVIORS = $derived<Array<[string, string]>>(isWork ? [['morning-routine', 'Morning walk'], ['cys-light', 'Morning light']] : [
     ['biome-ns-ultra', 'Gut protocol'],
     ['eating-window', 'Eating window'],
     ['protein-breakfast', 'Protein-first'],
@@ -306,8 +309,15 @@
       return Array.isArray(arr) ? arr.map((x: any) => String(typeof x === 'string' ? x : x?.id ?? '')).filter(Boolean) : [];
     } catch { return []; }
   });
-  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds, isWork ? completedOnRampIds(entries, profile?.createdAt ?? null, now, track) : undefined));
+  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds, isWork ? completedOnRampIds(entries, profile?.createdAt ?? null, now, track) : undefined, track));
   const yCard = $derived(yv.card);
+  // Work members: weeks 13-18 show the bridge step instead of the calendar year step.
+  const rawWeek = $derived(programWeekRaw(profile?.createdAt ?? null, now));
+  const inBridge = $derived(isWork && yv.bridge);
+  const bridgeMove = $derived(inBridge ? bridgeMoveForWeek(rawWeek) : null);
+  const bridgeCopy = $derived(inBridge ? workWeekCopy(rawWeek) : null);
+  const bridgeDone = $derived(bridgeMove ? moveProgress(entries, bridgeMove, liveWeekStart, signupDate).done : 0);
+  const workCopy = $derived(isWork && !pastOnRamp ? workWeekCopy(currentWeek) : null);
   const stepDone = $derived(yCard?.kind === 'step'
     ? Math.min(daysHitInWeek(entries, yCard.step.actionId, liveWeekStart), yCard.step.target) : 0);
   // Employer tag: display-only for the step-challenge card; nothing else reads it.
@@ -415,7 +425,7 @@
     <p class="meta">Loading…</p>
   {:else}
     <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
-    <p class="sub">{headerDate} · {pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
+    <p class="sub">{headerDate} · {isWork || pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
 
     <div class="dash-grid">
       <div class="hero">
@@ -446,12 +456,25 @@
               <div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>
             {/each}
           </div>
-          <div class="drivers-note">Your top risk areas, from your assessment. {pastOnRamp ? 'Retake your assessment every quarter.' : 'You retest in Week 12.'}</div>
+          <div class="drivers-note">Your top risk areas, from your assessment. {pastOnRamp ? 'Retake your assessment every quarter.' : isWork ? 'You retest in week 18.' : 'You retest in Week 12.'}</div>
         {/if}
       </div>
 
       <div>
-        {#if pastOnRamp && yCard}
+        {#if bridgeMove && bridgeCopy}
+          <div class="zoomcard" style="margin:0 0 12px">
+            <div class="mtag">This week's one thing</div>
+            {#if bridgeCopy.intro}<div class="zm">{bridgeCopy.intro}</div>{/if}
+            <div class="mtitle2">{bridgeMove.title}</div>
+            <div class="zm">{bridgeCopy.why}</div>
+            <ul class="zm">{#each bridgeCopy.how as h}<li>{h}</li>{/each}</ul>
+            <div class="zm"><b>Tonight:</b> {bridgeCopy.tonight}</div>
+            <button class="zbtn" style="border:none;cursor:pointer"
+              disabled={hasOn(bridgeMove.actionId, today) || !!saving[`${today}#${bridgeMove.actionId}`]}
+              onclick={() => logAction(bridgeMove.actionId, today)}>{hasOn(bridgeMove.actionId, today) ? '✓ Done today' : 'I did it today'}</button>
+            <div class="zm">{bridgeDone}/{bridgeMove.target} days this week</div>
+          </div>
+        {:else if pastOnRamp && yCard}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="mtag">This week's one thing</div>
             {#if yCard.kind === 'step'}
@@ -487,6 +510,7 @@
         </div>
         {#if workCopy}
           <div class="zoomcard" style="margin:0 0 12px">
+            {#if workCopy.focus}<div class="zm"><b>This week's focus:</b> {workCopy.focus}</div>{/if}
             <div class="zm">{workCopy.why}</div>
             <ul class="zm">{#each workCopy.how as h}<li>{h}</li>{/each}</ul>
             <div class="zm"><b>Tonight:</b> {workCopy.tonight}</div>
@@ -539,7 +563,7 @@
           {/if}
         </div>
 
-        <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
+        <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} {track} week={rawWeek} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
 
         <h2 class="sec">Measurements <span class="secnote">log today · dashboard shows each week's average</span></h2>
         <div class="measure-entry">
@@ -628,10 +652,10 @@
       </div>
     </div>
 
-    {#if move.actionId === 'move-retake-assessment' && !pastOnRamp}
+    {#if (move.actionId === 'move-retake-assessment' && !pastOnRamp) || bridgeMove?.actionId === 'move-retake-assessment'}
       <div class="zoomcard">
         <div class="zt">Close the loop</div>
-        <div class="zm">Retake the assessment, then tap the Move — your new score against Week 1 is the whole point.</div>
+        <div class="zm">{bridgeMove ? 'Retake the assessment, then tap I did it today. Your new score against your first one is the whole point.' : 'Retake the assessment, then tap the Move — your new score against Week 1 is the whole point.'}</div>
         <a class="zbtn" href="https://my4mlife.com/assessment" target="_blank" rel="noreferrer">Retake the assessment</a>
       </div>
     {/if}

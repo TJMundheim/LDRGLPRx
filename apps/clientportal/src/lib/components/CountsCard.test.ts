@@ -71,3 +71,21 @@ describe('CountsCard', () => {
     expect(screen.getByRole('button', { name: 'Update counts' })).toBeInTheDocument();
   });
 });
+
+describe('CountsCard work-track Move hint', () => {
+  const work = { ...base, entries: [], onEntries: vi.fn(), track: 'work' };
+  it('shows the week Move next to overnight hours in weeks 2, 5 and 9', () => {
+    for (const [w, h] of [[2, 12], [5, 14], [9, 16]] as const) {
+      const { unmount } = render(CountsCard, { props: { ...work, week: w } });
+      expect(screen.getByText(`This week's Move: ${h}+ hours`)).toBeInTheDocument();
+      unmount();
+    }
+  });
+  it('shows no hint in other weeks or for standard members', () => {
+    const { unmount } = render(CountsCard, { props: { ...work, week: 3 } });
+    expect(screen.queryByText(/This week's Move/)).toBeNull();
+    unmount();
+    render(CountsCard, { props: { ...base, entries: [], onEntries: vi.fn(), week: 2 } });
+    expect(screen.queryByText(/This week's Move/)).toBeNull();
+  });
+});

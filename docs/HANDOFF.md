@@ -37,9 +37,12 @@ docs/launch/nurture/nurture-rewrite-draft.md. No deploy script for nurture-worke
 **DEPLOYED 2026-12-05 (TJ "Deploy now"):** infra/clientportal (schema programTrack + allow-list), audit-complete Lambda,
 clientportal app (live build confirmed). This also shipped the year-round weekly steps (week 13+) for all members. Only
 the test company code exists in orgs.ts, so no real employee is on the work track yet.
-**REWORK IN PROGRESS 2026-12-05 (TJ):** employee weeks 1-12 = Count Yourself Skinny daily counts + weekly focus, plus a new
+**REWORK BUILT 2026-12-05, NOT DEPLOYED (TJ):** employee weeks 1-12 = Count Yourself Skinny daily counts + weekly focus, plus a new
 drinks count; the 2026-12-04 baby steps are kept as a 6-week bridge into Begin with the End in Mind (weeks 13-18); year-round
-from week 19. Spec: bottom "REVISION" section of the employee-lane plan.
+from week 19. Spec: bottom "REVISION" section of the employee-lane plan. Copy for TJ: docs/at-work/on-ramp/work-on-ramp.md.
+New action ids count-overnight, count-drinks ("Alcoholic drinks today", logged only, never hit/miss), cys-light, cys-3-hours,
+cys-keep-two. DEPLOY ORDER (matters): infra/clientportal FIRST (else the live resolver rejects the new counts), then
+audit-complete (welcome email first step = "the 32"), then the clientportal app.
 **At Work employee lane — BUILT 2026-12-04 (TJ approved the 12 weeks, "go ahead and build it").** Plan:
 docs/plan/at-work-employee-lane-2026-12-04.md. Employees (new account + valid company code) get programTrack='work' (set once, if_not_exists):
 12 baby-step weeks (program.ts WORK_MOVES, copy content/workOnRamp.ts, TJ copy docs/at-work/on-ramp/work-on-ramp.md), "Morning walk" daily row,

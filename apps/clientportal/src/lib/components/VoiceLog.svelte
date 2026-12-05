@@ -26,7 +26,7 @@
 
   const schema = $derived<LogSchema>(todaysSchema(week, track));
 
-  const example = $derived(track === 'work' ? 'morning walk 30 minutes, protein first, skipped strength' : 'fasted walk 30 minutes, protein after, skipped strength');
+  const example = $derived(track === 'work' ? 'morning walk 30 minutes, got my morning light, slept 7 hours' : 'fasted walk 30 minutes, protein after, skipped strength');
 
   const CHIP_OPTIONS: Record<string, number[]> = {
     sleepHours: [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9],

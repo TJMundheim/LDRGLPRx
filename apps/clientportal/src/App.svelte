@@ -15,7 +15,7 @@
   import Toast from './lib/toast/Toast.svelte';
   import MissionControl from './lib/components/MissionControl.svelte';
   import VoiceLog from './lib/components/VoiceLog.svelte';
-  import { memberWeek } from './lib/program';
+  import { memberWeek, programWeekRaw } from './lib/program';
   import { purchaseState, loadPurchaseFlag } from './lib/auth/purchase.svelte';
   import { consumeAuditParam } from './lib/auth/auditRecap';
   import NudgeStack from './lib/components/nudge/NudgeStack.svelte';
@@ -130,6 +130,8 @@
   // Program week + today's date for VoiceLog. Week mirrors MissionControl's
   // derivation (signup-anchored calendar week; the calendar alone paces it).
   let programWeek = $state(1);
+  // Unclamped week: work members' bridge steps run weeks 13-18.
+  let programWeekUnclamped = $state(1);
   const todayStr = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -680,7 +682,8 @@
           hasActiveSubscription = !!profile.hasActiveSubscription;
           try {
             programWeek = memberWeek((profile as any).createdAt ?? null, new Date());
-          } catch { programWeek = 1; }
+            programWeekUnclamped = programWeekRaw((profile as any).createdAt ?? null, new Date());
+          } catch { programWeek = 1; programWeekUnclamped = 1; }
           stripeCustomerId = profile.stripeCustomerId ?? null;
           // Surface eating-window + bonus toggle for modal + settings.
           userEmail = (profile as any).primaryEmail ?? user?.email ?? null;
@@ -850,7 +853,7 @@
         <!-- MindSpan Daily Brief leads the home screen (TJ 2026-07-04:
              the ring is the first thing every member sees). Workbook
              dashboard renders below it. -->
-        <VoiceLog week={programWeek} track={userTrack} date={todayStr} onLog={setAdherence} />
+        <VoiceLog week={userTrack === 'work' ? programWeekUnclamped : programWeek} track={userTrack} date={todayStr} onLog={setAdherence} />
         {#if myOrg !== undefined}
           <MissionControl firstName={(workbook.name || '').trim().split(' ')[0]} {myOrg} />
         {/if}

@@ -56,21 +56,50 @@ export const MOVES: ProgramMove[] = [
   { week: 12, month: 3, theme: 'MOTIVATE → MIND', title: 'Retake the assessment — new MindSpan baseline', actionId: 'move-retake-assessment', target: 1, standing: false, gridLabel: 'Retake assessment' },
 ];
 
-/** Employee ("work") on-ramp: no product steps. */
+/**
+ * Employee ("work") weeks 1-12 = the Count Yourself Skinny 12-week log (TJ
+ * 2026-12-05). Week N = index N-1. Source: docs/book-cys/draft/_MASTER.md.
+ */
 export const WORK_MOVES: ProgramMove[] = [
-  { week: 1,  month: 1, theme: 'MOTIVATE', title: 'Name the face — write down who you’re doing this for', actionId: 'work-name-the-face', target: 1, standing: false, gridLabel: 'Name the face' },
-  { week: 2,  month: 1, theme: 'MOTIVATE', title: 'Pick your daily slot, then walk 10 minutes in it', actionId: 'morning-routine', target: 5, standing: true },
-  { week: 3,  month: 1, theme: 'MITIGATE', title: 'Two glasses of water before noon', actionId: 'count-water', target: 5, standing: false, gridLabel: 'Water before noon', minValue: 2 },
-  { week: 4,  month: 1, theme: 'MITIGATE', title: 'Find your numbers — last BP and A1C, or check BP at a pharmacy', actionId: 'work-find-numbers', target: 1, standing: false, gridLabel: 'Find your numbers' },
-  { week: 5,  month: 2, theme: 'MITIGATE', title: 'Same wake time every day — and log your sleep', actionId: 'count-sleep', target: 5, standing: false, gridLabel: 'Sleep logged', minValue: 1 },
-  { week: 6,  month: 2, theme: 'MITIGATE', title: 'Chew to 32', actionId: 'count-chews', target: 5, standing: false, gridLabel: 'Chews logged', minValue: 1 },
-  { week: 7,  month: 2, theme: 'MUSCLE', title: '10 sit-to-stands', actionId: 'strength', target: 3, standing: false, gridLabel: 'Sit-to-stands' },
-  { week: 8,  month: 2, theme: 'MUSCLE', title: 'Beat yesterday by 500 steps', actionId: 'count-steps', target: 5, standing: false, gridLabel: 'Steps logged', minValue: 1 },
-  { week: 9,  month: 3, theme: 'MITIGATE', title: 'Protein first at your first meal', actionId: 'protein-breakfast', target: 5, standing: false, gridLabel: 'Protein first' },
-  { week: 10, month: 3, theme: 'MITIGATE', title: 'Stop one thing that’s hurting you — name it, skip it', actionId: 'work-stop-one-thing', target: 5, standing: false, gridLabel: 'Skipped it' },
-  { week: 11, month: 3, theme: 'MOTIVATE', title: 'Bring one person — invite a coworker or join the company challenge', actionId: 'work-bring-one', target: 1, standing: false, gridLabel: 'Bring one person' },
-  { week: 12, month: 3, theme: 'MIND', title: 'Retake MindSpan — see where you stand now', actionId: 'move-retake-assessment', target: 1, standing: false, gridLabel: 'Retake MindSpan' },
+  { week: 1,  month: 1, theme: 'MITIGATE', title: 'The 32 — chew each bite 32 times, fork down between bites', actionId: 'count-chews', target: 5, standing: false, gridLabel: '32 chews', minValue: 32 },
+  { week: 2,  month: 1, theme: 'MITIGATE', title: 'The space — 12 overnight hours, same last bite, same first bite', actionId: 'count-overnight', target: 5, standing: false, gridLabel: '12 overnight hours', minValue: 12 },
+  { week: 3,  month: 1, theme: 'MUSCLE', title: 'The walk — make the morning walk your anchor', actionId: 'morning-routine', target: 5, standing: true },
+  { week: 4,  month: 1, theme: 'MOTIVATE', title: 'Protect the streak — never miss twice', actionId: 'morning-routine', target: 6, standing: true },
+  { week: 5,  month: 2, theme: 'MITIGATE', title: 'Stretch to 14 overnight hours', actionId: 'count-overnight', target: 3, standing: false, gridLabel: '14 overnight hours', minValue: 14 },
+  { week: 6,  month: 2, theme: 'MITIGATE', title: 'The 3-hour rule — last bite three hours before lights out', actionId: 'cys-3-hours', target: 7, standing: false, gridLabel: '3 hours before bed' },
+  { week: 7,  month: 2, theme: 'MIND', title: 'Taste — notice which foods stop being worth 32 chews', actionId: 'count-chews', target: 5, standing: false, gridLabel: '32 chews', minValue: 32 },
+  { week: 8,  month: 2, theme: 'MUSCLE', title: 'Two months strong — 5,000 steps a day', actionId: 'count-steps', target: 5, standing: false, gridLabel: '5,000 steps', minValue: 5000 },
+  { week: 9,  month: 3, theme: 'MITIGATE', title: 'The 16 experiment — two or three days, see how your body votes', actionId: 'count-overnight', target: 2, standing: false, gridLabel: '16 overnight hours', minValue: 16 },
+  { week: 10, month: 3, theme: 'MOTIVATE', title: 'Someone else — invite one person to start Week 1', actionId: 'work-bring-one', target: 1, standing: false, gridLabel: 'Invite one person' },
+  { week: 11, month: 3, theme: 'MOTIVATE', title: 'The maintenance question — pick the counts you’ll keep forever', actionId: 'cys-keep-two', target: 1, standing: false, gridLabel: 'Pick your keepers' },
+  { week: 12, month: 3, theme: 'MIND', title: 'Finish loud — seven for seven', actionId: 'morning-routine', target: 7, standing: true },
 ];
+
+/** Weeks 13-18: the bridge into Begin with the End in Mind (the 2026-12-04 baby steps, kept). */
+export const WORK_ON_RAMP_WEEKS = 18;
+export const WORK_BRIDGE: ProgramMove[] = [
+  { week: 13, month: 3, theme: 'MOTIVATE', title: 'Name the face — write down who you’re doing this for', actionId: 'work-name-the-face', target: 1, standing: false, gridLabel: 'Name the face' },
+  { week: 14, month: 3, theme: 'MITIGATE', title: 'Find your numbers — last BP and A1C, or check BP at a pharmacy', actionId: 'work-find-numbers', target: 1, standing: false, gridLabel: 'Find your numbers' },
+  { week: 15, month: 3, theme: 'MUSCLE', title: '10 sit-to-stands', actionId: 'strength', target: 3, standing: false, gridLabel: 'Sit-to-stands' },
+  { week: 16, month: 3, theme: 'MITIGATE', title: 'Protein first at your first meal', actionId: 'protein-breakfast', target: 5, standing: false, gridLabel: 'Protein first' },
+  { week: 17, month: 3, theme: 'MITIGATE', title: 'Stop one thing that’s hurting you — name it, skip it', actionId: 'work-stop-one-thing', target: 5, standing: false, gridLabel: 'Skipped it' },
+  { week: 18, month: 3, theme: 'MIND', title: 'Retake MindSpan — see where you stand now', actionId: 'move-retake-assessment', target: 1, standing: false, gridLabel: 'Retake MindSpan' },
+];
+
+/** Bridge Move for a raw week 13-18, else null. */
+export function bridgeMoveForWeek(rawWeek: number): ProgramMove | null {
+  return WORK_BRIDGE.find(m => m.week === rawWeek) ?? null;
+}
+
+/** Daily count targets for a work member's week (CYS log: steps 2,500 -> 5,000 -> 8,000; overnight 12 -> 14). */
+export function workDailyTargets(week: number): { stepsMin: number; overnightMin: number; threeHours: boolean } {
+  const w = Math.max(1, Math.round(week));
+  return {
+    stepsMin: w <= 4 ? 2500 : w <= 9 ? 5000 : 8000,
+    overnightMin: w <= 6 ? 12 : 14,
+    threeHours: w >= 6,
+  };
+}
 
 export function movesFor(track?: ProgramTrack | null): ProgramMove[] {
   return track === 'work' ? WORK_MOVES : MOVES;
@@ -215,7 +244,7 @@ export function movesCompleted(entries: EntryLike[], now: Date, currentWeek: num
   return done;
 }
 
-/** actionIds of work Moves completed in their own week (empty for standard). */
+/** actionIds of work Moves (weeks 1-12) and bridge steps (13-18) completed in their own week (empty for standard). */
 export function completedOnRampIds(entries: EntryLike[], createdAt: string | Date | null | undefined, now: Date, track?: ProgramTrack | null): Set<string> {
   const out = new Set<string>();
   if (track !== 'work') return out;
@@ -223,8 +252,8 @@ export function completedOnRampIds(entries: EntryLike[], createdAt: string | Dat
   const cw = calendarWeekRaw(anchor, now);
   const signup = createdAt ? new Date(createdAt) : undefined;
   const signupDate = signup && !Number.isNaN(signup.getTime()) ? signup : undefined;
-  for (const m of WORK_MOVES) {
-    if (m.week > Math.min(cw, PROGRAM_WEEKS)) continue;
+  for (const m of [...WORK_MOVES, ...WORK_BRIDGE]) {
+    if (m.week > Math.min(cw, WORK_ON_RAMP_WEEKS)) continue;
     if (moveProgress(entries, m, addDays(anchor, (m.week - 1) * 7), signupDate).complete) out.add(m.actionId);
   }
   return out;

@@ -19,7 +19,7 @@ vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
 
 import MissionControl from './MissionControl.svelte';
 
-const BANNED = /gut protocol|eating window|9–6|biome|seed oils|pantry/i;
+const BANNED = /gut protocol|eating window|9–6|biome|seed oils|pantry|fasted/i;
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
 
 async function mount(track: string | null | 'fail', createdDaysAgo = 0) {
@@ -35,25 +35,39 @@ async function mount(track: string | null | 'fail', createdDaysAgo = 0) {
 describe('MissionControl work track', () => {
   beforeEach(() => { vi.clearAllMocks(); h.delayMs = 0; });
 
-  it('week 1: Name the face, why copy, Morning walk, no product copy', async () => {
+  it('week 1: the 32 focus, why copy, daily rows, no product copy', async () => {
     const { container } = await mount('work');
-    expect(container.textContent).toContain('Name the face');
-    expect(container.textContent).toContain('We keep promises to other people better');
+    expect(container.textContent).toContain('The 32');
+    expect(container.textContent).toContain("This week's focus:");
+    expect(container.textContent).toContain('Slow chewing gives your body time');
     expect(container.textContent).toContain('Morning walk');
+    expect(container.textContent).toContain('10 min morning light');
+    expect(container.textContent).not.toContain('3 hours before bed'); // from week 6
     expect(container.textContent).not.toMatch(BANNED);
     expect(container.querySelector('button[aria-label^="Log Gut protocol"]')).toBeNull();
   });
 
-  it('work subheader shows the pillar alone; standard keeps "<theme> month"', async () => {
+  it('week 1 counts card: six boxes including overnight hours and drinks', async () => {
+    const { container } = await mount('work');
+    const t = container.textContent!;
+    for (const l of ['Steps', 'Chews per bite', 'Overnight hours', 'Water before noon', 'Sleep last night', 'Alcoholic drinks today']) expect(t).toContain(l);
+  });
+
+  it('week 6 adds the 3 hours before bed row', async () => {
+    const { container } = await mount('work', 36);
+    expect(container.querySelector('button[aria-label^="Log 3 hours before bed"]')).toBeTruthy();
+  });
+
+  it('work subheader names Count Yourself Skinny; standard keeps "<theme> month"', async () => {
     let { container } = await mount('work');
-    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 1 of 12 · MOTIVATE$/);
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 1 of 12 · Count Yourself Skinny$/);
     container.remove();
     ({ container } = await mount('standard'));
     expect(container.querySelector('p.sub')!.textContent).toMatch(/MITIGATE month$/);
   });
 
-  it('work grid hint matches the Move: walked only in week 2; week 7 is generic', async () => {
-    let { container } = await mount('work', 8);
+  it('work grid hint: walked only on the walk weeks; other weeks are generic', async () => {
+    let { container } = await mount('work', 15);
     expect(container.querySelector('.gridhint')!.textContent).toContain('walked');
     container.remove();
     ({ container } = await mount('work', 43));
@@ -66,20 +80,56 @@ describe('MissionControl work track', () => {
     const ops = await import('../api/operations.js');
     h.profile = { createdAt: daysAgo(0), sex: 'female' };
     const r = render(MissionControl, { props: { firstName: 'Pat', myOrg: { orgCode: null, programTrack: 'work' } } });
-    await waitFor(() => expect(r.container.textContent).toContain('Name the face'));
+    await waitFor(() => expect(r.container.textContent).toContain('The 32'));
     expect(ops.getMyOrgCode).not.toHaveBeenCalled();
   });
 
-  it('week 3 count Move has no tap row and points at My counts', async () => {
-    const { container } = await mount('work', 15);
+  it('week 1 count Move has no tap row and points at My counts', async () => {
+    const { container } = await mount('work', 0);
     expect(container.textContent).toContain('My counts');
-    expect(container.querySelector('button[aria-label^="Log Water before noon"]')).toBeNull();
+    expect(container.querySelector('button[aria-label^="Log 32 chews"]')).toBeNull();
     expect(container.textContent).not.toMatch(BANNED);
   });
 
-  it('past week 12 shows the year-round card with no banned copy', async () => {
-    const { container } = await mount('work', 100);
+  it('weeks 13-18: bridge header + bridge step, intro on week 13, counts still there', async () => {
+    const { container } = await mount('work', 84);
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Bridge week 1 of 6 · Begin with the End in Mind$/);
     expect(container.textContent).toContain("This week's one thing");
+    expect(container.textContent).toContain('Now the next voyage: Begin with the End in Mind.');
+    expect(container.textContent).toContain('Name the face');
+    expect(container.textContent).toContain('Overnight hours');
+    expect(container.textContent).toContain('Morning walk');
+    expect(container.textContent).not.toMatch(BANNED);
+  });
+
+  it('bridge week 18 retake card says "I did it today", not "the Move"; standard week 12 unchanged', async () => {
+    let { container } = await mount('work', 17 * 7 + 1);
+    expect(container.textContent).toContain('Close the loop');
+    expect(container.textContent).toContain('then tap I did it today');
+    expect(container.textContent).not.toContain('tap the Move');
+    container.remove();
+    ({ container } = await mount('standard', 11 * 7 + 1));
+    expect(container.textContent).toContain('Retake the assessment, then tap the Move');
+  });
+
+  it('focus-area note: work retests in week 18, standard in Week 12', async () => {
+    localStorage.setItem('audit-v1', JSON.stringify({ scores: { sleep: 3, stress: 2, activity: 1 } }));
+    try {
+      let { container } = await mount('work');
+      expect(container.textContent).toContain('You retest in week 18.');
+      expect(container.textContent).not.toContain('You retest in Week 12.');
+      container.remove();
+      ({ container } = await mount('standard'));
+      expect(container.textContent).toContain('You retest in Week 12.');
+    } finally {
+      localStorage.removeItem('audit-v1');
+    }
+  });
+
+  it('week 19 on shows the year-round card with no banned copy', async () => {
+    const { container } = await mount('work', 140);
+    expect(container.textContent).toContain("This week's one thing");
+    expect(container.textContent).not.toContain('Bridge week');
     expect(container.textContent).not.toMatch(BANNED);
   });
 
@@ -89,6 +139,8 @@ describe('MissionControl work track', () => {
     expect(container.textContent).toContain('Eating window');
     expect(container.textContent).not.toContain('Name the face');
     expect(container.textContent).not.toContain('Morning walk');
+    expect(container.textContent).not.toContain('Overnight hours');
+    expect(container.textContent).not.toContain('Alcoholic drinks today');
   });
 
   it('work member never sees standard copy on first render, even when the track query is slow', async () => {
@@ -98,7 +150,7 @@ describe('MissionControl work track', () => {
     const { container } = render(MissionControl, { props: { firstName: 'Pat' } });
     // Assert at the very first render of the dashboard, before any extra settle time.
     await waitFor(() => expect(container.querySelector('.head')).toBeTruthy(), { interval: 1 });
-    expect(container.textContent).toContain('Name the face');
+    expect(container.textContent).toContain('The 32');
     expect(container.textContent).not.toMatch(BANNED);
   });
 

@@ -47,18 +47,29 @@ describe('todaysSchema', () => {
 describe('todaysSchema work track', () => {
   const standing = [
     { id: 'morning-routine', label: 'Morning walk' },
-    { id: 'protein-breakfast', label: 'Protein first' },
-    { id: 'strength', label: 'Strength' },
+    { id: 'cys-light', label: 'Morning light' },
   ];
-  it('week 1 = work standing + work-name-the-face', () => {
-    const a = todaysSchema(1, 'work').actions;
-    expect(a.slice(0, 3)).toEqual(standing);
-    expect(a.map(x => x.id)).toContain('work-name-the-face');
+  it('weeks 1-5 = walk + light only; count Moves are skipped', () => {
+    for (const w of [1, 2, 5]) expect(todaysSchema(w, 'work').actions).toEqual(standing);
   });
-  it('never exposes gut/window/fasted and skips count- Moves', () => {
-    for (let w = 1; w <= 12; w++) {
+  it('adds 3 hours before bed from week 6 (no duplicate when it is the Move)', () => {
+    const a = todaysSchema(6, 'work').actions;
+    expect(a).toEqual([...standing, { id: 'cys-3-hours', label: '3 hours before bed' }]);
+    expect(todaysSchema(8, 'work').actions.map(x => x.id)).toEqual(['morning-routine', 'cys-light', 'cys-3-hours']);
+  });
+  it('adds this week\'s non-count Move (weeks 10, 11)', () => {
+    expect(todaysSchema(10, 'work').actions.map(x => x.id)).toContain('work-bring-one');
+    expect(todaysSchema(11, 'work').actions.map(x => x.id)).toContain('cys-keep-two');
+  });
+  it('weeks 13-18 use the bridge step; past 18 there is no extra Move', () => {
+    expect(todaysSchema(13, 'work').actions.map(x => x.id)).toContain('work-name-the-face');
+    expect(todaysSchema(15, 'work').actions.map(x => x.id)).toContain('strength');
+    expect(todaysSchema(18, 'work').actions.map(x => x.id)).toContain('move-retake-assessment');
+    expect(todaysSchema(19, 'work').actions.map(x => x.id)).toEqual(['morning-routine', 'cys-light', 'cys-3-hours']);
+  });
+  it('never exposes gut/window/fasted or count- ids', () => {
+    for (let w = 1; w <= 19; w++) {
       const a = todaysSchema(w, 'work').actions;
-      expect(a.slice(0, 3)).toEqual(standing);
       expect(a.some(x => x.id.startsWith('count-'))).toBe(false);
       for (const x of a) expect(`${x.id} ${x.label}`).not.toMatch(/gut|biome|eating-window|fasted/i);
     }

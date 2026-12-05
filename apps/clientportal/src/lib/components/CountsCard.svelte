@@ -6,8 +6,10 @@
    */
   import { recordAdherence } from '../api/operations.js';
   import { pushToast } from '../toast/toast.svelte.js';
+  import { workDailyTargets, moveForWeek } from '../program.js';
+  import { COUNT_WHY } from '../content/workOnRamp.js';
   import {
-    COUNT_FIELDS, parseCountInput, countRowsToValues, saveCounts, weekSummary, countNotes, TEN_K_ACTION,
+    countFieldsFor, parseCountInput, countRowsToValues, saveCounts, weekSummary, countNotes, TEN_K_ACTION,
     type CountValues, type CountKey,
   } from '../counts.js';
 
@@ -17,13 +19,38 @@
     today: string;
     weekDates: string[];
     weekStart: Date;
+    /** 'work' adds overnight hours + drinks and shows hit/not-yet against the week's targets. */
+    track?: string | null;
+    /** Raw program week (work targets rise through the 12 weeks). */
+    week?: number;
     onEntries: (next: Row[]) => void;
   };
-  const { entries, today, weekDates, weekStart, onEntries }: Props = $props();
+  const { entries, today, weekDates, weekStart, track = null, week = 1, onEntries }: Props = $props();
+  const isWork = $derived(track === 'work');
+  const fields = $derived(countFieldsFor(track));
+  const targets = $derived(workDailyTargets(week));
+  const overnightMove = $derived.by(() => {
+    if (!isWork || week > 12) return null;
+    const m = moveForWeek(week, 'work');
+    return m.actionId === 'count-overnight' && m.minValue ? m : null;
+  });
+
+  /** true = hit, false = not yet, null = nothing to judge (blank, drinks, standard). */
+  function hit(key: CountKey, raw: string): boolean | null {
+    if (!isWork || key === 'drinks') return null;
+    const r = parseCountInput(key, raw);
+    if (!r.ok || r.value === null) return null;
+    const min = key === 'chews' ? 32 : key === 'overnight' ? targets.overnightMin : key === 'steps' ? targets.stepsMin : key === 'water' ? 2 : 7;
+    return r.value >= min;
+  }
+  function goal(key: CountKey): string {
+    const min = key === 'chews' ? 32 : key === 'overnight' ? targets.overnightMin : key === 'steps' ? targets.stepsMin : key === 'water' ? 2 : key === 'sleep' ? 7 : null;
+    return min === null ? '' : `${min.toLocaleString()}+`;
+  }
 
   const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   let selected = $state('');
-  let inputs = $state<Record<CountKey, string>>({ steps: '', chews: '', water: '', sleep: '' });
+  let inputs = $state<Record<CountKey, string>>({ steps: '', chews: '', water: '', sleep: '', overnight: '', drinks: '' });
   let errors = $state<Record<string, string>>({});
   let saving = $state(false);
   let saved = $state(false);
@@ -35,6 +62,8 @@
       chews: v.chews === null ? '' : String(v.chews),
       water: v.water === null ? '' : String(v.water),
       sleep: v.sleep === null ? '' : String(v.sleep),
+      overnight: v.overnight == null ? '' : String(v.overnight),
+      drinks: v.drinks == null ? '' : String(v.drinks),
     };
     errors = {};
     saved = false;
@@ -47,7 +76,7 @@
   });
 
   const savedValues = $derived(countRowsToValues(entries, selected || today));
-  const hasSaved = $derived(COUNT_FIELDS.some(f => savedValues[f.key] !== null));
+  const hasSaved = $derived(fields.some(f => (savedValues[f.key] ?? null) !== null));
   const sum = $derived(weekSummary(entries, weekStart));
   const prevSum = $derived(weekSummary(entries, new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - 7)));
   const maxSteps = $derived(Math.max(1, ...sum.steps.map(v => v ?? 0)));
@@ -63,7 +92,7 @@
     if (saving) return;
     const values = {} as CountValues;
     const errs: Record<string, string> = {};
-    for (const f of COUNT_FIELDS) {
+    for (const f of fields) {
       const r = parseCountInput(f.key, inputs[f.key]);
       if (r.ok) values[f.key] = r.value; else errs[f.key] = r.error;
     }
@@ -72,9 +101,9 @@
     saving = true;
     const date = selected || today;
     try {
-      const { tenKLogged } = await saveCounts((input) => recordAdherence(input as any), date, values, entries);
-      const keep = entries.filter(e => !COUNT_FIELDS.some(f => e.dateActionId === `${date}#${f.actionId}`));
-      const added: Row[] = COUNT_FIELDS.filter(f => values[f.key] !== null).map(f => ({
+      const { tenKLogged } = await saveCounts((input) => recordAdherence(input as any), date, values, entries, 'manual', track);
+      const keep = entries.filter(e => !fields.some(f => e.dateActionId === `${date}#${f.actionId}`));
+      const added: Row[] = fields.filter(f => (values[f.key] ?? null) !== null).map(f => ({
         userId: '', dateActionId: `${date}#${f.actionId}`, completedAt: new Date().toISOString(),
         value: values[f.key], notes: countNotes('manual'),
       }));
@@ -106,12 +135,19 @@
     </div>
     <div class="cc-title">Counts for {selectedLabel}</div>
     <div class="cc-grid">
-      {#each COUNT_FIELDS as f}
+      {#each fields as f}
         <label class="cc-field">
           <span>{f.label} <em>{f.unit}</em></span>
           <input type="text" inputmode={f.inputMode} autocomplete="off" placeholder="—"
             aria-invalid={errors[f.key] ? 'true' : 'false'} bind:value={inputs[f.key]} />
           {#if errors[f.key]}<small class="err" role="alert">{errors[f.key]}</small>{/if}
+          {#if isWork && !errors[f.key]}
+            {@const h = hit(f.key, inputs[f.key])}
+            {#if h === true}<small class="hit">✓ Hit</small>
+            {:else if h === false}<small class="miss">Goal {goal(f.key)}</small>
+            {:else if goal(f.key)}<small class="goal">Goal {goal(f.key)}</small>{/if}
+            {#if f.key === 'overnight' && overnightMove}<small class="goal">This week's Move: {overnightMove.minValue}+ hours</small>{/if}
+          {/if}
         </label>
       {/each}
     </div>
@@ -121,10 +157,19 @@
     {#if hasSaved}
       <p class="cc-saved" aria-live="polite">
         Saved:
-        {#each COUNT_FIELDS as f}{#if savedValues[f.key] !== null}<b>{f.label} {fmt(savedValues[f.key])}</b>{' '}{/if}{/each}
+        {#each fields as f}{#if (savedValues[f.key] ?? null) !== null}<b>{f.label} {fmt(savedValues[f.key] ?? null)}</b>{' '}{/if}{/each}
       </p>
     {:else}
       <p class="cc-hint">Fill in what you have. Leave the rest blank, and come back to edit anytime this week.</p>
+    {/if}
+
+    {#if isWork}
+      <details class="why">
+        <summary>Why these counts</summary>
+        {#each Object.values(COUNT_WHY) as w}
+          <div class="why-item"><b>{w.label}</b><p>{w.why}</p></div>
+        {/each}
+      </details>
     {/if}
 
     <div class="wk" role="group" aria-label="This week's counts">
@@ -162,6 +207,12 @@
   .cc-field input { background: var(--mc-panel-raised); border: 1px solid var(--mc-line); border-radius: 8px; padding: 10px 10px; font-size: 16px; color: var(--mc-ink); width: 100%; min-width: 0; min-height: 44px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
   .cc-field input:focus { outline: none; border-color: var(--mc-gold-line); }
   .cc-field input[aria-invalid='true'] { border-color: var(--mc-crit); }
+  .hit { color: var(--mc-gold); font-size: 12px; }
+  .miss, .goal { color: var(--mc-faint); font-size: 12px; }
+  .why { margin-top: 12px; font-size: 12px; color: var(--mc-muted); }
+  .why summary { cursor: pointer; min-height: 32px; }
+  .why-item p { margin: 2px 0 8px; line-height: 1.5; }
+  .why-item b { color: var(--mc-ink); font-weight: 600; }
   .err { color: var(--mc-crit-bright); font-size: 12px; }
   .cc-save { margin-top: 12px; width: 100%; min-height: 44px; border: none; cursor: pointer; background: var(--mc-gold); color: var(--mc-on-gold); border-radius: 9px; font-size: 14px; font-weight: 700; }
   .cc-save:disabled { opacity: .6; cursor: default; }

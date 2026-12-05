@@ -12,6 +12,8 @@ const ALLOWED_ACTIONS = {
   'measure-sys': true, 'measure-dia': true, 'measure-pulse': true,
   // My counts (Count Yourself Skinny): numeric `value`, notes = {"source":"manual"|"healthkit"|"airpods"}.
   'count-steps': true, 'count-chews': true, 'count-water': true, 'count-sleep': true,
+  // At Work Count Yourself Skinny counts: overnight hours and drinks.
+  'count-overnight': true, 'count-drinks': true,
   // Bonus action the app auto-logs at 10,000 steps.
   '10k-steps': true,
   'measure-spo2': true, 'measure-weight': true, 'measure-waist': true,
@@ -25,6 +27,8 @@ const ALLOWED_ACTIONS = {
   // My4MLife at Work employee on-ramp (program.ts WORK_MOVES).
   'work-name-the-face': true, 'work-find-numbers': true,
   'work-stop-one-thing': true, 'work-bring-one': true,
+  // At Work Count Yourself Skinny dashboard actions (used by the dashboard, not only WORK_MOVES).
+  'cys-light': true, 'cys-3-hours': true, 'cys-keep-two': true,
 };
 
 export function request(ctx) {

@@ -18,6 +18,9 @@ import {
   memberWeek,
   programWeekRaw,
   WORK_MOVES,
+  WORK_BRIDGE,
+  WORK_ON_RAMP_WEEKS,
+  workDailyTargets,
   movesFor,
   totalProgramSlots,
   completedOnRampIds,
@@ -220,10 +223,10 @@ describe('work track', () => {
     expect(WORK_MOVES.map(m => m.month)).toEqual([1,1,1,1,2,2,2,2,3,3,3,3]);
   });
   it('moveForWeek is track-aware and standard unchanged', () => {
-    expect(moveForWeek(1, 'work').actionId).toBe('work-name-the-face');
-    expect(moveForWeek(5, 'work').actionId).toBe('count-sleep');
-    expect(moveForWeek(12, 'work').actionId).toBe('move-retake-assessment');
-    expect(moveForWeek(99, 'work').actionId).toBe('move-retake-assessment');
+    expect(moveForWeek(1, 'work').actionId).toBe('count-chews');
+    expect(moveForWeek(5, 'work').actionId).toBe('count-overnight');
+    expect(moveForWeek(12, 'work').actionId).toBe('morning-routine');
+    expect(moveForWeek(99, 'work').actionId).toBe('morning-routine');
     expect(moveForWeek(1).actionId).toBe('biome-ns-ultra');
   });
   it('minValue: only entries with value >= minValue count', () => {
@@ -231,19 +234,19 @@ describe('work track', () => {
     expect(daysHitInWeek(days('count-water', 5, 2), 'count-water', MON, 2)).toBe(5);
     expect(daysHitInWeek(days('count-water', 5), 'count-water', MON, 1)).toBe(0);
     expect(daysHitInWeek(days('count-water', 3), 'count-water', MON)).toBe(3);
-    const water = WORK_MOVES[2]; // week 3
-    const WS = new Date(2026, 6, 6);
-    expect(moveProgress(days('count-water', 5, 1), water, MON).complete).toBe(false);
-    expect(moveProgress(days('count-water', 5, 2), water, MON).complete).toBe(true);
+    const chews = WORK_MOVES[0]; // week 1: 32 chews
+    expect(moveProgress(days('count-chews', 5, 31), chews, MON).complete).toBe(false);
+    expect(moveProgress(days('count-chews', 5, 32), chews, MON).complete).toBe(true);
   });
   it('movesCompleted counts one work Move per week in its own week', () => {
-    const entries = [ev('2026-07-06', 'work-name-the-face'), ev('2026-07-14', 'morning-routine')];
+    const wk1 = days('count-chews', 5, 32);
+    const entries = [...wk1, ev('2026-07-14', 'count-overnight', 12)];
     expect(movesCompleted(entries, NOW, 1, MON, undefined, 'work')).toBe(1);
     expect(movesCompleted(entries, NOW, 1, MON)).toBe(0);
-    // week-2 Move (morning-routine target 5) with only 1 day -> not complete
+    // week-2 Move (12 overnight hours x5) with only 1 day -> not complete
     expect(movesCompleted(entries, NOW, 2, MON, undefined, 'work')).toBe(1);
-    const wk2 = Array.from({ length: 5 }, (_, i) => ev(`2026-07-${13 + i}`, 'morning-routine'));
-    expect(movesCompleted([...entries.slice(0, 1), ...wk2], NOW, 2, MON, undefined, 'work')).toBe(2);
+    const wk2 = Array.from({ length: 5 }, (_, i) => ev(`2026-07-${13 + i}`, 'count-overnight', 12));
+    expect(movesCompleted([...wk1, ...wk2], NOW, 2, MON, undefined, 'work')).toBe(2);
   });
   it('total slots and percent: work = 7*12 + 12', () => {
     expect(totalProgramSlots('work')).toBe(96);
@@ -254,18 +257,51 @@ describe('work track', () => {
     expect(programCumulativePct(entries, NOW, 1, MON)).toBe(0);
   });
   it('weeklyPctSeries for work uses 7 dailies + 1 Move', () => {
-    const entries = [...days('morning-routine', 7), ev('2026-07-06', 'work-name-the-face')];
+    const entries = [...days('morning-routine', 7), ...days('count-chews', 5, 32)];
     const s = weeklyPctSeries(entries, new Date(2026, 6, 12), 1, MON, undefined, 'work');
     expect(s[0]).toBe(Math.round((100 * 8) / 8));
   });
   it('completedOnRampIds: work only, own week', () => {
     const created = '2026-07-06T12:00:00';
-    const entries = [ev('2026-07-06', 'work-name-the-face'), ev('2026-07-07', 'work-find-numbers')];
+    const entries = [...days('count-chews', 5, 32), ev('2026-07-06', 'work-name-the-face'), ev('2026-07-07', 'work-find-numbers')];
     const ids = completedOnRampIds(entries, created, NOW, 'work');
-    expect(ids.has('work-name-the-face')).toBe(true);
+    expect(ids.has('count-chews')).toBe(true);
+    expect(ids.has('work-name-the-face')).toBe(false); // bridge step, wrong week
     expect(ids.has('morning-routine')).toBe(false);
     expect(completedOnRampIds(entries, created, NOW, 'standard').size).toBe(0);
     expect(completedOnRampIds(entries, created, NOW).size).toBe(0);
+  });
+  it('completedOnRampIds covers bridge steps, each in its own week (13-18)', () => {
+    const created = '2026-07-06T12:00:00';
+    const wk13 = new Date(2026, 6, 6 + 12 * 7); // Monday of week 13
+    const later = new Date(2026, 6, 6 + 17 * 7 + 3); // week 18
+    const ents = [ev('2026-09-28', 'work-name-the-face'), ev('2026-10-06', 'work-find-numbers'), ev('2026-07-08', 'work-find-numbers')];
+    const ids = completedOnRampIds(ents, created, later, 'work');
+    expect(ids.has('work-name-the-face')).toBe(true);
+    expect(ids.has('work-find-numbers')).toBe(true);
+    expect(completedOnRampIds([ev('2026-07-08', 'work-name-the-face')], created, later, 'work').has('work-name-the-face')).toBe(false);
+    expect(wk13.getDay()).toBe(1);
+  });
+  it('WORK_BRIDGE: weeks 13-18 with the kept baby steps; WORK_ON_RAMP_WEEKS = 18', () => {
+    expect(WORK_BRIDGE.map(m => m.week)).toEqual([13, 14, 15, 16, 17, 18]);
+    expect(WORK_BRIDGE.map(m => m.actionId)).toEqual(['work-name-the-face', 'work-find-numbers', 'strength', 'protein-breakfast', 'work-stop-one-thing', 'move-retake-assessment']);
+    expect(WORK_BRIDGE.map(m => m.target)).toEqual([1, 1, 3, 5, 5, 1]);
+    expect(WORK_ON_RAMP_WEEKS).toBe(18);
+  });
+  it('WORK_MOVES follow the Count Yourself Skinny weekly focus', () => {
+    expect(WORK_MOVES.map(m => m.actionId)).toEqual(['count-chews','count-overnight','morning-routine','morning-routine','count-overnight','cys-3-hours','count-chews','count-steps','count-overnight','work-bring-one','cys-keep-two','morning-routine']);
+    expect(WORK_MOVES.map(m => m.target)).toEqual([5,5,5,6,3,7,5,5,2,1,1,7]);
+    expect(WORK_MOVES.filter(m => m.standing).map(m => m.week)).toEqual([3, 4, 12]);
+    expect(WORK_MOVES[7].minValue).toBe(5000);
+  });
+  it('workDailyTargets: steps 2500/5000/8000, overnight 12/14, 3 hours from week 6', () => {
+    expect(workDailyTargets(1)).toEqual({ stepsMin: 2500, overnightMin: 12, threeHours: false });
+    expect(workDailyTargets(5)).toEqual({ stepsMin: 5000, overnightMin: 12, threeHours: false });
+    expect(workDailyTargets(6)).toEqual({ stepsMin: 5000, overnightMin: 12, threeHours: true });
+    expect(workDailyTargets(7).overnightMin).toBe(14);
+    expect(workDailyTargets(9).stepsMin).toBe(5000);
+    expect(workDailyTargets(10).stepsMin).toBe(8000);
+    expect(workDailyTargets(12)).toEqual({ stepsMin: 8000, overnightMin: 14, threeHours: true });
   });
   it('score weights still clamp for work', () => {
     expect(programMindspanScore({ cumulativePct: 100, rollingPct: 100, riskLoad: 0, movesDone: 12 })).toBe(100);

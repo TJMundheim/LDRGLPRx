@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  COUNT_FIELDS, parseCountInput, needsTenKAction, weekSummary, saveCounts, countRowsToValues, TEN_K_ACTION,
+  COUNT_FIELDS, countFieldsFor, parseCountInput, needsTenKAction, weekSummary, saveCounts, countRowsToValues, TEN_K_ACTION,
 } from './counts.js';
 
 const mon = new Date(2026, 10, 16); // Mon 2026-11-16 (local)
@@ -127,5 +127,39 @@ describe('saveCounts', () => {
     expect(record.mock.calls.some(c => c[0].actionId === TEN_K_ACTION)).toBe(false);
     const rec2 = vi.fn().mockImplementation(async (i: any) => { if (i.actionId === TEN_K_ACTION) throw new Error('x'); return {}; });
     await expect(saveCounts(rec2, '2026-11-17', { steps: 11000, chews: null, water: null, sleep: null }, [])).resolves.toEqual({ tenKLogged: false });
+  });
+});
+
+describe('work count fields', () => {
+  it('standard and null tracks are exactly COUNT_FIELDS', () => {
+    expect(countFieldsFor()).toBe(COUNT_FIELDS);
+    expect(countFieldsFor('standard')).toBe(COUNT_FIELDS);
+    expect(COUNT_FIELDS.map(f => f.key)).toEqual(['steps', 'chews', 'water', 'sleep']);
+  });
+  it('work: steps, chews, overnight, water, sleep, drinks', () => {
+    const f = countFieldsFor('work');
+    expect(f.map(x => x.key)).toEqual(['steps', 'chews', 'overnight', 'water', 'sleep', 'drinks']);
+    expect(f.find(x => x.key === 'overnight')).toMatchObject({ actionId: 'count-overnight', label: 'Overnight hours', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' });
+    expect(f.find(x => x.key === 'drinks')).toMatchObject({ actionId: 'count-drinks', label: 'Alcoholic drinks today', unit: 'drinks', min: 0, max: 30, integer: true });
+  });
+  it('parses overnight decimals and integer drinks', () => {
+    expect(parseCountInput('overnight', '13.5')).toEqual({ ok: true, value: 13.5 });
+    expect(parseCountInput('overnight', '25').ok).toBe(false);
+    expect(parseCountInput('drinks', '0')).toEqual({ ok: true, value: 0 });
+    expect(parseCountInput('drinks', '2.5').ok).toBe(false);
+    expect(parseCountInput('drinks', '31').ok).toBe(false);
+  });
+  it('saveCounts writes the work fields only for the work track', async () => {
+    const record = vi.fn().mockResolvedValue({});
+    await saveCounts(record, '2026-11-16', { steps: null, chews: null, water: null, sleep: null, overnight: 13, drinks: 0 }, [], 'manual', 'work');
+    expect(record.mock.calls.map(c => c[0].actionId).sort()).toEqual(['count-drinks', 'count-overnight']);
+    const std = vi.fn().mockResolvedValue({});
+    await saveCounts(std, '2026-11-16', { steps: null, chews: null, water: null, sleep: null, overnight: 13, drinks: 0 }, []);
+    expect(std).not.toHaveBeenCalled();
+  });
+  it('countRowsToValues reads the new keys', () => {
+    const v = countRowsToValues([e('2026-11-16', 'count-overnight', 13), e('2026-11-16', 'count-drinks', 0)], '2026-11-16');
+    expect(v.overnight).toBe(13);
+    expect(v.drinks).toBe(0);
   });
 });
