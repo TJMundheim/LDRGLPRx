@@ -15,21 +15,22 @@ const better = [
   { h: 'One outcome number', p: "Other programs report participation: how many people logged steps. We report the company's average MindSpan Score and how it moves over time. HR sees a brain-health trend, not a login count." },
   { h: 'The Brain Risk Map', p: 'The 2024 Lancet Commission named 14 modifiable risk factors. It estimates about 45% of dementia cases are potentially preventable by addressing them. Blood pressure, blood sugar, cholesterol, inactivity and weight are already on that list. Each employee sees the same numbers every program tracks, explained as what they mean for their mind.' },
   { h: 'A structured program that keeps going', p: 'In the US POINTER trial (JAMA, 2025), a structured program beat a self-guided one. Others hand out an app. We start with 12 weeks of small daily counts that build the habits: chewing, steps, overnight hours, sleep and water. Then a 6-week bridge, then one new step every week, year-round. A baseline, the same counts every day, and MindSpan retakes to show what changed.' },
-  { h: 'A physician-led path behind every number', p: 'When a number is off, the employee gets a clear next step with a licensed physician, not a "see your doctor" message. Many treatments are charged only if the physician approves.' },
+  { h: 'A physician-led path behind every number', p: 'When a number is off, the employee gets a clear next step with a licensed physician, not a "see your doctor" message. Any treatment is the employee\'s own private choice, and you never see it.' },
   { h: 'Help for caregivers', p: 'Many midlife employees are caring for an aging parent. The same education helps them understand what their parent is facing, and they can help that parent take the MindSpan assessment and join the free program too.' },
   { h: 'Dr. TJ in the room', p: 'A kickoff lunch-and-learn from Dr. TJ for your company. No pitch from the stage.' },
 ];
 const privacy = [
-  'HR gets group totals only.',
+  'You get group totals only.',
   'Nothing is reported for any group under 10 people.',
   'Every employee owns their account and keeps it, even if they change jobs.',
-  'The employer can never see or delete an account.',
+  "You can never see or delete an employee's account.",
 ];
 ---
 <BaseLayout
   title="My4MLife at Work: Brain Health for Your People | My4MLife"
   description="Everyone else tracks activity. We track what it protects: your people's minds. Ask about a pilot for your company or your clients."
   canonical="https://www.my4mlife.com/work"
+  logoOnlyNav
 >
 <section class="wk-hero">
   <div class="container wk-narrow">
@@ -66,9 +67,9 @@ const privacy = [
 <section class="wk-section" id="privacy">
   <div class="container wk-narrow">
     <h2 class="wk-h2">Privacy</h2>
-    <p class="wk-big">Your employer never sees your data.</p>
+    <p class="wk-big">You see group totals. Never a person.</p>
     <ul class="wk-list">{privacy.map((p) => <li>{p}</li>)}</ul>
-    <p class="wk-more"><a href="/work/privacy">Read exactly what your company sees &rarr;</a></p>
+    <p class="wk-more">Your employees get their own page that spells out exactly what you see and what you never do. <a href="/work/privacy">See the employee privacy page &rarr;</a></p>
   </div>
 </section>
 
@@ -90,7 +91,7 @@ const privacy = [
     <div class="wk-success" id="wk-success" role="status" tabindex="-1" hidden>
       <p class="wk-success-msg">Thank you. Dr. TJ&rsquo;s team will reply within two business days to set up your pilot call.</p>
     </div>
-    <p class="wk-note">Prefer to talk first? <a href="/consult?src=work">Book a call</a>. Printable summary for your clients: <a href="/work-one-pager">one-page overview</a>.</p>
+    <p class="wk-note">Prefer to talk first? Add your phone number above and we&rsquo;ll call you. Printable summary for your clients: <a href="/work-one-pager">one-page overview</a>.</p>
   </div>
 </section>
 
