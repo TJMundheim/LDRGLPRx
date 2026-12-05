@@ -16,6 +16,7 @@ describe('/work/privacy', () => {
     expect(priv).toContain('You own your account.');
     expect(priv).toContain("Don't lose your identity and your dignity while you still have a choice.");
     expect(priv).toMatch(/If you take the private mental-health screen/);
+    expect(priv).toContain("Each company's average and rank in the company challenge.");
   });
   it('has no banned strings, price or credential suffix', () => {
     expect(priv).not.toMatch(/\$/);
@@ -25,7 +26,7 @@ describe('/work/privacy', () => {
   });
   it('is linked from /work, join and one-pager', () => {
     expect(work).toContain('href="/work/privacy"');
-    expect(work).toContain('Read exactly what your company sees');
+    expect(work).toContain('See the employee privacy page');
     expect(join).toContain('href="/work/privacy"');
     expect(one).toContain('href="/work/privacy"');
   });
