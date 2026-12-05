@@ -133,6 +133,20 @@ describe('sweepWaiting', () => {
     expect(lambdaSend).not.toHaveBeenCalled();
   });
 
+  it('does not send for a Stripe test-mode or walkthrough order (2026-12-05: rehearsal order got the email)', async () => {
+    route([enc({ stripeMode: 'test' }), enc({ walkthrough: true })]);
+    expect((await sweepWaiting(deps, NOW)).sent).toBe(0);
+    expect(lambdaSend).not.toHaveBeenCalled();
+  });
+
+  it('filters out test-mode and walkthrough orders in the scan too', async () => {
+    route([]);
+    await sweepWaiting(deps, NOW);
+    const s = cmds('ScanCommand')[0].input;
+    expect(s.FilterExpression).toContain('stripeMode');
+    expect(s.FilterExpression).toContain('walkthrough');
+  });
+
   it('does not send at 11 days', async () => {
     route([enc({ decidedAt: hoursAgo(11 * 24) })]);
     expect((await sweepWaiting(deps, NOW)).sent).toBe(0);

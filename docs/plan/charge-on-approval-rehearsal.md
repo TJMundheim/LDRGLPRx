@@ -83,3 +83,9 @@ Cleanup: test subscription cancelled, all rehearsal Checkout sessions expired, n
 ### TJ checks by hand
 - One real hosted checkout on the walkthrough link with card 4242 4242 4242 4242 (any future date, any CVC, any ZIP). This covers the one step the rehearsal skipped: Stripe completing the session, then order-handler → finalize, and the shipping address coming back.
 - Apple Pay on his iPhone (Safari) and Google Pay on Android/Chrome: confirm the buttons appear on the walkthrough Checkout page.
+
+### 2026-12-05: test order got the "while you wait" email (FIXED + DEPLOYED)
+- The rehearsal's Push Patch order (approved 2026-12-03 19:37Z) got the 48-hour "Your Push Patch set is being prepared" email at 2026-12-05 19:38Z, sent to TJ ("Hi Rehearsal"). Only that one test order existed; it is stamped, so it can't send again.
+- Cause: push-patch-reminder `waiting.ts` skipped only `testOrder`; new-flow test orders carry `stripeMode: 'test'` / `walkthrough: true`.
+- Fix (TJ "Yes, fix and deploy"): the scan and the eligibility check now also skip `stripeMode = 'test'` and `walkthrough = true`; 2 tests added (128/128). Deployed 2026-12-05 via lambdas/push-patch-reminder/infra/deploy.sh, settings unchanged.
+- Walkthrough testers (attorney, sister-in-law) will no longer get a "ships soon" email for a test order.
