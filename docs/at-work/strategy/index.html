@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>At Work: Competitors and Site Outline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a strategy memo from a careful studio: calm, exact, conclusion first.
+   IDEA: a captain's chart of the market, one matrix that shows the open water.
+   PICTURE: the capability matrix, camps against us, filled and half-filled marks.
+   COLOUR and TYPE: My4MLife navy and gold on white; Source Serif headings, Inter text.
+   LAYOUT: header band with the finding and the matrix, sticky section links, long-form memo below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1422);--ink:light-dark(#18202c,#e7ebf2);--mute:light-dark(#5a6577,#9aa6b8);--navy:#13284a;--gold:#c9a24a;--line:light-dark(#e3e7ee,#243248);--zone:light-dark(#f4f6fa,#121d30);--us:light-dark(#fbf6e8,#1f2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.hero{background:var(--navy);color:#f3f5f9}
+.wrap{max-width:1040px;margin:0 auto}
+.kick{color:var(--gold);font-weight:600;font-size:14px;margin:0 0 10px}
+h1{font:700 clamp(30px,4.6vw,46px)/1.08 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:17px;max-width:66ch;color:#d6dce8;margin:0 0 28px}
+.matrix{background:#fff;color:#18202c;border-radius:10px;padding:18px 18px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.matrix table{border-collapse:collapse;width:100%;font-size:14px}
+.matrix th,.matrix td{padding:9px 8px;border-bottom:1px solid #e3e7ee;text-align:center;vertical-align:middle}
+.matrix thead th{font-weight:600;font-size:13px;color:#5a6577;vertical-align:bottom}
+.matrix thead th:last-child{color:#13284a}
+.matrix tbody th{text-align:left;font-weight:600;width:34%}
+.matrix td.us{background:#fbf6e8}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #13284a}
+.dot.y{background:#13284a}.dot.p{background:linear-gradient(90deg,#13284a 50%,transparent 50%)}.dot.n{border-color:#c3cad6}
+.us .dot.y{background:#c9a24a;border-color:#a98429}.us .dot.p{background:linear-gradient(90deg,#c9a24a 50%,transparent 50%);border-color:#a98429}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#5a6577;padding:10px 0 6px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{font-size:13px;color:#b9c2d3;margin:12px 0 0}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--zone);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+nav.scroll a:focus-visible,nav.scroll a:hover{border-color:var(--gold);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+main{max-width:760px;margin:0 auto}
+main h2{font:700 clamp(24px,3vw,32px)/1.15 "Source Serif 4",Georgia,serif;margin:56px 0 14px;padding-top:18px;border-top:1px solid var(--line);text-wrap:balance}
+main h3{font:700 21px/1.25 "Source Serif 4",Georgia,serif;margin:36px 0 8px;color:var(--ink)}
+main h4{font:600 17px/1.35 Inter,sans-serif;margin:30px 0 6px}
+main p,main li{max-width:70ch}
+main ul,main ol{padding-left:1.3em}main li{margin:5px 0}
+main strong{font-weight:600}
+main a{color:inherit;text-decoration-color:var(--gold)}
+main table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+main th,main td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+main thead th{font-weight:600;background:var(--zone)}
+pre{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.5}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+footer{color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:600px){.matrix{padding:10px}.matrix table{font-size:12.5px}.matrix tbody th{width:auto}main table{font-size:13px}}
+</style></head><body>
+<header class="band hero"><div class="wrap">
+<p class="kick">My4MLife at Work · Strategy memo · December 5, 2026</p>
+<h1>Nobody else measures the mind, builds a daily habit and keeps going all year. That is our open water.</h1>
+<p class="lede">An analysis of 15 corporate wellness vendors from Dr. TJ&rsquo;s side-by-side, what to borrow from each (structure, never content), and the full outline for a superior My4MLife at Work site. Everything already built stays and becomes the foundation.</p>
+<div class="matrix"><div class="scroll"><table><thead><tr><th></th><th>Platforms</th><th>Brain specialists</th><th>Mental-health apps</th><th>Enterprise benefits</th><th>My4MLife at Work</th></tr></thead><tbody><tr><th scope="row">Measures brain health, then measures it again</th><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Small daily habit loop, every day</th><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Keeps going after the first program</th><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Physician-led path behind the number</th><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Caregiver path built in</th><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Publishes its privacy number</th><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Team and company challenges</th><td class=""><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr><tr><th scope="row">Launch kit and &quot;we run it for you&quot;</th><td class=""><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td><td class=""><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td><td class="us "><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td></tr><tr><th scope="row">Published price</th><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class="us "><span class="dot p" aria-hidden="true"></span><span class="sr">Partly</span></td></tr><tr><th scope="row">A book in every employee&#x27;s hand</th><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class=""><span class="dot n" aria-hidden="true"></span><span class="sr">No</span></td><td class="us "><span class="dot y" aria-hidden="true"></span><span class="sr">Yes</span></td></tr></tbody></table></div>
+<div class="key"><span><span class="dot y"></span>Yes</span><span><span class="dot p"></span>Partly</span><span><span class="dot n"></span>No</span><span>Gold column: us today, or with the Phase 1 build</span></div></div>
+<p class="note">Competitor marks summarize each camp from their own websites; their claims are not independently checked. Our &ldquo;partly&rdquo; marks are honest: the launch kit is Phase 1, and price is your decision.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#part-1-the-short-version">The short version</a><a href="#part-2-competitor-by-competitor">Competitor by competitor</a><a href="#part-3-table-stakes-what-an-employer-will-expect-and-where-we-stand">Table stakes</a><a href="#part-4-what-only-we-can-say-our-differentiators">What only we can say</a><a href="#part-5-strategy-in-three-moves">Strategy in three moves</a><a href="#part-6-the-full-site-outline">The full site outline</a><a href="#part-7-every-tool-in-one-list">Every tool, in one list</a><a href="#part-8-price-and-packaging-your-decision-here-are-the-options">Price and packaging</a><a href="#part-9-build-order-keeps-everything-already-built">Build order</a><a href="#part-10-guardrails-so-we-stay-superior-and-safe">Guardrails</a><a href="#decisions-for-dr-tj">Decisions for Dr. TJ</a></nav>
+<main class="band"><p><strong>Prepared 2026-12-05 for Dr. TJ.</strong> Source: Dr. TJ's "Corporate wellness side-by-side" email (Dec 5, 12:40 pm), plus same-day research on each vendor's own website and review listings.</p>
+<p><strong>How to read this.</strong> Part 1 is the short version. Part 2 is the analysis of each competitor. Parts 3 to 5 cover what employers expect, and the claims we own that no competitor can match. Part 6 is the full site outline. Part 7 lists every tool. Parts 8 to 10 cover price, build order and the decisions you need to make.</p>
+<p><strong>Ground rules for everything below:</strong></p>
+<ul>
+<li>Every number about a competitor is <strong>their own claim</strong>, not checked by us.</li>
+<li>We <strong>borrow structure, never content</strong>. That means no copying their programs, names or wording.</li>
+<li>Our own claims stay on <strong>education and risk reduction</strong>. We never say "prevents Alzheimer's" or "pays for itself."</li>
+</ul>
+<p><strong>What we keep.</strong> Everything built so far stays and becomes the foundation:</p>
+<ul>
+<li>the employee app (live today);</li>
+<li>the employer page, join page, privacy page and one-pager (approved, not live);</li>
+<li>the HR report, the step challenge, the insert card, the Employer Brief and <em>Still You</em>.</li>
+</ul>
+<hr />
+<h2 id="part-1-the-short-version">Part 1. The short version</h2>
+<p><strong>The market splits into four camps, and none of them does what we do.</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Camp</th>
+<th>Who</th>
+<th>What they're good at</th>
+<th>What they don't have</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platforms</td>
+<td>CoreHealth, Wellable, Woliba, Wellness360</td>
+<td>Challenges, rewards, admin tools, launch help, some published prices</td>
+<td>No brain health. Their reports count logins and steps.</td>
+</tr>
+<tr>
+<td>Brain-health specialists</td>
+<td>NeuroAcademy (Sherzais), BetterBrain, GoMo Brain Studio, CogniFit, Total Brain</td>
+<td>Authority, a single score, priced pilots</td>
+<td>No daily habit loop, no team challenges, nothing after week 8, no physician behind the number</td>
+</tr>
+<tr>
+<td>Mental-health apps</td>
+<td>Unmind, Headspace (now owned by Sword), MindWell U</td>
+<td>Privacy pages, manager training, outcome stats with honest fine print</td>
+<td>Not about long-term brain health</td>
+</tr>
+<tr>
+<td>Enterprise benefits</td>
+<td>Personify Health (formerly Virgin Pulse), Castlight</td>
+<td>What big buyers expect: security, integrations, broker channels</td>
+<td>Huge, generic, slow, demo before anything</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The opening nobody has taken:</strong> one program that does all of the following at once.</p>
+<ol>
+<li><strong>Measures the mind</strong> with the MindSpan Score, then measures it again.</li>
+<li><strong>Builds daily habits</strong> with small counts every day: the 32 chews, steps, overnight hours, sleep, water and drinks.</li>
+<li><strong>Keeps going all year</strong>, after 12 weeks of Count Yourself Skinny, a 6-week bridge and a weekly step every week.</li>
+<li><strong>Puts a physician-led path behind every number</strong>, private to the employee.</li>
+<li><strong>Helps the caregiver</strong> by bringing the employee's aging parent into the same free program.</li>
+<li><strong>Gives every employee a book</strong> (<em>Still You</em>) and a company card with their QR code.</li>
+<li><strong>Shows HR group totals only</strong>, with nothing reported under 10 people, and publishes that rule.</li>
+<li><strong>Can publish a price:</strong> $0 per employee for the core program, if you choose it. Only Wellable and BetterBrain publish fully.</li>
+</ol>
+<p><strong>The one-line position:</strong> <em>Everyone else tracks activity. We track what it protects: your people's minds.</em> This is already the /work headline, and the research says keep it.</p>
+<p><strong>What to build first:</strong> the four things every buyer looks for and we don't show yet:</p>
+<ol>
+<li>a <strong>"See a sample report"</strong> page;</li>
+<li>a <strong>Trust Center</strong>;</li>
+<li>a <strong>launch kit</strong>;</li>
+<li>a <strong>pilot offer with a clear start date</strong>.</li>
+</ol>
+<p>After that come the tools that make us look and feel bigger than our size. Part 9 has the order.</p>
+<hr />
+<h2 id="part-2-competitor-by-competitor">Part 2. Competitor by competitor</h2>
+<p>Each entry covers what they are, what they do best, where they're weak, and what we take from them (structure only).</p>
+<h3 id="a-the-brain-health-specialists-our-closest-competitors">A. The brain-health specialists (our closest competitors)</h3>
+<h4 id="1-neuroacademy-corporate-drs-ayesha-and-dean-sherzai-study-hardest">1. NeuroAcademy Corporate: Drs. Ayesha and Dean Sherzai (study hardest)</h4>
+<ul>
+<li><strong>What they are.</strong> Physician-scientist couple, neurologists, authors. They sell brain health to companies as "performance," and reframe burnout and brain fog as brain problems.</li>
+<li><strong>How they sell:</strong></li>
+<li>every path ends at "Book a Discovery Call";</li>
+<li>a pilot plan "deploys in days, no RFP";</li>
+<li>published anchor prices: pilot from $5,000 (example: $6,125 for 100 people) and keynote $10K–$25K;</li>
+<li>workshops and enterprise are quote-only.</li>
+<li><strong>Program:</strong> 5 pillars and an 8-week self-directed course, with a baseline and closing assessment. It ends with a live Q&amp;A with the doctors and a "cohort report" to HR. Also: 100+ on-demand lessons, an HR facilitation guide with weekly manager prompts, a retreat, and an enterprise app with quarterly reports.</li>
+<li><strong>Best at:</strong> authority, a clear price ladder, a pilot that's easy to say yes to, and a free playbook as the lead magnet.</li>
+<li><strong>Weak at:</strong></li>
+<li>nothing happens day to day: no habit counter, no challenge;</li>
+<li>nothing between week 1 and week 8, and nothing after week 8;</li>
+<li>the HR report isn't defined, and there is no privacy rule or minimum group size;</li>
+<li>no caregiver path;</li>
+<li>their physicians write content but don't provide care;</li>
+<li>the brand depends on two famous people;</li>
+<li>their site links point to a staging host, and only one corporate client is quoted.</li>
+<li><strong>We take:</strong>
+  1. a priced pilot that "starts in days";
+  2. assessment at the start and the end, then a cohort report;
+  3. a live closing session with Dr. TJ;
+  4. weekly manager prompts;
+  5. a free playbook as the lead magnet;
+  6. a "Not sure? Help me decide" choice on the form;
+  7. a partner designation companies can display.</li>
+<li><strong>We beat them on:</strong> daily habits, year-round continuation, a published privacy rule, a physician path, caregivers, and a gift book.</li>
+</ul>
+<h4 id="2-betterbrain-for-employers">2. BetterBrain for Employers</h4>
+<ul>
+<li><strong>What they are.</strong> AI plus human coaching built on a blood panel and their own cognitive test. Headline: "Brain health that pays for itself."</li>
+<li><strong>Price (fully published):</strong></li>
+<li>$2 per beneficiary per month;</li>
+<li>lab panels from $149 per person per year (extra tests $125–$275);</li>
+<li>coaching billed to the employee's health insurance as nutrition therapy;</li>
+<li>"100% of fees at risk" against three agreed measures, with the floors not disclosed;</li>
+<li>their own Year-1 example works out to about $262 per engaged employee.</li>
+<li><strong>Best at:</strong></li>
+<li>a published price and a cost calculator;</li>
+<li>the fee guarantee;</li>
+<li>"nothing reported under 10 people," plus "employees own their data";</li>
+<li>two ways in (take the assessment, or talk to a coach);</li>
+<li>a front-line launch kit: CEO launch email, manager toolkit, supervisor scripts, QR posters, on-site lab days and quarterly webinars;</li>
+<li>spouses can join;</li>
+<li>text-message coaching with no app needed;</li>
+<li>rules on how often they message people.</li>
+<li><strong>Weak at:</strong></li>
+<li>the front door is a blood draw, which is heavy, intimidating and expensive;</li>
+<li>no daily habit counter and no team challenge;</li>
+<li>broad cost-savings claims;</li>
+<li>inconsistent billing language;</li>
+<li>no caregiver path;</li>
+<li>lab-chasing invites incidental-finding questions.</li>
+<li><strong>We take:</strong>
+  1. publish the price with a worked example;
+  2. a plain-words privacy rule tied to "your data is yours";
+  3. two doors, "take the assessment" or "talk to a person";
+  4. the front-line launch kit;
+  5. spouse and partner access;
+  6. text reminders with no health data in them;
+  7. written messaging rules (one ask per message, opt-out always).</li>
+<li><strong>We beat them on:</strong> a free, 10-minute, no-needle front door (MindSpan); the daily counts; challenges; the caregiver path; the book; and a physician path rather than coaching alone.</li>
+</ul>
+<h4 id="3-gomo-health-the-brain-studio-employee-resiliency">3. GoMo Health: "The Brain Studio" (employee resiliency)</h4>
+<ul>
+<li><strong>What they are.</strong> A big text-message engagement company. Brain Studio is one of many programs, with content from the Center for BrainHealth.</li>
+<li><strong>Best at:</strong></li>
+<li>a <strong>non-stigmatizing frame</strong> ("brain health is performance health," "without labels");</li>
+<li>tiny daily interactions in channels people already use (no new app);</li>
+<li>a named science partner;</li>
+<li>HITRUST certification;</li>
+<li>a separate <strong>Caregiver Compass</strong> product (daily messages, help with Medicare and respite care).</li>
+<li><strong>Weak at:</strong></li>
+<li>no measurement or baseline;</li>
+<li>no price;</li>
+<li>no proof on the page;</li>
+<li>no program arc and no physician path;</li>
+<li>caregiving is sold separately from brain health.</li>
+<li><strong>We take:</strong>
+  1. the "no labels" frame;
+  2. 2-minute daily interactions;
+  3. a "no new app needed" first week;
+  4. caregiving built in, not sold separately.</li>
+<li><strong>We beat them on:</strong> measurement, a program arc, a price, and a single program for both the employee and their parent.</li>
+</ul>
+<h4 id="4-cognifit-workforce">4. CogniFit (workforce)</h4>
+<ul>
+<li><strong>What they are.</strong> Brain-training games and short cognitive tests, with HR dashboards.</li>
+<li><strong>Best at:</strong></li>
+<li>a <strong>free trial: 10 seats, one month, no card</strong>;</li>
+<li>SOC 2 and GDPR badges where the buyer decides;</li>
+<li>an honest "not a diagnosis" line beside the science;</li>
+<li>18 languages.</li>
+<li><strong>Weak at:</strong></li>
+<li>games, whose transfer to real life is contested;</li>
+<li>no named validated tests;</li>
+<li>thin HR reporting;</li>
+<li>tiny, inconsistent proof numbers.</li>
+<li><strong>We take:</strong>
+  1. a capped free pilot with no card;
+  2. a "not a diagnosis" line beside every score;
+  3. security badges, but only for what we actually hold.</li>
+</ul>
+<h4 id="5-total-brain-now-owned-by-sondermind">5. Total Brain (now owned by SonderMind)</h4>
+<ul>
+<li><strong>What they are.</strong> A brain-capacity self-check and mental-health screening app sold through employers and health plans. The site now looks like a legacy shell (2023 footer).</li>
+<li><strong>Best at:</strong></li>
+<li>a <strong>public "Mental Health Index"</strong> used as a press and authority asset;</li>
+<li>a free self-test as the lead magnet;</li>
+<li>a profile of named capacities rather than one number.</li>
+<li><strong>We take:</strong>
+  1. an annual public <strong>MindSpan at Work Index</strong>, built from group totals only (Part 7);
+  2. the free self-test as the top of the funnel, which our assessment already is;
+  3. showing the Brain Risk Map as named factors alongside the score.</li>
+</ul>
+<h3 id="b-the-platform-vendors-the-table-stakes-teachers">B. The platform vendors (the "table stakes" teachers)</h3>
+<h4 id="6-corehealth">6. CoreHealth</h4>
+<ul>
+<li><strong>What they are.</strong> A configurable wellness platform with three products:</li>
+<li>"CoreHealth NOW," a <strong>fully managed</strong> program;</li>
+<li>"Wellness Checkpoint," a standalone health assessment with benchmarking;</li>
+<li>"CoreHealth Pro," a white-label platform.</li>
+<li>Sales are demo-only, with no published price.</li>
+<li><strong>Best at:</strong></li>
+<li>a <strong>three-step product ladder</strong> (assessment only, managed program, full platform);</li>
+<li>"we run it for you" in the product name;</li>
+<li>a partner page;</li>
+<li>a security row (ISO 27001, GDPR, WELCOA).</li>
+<li><strong>Weak at:</strong> no brain layer, no price, broken counters on the home page, and very few public reviews.</li>
+<li><strong>We take:</strong>
+  1. the ladder (MindSpan only, the full program, program plus managed service);
+  2. the MindSpan Score as its own named product page;
+  3. "We run it for you" as the default;
+  4. a partners page.</li>
+</ul>
+<h4 id="7-wellable">7. Wellable</h4>
+<ul>
+<li><strong>What they are.</strong> Challenges, rewards and recognition, with the <strong>most transparent pricing in the category</strong>:</li>
+<li>$1.25 per user per month, with a $625 monthly minimum and a size selector from 25 to 10,000+;</li>
+<li>a one-year term and a 4-week implementation, including a 2-week registration period;</li>
+<li>single challenges sold on their own;</li>
+<li>add-ons listed as "additional cost";</li>
+<li>support SLAs stated in numbers, and a named Customer Success Manager.</li>
+<li><strong>Weak at:</strong> generic activity and gift cards, no brain layer, participation-only reporting, and some confusing price display.</li>
+<li><strong>We take:</strong>
+  1. publish the numbers: price, minimum, term and <strong>launch timeline</strong>;
+  2. a feature grid grouped by who benefits (employee, HR, support);
+  3. a single challenge or pilot as a low-commitment door;
+  4. a named launch partner with response times in numbers;
+  5. an honest add-ons list.</li>
+</ul>
+<h4 id="8-woliba">8. Woliba</h4>
+<ul>
+<li><strong>What they are.</strong> An engagement platform: 120+ challenges, recognition, surveys, Slack, Teams and Outlook calendar hooks.</li>
+<li><strong>What we know:</strong> the site blocked our research reader, so these details come from listings.</li>
+<li>Pricing is reported between $2 and $7 per user per month, billed on active users.</li>
+<li>Users say implementation takes about 2 months.</li>
+<li><strong>We take:</strong> the <strong>active-user billing idea</strong> for small employers. If there's ever a paid tier, a company pays only for people who actually join.</li>
+</ul>
+<h4 id="9-wellness360">9. Wellness360</h4>
+<ul>
+<li><strong>What they are.</strong> A "whole-person" platform with 8 pillars and the model <strong>Assess, Personalize, Act</strong>.</li>
+<li><strong>Best at:</strong></li>
+<li><strong>navigation by the buyer's problem</strong> ("Low engagement," "Small HR team," "Remote and frontline");</li>
+<li>an <strong>AI guide for employees and a separate AI analyst for HR that only sees de-identified group data</strong>;</li>
+<li>case studies led by a behavior number (for example, "82% of people flagged by the assessment followed through to a screening");</li>
+<li>an ROI calculator with stated assumptions and an annual insights report;</li>
+<li>400+ integrations claimed.</li>
+<li><strong>Weak at:</strong> 8 shallow pillars (brain health is only "emotional content"), no price, inconsistent proof numbers, and module sprawl.</li>
+<li><strong>We take:</strong>
+  1. the three-step front-page model, as <strong>Measure, Build, Keep going</strong>;
+  2. pages by buyer problem;
+  3. the two-AI privacy split (Dr. TJ's AI for employees, a group-totals analyst for HR);
+  4. follow-through as the headline metric;
+  5. an assumption-labeled calculator.</li>
+</ul>
+<h4 id="10-skim-only">10. Skim only</h4>
+<ul>
+<li><strong>YuMuuv:</strong> sells a one-time challenge. That confirms the single-challenge door.</li>
+<li><strong>Awardco</strong> and <strong>Connecteam:</strong> recognition and workforce apps. Nothing new for us.</li>
+<li><strong>Sonic Boom:</strong> no usable data found.</li>
+</ul>
+<h3 id="c-mental-health-apps-the-privacy-and-manager-training-teachers">C. Mental-health apps (the privacy and manager-training teachers)</h3>
+<h4 id="11-unmind">11. Unmind</h4>
+<ul>
+<li><strong>Best at:</strong></li>
+<li>a plain-language <strong>"What can my employer see?"</strong> help article;</li>
+<li>group scores hidden below a minimum number of people (they don't publish the number; we will);</li>
+<li><strong>accredited manager training</strong> as a named product;</li>
+<li>one human call to action everywhere ("Talk to a human");</li>
+<li>an "Our Impact" page separate from case studies;</li>
+<li>SSO and 170+ HR-system connections.</li>
+<li><strong>We take:</strong>
+  1. publish the exact privacy number (10, and 5 for challenges);
+  2. a named <strong>manager course</strong>;
+  3. one human CTA, "Talk to Dr. TJ's team," in the header, hero and footer;
+  4. an impact page once we have beta data.</li>
+</ul>
+<h4 id="12-headspace-for-organizations-acquisition-by-sword-announced-aug-2026">12. Headspace for Organizations (acquisition by Sword announced Aug 2026)</h4>
+<ul>
+<li><strong>Best at:</strong></li>
+<li>every outcome number carries its population and time window (for example, "members in care, 6–16 weeks");</li>
+<li>separate pages for employers, health plans, consultants and small business;</li>
+<li>a "speed to first step" metric;</li>
+<li>workshops and webinars as a launch layer.</li>
+<li><strong>We take:</strong>
+  1. every number we publish names who and how long;
+  2. audience pages;
+  3. our own speed metric ("from company link to your first step: under 15 minutes");
+  4. a <strong>live session calendar</strong> as the launch layer.</li>
+</ul>
+<h4 id="13-mindwell-u">13. MindWell U</h4>
+<ul>
+<li><strong>Best at:</strong></li>
+<li>a 5-minute daily practice ("Take 5 Daily");</li>
+<li>a 12-dimension self-assessment that ends in a personal report;</li>
+<li>separate entry pages for leaders and employees;</li>
+<li>an independent app-quality certification (ORCHA).</li>
+<li><strong>We take:</strong>
+  1. a named <strong>daily minimum</strong> ("2 minutes a day, every day," which is exactly our counts);
+  2. a leaders' page;
+  3. consider an independent app-quality review later.</li>
+</ul>
+<h3 id="d-enterprise-benefits-what-big-buyers-expect">D. Enterprise benefits (what big buyers expect)</h3>
+<h4 id="14-personify-health-virgin-pulse-healthcomp-2024">14. Personify Health (Virgin Pulse + HealthComp, 2024)</h4>
+<ul>
+<li><strong>Best at:</strong> pages for brokers and consultants (the gatekeepers), a named personalization engine and insights product, and a partner ecosystem page.</li>
+<li><strong>Weak at:</strong> huge and generic, with no brain focus and demo before anything.</li>
+<li><strong>We take:</strong> a <strong>broker / PEO / consultant page</strong>, and a name for our data story (the MindSpan Score and the HR report already are one).</li>
+</ul>
+<h4 id="15-castlight-now-under-vera-apree-mosaic-health">15. Castlight (now under Vera / apree / Mosaic Health)</h4>
+<ul>
+<li><strong>Best at:</strong> case studies that lead with <strong>registration rate</strong> (86%, and 65% of households in year one), a public Trust Center, and live human guides.</li>
+<li><strong>We take:</strong> lead with registration and household registration as the first proof numbers, and a Trust Center link in the footer.</li>
+</ul>
+<hr />
+<h2 id="part-3-table-stakes-what-an-employer-will-expect-and-where-we-stand">Part 3. Table stakes: what an employer will expect, and where we stand</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Employers expect</th>
+<th>Who sets the bar</th>
+<th>Where we stand</th>
+<th>Plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A health assessment</td>
+<td>Everyone</td>
+<td><strong>Have it:</strong> MindSpan Score, Brain Risk Map</td>
+<td>Give it its own product page</td>
+</tr>
+<tr>
+<td>Challenges and leaderboards</td>
+<td>Platforms</td>
+<td><strong>Built:</strong> company step, sleep and hydration challenges (PEO board)</td>
+<td>Add <strong>team challenges inside one company</strong></td>
+</tr>
+<tr>
+<td>Mobile app + web</td>
+<td>Everyone</td>
+<td><strong>Have it:</strong> app.my4mlife.com (PWA)</td>
+<td>Add "add to home screen" help, plus the CYS iPhone app tie-in later</td>
+</tr>
+<tr>
+<td>Device sync (Apple, Fitbit, Garmin)</td>
+<td>Platforms</td>
+<td>Missing</td>
+<td>Phase 3 (the CYS iPhone app can read Apple Health steps)</td>
+</tr>
+<tr>
+<td>Rewards and incentives</td>
+<td>Platforms</td>
+<td>None by choice (beta)</td>
+<td>Recognition first (milestones, company shout-outs); employer-funded rewards later, within EEOC/HIPAA wellness-incentive rules</td>
+</tr>
+<tr>
+<td>Content library</td>
+<td>Everyone</td>
+<td>Partial: weekly copy, books, talk</td>
+<td>Build a <strong>short-lesson library</strong> by 4M pillar</td>
+</tr>
+<tr>
+<td>Coaching / human help</td>
+<td>Most</td>
+<td><strong>Have a stronger version:</strong> free care coordinator call, physician path</td>
+<td>Name it on the page ("A real person, and a physician when you need one")</td>
+</tr>
+<tr>
+<td>Family / spouse access</td>
+<td>Wellable, BetterBrain, Castlight</td>
+<td>Partial: caregiver copy only</td>
+<td><strong>Family door:</strong> spouse or partner joins free; parent joins the consumer program</td>
+</tr>
+<tr>
+<td>Admin console</td>
+<td>Platforms</td>
+<td>Missing (manual HR report script)</td>
+<td>Phase 1: <strong>emailed monthly report</strong>; Phase 2: HR login</td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td>Everyone</td>
+<td><strong>Built, with a better metric:</strong> group MindSpan trend, top factors, min 10</td>
+<td>Public <strong>sample report</strong> page</td>
+</tr>
+<tr>
+<td>Launch kit / comms templates</td>
+<td>Wellable, BetterBrain, NeuroAcademy</td>
+<td>Partial: insert card, one-pager, welcome email</td>
+<td><strong>Full launch kit</strong> (Part 7)</td>
+</tr>
+<tr>
+<td>Named support person and response times</td>
+<td>Wellable</td>
+<td>Missing</td>
+<td>"Your launch partner" + response promise</td>
+</tr>
+<tr>
+<td>Manager training</td>
+<td>Unmind, NeuroAcademy</td>
+<td>Missing</td>
+<td><strong>Weekly manager huddle cards</strong> + a short manager course</td>
+</tr>
+<tr>
+<td>Security / Trust Center</td>
+<td>Unmind, Castlight, CogniFit</td>
+<td>Missing (architecture is HIPAA-minded on AWS, PHI AI via Bedrock)</td>
+<td>Trust Center that states only what we hold; SOC 2 later</td>
+</tr>
+<tr>
+<td>SSO / HR-system import</td>
+<td>Unmind, Wellness360</td>
+<td>Missing</td>
+<td>Phase 3; company link + roster CSV first</td>
+</tr>
+<tr>
+<td>Published price</td>
+<td>Wellable, BetterBrain (NeuroAcademy partial)</td>
+<td>Not shown yet (your decision)</td>
+<td>See Part 8</td>
+</tr>
+<tr>
+<td>Case studies</td>
+<td>Everyone</td>
+<td>None yet (beta)</td>
+<td>Matt Loman beta → first case study, with honest numbers</td>
+</tr>
+<tr>
+<td>Broker / PEO channel</td>
+<td>Personify, CoreHealth, Wellness360</td>
+<td><strong>Strong fit:</strong> PEO is our first channel</td>
+<td><strong>Partners page</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="part-4-what-only-we-can-say-our-differentiators">Part 4. What only we can say (our differentiators)</h2>
+<p>Each of these is true today, or becomes true with the Phase 1 build. Each one answers a gap the research found.</p>
+<ol>
+<li><strong>"We measure the mind, not the logins."</strong> The MindSpan Score at the start, at week 18 and every quarter after, with group trends for HR. Platform vendors report participation.</li>
+<li><strong>"Two minutes a day, every day."</strong> Small daily counts drawn from <em>Count Yourself Skinny</em>: the 32 chews, steps, overnight hours, sleep, water and drinks. No specialist has a daily loop.</li>
+<li><strong>"It doesn't end at week 8."</strong> 12 weeks, then a 6-week bridge into <em>Begin with the End in Mind</em>, then a new step every week, year-round. NeuroAcademy stops at 8 weeks.</li>
+<li><strong>"A physician behind every number."</strong> One next step per surface, ending at a free care coordinator call and physician-led care. The employee's choice; the employer never sees it. The specialists offer coaches or content authors.</li>
+<li><strong>"Bring your parent."</strong> The caregiver path is built in: employees help an aging parent take MindSpan and join the free program. No competitor links caregiving to brain health.</li>
+<li><strong>"A book in every hand."</strong> <em>Still You</em>, with a company card and QR code. No competitor has a physical artifact.</li>
+<li><strong>"Here is exactly what your company sees."</strong> We publish the rule: group totals, nothing under 10 people, challenge numbers hidden under 5, and employees keep their accounts if they leave. Unmind hides its number; NeuroAcademy has no rule.</li>
+<li><strong>"No pitch from the stage."</strong> Dr. TJ's kickoff talk educates. Trust is the product.</li>
+<li><strong>"Your company opened a door."</strong> Employees never see the business case. Most vendors market cost savings in front of the people they're measuring, and the research says that kills buy-in.</li>
+</ol>
+<hr />
+<h2 id="part-5-strategy-in-three-moves">Part 5. Strategy in three moves</h2>
+<ol>
+<li><strong>Lead with the cognitive gap, price like a platform.</strong> Use brain-specialist authority (Dr. TJ, the science page, the books) on top of platform mechanics (challenges, launch kit, reports). The specialists can't match the platform depth, and the platforms can't match the brain depth.</li>
+<li><strong>Make the pilot the product.</strong> A dated, 90-day pilot: "Starts in 14 days. No RFP. Nothing for your employees to buy." It ends with a live session and a cohort report. NeuroAcademy and CogniFit prove this sells.</li>
+<li><strong>Win the channel, not the logo.</strong> PEOs and brokers hold hundreds of small companies. Build for them first: partners page, white-label-ready one-pager, a company board inside each PEO, and one report per company.</li>
+</ol>
+<hr />
+<h2 id="part-6-the-full-site-outline">Part 6. The full site outline</h2>
+<p>Three audiences, three doors. Each door is in its own voice.</p>
+<pre><code>my4mlife.com/work                      EMPLOYERS (HR, CEO, owner)
+├── /work/how-it-works                 Measure → Build → Keep going
+├── /work/mindspan-score               The assessment as its own product
+├── /work/program                      The voyage: 12 + 6 + year-round
+├── /work/reporting                    What HR sees (live sample report)
+├── /work/caregivers                   The caregiver advantage
+├── /work/talks                        Dr. TJ kickoff + live sessions
+├── /work/launch                       Launch kit + &quot;we run it for you&quot;
+├── /work/pilot                        The dated pilot offer (+ price, per decision)
+├── /work/trust                        Trust Center: privacy, security, claims standard
+├── /work/science                      Why brain health, sources, what we never claim
+├── /work/resources                    Playbook, sample report, Employer Brief, Index
+├── /work/faq                          Buyer questions
+├── /work/for/small-teams              Pages by buyer problem
+├── /work/for/frontline-and-shift
+├── /work/for/midlife-workforce
+└── /work-one-pager                    Printable handout (exists)
+
+my4mlife.com/work/partners             PARTNERS (PEOs, brokers, consultants)
+├── /work/partners/peo                 One program, every client company
+└── /work/partners/brokers             Add a $0 brain benefit to every renewal
+
+my4mlife.com/work/join?org=CODE        EMPLOYEES (exists)
+├── /work/privacy                      What your company sees (exists)
+├── /work/welcome                      What you get, in the employee's voice
+├── /work/family                       Bring your partner, help your parent
+└── → assessment → app.my4mlife.com    The program itself (live)
+</code></pre>
+<h3 id="61-employer-pages-voice-you-the-employer-never-the-employee">6.1 Employer pages (voice: "you" = the employer; never the employee)</h3>
+<p><strong>/work (home, exists, gets richer).</strong> Sections in order:</p>
+<ol>
+<li>Hero (keep the headline), with two buttons: "Start a pilot" and "Talk to Dr. TJ's team."</li>
+<li>"Measure. Build. Keep going." Three tiles linking to the deep pages.</li>
+<li>"Everyone else tracks activity" comparison grid: four camps against us, in plain checkmarks. Name categories, not competitors.</li>
+<li>The 9 differentiators from Part 4 as cards (some exist).</li>
+<li>"What HR sees" mini-report with a link to /work/reporting.</li>
+<li>Caregiver band.</li>
+<li>The book band: <em>Still You</em> + the company card image.</li>
+<li>Proof band. Empty until the beta: no invented numbers, and the band is hidden until real.</li>
+<li>Privacy band (exists).</li>
+<li>Pilot form (exists, with a new "Not sure? Help me decide" option).</li>
+</ol>
+<p><strong>/work/how-it-works.</strong></p>
+<ul>
+<li>A three-step visual: Measure (MindSpan, 10 minutes, no needle), Build (two minutes a day, weekly focus), Keep going (weekly step all year, quarterly retakes).</li>
+<li>A timeline of the first 30 days for an employee and for HR.</li>
+<li>"Your company link to first step: under 15 minutes."</li>
+</ul>
+<p><strong>/work/mindspan-score.</strong> The assessment as a product (CoreHealth Checkpoint pattern):</p>
+<ul>
+<li>what it measures (the 14 Lancet factors map plus the top 3);</li>
+<li>what the employee gets (score, band, Brain Risk Map, one next step);</li>
+<li>what HR gets (group trend only);</li>
+<li>"not a diagnosis" line;</li>
+<li>a sample result screen;</li>
+<li>"Try it yourself" button for the buyer. The buyer takes it as a consumer, untagged.</li>
+</ul>
+<p><strong>/work/program.</strong> The voyage, week by week:</p>
+<ul>
+<li>weeks 1–12 are Count Yourself Skinny (the daily counts, one focus each week);</li>
+<li>weeks 13–18 are the bridge;</li>
+<li>then year-round steps;</li>
+<li>quarterly retakes;</li>
+<li>the optional weekly group session;</li>
+<li>the employee book;</li>
+<li>a sample week card from the app.</li>
+</ul>
+<p>Plain language, nautical touches allowed (voyage, not Greek myth).</p>
+<p><strong>/work/reporting.</strong> The <strong>live sample report</strong> (from docs/at-work/samples/hr-report-sample.html, fake data, clearly labeled):</p>
+<ul>
+<li>registration rate;</li>
+<li>group MindSpan trend;</li>
+<li>share with each top factor;</li>
+<li>daily-count participation;</li>
+<li>follow-through to a next step (as a rate);</li>
+<li>challenge standing.</li>
+</ul>
+<p>Below it: the privacy rule beside every chart, "What you'll never see," and how often reports arrive (monthly email, then an HR login).</p>
+<p><strong>/work/caregivers.</strong> The caregiver advantage for the employer:</p>
+<ul>
+<li>midlife employees caring for parents lose focus and days;</li>
+<li>our program lets them bring the parent into the same free program;</li>
+<li>a caregiver guide;</li>
+<li>"Help your parent take MindSpan" script.</li>
+</ul>
+<p>Copy stays education, no cost claims.</p>
+<p><strong>/work/talks.</strong> Dr. TJ's kickoff lunch-and-learn ("No pitch from the stage"):</p>
+<ul>
+<li>talk outline;</li>
+<li>what employees walk away with (the 32, their company link);</li>
+<li>formats (on-site, virtual, recorded);</li>
+<li>a "Request a date" form (the /speaking pattern).</li>
+</ul>
+<p>Plus the <strong>live session calendar</strong> (weekly group session; quarterly science hour for HR).</p>
+<p><strong>/work/launch.</strong> "We run it for you." The launch kit and managed service:</p>
+<ul>
+<li><strong>day-by-day launch plan:</strong> 14 days to launch, 2-week registration window;</li>
+<li><strong>the kit:</strong></li>
+<li>CEO launch email (3 versions);</li>
+<li>manager huddle cards;</li>
+<li>QR posters and table tents;</li>
+<li>break-room flyer;</li>
+<li>Slack/Teams post;</li>
+<li>insert cards;</li>
+<li>kickoff talk;</li>
+<li><strong>named launch partner</strong> and response promise ("We answer within one business day");</li>
+<li><strong>messaging rules:</strong> one ask per message, no health data in texts or emails to HR, opt-out always.</li>
+</ul>
+<p><strong>/work/pilot.</strong> The offer, dated:</p>
+<ul>
+<li>"Start [date]. 90 days. Up to N employees."</li>
+<li>What happens each week of the pilot.</li>
+<li>What you get at day 90: cohort report + live session.</li>
+<li>What it costs (Part 8 decision).</li>
+<li>What we ask of you: one launch email, one huddle, one champion.</li>
+<li>Form.</li>
+</ul>
+<p><strong>/work/trust.</strong> The Trust Center:</p>
+<ul>
+<li><strong>Privacy rules</strong> (the numbers).</li>
+<li><strong>Data ownership:</strong> employees own accounts; leaving only removes them from group totals.</li>
+<li><strong>Where data lives:</strong> AWS; AI on health data runs inside AWS, never sent to outside AI services.</li>
+<li><strong>What we never do:</strong> sell data, show individuals, use clinical data for marketing.</li>
+<li><strong>Claims standard:</strong> education and risk reduction; we cite sources; we never say "prevents."</li>
+<li><strong>Certifications:</strong> list only what's held. SOC 2 is planned, so the page says nothing about it until held.</li>
+<li><strong>Contact for security questions.</strong></li>
+</ul>
+<p><strong>/work/science.</strong> Why brain health at work:</p>
+<ul>
+<li>sources with plain summaries: Lancet 2024 14 factors; US POINTER 2025; cognition and job performance "among the strongest predictors";</li>
+<li>the guardrail list of what we never claim;</li>
+<li>Dr. TJ's educator line.</li>
+</ul>
+<p><strong>/work/resources.</strong></p>
+<ul>
+<li>the <strong>free Brain Health at Work Playbook</strong> (lead magnet, built from the Employer Brief);</li>
+<li>the sample report PDF;</li>
+<li>the one-pager;</li>
+<li>the annual <strong>MindSpan at Work Index</strong> (Phase 3);</li>
+<li>recorded talks.</li>
+</ul>
+<p><strong>/work/faq.</strong> Covers:</p>
+<ul>
+<li>cost;</li>
+<li>privacy;</li>
+<li>HIPAA;</li>
+<li>what if an employee leaves;</li>
+<li>how long to launch;</li>
+<li>languages;</li>
+<li>frontline access;</li>
+<li>is it medical care (education + an optional physician path);</li>
+<li>ADA/EEOC (no incentives in the core program).</li>
+</ul>
+<p><strong>Problem pages (/work/for/...).</strong> Three, Wellness360 pattern:</p>
+<ul>
+<li><strong>Small HR team:</strong> we run it.</li>
+<li><strong>Frontline and shift workers:</strong> text-first, QR, two minutes a day, no app needed for week 1.</li>
+<li><strong>Midlife workforce:</strong> the age-45 decline research, caregivers, retention.</li>
+</ul>
+<h3 id="62-partner-pages-peos-brokers-consultants">6.2 Partner pages (PEOs, brokers, consultants)</h3>
+<ul>
+<li><strong>/work/partners/peo:</strong></li>
+<li>one program for every client company;</li>
+<li>each company gets its own link, card and report;</li>
+<li>companies compete on one board;</li>
+<li>a co-brand option (decision);</li>
+<li>how the PEO looks good at renewal.</li>
+<li><strong>/work/partners/brokers:</strong> add a brain-health benefit to renewals at $0 core cost, with a broker kit (one-pager, talk, sample report).</li>
+<li>A partner form with a "partner" tag. It reuses the work-pilot form pattern.</li>
+</ul>
+<h3 id="63-employee-pages-voice-you-the-employee-never-the-business-case">6.3 Employee pages (voice: "you" = the employee; never the business case)</h3>
+<ul>
+<li><strong>/work/join</strong> (exists): "Your company opened a door," privacy link, Continue to the assessment.</li>
+<li><strong>/work/welcome:</strong> what you get:</li>
+<li>your score;</li>
+<li>two minutes a day;</li>
+<li>your book;</li>
+<li>a physician when you want one;</li>
+<li>your parent can join;</li>
+<li>you keep it all if you change jobs.</li>
+</ul>
+<p>Short and warm, no pitch.</p>
+<ul>
+<li><strong>/work/privacy</strong> (exists).</li>
+<li><strong>/work/family:</strong> bring your spouse or partner (join free, counted separately from company totals); help your parent (guide, script, link to the free program).</li>
+</ul>
+<h3 id="64-the-employee-app-appmy4mlifecom-live-additions-marked-new">6.4 The employee app (app.my4mlife.com, live; additions marked NEW)</h3>
+<ul>
+<li>Daily counts card (six counts, Hit/Goal), weekly focus card, bridge, year-round step.</li>
+<li>MindSpan Score, Brain Risk Map, labs at baseline and week 12.</li>
+<li>Company challenge card.</li>
+<li><strong>NEW: team challenge</strong> inside one company (teams of 5+, numbers hidden under 5).</li>
+<li><strong>NEW: then-vs-now</strong> (dated retakes; quarterly retake reminders).</li>
+<li><strong>NEW: milestone badges</strong> (week 4, 12, 18, 52; streaks), private by default.</li>
+<li><strong>NEW: "Help my parent" card</strong> (send the invite link, the conversation script).</li>
+<li><strong>NEW: 2-minute lesson</strong> under each weekly focus (the lesson library).</li>
+<li><strong>NEW: text reminders</strong> (opt-in; no health data in any text).</li>
+<li>Next-step card (one, data-triggered) → free care coordinator call.</li>
+</ul>
+<h3 id="65-employer-back-office">6.5 Employer back office</h3>
+<ul>
+<li><strong>Phase 1:</strong> a monthly report emailed to the HR contact (the existing script, run for them), a company link, the insert card and a roster CSV for invites.</li>
+<li><strong>Phase 2:</strong></li>
+<li>an HR login with live group totals (never individuals);</li>
+<li>a challenge scheduler;</li>
+<li>a comms calendar;</li>
+<li>an "HR analyst" AI that only sees group totals (the Wellness360 two-AI split).</li>
+<li><strong>Phase 3:</strong> SSO, HR-system import (Workday, ADP, BambooHR), and multi-company PEO admin.</li>
+</ul>
+<hr />
+<h2 id="part-7-every-tool-in-one-list">Part 7. Every tool, in one list</h2>
+<p><strong>Employer tools (on the site, never shown to employees):</strong></p>
+<ol>
+<li><strong>Cost-of-doing-nothing calculator:</strong> headcount, average age mix and health-plan cost → a range with every assumption labeled. Employer pages only. No "pays for itself."</li>
+<li><strong>Pilot builder:</strong> headcount, start date, sites and shifts → a dated launch plan and kit list, emailed.</li>
+<li><strong>Live sample report:</strong> clickable, fake data, labeled.</li>
+<li><strong>Launch kit generator:</strong>
+   - company name and leader → CEO email, posters, huddle cards, insert cards with QR;
+   - extends make_card.py.</li>
+<li><strong>Program calendar:</strong> the 12 + 6 + year-round weeks laid out for a company's start date.</li>
+<li><strong>"Help me decide" form:</strong> for buyers who aren't sure which option fits.</li>
+</ol>
+<p><strong>Employee tools (in the app or behind the company link):</strong></p>
+<ol>
+<li>MindSpan Score, Brain Risk Map, then-vs-now.</li>
+<li>Daily counts (six) with weekly targets; the weekly focus; year-round steps.</li>
+<li>Team and company challenges.</li>
+<li>Caregiver kit: parent invite, conversation script, "what to watch for" guide.</li>
+<li>Family invite (spouse or partner).</li>
+<li>2-minute lesson library by 4M pillar (start at Motivate, end at Mind).</li>
+<li>Dr. TJ's AI (site chat), extended to At Work questions, with privacy rules.</li>
+<li>Next-step card → care coordinator → physician-led care.</li>
+<li><em>Still You</em> book + Begin with the End in Mind PDF.</li>
+</ol>
+<p><strong>Authority tools (public):</strong></p>
+<ol>
+<li><strong>Brain Health at Work Playbook</strong> (free download).</li>
+<li><strong>MindSpan at Work Index:</strong> an annual public report from group totals across all companies. Only when the total is large enough, with no company named without permission.</li>
+<li>Recorded kickoff talk and science hour.</li>
+</ol>
+<hr />
+<h2 id="part-8-price-and-packaging-your-decision-here-are-the-options">Part 8. Price and packaging (your decision; here are the options)</h2>
+<p>What the research shows:</p>
+<ul>
+<li>Publishing a price builds trust; only Wellable and BetterBrain do it fully.</li>
+<li>A capped free pilot gets yeses (CogniFit).</li>
+<li>A dated pilot gets fast decisions (NeuroAcademy).</li>
+</ul>
+<p><strong>Option A: "$0 for the core, forever" (recommended).</strong> Publish it:</p>
+<ul>
+<li>"My4MLife at Work costs your company $0 per employee."</li>
+<li>Optional, priced add-ons: kickoff talk, <em>Still You</em> books for every employee, on-site screening days, the managed launch.</li>
+<li>Revenue comes from what employees choose for themselves on the physician path (the existing back-end).</li>
+</ul>
+<p>This is the boldest published price in the category, and it matches the $0 wedge in the 2026-08-05 plan.</p>
+<p><strong>Option B: free pilot, then per-active-employee pricing.</strong></p>
+<ul>
+<li>90-day pilot free for up to N employees.</li>
+<li>Then $X per employee who actually joins (Woliba's active-user idea), with a fee-at-risk promise on registration and satisfaction only, never on health outcomes.</li>
+</ul>
+<p><strong>Option C: tiers</strong> (Assessment only / Program / Program + managed launch), CoreHealth-style, with a published starting price.</p>
+<p>All options keep the no-discount rule: no percentage-off offers on any page.</p>
+<hr />
+<h2 id="part-9-build-order-keeps-everything-already-built">Part 9. Build order (keeps everything already built)</h2>
+<p>Rule: every page shows only what's real today ("no coming soon").</p>
+<p><strong>Phase 1: Launch-ready for the Matt Loman beta (about 2–3 weeks of build).</strong></p>
+<ol>
+<li>Deploy what's approved: email service → signup step (loman code) → website.</li>
+<li><strong>/work/reporting</strong> with the live sample report.</li>
+<li><strong>/work/trust</strong> (Trust Center, honest).</li>
+<li><strong>/work/launch</strong> + the launch kit generator (CEO email, posters, huddle cards, insert cards).</li>
+<li><strong>/work/pilot</strong> with dates (price per your Part 8 decision).</li>
+<li><strong>/work/how-it-works</strong>, <strong>/work/program</strong>, <strong>/work/mindspan-score</strong>.</li>
+<li><strong>/work/welcome</strong> and <strong>/work/family</strong> (employee voice).</li>
+<li>Monthly HR report, emailed (scheduled, read-only, min 10).</li>
+<li>"Help me decide" option on the form.</li>
+</ol>
+<p><strong>Phase 2: After the beta's first 30 days.</strong></p>
+<ol>
+<li>Team challenges inside one company.</li>
+<li>Then-vs-now with dated retakes.</li>
+<li>Caregiver kit in the app; parent invite.</li>
+<li>Lesson library (first 18 lessons, one per week).</li>
+<li>Milestone badges.</li>
+<li>Opt-in text reminders.</li>
+<li><strong>/work/partners/peo</strong> and <strong>/brokers</strong>.</li>
+<li><strong>/work/talks</strong> with the live session calendar.</li>
+<li><strong>/work/caregivers</strong>, <strong>/work/science</strong>, <strong>/work/faq</strong>, problem pages.</li>
+<li>Cost-of-doing-nothing calculator, pilot builder, program calendar.</li>
+<li>Playbook lead magnet.</li>
+<li>First case study (registration rate, week-12 completion, follow-through), with population and dates on every number.</li>
+</ol>
+<p><strong>Phase 3: Scale.</strong></p>
+<ol>
+<li>HR login with group dashboards and the HR analyst AI.</li>
+<li>SSO and HR-system import.</li>
+<li>Device sync (via the CYS iPhone app).</li>
+<li>Employer-funded rewards (with legal review).</li>
+<li>MindSpan at Work Index.</li>
+<li>SOC 2.</li>
+<li>Spanish.</li>
+<li>Independent app-quality review.</li>
+</ol>
+<p>Then <em>Still You</em> is rewritten to match the finished site (website first, book follows).</p>
+<hr />
+<h2 id="part-10-guardrails-so-we-stay-superior-and-safe">Part 10. Guardrails (so we stay superior <em>and</em> safe)</h2>
+<ul>
+<li><strong>IP:</strong> borrow structure only. Never use their names or terms (NEURO, Body &amp; Brain Score, MiLD, NOW, Checkpoint) or their wording.</li>
+<li><strong>Claims:</strong></li>
+<li>education and risk reduction only;</li>
+<li>every published number names its population and time window;</li>
+<li>no "pays for itself," no "up to 40% preventable" (the Lancet 2024 figure is "about 45% potentially preventable," and we already say "potentially");</li>
+<li>nothing that implies a diagnosis.</li>
+<li><strong>Privacy:</strong></li>
+<li>nothing under 10;</li>
+<li>challenges hidden under 5;</li>
+<li>no health data in texts or HR emails;</li>
+<li>PHI-touching AI inside AWS Bedrock;</li>
+<li>the employer never learns who took a physician step.</li>
+<li><strong>Employment law (needs your attorney's eye before Phase 3 rewards or any family-history questions):</strong></li>
+<li>wellness incentives fall under EEOC/ADA and HIPAA rules;</li>
+<li><strong>GINA</strong> limits employers' wellness programs from asking for genetic information or family medical history with incentives attached;</li>
+<li>keep incentives off the core program, and keep any family-history question optional, unrewarded and private.</li>
+<li><strong>Voice:</strong></li>
+<li>employee pages never mention cost, ROI or productivity;</li>
+<li>"Your company opened a door," never "invested in you";</li>
+<li>the identity line on every surface;</li>
+<li>"Dr. TJ" only.</li>
+<li><strong>Security badges:</strong> only what we actually hold.</li>
+</ul>
+<hr />
+<h2 id="decisions-for-dr-tj">Decisions for Dr. TJ</h2>
+<ol>
+<li><strong>Price:</strong> Option A ($0 core, published), B (free pilot, then active-user price) or C (tiers)?</li>
+<li><strong>Pilot terms:</strong> 90 days? Up to how many employees? (Suggest up to 250 for the beta.)</li>
+<li><strong>Family:</strong> spouses and partners join free and are counted separately. Yes?</li>
+<li><strong>Build Phase 1 now</strong> (the 9 items above), with deploys on your OK as always?</li>
+<li><strong>Co-brand:</strong> may a PEO put its logo beside ours on its client pages?</li>
+</ol></main>
+<footer class="band">Don&rsquo;t lose your identity and your dignity while you still have a choice.<br>Source: docs/plan/at-work-competitive-analysis-and-site-outline-2026-12-05.md</footer>
+</body></html>
