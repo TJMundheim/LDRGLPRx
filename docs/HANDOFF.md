@@ -34,7 +34,13 @@ Before print:
 (lambdas/nurture-worker/src/templates.ts) had men-only copy, a $199 consult, "order the matching supplement" and a discount.
 Now: one link (free coordinator call), both sexes, no prices or products, no health data in SMS. Review copy:
 docs/launch/nurture/nurture-rewrite-draft.md. No deploy script for nurture-worker exists yet; write one before deploying.
-**At Work employee lane — BUILT 2026-12-04, NOT DEPLOYED (TJ approved the 12 weeks, "go ahead and build it").** Plan:
+**DEPLOYED 2026-12-05 (TJ "Deploy now"):** infra/clientportal (schema programTrack + allow-list), audit-complete Lambda,
+clientportal app (live build confirmed). This also shipped the year-round weekly steps (week 13+) for all members. Only
+the test company code exists in orgs.ts, so no real employee is on the work track yet.
+**REWORK IN PROGRESS 2026-12-05 (TJ):** employee weeks 1-12 = Count Yourself Skinny daily counts + weekly focus, plus a new
+drinks count; the 2026-12-04 baby steps are kept as a 6-week bridge into Begin with the End in Mind (weeks 13-18); year-round
+from week 19. Spec: bottom "REVISION" section of the employee-lane plan.
+**At Work employee lane — BUILT 2026-12-04 (TJ approved the 12 weeks, "go ahead and build it").** Plan:
 docs/plan/at-work-employee-lane-2026-12-04.md. Employees (new account + valid company code) get programTrack='work' (set once, if_not_exists):
 12 baby-step weeks (program.ts WORK_MOVES, copy content/workOnRamp.ts, TJ copy docs/at-work/on-ramp/work-on-ramp.md), "Morning walk" daily row,
 work welcome email (audit-complete workWelcome.ts; sample docs/at-work/samples/work-welcome-email-sample.html; includes the BWEM PDF; signed

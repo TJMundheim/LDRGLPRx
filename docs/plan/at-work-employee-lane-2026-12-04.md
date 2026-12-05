@@ -202,3 +202,46 @@ model: opus
 - [ ] Deploy order written in docs/HANDOFF.md: resolver and schema, then audit-complete, then the app. Not deployed.
 - [ ] Commit to main (repo rule: no branches or PRs) with a summary and test plan in the message
 ✓ DONE WHEN: every box is checked and the commit is pushed to main
+
+---
+
+## REVISION (TJ 2026-12-05): weeks 1–12 = Count Yourself Skinny, then Begin with the End in Mind
+
+**TJ:** "The employee protocol should really mirror Count Yourself Skinny for the first 12 weeks... then they can move
+forward to the more aspirational model of Begin with the End in Mind." "I want them doing all the minimal things every
+day. Counting their chews and counting their steps." CYS does not count drinks, so add one. "Don't throw away what
+you've already done. It will be beneficial ongoing."
+
+**The employee journey now:**
+
+| Weeks | What | Source |
+|---|---|---|
+| Before week 1 | Starting line: one sentence, "Who am I doing this for?" | CYS "Your Starting Line" |
+| 1–12 | **Count Yourself Skinny.** All the daily counts, every day, plus each week's CYS focus | CYS 12-Week Count Log |
+| 13–18 | **The bridge into Begin with the End in Mind:** one 4M step a week | The baby steps built 2026-12-04 (kept) |
+| 19 on | The year-round weekly step, the same for everyone | Year-round plan |
+
+**Daily counts, every day of weeks 1–12** (CYS log rows, plus drinks):
+- Morning walk (tap)
+- 32 chews, fork down (count: average chews per bite; the box is hit at 32)
+- Overnight hours (count; target rises 12 → 14 → 16 like the log)
+- Steps (count; target 2,500 → 5,000 → 8,000 like the log)
+- 10 minutes of morning light (tap)
+- 2 glasses of water before noon (count; hit at 2)
+- 7+ hours of sleep (count; hit at 7)
+- 3 hours before bed, from week 6 (tap)
+- **Drinks today (new; not in CYS):** an honest count, no target, no scolding. Any logged number counts as logged.
+
+**Weekly focus (the CYS log, one Move a week):** 1 the 32 · 2 the space (12 overnight hours) · 3 the walk · 4 protect
+the streak · 5 stretch to 14 · 6 the 3-hour rule · 7 taste · 8 two months strong · 9 the 16 experiment (2–3 days) ·
+10 someone else (invite one person) · 11 the maintenance question (pick the counts you keep forever) · 12 finish loud
+(seven for seven).
+
+**What's kept from the 2026-12-04 baby steps:**
+- Weeks 13–18, the bridge: name the face, find your numbers, 10 sit-to-stands, protein first, stop one thing,
+  retake MindSpan.
+- Bring one person becomes CYS week 10.
+- The walk, water, wake-time, chew and +500-step copy becomes the "why" text behind the daily counts.
+
+**Welcome email first step:** "This week: the 32. Chew each bite 32 times, fork down between bites." Plus the starting
+line: "Before you start, write one sentence: who are you doing this for?"
