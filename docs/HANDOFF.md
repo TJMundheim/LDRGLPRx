@@ -22,6 +22,56 @@ Before print:
 - TJ's own personal-note story.
 - Print route: print-on-demand (e.g. Lulu) or an offset printer, plus a company QR insert card (generator built by the At Work session).
 
+**At Work: "BUILD IT ALL" (TJ 2026-12-05), BUILT + PUSHED, NOTHING DEPLOYED.**
+- **TJ's decisions:**
+  - B2B full out: PEOs plus direct employers.
+  - Free 90-day pilot, unlimited employees. $0 per employee for the beta is NEVER published.
+  - Spouses are always welcome. Co-brand with anyone. Full incentives.
+  - No B2C marketing spend.
+  - Talks speak to business owners.
+  - Books are tied in on the back end (*Still You* for every employee).
+  - A PE or investor exit is an option, so At Work must run without Dr. TJ. He stays a demand-side value-add.
+- **Plans:**
+  - docs/plan/at-work-build-all-2026-12-05.md
+  - docs/plan/at-work-app-additions-2026-12-05.md (57 TDD tasks + amendments)
+  - docs/plan/at-work-investor-readiness-2026-12-05.md
+  - docs/plan/at-work-competitive-analysis-and-site-outline-2026-12-05.md
+- **Website:**
+  - 25 new /work pages, including the launch kit generator with QR, pilot planner, cost calculator, live sample report, Trust Center, partners, playbook, and employee welcome and family pages.
+  - Shared WorkLayout, data/work.ts and WorkLeadForm.
+  - email-sender accepts work-partner and work-talk.
+  - Founder pass: "the My4MLife team"; the kickoff talk is a program asset.
+- **App:**
+  - then-vs-now, badges, points card, lessons (hidden until TJ approves), family/partner invite cards, team challenge card, SMS opt-in, admin Rewards tab, getMyWorkRewardPlan.
+  - The prefs merge fix: saving SMS settings no longer erases other prefs.
+- **Backend (all deploy scripts written, none run):**
+  - deploy-work-tables.sh (6 tables)
+  - AppSync schema batch
+  - audit-complete: family/partner seam, AssessmentHistory, family welcome wording
+  - New lambdas, each deployed with its schedule DISABLED and SEND_ENABLED=false where it sends:
+    - work-points-scorer
+    - work-family-link
+    - work-team-board
+    - work-sms-reminders
+    - work-hr-report-monthly
+  - Scripts: work-reward-config.mjs and work-assessment-backfill.mjs (both dry-run by default).
+- **B2B rollout kit:** docs/launch/at-work-b2b/ (70 named targets, 13-week rollout, outreach drafts NOT SENT, business-owner talk).
+- **Runbooks:** docs/at-work/operations/ (onboarding, kickoff facilitator guide, rewards, HR report, PEO channel, KPIs).
+- **Deploy order (each on TJ's OK):**
+  1. deploy-work-tables.sh
+  2. infra/clientportal/deploy.sh
+  3. email-sender, audit-complete, then the new lambdas
+  4. the app
+  5. the website
+  6. Separate enables: rewards per org, the scorer rule, SMS (after the origination number), the monthly HR rule (after one dry run).
+- **Open for TJ:**
+  - approve lessons
+  - IP assignment and name license to My4MLIFE LLC
+  - the post-pilot paid plan before the beta's day 90
+  - first trained presenter and recording the kickoff talk
+  - targets and rollout numbers in the B2B kit
+  - the loman launch date
+
 **At Work strategy (TJ 2026-12-05: "go all in," keep everything built):** competitive analysis of 15 vendors from TJ's 12:40 pm side-by-side email + full site outline, docs/plan/at-work-competitive-analysis-and-site-outline-2026-12-05.md (page: docs/at-work/strategy/index.html, rebuilt by build_page.py; private artifact https://claude.ai/artifact/P36zBLsRkoEMVHjZBybXoX). Awaiting TJ: price option A/B/C, pilot terms, family access, Phase 1 go, PEO co-brand. Nothing built from it yet.
 **At Work website: TJ APPROVED 2026-12-05 (built, NOT DEPLOYED).** TJ approved the /work, /work/join, /work/privacy and one-pager copy, plus the rest of the morning list (privacy wording "Each company's average and rank in the company challenge", Continue button kept, default insert-card note, labs at baseline + week 12, steps challenge first). "A private mental-health screen" stays on /work as a placeholder until the ConnectedMind link arrives. /work is employer-voice only (logo-only header, no /consult link, no sticky coordinator bar on /work*, pilot consent "I agree to be contacted by My4MLife about a pilot"; form never sets marketingConsent). BETA COMPANY PLACEHOLDER: code `loman`, company "Matt Loman" (CEO), peoId `loman` in orgs.ts; link https://www.my4mlife.com/work/join?org=loman; insert card docs/at-work/insert-card/loman.json + sample/loman-*. Rename company/peoId when the real names arrive; keep the code. Website deploy also ships the assessment-results next-step card (all members) and the footer "For employers" link (everything on main since the 2026-12-03 charge-on-approval deploy is At Work). Remaining deploy order: email-sender (work-pilot form) -> audit-complete (loman code) -> website. Challenge board waits for 2+ companies in one PEO and challenge dates.
 **My4MLife at Work: PHASE 1 BUILT 2026-12-03 (TJ "Yes, start Phase 1"), NOT DEPLOYED.** Plans: docs/plan/my4mlife-at-work-product-plan-2026-12-03.md (2b = one data-triggered next step per surface; 2c = employees own their accounts, org tag never gates access) + docs/plan/my4mlife-at-work-phase1-build-plan-2026-12-03.md. Built:
