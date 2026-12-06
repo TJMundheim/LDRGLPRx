@@ -12,7 +12,7 @@ Owner: reward fulfillment. Engineer on duty does the settings step. Employers fu
 1. Get from the employer in writing: the reward (for example "a gift card"), the milestone (points or weeks), the maximum rewards per employee, start and end dates, and a headcount.
 2. Dry run from the repo root:
    `node infra/scripts/work-reward-config.mjs --org acme --reward "Gift card" --milestone points:500 --cap 2 --starts 2027-01-01 --ends 2027-03-31 --hr <hr contact email> --headcount 120`
-   It prints the item and writes nothing. The company code must already be in `orgs.ts`.
+   It prints the item and writes nothing. The company must already exist: in `orgs.ts`, or added with `infra/scripts/work-org.mjs`.
 3. Check the output with the account lead. The program owner approves turning rewards on.
 4. Add `--apply` to write the settings.
 5. To turn rewards off for a company: `node infra/scripts/work-reward-config.mjs --org acme --off --apply`.

@@ -1,5 +1,5 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
-import { ORGS } from '../../audit-complete/src/orgs';
+import { loadOrgRegistry } from '../../audit-complete/src/orgLookup';
 import { buildBoard, currentMonthWindow, METRICS, parseMetric, type Window } from './board';
 import { getUser, metricRows, usersInPeo } from './data';
 
@@ -21,6 +21,7 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
   if (typeof sub !== 'string' || !sub) return reply(401, { error: 'unauthorized' });
   try {
     const me = await getUser(sub);
+    const ORGS = await loadOrgRegistry(); // WorkOrg (active) over the ORGS fallback; cached 5 min
     const orgCode = me?.orgCode ?? '';
     const reg = Object.prototype.hasOwnProperty.call(ORGS, orgCode) ? ORGS[orgCode] : undefined;
     if (!me || !reg) return reply(200, { mine: null });

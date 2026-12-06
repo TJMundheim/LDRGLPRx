@@ -1,7 +1,8 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
-import { ORGS } from '../../audit-complete/src/orgs';
+import { loadOrgRegistry } from '../../audit-complete/src/orgLookup';
+import { ORGS as FALLBACK } from '../../audit-complete/src/orgs';
 import { buildBoard, type Row, type UserTag } from '../../work-challenge-board/src/board';
 import { metricRows, usersInPeo } from '../../work-challenge-board/src/data';
 import type { Deps, OrgCfg } from './run';
@@ -25,8 +26,9 @@ const count = async (orgCode: string, status: string) => (await db.send(new Quer
 }))).Count ?? 0;
 const window = (month: string) => ({ start: `${month}-01`, end: `${month}-${String(new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).getUTCDate()).padStart(2, '0')}` });
 
+let ORGS: Record<string, { company: string; peoId: string }> = FALLBACK; // refreshed by listOrgs
 export const deps: Deps = {
-  listOrgs: async () => (await scan(T('WORK_ORG_TABLE', 'WorkOrg'))) as unknown as OrgCfg[],
+  listOrgs: async () => (ORGS = await loadOrgRegistry(), await scan(T('WORK_ORG_TABLE', 'WorkOrg'))) as unknown as OrgCfg[],
   company: (code) => ORGS[code]?.company ?? code,
   async users(code) { // no PII fetched; scoreHistory = this member's scores, oldest first (for like-for-like change)
     const rows = await scan(T('USERS_TABLE', 'Users'), ['orgCode = :o', { ':o': code }], 'id, orgCode, familyTag, mindspanScore, auditTop3, intakeAnswers');

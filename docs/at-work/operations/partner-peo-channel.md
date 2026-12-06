@@ -1,6 +1,6 @@
 # Partner channel: PEOs, brokers and consultants
 
-Owner: partner manager. Engineer on duty edits the registry. A PEO (or broker) brings many client companies. Each client is its own company with its own code and its own group totals.
+Owner: partner manager. No engineer or deploy is needed to add a client company. A PEO (or broker) brings many client companies. Each client is its own company with its own code and its own group totals.
 
 ## What a partner gets
 - The free 90-day pilot for any client; every employee can join, spouses and partners free.
@@ -12,10 +12,10 @@ Owner: partner manager. Engineer on duty edits the registry. A PEO (or broker) b
 1. Agree the pilot in writing. Pick a short partner id, lowercase letters, digits and hyphens. Example: `acme-peo`.
 2. Get the logo (vector or high-resolution PNG) and written permission to use it.
 3. Log the partner in the pipeline tracker (`docs/launch/at-work-b2b/pipeline-tracker.csv`).
-4. Pick the first client company and follow onboard-a-company.md. In step 3, set `peoId` to the partner id:
-   `acmebakery: { company: 'Acme Bakery', peoId: 'acme-peo' },`
+4. Pick the first client company and follow onboard-a-company.md. In step 3, pass the partner id with `--peo`:
+   `node infra/scripts/work-org.mjs create --code acmebakery --company "Acme Bakery" --peo acme-peo --apply` (run it without `--apply` first to preview).
    Every client of the same PEO uses the same `peoId`. Company codes stay unique per company.
-5. Engineer: run `pnpm test` in `lambdas/audit-complete`, then deploy with `bash lambdas/audit-complete/infra/deploy.sh`.
+5. No deploy. The company is live in about 5 minutes. For a PEO with many clients, repeat the command per client; `node infra/scripts/work-org.mjs list` shows the registry.
 
 ## Add the next client company
 Repeat onboard-a-company.md with the same `peoId`. The partner can introduce clients by sharing the client's own join link; each employee is tagged to one company only.

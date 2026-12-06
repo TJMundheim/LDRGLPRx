@@ -647,7 +647,8 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     expect(res.statusCode).toBe(200);
     expect((upsertContact as any).mock.calls[0][1].tags).toEqual(['gut']);
     expect(contactCalls()).toHaveLength(2);
-    expect(JSON.stringify(sendMock.mock.calls.map((c: any) => c[0].input))).not.toMatch(/orgCode|peoId|org:/);
+    // the WorkOrg registry READ is expected; no other call may carry an org tag
+    expect(JSON.stringify(sendMock.mock.calls.map((c: any) => c[0].input).filter((i: any) => i?.TableName !== 'WorkOrg'))).not.toMatch(/orgCode|peoId|org:/);
     expect(JSON.stringify([...warn.mock.calls, ...log.mock.calls])).not.toContain('nope-co');
     warn.mockRestore(); log.mockRestore();
   });

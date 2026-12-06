@@ -421,3 +421,7 @@ The site and app claim none of these until they exist.
 5. **Attorney review before any org's rewards are switched on** (EEOC, ADA, HIPAA wellness rules, GINA); building is not gated.
 6. **Texts need the origination number registered** (the open SMS-phone blocker) and the consent text approved before the SMS rule is enabled.
 7. **Lesson text** is drafted separately; lessons stay hidden until marked `approved`.
+
+## 8. Addendum 2026-12-05: companies without a deploy
+
+The company registry is now the `WorkOrg` table (PK `orgCode`: `company`, `peoId`, `active`), read by `lambdas/audit-complete/src/orgLookup.ts` with a 5-minute per-container cache; the `ORGS` constant in `orgs.ts` stays as the fallback (so `loman` and `test-co` need no migration). Inactive records are rejected even if `ORGS` lists the code; a lookup failure falls back to `ORGS` and never blocks signup. The challenge board, team board and monthly HR report load the same registry (`loadOrgRegistry`, needs `dynamodb:Scan` on `WorkOrg`, added to their deploy scripts; these three lambdas and audit-complete need one redeploy to pick this up). Coordinators add a company with `node infra/scripts/work-org.mjs create ... --apply`; see `docs/at-work/operations/onboard-a-company.md`. Known follow-up: `infra/scripts/work-reward-config.mjs` still validates `--org` against `orgs.ts` only, so it rejects companies created with `work-org.mjs` until it reads `WorkOrg` too.

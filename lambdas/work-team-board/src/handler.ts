@@ -1,6 +1,6 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomBytes } from 'node:crypto';
-import { ORGS } from '../../audit-complete/src/orgs';
+import { loadOrgRegistry } from '../../audit-complete/src/orgLookup';
 import { METRICS, parseMetric } from '../../work-challenge-board/src/board';
 import { getUser, metricRows } from '../../work-challenge-board/src/data';
 import { challengeWindow } from '../../work-challenge-board/src/handler';
@@ -20,6 +20,7 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
   try {
     const me = await getUser(sub);
     const orgCode = me?.orgCode ?? '';
+    const ORGS = await loadOrgRegistry(); // WorkOrg (active) over the ORGS fallback; cached 5 min
     const isOrg = !!me && !me.familyTag && Object.prototype.hasOwnProperty.call(ORGS, orgCode);
     const get = event.requestContext?.http?.method === 'GET';
     if (!isOrg) return get ? reply(200, { teams: [], mine: null }, H) : reply(403, { error: 'forbidden' });

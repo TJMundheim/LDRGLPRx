@@ -9,7 +9,7 @@ import { buildStackCard } from './stackCard';
 import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { recordAssessmentContact, cleanSource } from './contact';
-import { ORGS } from './orgs';
+import { resolveOrgDynamic } from './orgLookup';
 import { resolveSignupTrack, type Audience } from './signupTrack';
 import { recordSignupExtras } from './signupExtras';
 
@@ -473,7 +473,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
     }
     if (seeded?.programTrack) {
       isWork = seeded.programTrack === 'work';
-      workCompany = (seeded.orgCode && Object.prototype.hasOwnProperty.call(ORGS, seeded.orgCode) ? ORGS[seeded.orgCode].company : '') || org?.company || 'Your company';
+      workCompany = ((seeded.orgCode && (await resolveOrgDynamic(seeded.orgCode))?.company) || '') || org?.company || 'Your company';
     } else if (isWork) {
       workCompany = org?.company ?? 'Your company';
     }

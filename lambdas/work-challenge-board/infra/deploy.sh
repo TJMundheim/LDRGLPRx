@@ -40,7 +40,9 @@ POLICY=$(cat <<EOF
     {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:Scan"],
      "Resource":"arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/Users"},
     {"Effect":"Allow","Action":["dynamodb:Query"],
-     "Resource":"arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/Adherence"}
+     "Resource":"arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/Adherence"},
+    {"Effect":"Allow","Action":["dynamodb:Scan"],
+     "Resource":"arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/WorkOrg"}
   ]
 }
 EOF

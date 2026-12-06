@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { parseArgs, buildItem, knownOrgs, offSteps } from './work-reward-config.mjs';
+import { parseArgs, buildItem, knownOrgs, offSteps, mergeOrgs } from './work-reward-config.mjs';
 
 const ARGS = ['--org', 'loman', '--reward', 'Gift card', '--milestone', 'points:500', '--cap', '2', '--starts', '2027-01-01', '--ends', '2027-03-31', '--hr', 'hr@example.com', '--headcount', '120'];
 const orgs = ['test-co', 'loman'];
@@ -43,4 +43,13 @@ test('--off first creates an empty reward map if missing, then sets active false
   assert.deepEqual(a.ExpressionAttributeValues[':empty'], { active: false });
   assert.match(b.UpdateExpression, /reward\.active = :f/);
   assert.equal(b.ExpressionAttributeValues[':f'], false);
+});
+
+test('mergeOrgs adds active WorkOrg companies and drops deactivated codes', () => {
+  const out = mergeOrgs(['loman', 'test-co'], [
+    { orgCode: 'acme', company: 'Acme' },
+    { orgCode: 'test-co', company: 'Test', active: false },
+    { orgCode: 'rewards-only' },
+  ]);
+  assert.deepEqual(out.sort(), ['acme', 'loman']);
 });

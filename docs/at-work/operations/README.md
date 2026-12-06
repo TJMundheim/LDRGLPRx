@@ -28,7 +28,7 @@ One person can hold several roles in a small team. The founder may help launch t
 6. kpis.md
 
 ## Where things live
-- Company registry: `lambdas/audit-complete/src/orgs.ts`
+- Company registry: WorkOrg table, managed with `infra/scripts/work-org.mjs` (fallback constant: `lambdas/audit-complete/src/orgs.ts`)
 - Insert cards: `docs/at-work/insert-card/` (`make_card.py`)
 - Reward settings script: `infra/scripts/work-reward-config.mjs`
 - HR report script and its monthly Lambda: `infra/scripts/work-hr-report.mjs`, `lambdas/work-hr-report-monthly/`

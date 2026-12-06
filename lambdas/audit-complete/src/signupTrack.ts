@@ -3,7 +3,8 @@
 // rewards. `fam` (app invite) wins over `org`; `rel` counts only when exactly 'partner'. A spouse invite
 // or partner link gets the work track; a parent invite stays on the regular free program.
 // Without rel/fam the result is the old behavior: org tag only.
-import { resolveOrg } from './orgs';
+import type { resolveOrg } from './orgs';
+import { resolveOrgDynamic } from './orgLookup';
 import { resolveFamily } from './family';
 
 export type FamilyTag = { tag: string; kind: 'spouse' | 'parent' };
@@ -27,5 +28,5 @@ export async function resolveSignupTrack(parsed: any): Promise<SignupTrack> {
   if (parsed?.rel === 'partner') {
     return { org: null, workTrack: true, family: { tag: 'partner', kind: 'spouse' }, audience: 'partner' };
   }
-  return { org: resolveOrg(parsed?.org), workTrack: false, family: null, audience: 'employee' };
+  return { org: await resolveOrgDynamic(parsed?.org), workTrack: false, family: null, audience: 'employee' };
 }

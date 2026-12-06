@@ -16,6 +16,37 @@ export function knownOrgs() {
   return [...body.matchAll(/^\s*(?:'([a-z0-9-]+)'|([a-z0-9]+))\s*:\s*\{/gm)].map((m) => m[1] ?? m[2]);
 }
 
+/** orgs.ts codes, plus active WorkOrg companies (added with work-org.mjs), minus deactivated ones. */
+export function mergeOrgs(fileOrgs, items = []) {
+  const set = new Set(fileOrgs);
+  for (const it of items) {
+    if (!it?.orgCode) continue;
+    if (it.active === false) set.delete(it.orgCode);
+    else if (it.company) set.add(it.orgCode);
+  }
+  return [...set];
+}
+
+async function liveOrgs() {
+  try {
+    const req = createRequire(fileURLToPath(new URL('../../lambdas/work-points-scorer/package.json', import.meta.url)));
+    const { DynamoDBClient } = req('@aws-sdk/client-dynamodb');
+    const { DynamoDBDocumentClient, ScanCommand } = req('@aws-sdk/lib-dynamodb');
+    const db = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-2' }));
+    const items = [];
+    let ExclusiveStartKey;
+    do {
+      const r = await db.send(new ScanCommand({ TableName: 'WorkOrg', ProjectionExpression: 'orgCode, company, active', ExclusiveStartKey }));
+      items.push(...(r.Items ?? []));
+      ExclusiveStartKey = r.LastEvaluatedKey;
+    } while (ExclusiveStartKey);
+    return mergeOrgs(knownOrgs(), items);
+  } catch (e) {
+    console.error(`note: could not read WorkOrg (${e.name ?? e.message}); checking orgs.ts only`);
+    return knownOrgs();
+  }
+}
+
 export function parseArgs(argv) {
   const o = { milestones: [], apply: false, off: false };
   for (let i = 0; i < argv.length; i++) {
@@ -29,7 +60,7 @@ export function parseArgs(argv) {
 }
 
 export function buildItem(o, { orgs, now }) {
-  if (!o.org || !orgs.includes(o.org)) throw new Error(`unknown org "${o.org ?? ''}" (not in audit-complete orgs.ts)`);
+  if (!o.org || !orgs.includes(o.org)) throw new Error(`unknown org "${o.org ?? ''}" (not in orgs.ts or WorkOrg; add it with work-org.mjs)`);
   if (o.off) return { orgCode: o.org, off: true };
   if (!o.reward) throw new Error('--reward "label" is required');
   if (!/^\d+$/.test(o.cap ?? '')) throw new Error('--cap N (max rewards per member) is required');
@@ -75,7 +106,7 @@ async function write(item) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const o = parseArgs(process.argv.slice(2));
   try {
-    const item = buildItem(o, { orgs: knownOrgs(), now: new Date().toISOString() });
+    const item = buildItem(o, { orgs: await liveOrgs(), now: new Date().toISOString() });
     console.log(`${o.apply ? 'APPLY' : 'DRY RUN (nothing written)'}: WorkOrg item\n${JSON.stringify(item, null, 2)}`);
     if (!o.apply) console.log('Re-run with --apply to write. Turning rewards on for an org needs Dr. TJ\'s OK.');
     else { await write(item); console.log('Written to WorkOrg.'); }
