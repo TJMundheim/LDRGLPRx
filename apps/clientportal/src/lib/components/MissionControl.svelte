@@ -36,6 +36,7 @@
   import CompanyChallengeCard from './CompanyChallengeCard.svelte';
   import WorkExtras from './WorkExtras.svelte';
   import LessonCard from './LessonCard.svelte';
+  import HomeMore from './HomeMore.svelte';
   import { isWorkMember } from '../workExtras.js';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
   import { weekSummary } from '../counts.js';
@@ -328,6 +329,12 @@
   let familyTag = $state<string | null>(null);
   let familyKind = $state<string | null>(null);
   const showWorkExtras = $derived(isWorkMember({ track: programTrack, familyTag }));
+  // Employees and their family get the simple home; everything else sits behind "More".
+  const simple = $derived(showWorkExtras);
+  // The Move / focus / count-note blocks only show when neither the bridge card nor the year card replaced them.
+  const moveBranch = $derived(!(bridgeMove && bridgeCopy) && !(pastOnRamp && yCard));
+  const retakeDue = $derived((move.actionId === 'move-retake-assessment' && !pastOnRamp) || bridgeMove?.actionId === 'move-retake-assessment');
+  const retestLine = $derived(pastOnRamp ? 'Retake your assessment every quarter.' : isWork ? 'You retest in week 18.' : 'You retest in Week 12.');
 
   // ── mutations ──
   async function logAction(actionId: string, dateStr: string): Promise<void> {
@@ -430,14 +437,7 @@
   }
 </script>
 
-<div class="mc">
-  {#if loading}
-    <p class="meta">Loading…</p>
-  {:else}
-    <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
-    <p class="sub">{headerDate} · {isWork || pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
-
-    <div class="dash-grid">
+  {#snippet hero()}
       <div class="hero">
         <div class="klabel">Protocol Score — this week</div>
         <div class="drivers-note">Your protocol actions logged this week — counts up as you check boxes, resets each week.</div>
@@ -469,8 +469,9 @@
           <div class="drivers-note">Your top risk areas, from your assessment. {pastOnRamp ? 'Retake your assessment every quarter.' : isWork ? 'You retest in week 18.' : 'You retest in Week 12.'}</div>
         {/if}
       </div>
+  {/snippet}
 
-      <div>
+  {#snippet topCard()}
         {#if bridgeMove && bridgeCopy}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="mtag">This week's one thing</div>
@@ -518,6 +519,10 @@
             <div class="mco">Your whole cohort is on this Move this week — it comes up on this week's Zoom.</div>
           </div>
         </div>
+        {/if}
+  {/snippet}
+
+  {#snippet focusBlock()}
         {#if workCopy}
           <div class="zoomcard" style="margin:0 0 12px">
             {#if workCopy.focus}<div class="zm"><b>This week's focus:</b> {workCopy.focus}</div>{/if}
@@ -527,20 +532,25 @@
           </div>
           {#if showWorkExtras}<LessonCard week={currentWeek} {entries} />{/if}
         {/if}
+  {/snippet}
+
+  {#snippet countMoveNote()}
         {#if isCountMove}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="zm">Log this one in <b>My counts</b> below. {mvProgress.done} of {mvProgress.target} days hit this week.</div>
           </div>
         {/if}
-        {/if}
-        {#if currentWeek === 3 && !isWork}
+  {/snippet}
+
+  {#snippet week3Card()}
           <div class="zoomcard" style="margin:0 0 12px">
             <div class="zt">Week 3 is the hormones week</div>
             <div class="zm">Ten honest markers for {canary}, your lab lane, and one decision: start with a free care coordinator call, or set a 90-day date.</div>
             <button class="zbtn" style="border:none;cursor:pointer" onclick={openWeek3}>Open the self-audit</button>
           </div>
-        {/if}
+  {/snippet}
 
+  {#snippet gridCard()}
         <div class="gridcard">
           <table>
             <thead>
@@ -573,9 +583,13 @@
             <p class="gridhint">Tap any day this week you completed it. Window goal is 5 of 7 (up to two off-days: breakfast with the kids or grandkids, then walk 30 minutes after).</p>
           {/if}
         </div>
+  {/snippet}
 
+  {#snippet countsCard()}
         <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} {track} week={rawWeek} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
+  {/snippet}
 
+  {#snippet measurements()}
         <h2 class="sec">Measurements <span class="secnote">log today · dashboard shows each week's average</span></h2>
         <div class="measure-entry">
           <div class="me-title">Today's readings</div>
@@ -633,10 +647,17 @@
             </div>
           {/each}
         </div>
+  {/snippet}
 
+  {#snippet brainMap()}
         <BrainRiskMap member={riskMember} />
-        <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} sleepAvgH={riskMember.sleepAvgH} />
+  {/snippet}
 
+  {#snippet companyCard()}
+        <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} sleepAvgH={riskMember.sleepAvgH} />
+  {/snippet}
+
+  {#snippet dotsStrip()}
         <h2 class="sec">This month <span class="secnote">one dot per day · gold = done</span></h2>
         <div class="strips">
           {#each DOT_BEHAVIORS as [id, label]}
@@ -648,7 +669,9 @@
             </div>
           {/each}
         </div>
+  {/snippet}
 
+  {#snippet arcStrip()}
         {#if pastOnRamp}<h2 class="sec">Your first 12 weeks</h2>{/if}
         <h2 class="sec">Program arc <span class="secnote">each bar = one week's adherence</span></h2>
         <div class="strip">
@@ -660,17 +683,17 @@
             {/each}
           </div>
         </div>
-      </div>
-    </div>
+  {/snippet}
 
-    {#if (move.actionId === 'move-retake-assessment' && !pastOnRamp) || bridgeMove?.actionId === 'move-retake-assessment'}
+  {#snippet retakeCard()}
       <div class="zoomcard">
         <div class="zt">Close the loop</div>
         <div class="zm">{bridgeMove ? 'Retake the assessment, then tap I did it today. Your new score against your first one is the whole point.' : 'Retake the assessment, then tap the Move — your new score against Week 1 is the whole point.'}</div>
         <a class="zbtn" href="https://my4mlife.com/assessment" target="_blank" rel="noreferrer">Retake the assessment</a>
       </div>
-    {/if}
+  {/snippet}
 
+  {#snippet zoomCard()}
     <div class="zoomcard">
       <div class="zt">{weeklyEvent ? weeklyEvent.title : "This week's cohort call"}</div>
       {#if weeklyEvent}
@@ -691,7 +714,9 @@
         </label>
       {/if}
     </div>
+  {/snippet}
 
+  {#snippet movesList()}
     <h2 class="sec">{pastOnRamp ? 'Your 12 Moves' : 'The 12 Moves'} <span class="secnote">one per week, whole cohort together</span></h2>
     <div class="wkcards">
       {#each movesFor(track) as m}
@@ -706,8 +731,89 @@
         </div>
       {/each}
     </div>
+  {/snippet}
+
+
+<div class="mc">
+  {#if loading}
+    <p class="meta">Loading…</p>
+  {:else}
+    <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
+    <p class="sub">{headerDate} · {isWork || pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
+
+    {#if simple}
+      <section class="simple-block" data-testid="simple-today">
+        <h2 class="sec simple-h">Today</h2>
+        {@render countsCard()}
+      </section>
+      <section class="simple-block" data-testid="simple-week">
+        <h2 class="sec simple-h">This week</h2>
+        {@render topCard()}
+        {#if moveBranch}{@render focusBlock()}{/if}
+        {#if inBridge}<LessonCard week={rawWeek} {entries} />{/if}
+      </section>
+      <section class="simple-block" data-testid="your-number">
+        <h2 class="sec simple-h">Your number</h2>
+        <div class="zoomcard" style="margin:0">
+          <div class="zt">Protocol Score: {msScore} of 100</div>
+          {#if riskPills.length}
+            <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>{/each}</div>
+          {/if}
+          {#if !retakeDue}<div class="zm">{retestLine}</div>{/if}
+        </div>
+        {#if retakeDue}{@render retakeCard()}{/if}
+      </section>
+      {@render companyCard()}
+      <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
+      <HomeMore>
+        {@render hero()}
+        {@render gridCard()}
+        {@render measurements()}
+        {@render brainMap()}
+        {@render dotsStrip()}
+        {@render arcStrip()}
+        {@render zoomCard()}
+        {@render movesList()}
+      </HomeMore>
+    {:else}
+    <div class="dash-grid">
+      {@render hero()}
+
+      <div>
+        {@render topCard()}
+        {#if moveBranch}
+          {@render focusBlock()}
+          {@render countMoveNote()}
+        {/if}
+        {#if currentWeek === 3 && !isWork}{@render week3Card()}{/if}
+
+        {@render gridCard()}
+
+        {@render countsCard()}
+
+        {@render measurements()}
+
+        {@render brainMap()}
+        {@render companyCard()}
+
+        {@render dotsStrip()}
+
+        {@render arcStrip()}
+      </div>
+    </div>
+
+    {#if retakeDue}
+      {@render retakeCard()}
+    {/if}
+
+    {@render zoomCard()}
+
+    {@render movesList()}
+    {/if}
   {/if}
+  {#if !simple}
   <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
+  {/if}
 </div>
 
 <style>
@@ -716,6 +822,8 @@
   .sub { font-size: 11.5px; color: var(--mc-muted); margin: 0 0 20px; letter-spacing: .08em; text-transform: uppercase; }
   .sec { font-size: 11px; font-weight: 600; color: var(--mc-muted); letter-spacing: .2em; text-transform: uppercase; margin: 22px 0 10px; }
   .secnote { font-weight: 400; color: var(--mc-faint); text-transform: none; letter-spacing: 0; font-size: 11px; margin-left: 6px; }
+  .simple-block { margin-bottom: 8px; }
+  .simple-h { margin-top: 18px; }
   .meta { font-size: 11.5px; color: var(--mc-muted); margin: 6px 0 4px; }
 
   .dash-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 20px; align-items: start; }
