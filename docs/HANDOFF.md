@@ -1,6 +1,6 @@
 # ===================================================================
 # COMPLETE PROJECT HANDOFF — My4MLife (repo: LDRGLPRx)
-# Last updated: 2026-12-03 · START HERE block below, then dated changelog
+# Last updated: 2026-12-05 · START HERE block below, then dated changelog
 # ===================================================================
 
 ## ▶ START HERE (as of 2026-12-03)
@@ -21,6 +21,12 @@ Before print:
 - The [SOURCE NEEDED] marks: the ADA 5.7% cutoff, and 1–2% muscle loss a year.
 - TJ's own personal-note story.
 - Print route: print-on-demand (e.g. Lulu) or an offset printer, plus a company QR insert card (generator built by the At Work session).
+
+**At Work growth plan (TJ 2026-12-05: "not ready to sell; grow every way possible; start looking for buyers now; set up 2027 buyer meetings").** Docs only, NOTHING SENT.
+- PEO national list: docs/launch/at-work-b2b/peo/peo-master.csv (976 brands: A 138 / B 100 / C 738; rerun build_master.py). Ranked targets: peo-target-list.csv (468). Strategy: peo-strategy.md (4 motions, 2027 quarterly targets). Drafts: peo-outreach-sequences.md (NOT SENT). One-pager: peo-one-pager.md.
+- Buyers: docs/launch/at-work-b2b/buyers/ (buyers.csv 77, comps, teaser, buyer-strategy.md, meetings-2027.md, outreach drafts NOT SENT).
+- Dr. TJ's personal exit terms live in private notes only. Never write them into repo files.
+- Start gate for all outreach: TJ's OK on the employer-site deploy; target week of Jan 4, 2027 with the loman beta.
 
 **At Work: "BUILD IT ALL" (TJ 2026-12-05), BUILT + PUSHED, NOTHING DEPLOYED.**
 - **TJ's decisions:**
