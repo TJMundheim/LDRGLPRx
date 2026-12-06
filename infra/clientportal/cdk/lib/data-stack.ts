@@ -47,7 +47,12 @@ export class DataStack extends cdk.Stack {
     // My4MLife at Work tables, created by infra/dynamodb/deploy-work-tables.sh (import by name).
     this.assessmentHistoryTable = dynamodb.Table.fromTableName(this, "AssessmentHistory", "AssessmentHistory");
     this.workPointsTable = dynamodb.Table.fromTableName(this, "WorkPoints", "WorkPoints");
-    this.workRewardsTable = dynamodb.Table.fromTableName(this, "WorkRewards", "WorkRewards");
+    // WorkRewards is queried through its byUser / byStatus GSIs (listMyWorkRewards, listWorkRewardQueue).
+    // fromTableName grants no index/* permission, so import with grantIndexPermissions.
+    this.workRewardsTable = dynamodb.Table.fromTableAttributes(this, "WorkRewards", {
+      tableName: "WorkRewards",
+      grantIndexPermissions: true,
+    });
     this.workOrgTable = dynamodb.Table.fromTableName(this, "WorkOrg", "WorkOrg");
 
     // AppConfig: PK key

@@ -55,4 +55,9 @@ describe('At Work B1 pages', () => {
     expect(s).toContain('Sample');
     expect(s).toContain('2024 Lancet Commission');
   });
+  it('mindspan-score: sample uses the assessment direction (lower is better) and a real band', () => {
+    const s = pages['mindspan-score'];
+    expect(s).toContain('Lower is better.');
+    expect(s).toMatch(/Band: (Sharp|Early drift|Time for a plan|Act now)</);
+  });
 });

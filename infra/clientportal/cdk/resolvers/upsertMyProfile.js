@@ -12,32 +12,37 @@ export function request(ctx) {
   const names = { '#owner': 'owner', '#updatedAt': 'updatedAt' };
   const values = { ':owner': sub, ':updatedAt': now };
   let remove = '';
+  // APPSYNC_JS has no `continue`: every skip below is an if-block.
   for (const [k, v] of Object.entries(input)) {
-    if (PRIVILEGED[k] || v === undefined || v === null) continue;
-    if (k === 'prefs') {
+    if (!PRIVILEGED[k] && v !== undefined && v !== null && k !== 'prefs') {
+      setExpr.push(`#${k} = :${k}`);
+      names[`#${k}`] = k;
+      values[`:${k}`] = v;
+    }
+    if (k === 'prefs' && v !== undefined && v !== null) {
       // MERGE: one SET per incoming prefs key so unrelated prefs (units, timezone...) survive.
       // The prefs map is guaranteed to exist by the previous pipeline function.
-      names['#prefs'] = 'prefs';
+      // '#prefs' is only declared when a prefs path is used: DynamoDB rejects unused names.
       for (const [pk, pv] of Object.entries(v)) {
-        if (pk === 'smsOptInAt' || pv === undefined || pv === null) continue;
-        setExpr.push(`#prefs.#p_${pk} = :p_${pk}`);
-        names[`#p_${pk}`] = pk;
-        values[`:p_${pk}`] = pv;
+        if (pk !== 'smsOptInAt' && pv !== undefined && pv !== null) {
+          setExpr.push(`#prefs.#p_${pk} = :p_${pk}`);
+          names['#prefs'] = 'prefs';
+          names[`#p_${pk}`] = pk;
+          values[`:p_${pk}`] = pv;
+        }
       }
       // smsOptInAt is server time: stamped only when smsOptIn flips to true, removed on false.
       if (v.smsOptIn === true && ctx.stash.prevSmsOptIn !== true) {
         setExpr.push('#prefs.#smsOptInAt = :smsOptInAt');
+        names['#prefs'] = 'prefs';
         names['#smsOptInAt'] = 'smsOptInAt';
         values[':smsOptInAt'] = util.time.nowISO8601();
       } else if (v.smsOptIn === false) {
         remove = ' REMOVE #prefs.#smsOptInAt';
+        names['#prefs'] = 'prefs';
         names['#smsOptInAt'] = 'smsOptInAt';
       }
-      continue;
     }
-    setExpr.push(`#${k} = :${k}`);
-    names[`#${k}`] = k;
-    values[`:${k}`] = v;
   }
   return {
     operation: 'UpdateItem',

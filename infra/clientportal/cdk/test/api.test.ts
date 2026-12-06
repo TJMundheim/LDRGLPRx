@@ -337,6 +337,20 @@ describe('At Work app additions: schema batch (P3)', () => {
       expect(JSON.stringify(off.expressionValues)).not.toContain('FORGED');
     });
 
+    it('declares #prefs only when a prefs path is used (DynamoDB rejects unused names)', async () => {
+      const u = await run({}, false);
+      expect(u.expressionNames['#prefs']).toBeUndefined();
+      expect(u.expression).not.toContain('#prefs');
+    });
+
+    it('uses no statement the APPSYNC_JS runtime rejects (continue, while, try, throw)', () => {
+      for (const f of ['upsertMyProfile.js', 'upsertMyProfile.prefs.js', 'getMyWorkRewardPlan.user.js', 'getMyWorkRewardPlan.org.js',
+        'listMyAssessments.js', 'listMyWorkPoints.js', 'listMyWorkRewards.js', 'listWorkRewardQueue.js', 'fulfillWorkReward.js']) {
+        const src = read(`../resolvers/${f}`).replace(/\/\/.*$/gm, '');
+        expect(src, f).not.toMatch(/\bcontinue\b|\bwhile\s*\(|\btry\s*\{|\bthrow\b/);
+      }
+    });
+
     it('is wired as a pipeline that first ensures the prefs map exists', () => {
       const stack = read('../lib/api-stack.ts');
       expect(stack).toContain("code('upsertMyProfile.prefs.js')");
@@ -369,9 +383,21 @@ describe('At Work app additions: schema batch (P3)', () => {
 
   it('imports the new tables by name in data-stack.ts', () => {
     const src = read('../lib/data-stack.ts');
-    for (const t of ['AssessmentHistory', 'WorkPoints', 'WorkRewards']) {
+    for (const t of ['AssessmentHistory', 'WorkPoints']) {
       expect(src).toContain(`fromTableName(this, "${t}", "${t}")`);
     }
+    expect(src).toMatch(/fromTableAttributes\(this, "WorkRewards", \{\s*tableName: "WorkRewards",\s*grantIndexPermissions: true/);
+  });
+
+  it('the WorkRewards data source may query the byUser / byStatus GSIs', async () => {
+    // Import the .ts sources explicitly: the committed lib/*.js files are stale tsc artifacts.
+    const { ApiStack: ApiStackTs } = await import('../lib/api-stack.ts');
+    const { DataStack } = await import('../lib/data-stack.ts');
+    const app = new App();
+    const data = new DataStack(app, 'TestDataStackGsi');
+    const t = Template.fromStack(new ApiStackTs(app, 'TestApiStackGsi', { workRewardsTable: data.workRewardsTable }));
+    const policies = JSON.stringify(t.findResources('AWS::IAM::Policy'));
+    expect(policies).toMatch(/table\/WorkRewards\/index\/\*/);
   });
 
   it('recordAdherence allows lesson-01 to lesson-18 and nothing past it', () => {

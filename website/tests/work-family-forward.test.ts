@@ -51,6 +51,13 @@ describe('/work/join forwards the family code', () => {
     expect(run('?fam=<x>&org=test-co').dest).toBe('/assessment?org=test-co');
     expect(run('?org=test-co&rel=partner').dest).toBe('/assessment?org=test-co&rel=partner');
   });
+  it('a plain company link clears a stale family/partner tag left in the tab', () => {
+    const r = run('?org=test-co', { my4m_fam: 'abcd1234', my4m_rel: 'partner' });
+    expect(r.dest).toBe('/assessment?org=test-co');
+    expect(r.store['my4m_fam']).toBeUndefined();
+    expect(r.store['my4m_rel']).toBeUndefined();
+    expect(run('?org=test-co&rel=partner', { my4m_fam: 'abcd1234' }).store['my4m_rel']).toBe('partner');
+  });
   it('mirrors the lib regex', () => {
     expect(join).toContain(`var FAM_RE = ${FAM_RE.toString()};`);
   });

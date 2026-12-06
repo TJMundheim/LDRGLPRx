@@ -52,7 +52,8 @@ test('html never contains names, emails, phones, ids, individual scores, or orde
 test('header, next-step card last, and banned strings absent', () => {
   const html = renderOrgReportHtml(buildOrgReport(mk(12), opts));
   assert.match(html, /<h1>My4MLife at Work — Acme Co — December 2026<\/h1>/);
-  assert.match(html, /Lunch-and-learn on your top risk with Dr\. TJ/);
+  assert.match(html, /Lunch-and-learn on your top risk with the My4MLife team/);
+  assert.doesNotMatch(html, /Dr\. TJ/); // the program runs without the founder
   assert.match(html, /Gut health/);
   assert.match(html, /https:\/\/my4mlife\.com\/work#lunch-and-learn/);
   assert.ok(html.indexOf('Next step') > html.indexOf('Where the group is most at risk'));

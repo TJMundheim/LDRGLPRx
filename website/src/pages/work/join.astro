@@ -28,7 +28,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         v = ''; rel = '';
       }
       if (RE.test(v)) {
-        try { sessionStorage.setItem('my4m_org', v); } catch (e) {}
+        // A company link starts fresh: a family/partner tag left in this tab must not untag an employee.
+        try { sessionStorage.setItem('my4m_org', v); sessionStorage.removeItem('my4m_fam'); if (rel !== 'partner') sessionStorage.removeItem('my4m_rel'); } catch (e) {}
         out.set('org', v);
       }
       if (rel === 'partner') {

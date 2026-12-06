@@ -83,7 +83,7 @@ export function renderOrgReportHtml(r) {
     + (r.followThrough !== null ? `<h2>Follow-through to a next step</h2><p class="stat">${r.followThrough}%</p><p class="muted">A rate only. You never learn who, and never which step.</p>` : '')
     + (r.challenge ? `<h2>Step challenge</h2><p>Your company is ranked <strong>#${r.challenge.rank}</strong> of ${r.challenge.of} companies.</p>` : '')
     + (r.rewards ? `<h2>Participation rewards</h2>${r.rewards.hidden ? `<p class="muted">${esc(r.rewards.display)}</p>` : `<p class="stat">${r.rewards.earned} earned</p><p>Participation rewards earned: ${r.rewards.earned}, delivered: ${r.rewards.delivered}.</p><p class="muted">A count only. Never who.</p>`}` : '')
-    + `<div class="card"><h2 style="margin-top:0">Next step</h2><p><strong>Lunch-and-learn on your top risk with Dr. TJ</strong></p><p>A live session for your team on ${top}.</p><p><a href="${NEXT_STEP_URL}">${NEXT_STEP_URL}</a></p></div>`
+    + `<div class="card"><h2 style="margin-top:0">Next step</h2><p><strong>Lunch-and-learn on your top risk with the My4MLife team</strong></p><p>A live session for your team on ${top}.</p><p><a href="${NEXT_STEP_URL}">${NEXT_STEP_URL}</a></p></div>`
     + `<p class="muted">Group totals only. Nobody's name, contact details, or individual results appear in this report.</p><p class="muted">Employees own their accounts; the company sees group totals only.</p>`;
   return wrap(body);
 }

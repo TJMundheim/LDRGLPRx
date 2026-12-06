@@ -37,6 +37,10 @@ describe('My4MLife at Work pages', () => {
     expect(data).toContain("Don't lose your identity and your dignity while you still have a choice.");
     expect(work).toContain('{MISSION}');
   });
+  it('MindSpan trend tile matches the stored direction (assessment total: lower is better)', () => {
+    expect(workPage).toMatch(/Average MindSpan Score', p: '[^']*Lower is better\.', v: 'Down 4 points'/);
+    expect(workPage).not.toContain("'+4 points'");
+  });
   it('captures leads with source work', () => {
     expect(form).toContain("source: 'work'");
     expect(form).toContain('lead-capture');
