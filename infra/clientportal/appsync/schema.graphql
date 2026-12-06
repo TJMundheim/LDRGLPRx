@@ -73,6 +73,12 @@ type Address {
 type UserPrefs {
   marketingOptIn: Boolean
   smsOptIn: Boolean
+  # Server-stamped when smsOptIn is true (upsertMyProfile); never client-supplied.
+  smsOptInAt: AWSDateTime
+  # Local hour of day (0-23) for the one daily reminder text; sender enforces 8am-8pm.
+  smsReminderHour: Int
+  # Version of the consent text the member saw when opting in.
+  smsConsentVersion: String
   timezone: String
   units: String
 }
@@ -89,6 +95,8 @@ input AddressInput {
 input UserPrefsInput {
   marketingOptIn: Boolean
   smsOptIn: Boolean
+  smsReminderHour: Int
+  smsConsentVersion: String
   timezone: String
   units: String
 }
@@ -131,6 +139,12 @@ type UserProfile {
   # only: never an access gate; the account belongs to the employee.
   orgCode: String
   programTrack: String
+  # At Work family members (written by my4mlife-audit-complete; read-only here).
+  # familyTag = the WorkFamily invite code that created the account (or 'partner'
+  # for the rel=partner website entry); familyKind = 'spouse' | 'parent'.
+  # A family member never has orgCode or peoId.
+  familyTag: String
+  familyKind: String
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }
@@ -446,6 +460,60 @@ input RecordAdherenceInput {
   notes: String
 }
 
+# ─── My4MLife at Work: history, participation points, rewards ─────────────
+# Employee-owned reads keyed on the caller's sub only; no userId argument exists.
+
+type AssessmentRecord @aws_cognito_user_pools {
+  userId: ID!
+  takenAt: AWSDateTime!
+  score: Float
+  band: String
+  # JSON array of ids / object of factor scores.
+  top3: AWSJSON
+  factorScores: AWSJSON
+  source: String
+}
+
+type WorkPointEvent @aws_cognito_user_pools {
+  userId: ID!
+  eventKey: String!
+  kind: String!
+  points: Int!
+  earnedAt: AWSDateTime!
+  orgCode: String
+}
+
+# What the member sees of their own reward. No delivery address, no coordinator fields.
+type WorkRewardMine @aws_cognito_user_pools {
+  rewardId: ID!
+  milestoneKey: String!
+  rewardLabel: String!
+  status: String!
+  earnedAt: AWSDateTime!
+  fulfilledAt: AWSDateTime
+}
+
+# Coordinator queue row (Admins only). Never shows points, scores or counts.
+type WorkRewardAdmin {
+  rewardId: ID!
+  userId: ID!
+  orgCode: String!
+  milestoneKey: String!
+  rewardLabel: String!
+  status: String!
+  earnedAt: AWSDateTime!
+  deliverTo: String
+  firstName: String
+  fulfilledAt: AWSDateTime
+  fulfilledBy: String
+  note: String
+}
+
+type WorkRewardAdminConnection {
+  items: [WorkRewardAdmin!]!
+  nextToken: String
+}
+
 type EventRSVP {
   eventId: ID!
   contactId: ID!
@@ -651,7 +719,14 @@ type Query {
   # Adherence (owner-scoped).
   listMyAdherence(dateFrom: AWSDate!, dateTo: AWSDate!): [AdherenceEntry!]! @aws_cognito_user_pools
 
+  # My4MLife at Work (owner-scoped; keyed on the caller's sub).
+  listMyAssessments(limit: Int): [AssessmentRecord!]! @aws_cognito_user_pools
+  listMyWorkPoints(limit: Int): [WorkPointEvent!]! @aws_cognito_user_pools
+  listMyWorkRewards: [WorkRewardMine!]! @aws_cognito_user_pools
+
   # Admin-only.
+  listWorkRewardQueue(status: String, limit: Int, nextToken: String): WorkRewardAdminConnection!
+    @aws_auth(cognito_groups: ["Admins"])
   adminGetProfile(userId: ID!): UserProfile
     @aws_auth(cognito_groups: ["Admins"])
   adminListUsers(limit: Int, nextToken: String): UserProfileConnection!
@@ -712,6 +787,8 @@ type Mutation {
   recordAdherence(input: RecordAdherenceInput!): AdherenceEntry @aws_cognito_user_pools
 
   # Admin-only writes (curriculum + catalog + global config + queue).
+  fulfillWorkReward(rewardId: ID!, note: String): WorkRewardAdmin
+    @aws_auth(cognito_groups: ["Admins"])
   upsertProgram(input: UpsertProgramInput!): Program!
     @aws_auth(cognito_groups: ["Admins"])
     @aws_iam

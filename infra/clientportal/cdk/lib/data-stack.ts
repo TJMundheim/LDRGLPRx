@@ -17,6 +17,9 @@ export class DataStack extends cdk.Stack {
   public readonly eventRsvpsTable: dynamodb.ITable;
   public readonly adherenceTable: dynamodb.ITable;
   public readonly patientRecordsTable: dynamodb.ITable;
+  public readonly assessmentHistoryTable: dynamodb.ITable;
+  public readonly workPointsTable: dynamodb.ITable;
+  public readonly workRewardsTable: dynamodb.ITable;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -40,6 +43,10 @@ export class DataStack extends cdk.Stack {
     this.eventRsvpsTable = dynamodb.Table.fromTableName(this, "EventRSVPs", "EventRSVPs");
     this.adherenceTable = dynamodb.Table.fromTableName(this, "Adherence", "Adherence");
     this.patientRecordsTable = dynamodb.Table.fromTableName(this, "PatientRecords", "PatientRecords");
+    // My4MLife at Work tables, created by infra/dynamodb/deploy-work-tables.sh (import by name).
+    this.assessmentHistoryTable = dynamodb.Table.fromTableName(this, "AssessmentHistory", "AssessmentHistory");
+    this.workPointsTable = dynamodb.Table.fromTableName(this, "WorkPoints", "WorkPoints");
+    this.workRewardsTable = dynamodb.Table.fromTableName(this, "WorkRewards", "WorkRewards");
 
     // AppConfig: PK key
     this.appConfigTable = new dynamodb.Table(this, "AppConfig", {

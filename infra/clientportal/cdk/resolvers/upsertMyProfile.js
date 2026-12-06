@@ -15,7 +15,8 @@ export function request(ctx) {
     if (!PRIVILEGED[k] && v !== undefined && v !== null) {
       setExpr.push(`#${k} = :${k}`);
       names[`#${k}`] = k;
-      values[`:${k}`] = v;
+      // smsOptInAt is server time and only set while opted in (the input type has no such field).
+      values[`:${k}`] = k === 'prefs' && v.smsOptIn === true ? { ...v, smsOptInAt: util.time.nowISO8601() } : v;
     }
   }
   return {

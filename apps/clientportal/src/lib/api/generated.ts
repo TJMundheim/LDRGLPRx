@@ -42,6 +42,15 @@ export type AddressInput = {
   region?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type AdherenceEntry = {
+  __typename?: 'AdherenceEntry';
+  completedAt: Scalars['AWSDateTime']['output'];
+  dateActionId: Scalars['String']['output'];
+  notes?: Maybe<Scalars['String']['output']>;
+  userId: Scalars['ID']['output'];
+  value?: Maybe<Scalars['Float']['output']>;
+};
+
 export type AdminQueueItem = {
   __typename?: 'AdminQueueItem';
   createdAt: Scalars['AWSDateTime']['output'];
@@ -69,43 +78,55 @@ export type AppConfig = {
   valueJson: Scalars['AWSJSON']['output'];
 };
 
-export type AdherenceEntry = {
-  __typename?: 'AdherenceEntry';
+export type AssessmentRecord = {
+  __typename?: 'AssessmentRecord';
+  band?: Maybe<Scalars['String']['output']>;
+  factorScores?: Maybe<Scalars['AWSJSON']['output']>;
+  score?: Maybe<Scalars['Float']['output']>;
+  source?: Maybe<Scalars['String']['output']>;
+  takenAt: Scalars['AWSDateTime']['output'];
+  top3?: Maybe<Scalars['AWSJSON']['output']>;
   userId: Scalars['ID']['output'];
-  dateActionId: Scalars['String']['output'];
-  completedAt: Scalars['AWSDateTime']['output'];
-  value?: Maybe<Scalars['Float']['output']>;
-  notes?: Maybe<Scalars['String']['output']>;
 };
 
-export type RecordAdherenceInput = {
-  date: Scalars['AWSDate']['input'];
-  actionId: Scalars['String']['input'];
-  completed: Scalars['Boolean']['input'];
-  value?: InputMaybe<Scalars['Float']['input']>;
-  notes?: InputMaybe<Scalars['String']['input']>;
+export type AuditEntryAdmin = {
+  __typename?: 'AuditEntryAdmin';
+  action: Scalars['String']['output'];
+  actor?: Maybe<Scalars['String']['output']>;
+  at: Scalars['AWSDateTime']['output'];
+  detail?: Maybe<Scalars['AWSJSON']['output']>;
 };
 
-export type Event = {
-  __typename?: 'Event';
-  eventId: Scalars['ID']['output'];
-  type: Scalars['String']['output'];
-  title: Scalars['String']['output'];
-  startsAt: Scalars['AWSDateTime']['output'];
-  durationMin: Scalars['Int']['output'];
-  joinUrl: Scalars['AWSURL']['output'];
-  status: Scalars['String']['output'];
+export type BriefAdmin = {
+  __typename?: 'BriefAdmin';
+  createdAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  encounterId: Scalars['ID']['output'];
+  json?: Maybe<Scalars['AWSJSON']['output']>;
 };
 
-export type EventRSVP = {
-  __typename?: 'EventRSVP';
-  eventId: Scalars['ID']['output'];
-  contactId: Scalars['ID']['output'];
-  rsvpedAt: Scalars['AWSDateTime']['output'];
-  status: RSVPStatus;
+export type ChargeResultAdmin = {
+  __typename?: 'ChargeResultAdmin';
+  amountCents?: Maybe<Scalars['Int']['output']>;
+  code?: Maybe<Scalars['String']['output']>;
+  error?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['String']['output']>;
+  kind?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  status?: Maybe<Scalars['String']['output']>;
 };
 
-export type RSVPStatus = 'YES' | 'NO' | 'MAYBE';
+export type ConsentRequestResultAdmin = {
+  __typename?: 'ConsentRequestResultAdmin';
+  alreadySigned?: Maybe<Scalars['Boolean']['output']>;
+  cardOnly?: Maybe<Scalars['Boolean']['output']>;
+  error?: Maybe<Scalars['String']['output']>;
+  lane?: Maybe<Scalars['String']['output']>;
+  laneLabel?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  priceCents?: Maybe<Scalars['Int']['output']>;
+  sentTo?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+};
 
 export type CreateOutcomeInput = {
   freeText?: InputMaybe<Scalars['String']['input']>;
@@ -160,6 +181,74 @@ export type DiscoveryResult = {
   triggeredProductSlugs: Array<Scalars['String']['output']>;
 };
 
+export type DrawingEntrant = {
+  __typename?: 'DrawingEntrant';
+  contactId: Scalars['ID']['output'];
+  display: Scalars['String']['output'];
+};
+
+export type DrawingEvent = {
+  __typename?: 'DrawingEvent';
+  entrantCount: Scalars['Int']['output'];
+  lastEntryAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  tag: Scalars['String']['output'];
+};
+
+export type EncounterAdmin = {
+  __typename?: 'EncounterAdmin';
+  amountCents?: Maybe<Scalars['Int']['output']>;
+  category?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  decidedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  decidedBy?: Maybe<Scalars['String']['output']>;
+  encounterId: Scalars['ID']['output'];
+  genesisOrderSentAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  lane?: Maybe<Scalars['String']['output']>;
+  laneLabel?: Maybe<Scalars['String']['output']>;
+  packetKey?: Maybe<Scalars['String']['output']>;
+  priceCents?: Maybe<Scalars['Int']['output']>;
+  providerSentAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  providerSentTo?: Maybe<Scalars['String']['output']>;
+  refundDueBy?: Maybe<Scalars['String']['output']>;
+  refundStatus?: Maybe<Scalars['String']['output']>;
+  refundedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  skuId?: Maybe<Scalars['String']['output']>;
+  state: Scalars['String']['output'];
+  testOrder?: Maybe<Scalars['Boolean']['output']>;
+  updatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  visitType?: Maybe<Scalars['String']['output']>;
+};
+
+export type EncounterRefundResult = {
+  __typename?: 'EncounterRefundResult';
+  amountCents?: Maybe<Scalars['Int']['output']>;
+  code?: Maybe<Scalars['String']['output']>;
+  emailSent?: Maybe<Scalars['Boolean']['output']>;
+  error?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  refundId?: Maybe<Scalars['String']['output']>;
+};
+
+export type Event = {
+  __typename?: 'Event';
+  durationMin: Scalars['Int']['output'];
+  eventId: Scalars['ID']['output'];
+  joinUrl: Scalars['AWSURL']['output'];
+  recordingUrl?: Maybe<Scalars['String']['output']>;
+  startsAt: Scalars['AWSDateTime']['output'];
+  status: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  type: Scalars['String']['output'];
+};
+
+export type EventRSVP = {
+  __typename?: 'EventRSVP';
+  contactId: Scalars['ID']['output'];
+  eventId: Scalars['ID']['output'];
+  rsvpedAt: Scalars['AWSDateTime']['output'];
+  status: RSVPStatus;
+};
+
 export type IntakeAnswer = {
   __typename?: 'IntakeAnswer';
   questionId: Scalars['String']['output'];
@@ -202,10 +291,23 @@ export type MonthPillarInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  chargeEncounterAdmin?: Maybe<ChargeResultAdmin>;
   createOutcome: Outcome;
+  decidePushPatchAdmin?: Maybe<PushPatchDecisionResult>;
+  draftPlanOfActionAdmin: PlanAdmin;
+  exportClinicalPacketAdmin?: Maybe<PacketResultAdmin>;
+  fulfillWorkReward?: Maybe<WorkRewardAdmin>;
+  generateCoordinatorBriefAdmin: BriefAdmin;
+  recordAdherence?: Maybe<AdherenceEntry>;
+  refundEncounterAdmin?: Maybe<EncounterRefundResult>;
   rsvpEvent: EventRSVP;
+  sendConsentRequestAdmin: ConsentRequestResultAdmin;
+  sendPlanOfActionAdmin: PlanAdmin;
+  sendToProviderAdmin: ProviderHandoffResultAdmin;
   submitDiscovery: DiscoveryResponse;
   updateAdminQueueItem: AdminQueueItem;
+  updateEncounterStateAdmin?: Maybe<EncounterAdmin>;
+  updateEventRecordingUrl?: Maybe<Event>;
   updateSecondaryEmail: UserProfile;
   upsertAppConfig: AppConfig;
   upsertMyIntakeForm: IntakeForm;
@@ -216,52 +318,148 @@ export type Mutation = {
 };
 
 
-export type MutationCreateOutcomeArgs = {
+export type MutationchargeEncounterAdminArgs = {
+  amountCents: Scalars['Int']['input'];
+  billingType: Scalars['String']['input'];
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+  interval?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationcreateOutcomeArgs = {
   input: CreateOutcomeInput;
 };
 
 
-export type MutationSubmitDiscoveryArgs = {
+export type MutationdecidePushPatchAdminArgs = {
+  action: Scalars['String']['input'];
+  contactId: Scalars['ID']['input'];
+  dose?: InputMaybe<Scalars['String']['input']>;
+  encounterId: Scalars['ID']['input'];
+  providerId?: InputMaybe<Scalars['ID']['input']>;
+  refills?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationdraftPlanOfActionAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  coordinatorNotes: Scalars['String']['input'];
+  encounterId: Scalars['ID']['input'];
+};
+
+
+export type MutationexportClinicalPacketAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+};
+
+
+export type MutationfulfillWorkRewardArgs = {
+  note?: InputMaybe<Scalars['String']['input']>;
+  rewardId: Scalars['ID']['input'];
+};
+
+
+export type MutationgenerateCoordinatorBriefAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+};
+
+
+export type MutationrecordAdherenceArgs = {
+  input: RecordAdherenceInput;
+};
+
+
+export type MutationrefundEncounterAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+};
+
+
+export type MutationrsvpEventArgs = {
+  eventId: Scalars['ID']['input'];
+  status: RSVPStatus;
+};
+
+
+export type MutationsendConsentRequestAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+  lane?: InputMaybe<Scalars['String']['input']>;
+  priceCents?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationsendPlanOfActionAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+  planJson: Scalars['AWSJSON']['input'];
+};
+
+
+export type MutationsendToProviderAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+};
+
+
+export type MutationsubmitDiscoveryArgs = {
   input: SubmitDiscoveryInput;
 };
 
 
-export type MutationUpdateAdminQueueItemArgs = {
+export type MutationupdateAdminQueueItemArgs = {
   input: UpdateAdminQueueItemInput;
 };
 
 
-export type MutationUpdateSecondaryEmailArgs = {
+export type MutationupdateEncounterStateAdminArgs = {
+  contactId: Scalars['ID']['input'];
+  encounterId: Scalars['ID']['input'];
+  toState: Scalars['String']['input'];
+};
+
+
+export type MutationupdateEventRecordingUrlArgs = {
+  eventId: Scalars['ID']['input'];
+  recordingUrl: Scalars['String']['input'];
+};
+
+
+export type MutationupdateSecondaryEmailArgs = {
   secondaryEmail?: InputMaybe<Scalars['AWSEmail']['input']>;
 };
 
 
-export type MutationUpsertAppConfigArgs = {
+export type MutationupsertAppConfigArgs = {
   input: UpsertAppConfigInput;
 };
 
 
-export type MutationUpsertMyIntakeFormArgs = {
+export type MutationupsertMyIntakeFormArgs = {
   input: UpsertIntakeFormInput;
 };
 
 
-export type MutationUpsertMyProfileArgs = {
+export type MutationupsertMyProfileArgs = {
   input: UpsertMyProfileInput;
 };
 
 
-export type MutationUpsertProgramArgs = {
+export type MutationupsertProgramArgs = {
   input: UpsertProgramInput;
 };
 
 
-export type MutationUpsertTierCatalogArgs = {
+export type MutationupsertTierCatalogArgs = {
   input: UpsertTierCatalogInput;
 };
 
 
-export type MutationUpsertWeeklyContentArgs = {
+export type MutationupsertWeeklyContentArgs = {
   input: UpsertWeeklyContentInput;
 };
 
@@ -296,11 +494,55 @@ export type OutcomeScoreInput = {
   score: Scalars['Int']['input'];
 };
 
+export type PacketResultAdmin = {
+  __typename?: 'PacketResultAdmin';
+  error?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  summaryUrl?: Maybe<Scalars['String']['output']>;
+};
+
+export type PatientRecordAdmin = {
+  __typename?: 'PatientRecordAdmin';
+  audit: Array<AuditEntryAdmin>;
+  briefs: Array<BriefAdmin>;
+  cardOnFile?: Maybe<Scalars['AWSJSON']['output']>;
+  consents?: Maybe<Scalars['AWSJSON']['output']>;
+  contactId: Scalars['ID']['output'];
+  createdAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  demographics?: Maybe<Scalars['AWSJSON']['output']>;
+  encounters: Array<EncounterAdmin>;
+  history?: Maybe<Scalars['AWSJSON']['output']>;
+  plans: Array<PlanAdmin>;
+  screeningAnswers?: Maybe<Scalars['AWSJSON']['output']>;
+  updatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+};
+
+export type PatientRecordAdminConnection = {
+  __typename?: 'PatientRecordAdminConnection';
+  items: Array<PatientRecordAdmin>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+};
+
+export type PatientRecordAdminPage = {
+  __typename?: 'PatientRecordAdminPage';
+  items: Array<PatientRecordAdmin>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+};
+
 export type PillarId =
   | 'mind'
   | 'mitigate'
   | 'motivate'
   | 'muscle';
+
+export type PlanAdmin = {
+  __typename?: 'PlanAdmin';
+  createdAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  encounterId: Scalars['ID']['output'];
+  json?: Maybe<Scalars['AWSJSON']['output']>;
+  sentAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  state: Scalars['String']['output'];
+};
 
 export type Program = {
   __typename?: 'Program';
@@ -318,74 +560,188 @@ export type ProgramMonth =
   | 'M4'
   | 'MAINTENANCE';
 
+export type Protege = {
+  __typename?: 'Protege';
+  contactId: Scalars['ID']['output'];
+  createdAt: Scalars['String']['output'];
+  daysAsProtege: Scalars['Int']['output'];
+  email: Scalars['String']['output'];
+  firstName?: Maybe<Scalars['String']['output']>;
+  phone?: Maybe<Scalars['String']['output']>;
+};
+
+export type ProtegesPage = {
+  __typename?: 'ProtegesPage';
+  items: Array<Protege>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+};
+
+export type ProviderHandoffResultAdmin = {
+  __typename?: 'ProviderHandoffResultAdmin';
+  error?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  packetUrl?: Maybe<Scalars['String']['output']>;
+  sentTo?: Maybe<Scalars['String']['output']>;
+};
+
+export type PushPatchDecisionResult = {
+  __typename?: 'PushPatchDecisionResult';
+  code?: Maybe<Scalars['String']['output']>;
+  error?: Maybe<Scalars['String']['output']>;
+  mailOk?: Maybe<Scalars['Boolean']['output']>;
+  ok: Scalars['Boolean']['output'];
+  state?: Maybe<Scalars['String']['output']>;
+};
+
+export type PushPatchProvider = {
+  __typename?: 'PushPatchProvider';
+  credentials: Scalars['String']['output'];
+  default: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   adminGetProfile?: Maybe<UserProfile>;
   adminListOutcomes: OutcomeConnection;
   adminListQueue: AdminQueueItemConnection;
   adminListUsers: UserProfileConnection;
+  drawingEntrants: Array<DrawingEntrant>;
+  drawingEvents: Array<DrawingEvent>;
   getAppConfig?: Maybe<AppConfig>;
   getMyDiscoveryResponse?: Maybe<DiscoveryResponse>;
   getMyIntakeForm?: Maybe<IntakeForm>;
   getMyProfile: UserProfile;
+  getPatientRecordAdmin?: Maybe<PatientRecordAdmin>;
   getProgram?: Maybe<Program>;
   getTierCatalog?: Maybe<TierCatalog>;
+  listEventsAdmin: Array<Event>;
+  listMyAdherence: Array<AdherenceEntry>;
+  listMyAssessments: Array<AssessmentRecord>;
   listMyOutcomes: OutcomeConnection;
+  listMyWorkPoints: Array<WorkPointEvent>;
+  listMyWorkRewards: Array<WorkRewardMine>;
+  listPatientRecordsAdmin: Array<PatientRecordAdmin>;
+  listPatientRecordsAdminPage: PatientRecordAdminPage;
+  listProteges: ProtegesPage;
   listTiers: Array<Tier>;
   listWeeklyContent: Array<WeeklyContent>;
+  listWorkRewardQueue: WorkRewardAdminConnection;
+  pushPatchProviders: Array<PushPatchProvider>;
   upcomingEvents: Array<Event>;
 };
 
 
-export type QueryAdminGetProfileArgs = {
+export type QueryadminGetProfileArgs = {
   userId: Scalars['ID']['input'];
 };
 
 
-export type QueryAdminListOutcomesArgs = {
+export type QueryadminListOutcomesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   nextToken?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
-export type QueryAdminListQueueArgs = {
+export type QueryadminListQueueArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   nextToken?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<QueueStatus>;
 };
 
 
-export type QueryAdminListUsersArgs = {
+export type QueryadminListUsersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   nextToken?: InputMaybe<Scalars['String']['input']>;
 };
 
 
-export type QueryGetAppConfigArgs = {
+export type QuerydrawingEntrantsArgs = {
+  tag: Scalars['String']['input'];
+};
+
+
+export type QuerygetAppConfigArgs = {
   key: Scalars['ID']['input'];
 };
 
 
-export type QueryGetProgramArgs = {
+export type QuerygetPatientRecordAdminArgs = {
+  contactId: Scalars['ID']['input'];
+};
+
+
+export type QuerygetProgramArgs = {
   id: Scalars['ID']['input'];
 };
 
 
-export type QueryGetTierCatalogArgs = {
+export type QuerygetTierCatalogArgs = {
   id: Scalars['ID']['input'];
 };
 
 
-export type QueryListMyOutcomesArgs = {
+export type QuerylistEventsAdminArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QuerylistMyAdherenceArgs = {
+  dateFrom: Scalars['AWSDate']['input'];
+  dateTo: Scalars['AWSDate']['input'];
+};
+
+
+export type QuerylistMyAssessmentsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QuerylistMyOutcomesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   nextToken?: InputMaybe<Scalars['String']['input']>;
 };
 
 
-export type QueryListWeeklyContentArgs = {
+export type QuerylistMyWorkPointsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QuerylistPatientRecordsAdminArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QuerylistPatientRecordsAdminPageArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QuerylistProtegesArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QuerylistWeeklyContentArgs = {
   month?: InputMaybe<ProgramMonth>;
   programId: Scalars['ID']['input'];
+};
+
+
+export type QuerylistWorkRewardQueueArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryupcomingEventsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type QueueItemKind =
@@ -406,6 +762,19 @@ export type QueueUrgency =
   | 'routine'
   | 'soon'
   | 'urgent';
+
+export type RSVPStatus =
+  | 'MAYBE'
+  | 'NO'
+  | 'YES';
+
+export type RecordAdherenceInput = {
+  actionId: Scalars['String']['input'];
+  completed: Scalars['Boolean']['input'];
+  date: Scalars['AWSDate']['input'];
+  notes?: InputMaybe<Scalars['String']['input']>;
+  value?: InputMaybe<Scalars['Float']['input']>;
+};
 
 export type Resource = {
   __typename?: 'Resource';
@@ -487,29 +856,29 @@ export type UpsertIntakeFormInput = {
 
 export type UpsertMyProfileInput = {
   address?: InputMaybe<AddressInput>;
+  auditCompletedAt?: InputMaybe<Scalars['AWSDateTime']['input']>;
+  auditTop3?: InputMaybe<Scalars['AWSJSON']['input']>;
+  bonusTargetsEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   currentMonth?: InputMaybe<ProgramMonth>;
   currentPillar?: InputMaybe<PillarId>;
   displayName?: InputMaybe<Scalars['String']['input']>;
   dob?: InputMaybe<Scalars['AWSDate']['input']>;
+  eatingWindowEnd?: InputMaybe<Scalars['String']['input']>;
+  eatingWindowStart?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
+  glpStatus?: InputMaybe<Scalars['String']['input']>;
+  hasActiveSubscription?: InputMaybe<Scalars['Boolean']['input']>;
+  intakeAnswers?: InputMaybe<Scalars['AWSJSON']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['AWSPhone']['input']>;
   prefs?: InputMaybe<UserPrefsInput>;
-  tier?: InputMaybe<TierId>;
-  workbookJson?: InputMaybe<Scalars['AWSJSON']['input']>;
-  workbookUpdatedAt?: InputMaybe<Scalars['AWSDateTime']['input']>;
-  hasActiveSubscription?: InputMaybe<Scalars['Boolean']['input']>;
   stripeCustomerId?: InputMaybe<Scalars['String']['input']>;
-  auditTop3?: InputMaybe<Scalars['AWSJSON']['input']>;
-  auditCompletedAt?: InputMaybe<Scalars['AWSDateTime']['input']>;
-  intakeAnswers?: InputMaybe<Scalars['AWSJSON']['input']>;
-  eatingWindowStart?: InputMaybe<Scalars['String']['input']>;
-  eatingWindowEnd?: InputMaybe<Scalars['String']['input']>;
+  tier?: InputMaybe<TierId>;
+  weekUnlocked?: InputMaybe<Scalars['Int']['input']>;
   weeklyZoomAttestedAt?: InputMaybe<Scalars['AWSDateTime']['input']>;
   weeklyZoomAttestedEventId?: InputMaybe<Scalars['ID']['input']>;
-  bonusTargetsEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  glpStatus?: InputMaybe<Scalars['String']['input']>;
-  weekUnlocked?: InputMaybe<Scalars['Int']['input']>;
+  workbookJson?: InputMaybe<Scalars['AWSJSON']['input']>;
+  workbookUpdatedAt?: InputMaybe<Scalars['AWSDateTime']['input']>;
 };
 
 export type UpsertProgramInput = {
@@ -538,14 +907,19 @@ export type UpsertWeeklyContentInput = {
 export type UserPrefs = {
   __typename?: 'UserPrefs';
   marketingOptIn?: Maybe<Scalars['Boolean']['output']>;
+  smsConsentVersion?: Maybe<Scalars['String']['output']>;
   smsOptIn?: Maybe<Scalars['Boolean']['output']>;
+  smsOptInAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  smsReminderHour?: Maybe<Scalars['Int']['output']>;
   timezone?: Maybe<Scalars['String']['output']>;
   units?: Maybe<Scalars['String']['output']>;
 };
 
 export type UserPrefsInput = {
   marketingOptIn?: InputMaybe<Scalars['Boolean']['input']>;
+  smsConsentVersion?: InputMaybe<Scalars['String']['input']>;
   smsOptIn?: InputMaybe<Scalars['Boolean']['input']>;
+  smsReminderHour?: InputMaybe<Scalars['Int']['input']>;
   timezone?: InputMaybe<Scalars['String']['input']>;
   units?: InputMaybe<Scalars['String']['input']>;
 };
@@ -553,39 +927,39 @@ export type UserPrefsInput = {
 export type UserProfile = {
   __typename?: 'UserProfile';
   address?: Maybe<Address>;
+  auditCompletedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  auditTop3?: Maybe<Scalars['AWSJSON']['output']>;
+  bonusTargetsEnabled?: Maybe<Scalars['Boolean']['output']>;
   createdAt: Scalars['AWSDateTime']['output'];
   currentMonth?: Maybe<ProgramMonth>;
   currentPillar?: Maybe<PillarId>;
   displayName?: Maybe<Scalars['String']['output']>;
   dob?: Maybe<Scalars['AWSDate']['output']>;
+  eatingWindowEnd?: Maybe<Scalars['String']['output']>;
+  eatingWindowStart?: Maybe<Scalars['String']['output']>;
+  familyKind?: Maybe<Scalars['String']['output']>;
+  familyTag?: Maybe<Scalars['String']['output']>;
   firstName?: Maybe<Scalars['String']['output']>;
+  glpStatus?: Maybe<Scalars['String']['output']>;
+  hasActiveSubscription?: Maybe<Scalars['Boolean']['output']>;
   id: Scalars['ID']['output'];
+  intakeAnswers?: Maybe<Scalars['AWSJSON']['output']>;
   lastName?: Maybe<Scalars['String']['output']>;
+  orgCode?: Maybe<Scalars['String']['output']>;
   phone?: Maybe<Scalars['AWSPhone']['output']>;
   prefs?: Maybe<UserPrefs>;
   primaryEmail: Scalars['AWSEmail']['output'];
+  programTrack?: Maybe<Scalars['String']['output']>;
   secondaryEmail?: Maybe<Scalars['AWSEmail']['output']>;
+  sex?: Maybe<Scalars['String']['output']>;
+  stripeCustomerId?: Maybe<Scalars['String']['output']>;
   tier?: Maybe<TierId>;
   updatedAt: Scalars['AWSDateTime']['output'];
-  workbookJson?: Maybe<Scalars['AWSJSON']['output']>;
-  workbookUpdatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
-  hasActiveSubscription?: Maybe<Scalars['Boolean']['output']>;
-  stripeCustomerId?: Maybe<Scalars['String']['output']>;
-  auditTop3?: Maybe<Scalars['AWSJSON']['output']>;
-  auditCompletedAt?: Maybe<Scalars['AWSDateTime']['output']>;
-  intakeAnswers?: Maybe<Scalars['AWSJSON']['output']>;
-  eatingWindowStart?: Maybe<Scalars['String']['output']>;
-  eatingWindowEnd?: Maybe<Scalars['String']['output']>;
+  weekUnlocked?: Maybe<Scalars['Int']['output']>;
   weeklyZoomAttestedAt?: Maybe<Scalars['AWSDateTime']['output']>;
   weeklyZoomAttestedEventId?: Maybe<Scalars['ID']['output']>;
-  bonusTargetsEnabled?: Maybe<Scalars['Boolean']['output']>;
-  glpStatus?: Maybe<Scalars['String']['output']>;
-  /** Employer tag written by the assessment Lambda; display-only, never an access gate. */
-  orgCode?: Maybe<Scalars['String']['output']>;
-  programTrack?: Maybe<Scalars['String']['output']>;
-  weekUnlocked?: Maybe<Scalars['Int']['output']>;
-  /** 'female' | 'male'; absent = unknown (profiles created before 2026-09-22). */
-  sex?: Maybe<Scalars['String']['output']>;
+  workbookJson?: Maybe<Scalars['AWSJSON']['output']>;
+  workbookUpdatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
 };
 
 export type UserProfileConnection = {
@@ -605,4 +979,46 @@ export type WeeklyContent = {
   title: Scalars['String']['output'];
   updatedAt: Scalars['AWSDateTime']['output'];
   week: Scalars['Int']['output'];
+};
+
+export type WorkPointEvent = {
+  __typename?: 'WorkPointEvent';
+  earnedAt: Scalars['AWSDateTime']['output'];
+  eventKey: Scalars['String']['output'];
+  kind: Scalars['String']['output'];
+  orgCode?: Maybe<Scalars['String']['output']>;
+  points: Scalars['Int']['output'];
+  userId: Scalars['ID']['output'];
+};
+
+export type WorkRewardAdmin = {
+  __typename?: 'WorkRewardAdmin';
+  deliverTo?: Maybe<Scalars['String']['output']>;
+  earnedAt: Scalars['AWSDateTime']['output'];
+  firstName?: Maybe<Scalars['String']['output']>;
+  fulfilledAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  fulfilledBy?: Maybe<Scalars['String']['output']>;
+  milestoneKey: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  orgCode: Scalars['String']['output'];
+  rewardId: Scalars['ID']['output'];
+  rewardLabel: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+  userId: Scalars['ID']['output'];
+};
+
+export type WorkRewardAdminConnection = {
+  __typename?: 'WorkRewardAdminConnection';
+  items: Array<WorkRewardAdmin>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+};
+
+export type WorkRewardMine = {
+  __typename?: 'WorkRewardMine';
+  earnedAt: Scalars['AWSDateTime']['output'];
+  fulfilledAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  milestoneKey: Scalars['String']['output'];
+  rewardId: Scalars['ID']['output'];
+  rewardLabel: Scalars['String']['output'];
+  status: Scalars['String']['output'];
 };

@@ -211,3 +211,109 @@ describe('drawing admin queries schema', () => {
     expect(t).not.toMatch(/email|phone/i);
   });
 });
+
+describe('At Work app additions: schema batch (P3)', () => {
+  const read = (rel: string) => readFileSync(join(__dirname, rel), 'utf8');
+  const schema = read('../../appsync/schema.graphql');
+  const block = (name: string) => {
+    const m = schema.match(new RegExp(`(?:type|input) ${name}\\b[^{]*\\{([^}]*)\\}`));
+    return m ? m[1] : '';
+  };
+
+  it('declares the new types', () => {
+    for (const t of ['AssessmentRecord', 'WorkPointEvent', 'WorkRewardMine', 'WorkRewardAdmin', 'WorkRewardAdminConnection']) {
+      expect(schema).toMatch(new RegExp(`type ${t}\\b`));
+    }
+  });
+
+  it('declares the employee reads with no userId argument', () => {
+    for (const q of ['listMyAssessments', 'listMyWorkPoints', 'listMyWorkRewards']) {
+      const line = schema.match(new RegExp(`^\\s*${q}\\(?([^\\n]*)`, 'm'));
+      expect(line, q).not.toBeNull();
+      expect(line![1]).not.toMatch(/userId/i);
+    }
+  });
+
+  it('puts the reward queue operations behind the Admins group', () => {
+    expect(schema).toMatch(/listWorkRewardQueue\([^)]*\): WorkRewardAdminConnection!\s+@aws_auth\(cognito_groups: \["Admins"\]\)/);
+    expect(schema).toMatch(/fulfillWorkReward\([^)]*\): WorkRewardAdmin\s+@aws_auth\(cognito_groups: \["Admins"\]\)/);
+  });
+
+  it('never exposes admin-only fields on the employee reward type', () => {
+    const mine = block('WorkRewardMine');
+    expect(mine).toContain('rewardLabel');
+    for (const f of ['deliverTo', 'firstName', 'fulfilledBy', 'note', 'userId', 'orgCode']) {
+      expect(mine).not.toContain(f);
+    }
+  });
+
+  it('adds SMS prefs to UserPrefs and UserPrefsInput', () => {
+    expect(block('UserPrefs')).toContain('smsOptInAt: AWSDateTime');
+    expect(block('UserPrefs')).toContain('smsReminderHour: Int');
+    expect(block('UserPrefs')).toContain('smsConsentVersion: String');
+    expect(block('UserPrefsInput')).toContain('smsReminderHour: Int');
+    expect(block('UserPrefsInput')).toContain('smsConsentVersion: String');
+    // smsOptInAt is stamped by the server, never accepted from the client.
+    expect(block('UserPrefsInput')).not.toContain('smsOptInAt');
+  });
+
+  it('adds familyTag, familyKind and peo-free work fields to UserProfile only (not the input)', () => {
+    const profile = block('UserProfile');
+    expect(profile).toContain('familyTag: String');
+    expect(profile).toContain('familyKind: String');
+    const input = block('UpsertMyProfileInput');
+    for (const f of ['familyTag', 'familyKind', 'orgCode', 'programTrack', 'peoId']) {
+      expect(input).not.toContain(f);
+    }
+  });
+
+  // Checked against the .ts source: the committed api-stack.js is a stale tsc artifact (see refundEncounterAdmin above).
+  const wired = [
+    ['Query', 'listMyAssessments'], ['Query', 'listMyWorkPoints'], ['Query', 'listMyWorkRewards'],
+    ['Query', 'listWorkRewardQueue'], ['Mutation', 'fulfillWorkReward'],
+  ];
+  wired.forEach(([typeName, fieldName]) => {
+    it(`api-stack.ts wires ${typeName}.${fieldName}`, () => {
+      const src = read('../lib/api-stack.ts');
+      expect(src).toMatch(new RegExp(`'${typeName}', '${fieldName}', ds\\w+, '${fieldName}\\.js'`));
+    });
+  });
+
+  it('employee read resolvers key on ctx.identity.sub only', () => {
+    for (const f of ['listMyAssessments', 'listMyWorkPoints', 'listMyWorkRewards']) {
+      const src = read(`../resolvers/${f}.js`);
+      expect(src, f).toContain('ctx.identity.sub');
+      expect(src, f).not.toMatch(/ctx\.args\.userId|ctx\.arguments\.userId/);
+    }
+  });
+
+  it('admin resolvers check isAdmin before touching the table', () => {
+    for (const f of ['listWorkRewardQueue', 'fulfillWorkReward']) {
+      const src = read(`../resolvers/${f}.js`);
+      expect(src, f).toMatch(/function isAdmin\(ctx\)/);
+      expect(src, f).toMatch(/if \(!isAdmin\(ctx\)\) util\.unauthorized\(\)/);
+    }
+  });
+
+  it('upsertMyProfile stamps smsOptInAt server-side', () => {
+    const src = read('../resolvers/upsertMyProfile.js');
+    expect(src).toContain('smsOptInAt');
+    expect(src).toContain('util.time.nowISO8601()');
+  });
+
+  it('imports the new tables by name in data-stack.ts', () => {
+    const src = read('../lib/data-stack.ts');
+    for (const t of ['AssessmentHistory', 'WorkPoints', 'WorkRewards']) {
+      expect(src).toContain(`fromTableName(this, "${t}", "${t}")`);
+    }
+  });
+
+  it('recordAdherence allows lesson-01 to lesson-18 and nothing past it', () => {
+    const src = read('../resolvers/recordAdherence.js');
+    for (let i = 1; i <= 18; i++) {
+      expect(src).toContain(`'lesson-${String(i).padStart(2, '0')}': true`);
+    }
+    expect(src).not.toContain("'lesson-19'");
+    expect(src).not.toContain("'lesson-00'");
+  });
+});

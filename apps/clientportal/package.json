@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1157.0",
-    "@my4mlife/next-step": "workspace:*"
+    "@my4mlife/next-step": "workspace:*",
+    "@my4mlife/work-points": "workspace:*"
   }
 }

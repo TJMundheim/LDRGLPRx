@@ -49,6 +49,11 @@ vi.mock('@my4mlife/contact-upsert', async (orig) => {
   return { ...actual, upsertContact: vi.fn(actual.upsertContact) };
 });
 
+const resolveFamilyMock = vi.fn(async (_raw: unknown): Promise<any> => null);
+vi.mock('./family', () => ({ resolveFamily: (raw: unknown) => resolveFamilyMock(raw) }));
+const extrasMock = vi.fn(async (_a: any): Promise<void> => {});
+vi.mock('./signupExtras', () => ({ recordSignupExtras: (a: any) => extrasMock(a) }));
+
 import { upsertContact } from '@my4mlife/contact-upsert';
 import { handler, getRecommendedRx, NAMESPACE } from './handler';
 
@@ -799,5 +804,77 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
       const blob = JSON.stringify(i);
       for (const banned of ['intakeAnswers', 'auditTop3', '"gut":4', 'totalScore', 'band', '"high"']) expect(blob).not.toContain(banned);
     }
+  });
+});
+
+
+describe('audit-complete handler — P7/P8 seams and family/partner signups (amendment 3)', () => {
+  const top3 = [{ id: 'gut-microbiome', label: 'Gut', slug: 'gut', score: 5 }];
+  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users').map((c: any) => c[0].input);
+  const asNewAccount = () => cognitoSendMock.mockImplementation(async (cmd: any) => {
+    if ('TemporaryPassword' in (cmd?.input ?? {})) return { User: { Attributes: [{ Name: 'sub', Value: 'sub-new' }] } };
+    throw Object.assign(new Error('nope'), { name: 'UserNotFoundException' });
+  });
+  beforeEach(() => { resolveFamilyMock.mockClear(); extrasMock.mockClear(); resolveFamilyMock.mockResolvedValue(null); });
+
+  it('no fam/rel: resolveFamily never called; Users expression is exactly the old one', async () => {
+    await handler(evt({ email: 'seam-none@example.com', scores: {}, top3 }));
+    expect(resolveFamilyMock).not.toHaveBeenCalled();
+    expect(usersCalls()[0].UpdateExpression).toBe('SET #owner = if_not_exists(#owner, :owner), #primaryEmail = if_not_exists(#primaryEmail, :primaryEmail), #firstName = if_not_exists(#firstName, :firstName), #phone = if_not_exists(#phone, :phone), #createdAt = if_not_exists(#createdAt, :createdAt), #programTrack = if_not_exists(#programTrack, :programTrack), #updatedAt = :updatedAt, #auditTop3 = :auditTop3, #auditCompletedAt = :auditCompletedAt, #intakeAnswers = :intakeAnswers');
+  });
+
+  it('calls recordSignupExtras once after the seed with the assessment payload', async () => {
+    asNewAccount();
+    await handler(evt({ email: 'seam-x@example.com', scores: { gut: 4 }, top3, totalScore: 61, band: 'Steady' }));
+    expect(extrasMock).toHaveBeenCalledTimes(1);
+    expect(extrasMock).toHaveBeenCalledWith({ sub: 'sub-new', takenAt: expect.any(String), score: 61, band: 'Steady', top3, factorScores: { gut: 4 } });
+  });
+
+  it('a failure inside recordSignupExtras never fails the signup', async () => {
+    extrasMock.mockRejectedValueOnce(new Error('boom'));
+    const res: any = await handler(evt({ email: 'seam-fail@example.com', scores: {}, top3 }));
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('fam: resolveFamily runs before the seed; valid invite = work track, no orgCode/peoId, wins over org', async () => {
+    asNewAccount();
+    resolveFamilyMock.mockResolvedValueOnce({ code: 'abcd1234', kind: 'spouse' });
+    await handler(evt({ email: 'seam-fam@example.com', scores: {}, top3, fam: 'abcd1234', org: 'test-co' }));
+    expect(resolveFamilyMock).toHaveBeenCalledWith('abcd1234');
+    expect(resolveFamilyMock.mock.invocationCallOrder[0]).toBeLessThan(sendMock.mock.invocationCallOrder[0]);
+    const u = usersCalls().at(-1);
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+    expect(JSON.stringify(u)).not.toMatch(/orgCode|peoId|test-co|test-peo/);
+    expect((upsertContact as any).mock.calls.at(-1)[1].tags).toEqual(['gut']);
+  });
+
+  it('fam that does not resolve: standard track and the org is still not applied', async () => {
+    asNewAccount();
+    await handler(evt({ email: 'seam-fam-bad@example.com', scores: {}, top3, fam: 'zzzzzzzz', org: 'test-co' }));
+    const u = usersCalls().at(-1);
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('standard');
+    expect(JSON.stringify(u)).not.toMatch(/orgCode|peoId/);
+  });
+
+  it("rel:'partner' on a new account = work track, org ignored, no orgCode/peoId anywhere", async () => {
+    asNewAccount();
+    await handler(evt({ email: 'seam-rel@example.com', scores: {}, top3, rel: 'partner', org: 'test-co' }));
+    const u = usersCalls().at(-1);
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+    expect(JSON.stringify(sendMock.mock.calls.map((c: any) => c[0].input))).not.toMatch(/orgCode|peoId|org:/);
+    expect(resolveFamilyMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['Partner', 'spouse', '', 1, true, null])('rel %j is ignored: normal org behavior', async (rel) => {
+    asNewAccount();
+    await handler(evt({ email: 'seam-rel-bad@example.com', scores: {}, top3, rel, org: 'test-co' }));
+    const u = usersCalls().at(-1);
+    expect(u.ExpressionAttributeValues[':orgCode']).toBe('test-co');
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+  });
+
+  it('rel:partner on an existing account does not flip the track', async () => {
+    await handler(evt({ email: 'seam-rel-old@example.com', scores: {}, top3, rel: 'partner' }));
+    expect(usersCalls().at(-1).ExpressionAttributeValues[':programTrack']).toBe('standard');
   });
 });

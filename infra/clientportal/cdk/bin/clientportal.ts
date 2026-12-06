@@ -34,4 +34,7 @@ new ApiStack(app, 'ApiStack', {
   eventRsvpsTable: dataStack.eventRsvpsTable,
   adherenceTable: dataStack.adherenceTable,
   patientRecordsTable: dataStack.patientRecordsTable,
+  assessmentHistoryTable: dataStack.assessmentHistoryTable,
+  workPointsTable: dataStack.workPointsTable,
+  workRewardsTable: dataStack.workRewardsTable,
 });

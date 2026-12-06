@@ -19,6 +19,9 @@ importers:
       '@my4mlife/next-step':
         specifier: workspace:*
         version: link:../../lambdas/_shared/next-step
+      '@my4mlife/work-points':
+        specifier: workspace:*
+        version: link:../../lambdas/_shared/work-points
     devDependencies:
       '@graphql-codegen/cli':
         specifier: ^6.3.1
@@ -373,6 +376,15 @@ importers:
       stripe:
         specifier: ^17.0.0
         version: 17.7.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@26.6.5)(jsdom@29.1.1)(lightningcss@1.33.0)(terser@5.51.2)
+
+  lambdas/_shared/work-points:
+    devDependencies:
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

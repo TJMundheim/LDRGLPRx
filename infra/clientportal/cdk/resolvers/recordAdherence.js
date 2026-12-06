@@ -29,6 +29,10 @@ const ALLOWED_ACTIONS = {
   'work-stop-one-thing': true, 'work-bring-one': true,
   // At Work Count Yourself Skinny dashboard actions (used by the dashboard, not only WORK_MOVES).
   'cys-light': true, 'cys-3-hours': true, 'cys-keep-two': true,
+  // At Work two-minute lessons (weeks 1-18): one row = "read".
+  'lesson-01': true, 'lesson-02': true, 'lesson-03': true, 'lesson-04': true, 'lesson-05': true, 'lesson-06': true,
+  'lesson-07': true, 'lesson-08': true, 'lesson-09': true, 'lesson-10': true, 'lesson-11': true, 'lesson-12': true,
+  'lesson-13': true, 'lesson-14': true, 'lesson-15': true, 'lesson-16': true, 'lesson-17': true, 'lesson-18': true,
 };
 
 export function request(ctx) {

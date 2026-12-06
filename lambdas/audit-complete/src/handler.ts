@@ -9,7 +9,9 @@ import { buildStackCard } from './stackCard';
 import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { recordAssessmentContact, cleanSource } from './contact';
-import { resolveOrg, ORGS } from './orgs';
+import { ORGS } from './orgs';
+import { resolveSignupTrack } from './signupTrack';
+import { recordSignupExtras } from './signupExtras';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';
 const CONTACT_TABLE = process.env.CONTACT_TABLE ?? 'Contact';
@@ -80,7 +82,7 @@ async function seedUserProfile(args: {
   auditTop3: unknown; auditCompletedAt: string; intakeAnswers: unknown;
   consent?: unknown; consentedAt?: string | null; sex?: string;
   org?: { orgCode: string; peoId: string } | null;
-  newAccount?: boolean;
+  newAccount?: boolean; workTrack?: boolean;
   mindspanScore?: number | null; mindspanBand?: string;
 }): Promise<{ programTrack?: string; orgCode?: string }> {
   const now = new Date().toISOString();
@@ -121,7 +123,7 @@ async function seedUserProfile(args: {
     },
     ExpressionAttributeValues: {
       ':owner': args.sub, ':primaryEmail': args.email, ':firstName': args.firstName,
-      ':phone': args.phone, ':createdAt': now, ':programTrack': args.org && args.newAccount ? 'work' : 'standard', ':updatedAt': now,
+      ':phone': args.phone, ':createdAt': now, ':programTrack': (args.org || args.workTrack) && args.newAccount ? 'work' : 'standard', ':updatedAt': now,
       ':auditTop3': JSON.stringify(args.auditTop3 ?? []),
       ':auditCompletedAt': args.auditCompletedAt,
       ':intakeAnswers': JSON.stringify(args.intakeAnswers ?? {}),
@@ -405,7 +407,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
   // Consent timestamp is stamped by the server, never trusted from the client.
   // Optional company tag; unknown/invalid is ignored silently (raw value never logged).
-  const org = resolveOrg(parsed.org);
+  const { org, workTrack } = await resolveSignupTrack(parsed);
 
   const ts = new Date().toISOString();
   const consentAtServer = ts;
@@ -432,7 +434,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
   // Resulting profile track drives email + nurture; null = seeding failed (fall back to org-based).
   let seeded: { programTrack?: string; orgCode?: string } | null = null;
-  let isWork = !!org;
+  let isWork = !!org || workTrack;
   let workCompany = org?.company ?? '';
   if (email) {
     const rawScore = parsed.totalScore;
@@ -449,8 +451,11 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
           auditTop3: Array.isArray(top3) ? top3 : [],
           auditCompletedAt: ts,
           intakeAnswers: (scores && typeof scores === 'object') ? scores : {},
-          consent, consentedAt: consentAtServer, sex, org, newAccount: created, mindspanScore, mindspanBand,
+          consent, consentedAt: consentAtServer, sex, org, workTrack, newAccount: created, mindspanScore, mindspanBand,
         });
+        try {
+          await recordSignupExtras({ sub, takenAt: ts, score: mindspanScore, band: mindspanBand, top3: Array.isArray(top3) ? top3 : [], factorScores: (scores && typeof scores === 'object') ? scores : {} });
+        } catch (e: any) { console.warn('signup extras failed', e?.message); }
       }
     } catch (e) {
       console.warn('cognito/userprofile seed failed', e);

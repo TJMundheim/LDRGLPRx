@@ -22,6 +22,9 @@ export interface ApiStackProps extends cdk.StackProps {
   eventsTable?: dynamodb.ITable;
   eventRsvpsTable?: dynamodb.ITable;
   adherenceTable?: dynamodb.ITable;
+  assessmentHistoryTable?: dynamodb.ITable;
+  workPointsTable?: dynamodb.ITable;
+  workRewardsTable?: dynamodb.ITable;
 }
 
 const RESOLVERS_DIR = path.join(__dirname, '..', 'resolvers');
@@ -98,6 +101,21 @@ export class ApiStack extends cdk.Stack {
         removalPolicy: cdk.RemovalPolicy.DESTROY,
       });
 
+    const stubWork = (key: string, name: string, pk: string, sk?: string): dynamodb.ITable =>
+      new dynamodb.Table(this, `Stub${key}`, {
+        tableName: `${id}-${name}`,
+        billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+        partitionKey: { name: pk, type: dynamodb.AttributeType.STRING },
+        ...(sk ? { sortKey: { name: sk, type: dynamodb.AttributeType.STRING } } : {}),
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      });
+    const assessmentHistoryTable =
+      props.assessmentHistoryTable ?? stubWork('AssessmentHistory', 'AssessmentHistory', 'userId', 'takenAt');
+    const workPointsTable =
+      props.workPointsTable ?? stubWork('WorkPoints', 'WorkPoints', 'userId', 'eventKey');
+    const workRewardsTable =
+      props.workRewardsTable ?? stubWork('WorkRewards', 'WorkRewards', 'rewardId');
+
     this.api = new appsync.GraphqlApi(this, 'Api', {
       name: 'clientportal-api',
       definition: appsync.Definition.fromFile(SCHEMA_PATH),
@@ -153,6 +171,9 @@ export class ApiStack extends cdk.Stack {
     const dsEvents = this.api.addDynamoDbDataSource('EventsDS', eventsTable);
     const dsEventRsvps = this.api.addDynamoDbDataSource('EventRsvpsDS', eventRsvpsTable);
     const dsAdherence = this.api.addDynamoDbDataSource('AdherenceDS', adherenceTable);
+    const dsAssessmentHistory = this.api.addDynamoDbDataSource('AssessmentHistoryDS', assessmentHistoryTable);
+    const dsWorkPoints = this.api.addDynamoDbDataSource('WorkPointsDS', workPointsTable);
+    const dsWorkRewards = this.api.addDynamoDbDataSource('WorkRewardsDS', workRewardsTable);
 
     const code = (file: string) =>
       appsync.Code.fromAsset(path.join(RESOLVERS_DIR, file));
@@ -217,6 +238,11 @@ export class ApiStack extends cdk.Stack {
     unitResolver('UpdateEventRecordingUrlResolver', 'Mutation', 'updateEventRecordingUrl', dsEvents, 'updateEventRecordingUrl.js');
     unitResolver('RecordAdherenceResolver', 'Mutation', 'recordAdherence', dsAdherence, 'recordAdherence.js');
     unitResolver('ListMyAdherenceResolver', 'Query', 'listMyAdherence', dsAdherence, 'listMyAdherence.js');
+    unitResolver('ListMyAssessmentsResolver', 'Query', 'listMyAssessments', dsAssessmentHistory, 'listMyAssessments.js');
+    unitResolver('ListMyWorkPointsResolver', 'Query', 'listMyWorkPoints', dsWorkPoints, 'listMyWorkPoints.js');
+    unitResolver('ListMyWorkRewardsResolver', 'Query', 'listMyWorkRewards', dsWorkRewards, 'listMyWorkRewards.js');
+    unitResolver('ListWorkRewardQueueResolver', 'Query', 'listWorkRewardQueue', dsWorkRewards, 'listWorkRewardQueue.js');
+    unitResolver('FulfillWorkRewardResolver', 'Mutation', 'fulfillWorkReward', dsWorkRewards, 'fulfillWorkReward.js');
     unitResolver('ListPatientRecordsAdminResolver', 'Query', 'listPatientRecordsAdmin', dsPatientRecords, 'listPatientRecordsAdmin.js');
     unitResolver('ListPatientRecordsAdminPageResolver', 'Query', 'listPatientRecordsAdminPage', dsPatientRecords, 'listPatientRecordsAdminPage.js');
     unitResolver('GetPatientRecordAdminResolver', 'Query', 'getPatientRecordAdmin', dsPatientRecords, 'getPatientRecordAdmin.js');
