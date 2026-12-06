@@ -86,11 +86,12 @@ const yours = [
 </BaseLayout>
 
 <style>
-.wp-hero { background: linear-gradient(160deg, #12294A 0%, #0B1F3A 55%, #07152A 100%); padding: 7rem 0 3rem; }
+.wp-hero { background: linear-gradient(180deg, var(--wk-ivory) 0%, #F3EDE1 100%); border-bottom: 1px solid var(--wk-line); padding: 7rem 0 3rem; }
 .wp-narrow { max-width: 720px; }
-.wp-kicker { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.18em; color: var(--wk-gold); margin: 0 0 0.9rem; }
-.wp-hero h1 { font-family: 'Playfair', serif; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.15; color: #fff; margin: 0 0 1rem; text-wrap: balance; }
-.wp-line { font-size: clamp(1.125rem, 2.4vw, 1.15rem); line-height: 1.6; color: rgba(255,255,255,0.85); margin: 0; }
+.wp-kicker { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.18em; color: var(--wk-gold-ink); margin: 0 0 0.9rem; }
+.wp-kicker::before { content: ''; display: block; width: 56px; height: 2px; background: var(--wk-gold-ink); margin-bottom: 0.9rem; }
+.wp-hero h1 { font-family: 'Playfair', serif; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.15; color: var(--wk-navy); margin: 0 0 1rem; text-wrap: balance; }
+.wp-line { font-size: clamp(1.125rem, 2.4vw, 1.15rem); line-height: 1.6; color: var(--wk-ink); margin: 0; }
 .wp-section { padding: 3rem 0; background: var(--wk-ivory); }
 .wp-soft { background: #fff; }
 .wp-h2 { font-family: 'Playfair', serif; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--wk-navy); margin: 0 0 1.2rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--wk-gold-ink); display: inline-block; }
