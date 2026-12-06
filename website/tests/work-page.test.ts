@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const work = read('../src/pages/work.astro');
+const workPage = read('../src/pages/work.astro');
+const form = read('../src/components/WorkLeadForm.astro');
+const data = read('../src/data/work.ts');
+const layout = read('../src/layouts/WorkLayout.astro');
+const work = workPage + '\n' + read('../src/data/work.ts');
 const one = read('../src/pages/work-one-pager.astro');
 const footer = read('../src/components/Footer.astro');
 
@@ -30,20 +34,25 @@ describe('My4MLife at Work pages', () => {
   }
   it('has the lunch-and-learn anchor and tagline', () => {
     expect(work).toContain("'lunch-and-learn'");
-    expect(work).toContain("Don't lose your identity and your dignity while you still have a choice.");
+    expect(data).toContain("Don't lose your identity and your dignity while you still have a choice.");
+    expect(work).toContain('{MISSION}');
   });
   it('captures leads with source work', () => {
-    expect(work).toContain("source: 'work'");
-    expect(work).toContain('lead-capture');
+    expect(form).toContain("source: 'work'");
+    expect(form).toContain('lead-capture');
   });
   it('posts the pilot form with the work-pilot form id', () => {
-    expect(work).toContain("formId: 'work-pilot'");
+    expect(form).toContain("'work-pilot'");
+    expect(form).toContain("partner: 'work-partner'");
+    expect(form).toContain("talk: 'work-talk'");
   });
   it('/work speaks to employers only: no patient intake link, consent is about the pilot', () => {
     expect(work).not.toContain('/consult');
-    expect(work).toContain('I agree to be contacted by My4MLife about a pilot.');
+    expect(form).toContain('I agree to be contacted by My4MLife about a pilot.');
     expect(work).not.toMatch(/AI-assisted health communications/);
+    expect(work).toContain('WorkLayout');
     expect(work).toContain('logoOnlyNav');
+    expect(layout).toContain('logoOnlyNav');
   });
   it('footer links /work', () => {
     expect(footer).toContain('href="/work"');

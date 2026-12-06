@@ -1,0 +1,49 @@
+---
+/**
+ * Layout for every My4MLife at Work page.
+ *
+ * Usage:
+ *   <WorkLayout title="..." description="..." canonical="https://www.my4mlife.com/work/x" active="/work/x">
+ *     ...sections using wk-* classes (src/styles/work.css)...
+ *   </WorkLayout>
+ *
+ * audience="employer" (default): logo bar + sticky employer sub-nav (from WORK_NAV).
+ * audience="employee": logo bar only. Employees must never see the business pages' nav.
+ * Both: slot, then the mission band, then the fine print. Uses BaseLayout logoOnlyNav.
+ */
+import BaseLayout from './BaseLayout.astro';
+import '../styles/work.css';
+import { MISSION, FINE_PRINT, WORK_NAV } from '../data/work';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  robots?: string;
+  audience?: 'employer' | 'employee';
+  /** Current path, e.g. '/work/program'. Defaults to the request path. */
+  active?: string;
+  /** Set false when the page already places the mission band itself (/work does). */
+  missionBand?: boolean;
+}
+
+const { title, description, canonical, robots, audience = 'employer', active, missionBand = true } = Astro.props;
+const current = (active ?? Astro.url.pathname).replace(/\/$/, '') || '/';
+const nav = WORK_NAV.filter((n) => n.live);
+---
+<BaseLayout title={title} description={description} canonical={canonical} robots={robots} logoOnlyNav>
+  {audience === 'employer' && (
+    <nav class="wk-subnav" aria-label="My4MLife at Work">
+      <ul>
+        {nav.map((n) => (
+          <li>
+            <a href={n.href} class={n.button ? 'wk-subnav-btn' : undefined} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <slot />
+  {missionBand && <section class="wk-band"><div class="container wk-narrow"><p>{MISSION}</p></div></section>}
+  <section class="wk-fine"><div class="container wk-narrow"><p>{FINE_PRINT}</p></div></section>
+</BaseLayout>

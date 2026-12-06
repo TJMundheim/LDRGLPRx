@@ -1,0 +1,124 @@
+---
+/**
+ * Reusable At Work lead form. Posts to /api/contact-form.
+ * formId: 'work-partner' (interest=partner), 'work-talk' (interest=talk), else 'work-pilot'.
+ * Ids are prefixed, so several forms can sit on one page.
+ *
+ * Usage:
+ *   <WorkLeadForm id="pilot" heading="Ask about a pilot" intro="Tell us about your company." defaultInterest="pilot" />
+ */
+import { PILOT } from '../data/work';
+
+interface Props {
+  /** Unique prefix for element ids, e.g. 'pilot'. */
+  id: string;
+  heading: string;
+  intro?: string;
+  /** One of: pilot | decide | partner | talk | kit. */
+  defaultInterest?: 'pilot' | 'decide' | 'partner' | 'talk' | 'kit';
+  /** Submit button text. */
+  submitLabel?: string;
+  /** Message shown after a successful send. */
+  successMessage?: string;
+}
+const {
+  id, heading, intro, defaultInterest = 'pilot', submitLabel = 'Send',
+  successMessage = 'Thank you. Dr. TJ\u2019s team will reply within two business days.',
+} = Astro.props;
+const options = [
+  { v: 'pilot', t: `A free ${PILOT.days}-day pilot` },
+  { v: 'decide', t: 'Not sure yet. Help me decide.' },
+  { v: 'partner', t: "I'm a PEO, broker or consultant" },
+  { v: 'talk', t: 'A talk from Dr. TJ for my company' },
+  { v: 'kit', t: 'The launch kit' },
+];
+const consentPilot = 'I agree to be contacted by My4MLife about a pilot.';
+const consentOther = 'I agree to be contacted by My4MLife about this request.';
+---
+<div class="wk-form-wrap wk-lead" data-wk-lead={id}>
+  <h2 class="wk-h2">{heading}</h2>
+  {intro && <p class="wk-intro">{intro} <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>}
+  <form id={`${id}-form`} novalidate aria-label={heading}>
+    <div class="wk-field"><label for={`${id}-interest`}>What are you interested in? <span class="wk-req" aria-hidden="true">*</span></label>
+      <select id={`${id}-interest`} name="interest" required aria-required="true">
+        {options.map((o) => <option value={o.v} selected={o.v === defaultInterest}>{o.t}</option>)}
+      </select></div>
+    <div class="wk-field"><label for={`${id}-name`}>Your name <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id={`${id}-name`} name="name" autocomplete="name" required aria-required="true" /></div>
+    <div class="wk-field"><label for={`${id}-email`}>Work email <span class="wk-req" aria-hidden="true">*</span></label><input type="email" id={`${id}-email`} name="email" autocomplete="email" required aria-required="true" /></div>
+    <div class="wk-field"><label for={`${id}-company`}>Company <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id={`${id}-company`} name="company" autocomplete="organization" required aria-required="true" /></div>
+    <div class="wk-field"><label for={`${id}-size`}>Number of employees <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id={`${id}-size`} name="employees" inputmode="numeric" autocomplete="off" required aria-required="true" /></div>
+    <div class="wk-field"><label for={`${id}-phone`}>Phone (optional)</label><input type="tel" id={`${id}-phone`} name="phone" autocomplete="tel" inputmode="tel" /></div>
+    <label class="wk-check"><input type="checkbox" id={`${id}-consent`} name="consent" required /><span><span id={`${id}-consent-text`} data-pilot={consentPilot} data-other={consentOther}>{['partner', 'talk'].includes(defaultInterest) ? consentOther : consentPilot}</span> <span class="wk-req">Required.</span></span></label>
+    <p class="wk-missing" id={`${id}-missing`} role="alert"></p>
+    <button type="submit" class="wk-btn wk-submit" id={`${id}-submit`}>{submitLabel}</button>
+    <p class="wk-form-error" id={`${id}-error`} role="alert" hidden></p>
+  </form>
+  <div class="wk-success" id={`${id}-success`} role="status" tabindex="-1" hidden>
+    <p class="wk-success-msg">{successMessage}</p>
+  </div>
+</div>
+
+<script>
+  import { attachHoneypot, botFields, LEAD_CAPTURE_ERROR } from '../scripts/lead-capture';
+  const API_BASE: string =
+    (import.meta as any).env?.PUBLIC_LEAD_CAPTURE_API_URL ??
+    'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
+  const FORM_IDS: Record<string, string> = { partner: 'work-partner', talk: 'work-talk' };
+  document.querySelectorAll<HTMLElement>('[data-wk-lead]').forEach((root) => {
+    const p = root.dataset.wkLead as string;
+    const $ = (s: string) => document.getElementById(`${p}-${s}`) as HTMLInputElement;
+    const form = $('form') as unknown as HTMLFormElement;
+    if (!form) return;
+    attachHoneypot(form);
+    const submit = $('submit') as unknown as HTMLButtonElement;
+    const formError = $('error') as unknown as HTMLElement;
+    const missing = $('missing') as unknown as HTMLElement;
+    const success = $('success') as unknown as HTMLElement;
+    const consentText = $('consent-text') as unknown as HTMLElement;
+    const select = $('interest') as unknown as HTMLSelectElement;
+    const val = (s: string) => $(s).value.trim();
+    const syncConsent = () => {
+      consentText.textContent = FORM_IDS[select.value] ? consentText.dataset.other! : consentText.dataset.pilot!;
+    };
+    select.addEventListener('change', syncConsent);
+    syncConsent();
+    form.addEventListener('input', () => { missing.textContent = ''; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      const email = val('email');
+      const ok1 = select.value && val('name') && val('company') && val('size') && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && $('consent').checked;
+      if (!ok1) {
+        missing.textContent = 'A few answers are still missing: what you are interested in, name, a valid email, company, number of employees, and the consent box.';
+        return;
+      }
+      const interest = select.value;
+      const formId = FORM_IDS[interest] ?? 'work-pilot';
+      const { hp, t } = botFields(form);
+      const fields = {
+        name: val('name'), email, company: val('company'), employees: val('size'),
+        phone: val('phone'), interest, source: 'work', consent: true, hp, t,
+      };
+      submit.disabled = true;
+      let ok = false;
+      try {
+        const res = await fetch(API_BASE + '/api/contact-form', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'form', formId, fields }),
+        });
+        ok = res.ok;
+      } catch (_) { ok = false; }
+      submit.disabled = false;
+      if (!ok) {
+        formError.textContent = LEAD_CAPTURE_ERROR + ' Your answers are still here.';
+        formError.hidden = false;
+        return;
+      }
+      form.hidden = true;
+      success.hidden = false;
+      success.focus({ preventScroll: true });
+      (window as any).posthog?.capture?.('work_pilot_submitted', { interest });
+    });
+  });
+</script>

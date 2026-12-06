@@ -663,3 +663,19 @@ Then *Still You* is rewritten to match the finished site (website first, book fo
 3. **Family:** spouses and partners join free and are counted separately. Yes?
 4. **Build Phase 1 now** (the 9 items above), with deploys on your OK as always?
 5. **Co-brand:** may a PEO put its logo beside ours on its client pages?
+
+---
+
+## Dr. TJ's answers (2026-12-05) — these override anything above
+
+1. **Price:** beta companies pay $0 per employee. **Do not publish that.** The site says "free pilot," with no dollar figure.
+2. **Pilot:** 90 days, **unlimited employees**.
+3. **Family:** spouses and partners are welcome at all times.
+4. **Build:** "Build it all" (every phase). Deploys still need his OK, one at a time.
+5. **Co-brand:** with any PEO or any employer.
+6. **Market:** PEOs **plus direct employers**, the entire market. B2B full out. Consumer surfaces stay live, but no time or money goes to B2C marketing.
+7. **Incentives:** full incentives. The attorney cleared the program, so Part 10's incentive and family-history cautions are withdrawn. Default design: participation rewards. The employer picks and funds the reward, and My4MLife tracks the milestones and delivers it, so the employer still never sees a name.
+8. **Competitors:** take every practice that's proven to help people. Dr. TJ's attorneys aren't worried about similarity on common-knowledge material. We write it in our own words.
+9. **Promotion:** the speaking circuit and the books promote At Work. Speak to each room as business owners: a value-add for their company and their employees' well-being.
+
+Build plan: docs/plan/at-work-build-all-2026-12-05.md. B2B rollout kit: docs/launch/at-work-b2b/.

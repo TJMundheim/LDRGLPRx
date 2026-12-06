@@ -45,6 +45,13 @@ describe('captureFormContact', () => {
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'sam@corp.com', source: 'form:work-pilot', stage: 'lead', firstName: 'Sam', lastName: 'Hill', tags: ['work-pilot'] });
   });
 
+  for (const id of ['work-partner', 'work-talk']) {
+    it(`${id}: captured as a lead with its own tag; interest/company/employees not forwarded`, async () => {
+      await captureFormContact(ddb, { formId: id, fields: { name: 'Sam Hill', email: 'Sam@Corp.com', company: 'Corp', employees: '75', interest: id === 'work-talk' ? 'talk' : 'partner', consent: true } });
+      expect(upsert.mock.calls[0][1]).toEqual({ email: 'sam@corp.com', source: `form:${id}`, stage: 'lead', firstName: 'Sam', lastName: 'Hill', tags: [id] });
+    });
+  }
+
   it('splits a single "name" into first and last on the first space', async () => {
     await captureFormContact(ddb, { formId: 'contact', fields: { name: 'Mary Ann van Dyke', email: 'm@x.com', message: 'hi', subject: 's' } });
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'm@x.com', source: 'form:contact', stage: 'lead', firstName: 'Mary', lastName: 'Ann van Dyke' });

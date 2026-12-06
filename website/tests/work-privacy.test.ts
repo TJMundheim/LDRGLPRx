@@ -33,7 +33,8 @@ describe('/work/privacy', () => {
   it('/work has meta description and pilot form is labelled', () => {
     expect(work).toMatch(/description="[^"]{40,}"/);
     expect(work).toMatch(/title="[^"]+"/);
-    expect(work).toContain('aria-label="Ask about a pilot"');
+    expect(work).toContain('heading="Ask about a pilot"');
+    expect(read('../src/components/WorkLeadForm.astro')).toContain('aria-label={heading}');
     expect(read('../src/components/SEO.astro')).toContain('og:title');
     expect(read('../src/components/SEO.astro')).toContain('og:description');
   });
