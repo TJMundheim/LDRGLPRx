@@ -31,10 +31,11 @@ describe('/work/join forwards the family code', () => {
   const run = (search: string, stored: Record<string, string> = {}) => {
     const code = join.match(/<script is:inline>([\s\S]*?)<\/script>/)![1];
     const store = mem(stored);
-    let dest = '';
-    new Function('location', 'sessionStorage', 'setTimeout', 'URLSearchParams', code)(
-      { search, replace: (x: string) => { dest = x; } }, store, (fn: () => void) => fn(), URLSearchParams);
-    return { dest, store: store.m };
+    const els: Record<string, { href: string; textContent: string; innerHTML: string }> = {};
+    const doc = { getElementById: (id: string) => (els[id] ??= { href: '', textContent: '', innerHTML: '' }) };
+    new Function('location', 'sessionStorage', 'document', 'URLSearchParams', code)(
+      { search }, store, doc, URLSearchParams);
+    return { dest: els['work-join-go']?.href ?? '', store: store.m };
   };
   it('stores and forwards a valid fam', () => {
     const r = run('?fam=abcd1234');

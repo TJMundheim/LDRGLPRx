@@ -21,6 +21,7 @@ import '../../styles/work.css';
         fam = (q.get('fam') || '').toLowerCase();
         src = q.get('src') || ''; // e.g. talk-<code>: kept so talk attribution reaches the assessment POST
       } catch (e) {}
+      var d = typeof document === 'undefined' ? null : document;
       var out = new URLSearchParams();
       if (FAM_RE.test(fam)) {
         // A family invite wins over a company code: the person is never tagged to a company.
@@ -41,12 +42,12 @@ import '../../styles/work.css';
       if (rel === 'partner' || FAM_RE.test(fam)) {
         // Family: no company anywhere in the words or the tag.
         try { if (!RE.test(v)) sessionStorage.removeItem('my4m_org'); } catch (e) {}
-        var d = typeof document === 'undefined' ? null : document;
         var m = d && d.getElementById('wj-msg'); if (m) m.textContent = 'You were invited by family. This is free.';
         var pv = d && d.getElementById('wj-priv'); if (pv) pv.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
       }
       var qs = out.toString();
-      setTimeout(function () { location.replace('/assessment' + (qs ? '?' + qs : '')); }, 1500);
+      var go = d && d.getElementById('work-join-go');
+      if (go) go.href = '/assessment' + (qs ? '?' + qs : '');
     })();
   </script>
 </BaseLayout>

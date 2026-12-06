@@ -58,17 +58,19 @@ describe('/work/join company link page', () => {
     expect(join).toContain('Your company is offering this free through My4MLife at Work.');
     expect(join).toContain(`var RE = ${ORG_RE.toString()};`);
     expect(join).toContain("sessionStorage.setItem('my4m_org'");
-    expect(join).toContain("location.replace('/assessment'");
+    expect(join).toContain("'/assessment' + (qs");
+    expect(join).not.toContain('setTimeout');
+    expect(join).not.toContain('location.replace');
   });
 
   const run = (search: string) => {
     const code = join.match(/<script is:inline>([\s\S]*?)<\/script>/)![1];
     const store = mem();
-    let dest = '';
-    const loc = { search, replace: (u: string) => { dest = u; } };
-    new Function('location', 'sessionStorage', 'setTimeout', 'URLSearchParams', code)(
-      loc, store, (fn: () => void) => fn(), URLSearchParams);
-    return { dest, store: store.m };
+    const els: Record<string, { href: string; textContent: string; innerHTML: string }> = {};
+    const doc = { getElementById: (id: string) => (els[id] ??= { href: '', textContent: '', innerHTML: '' }) };
+    new Function('location', 'sessionStorage', 'document', 'URLSearchParams', code)(
+      { search }, store, doc, URLSearchParams);
+    return { dest: els['work-join-go']?.href ?? '', store: store.m };
   };
   it('forwards org AND src (talk QR attribution reaches the assessment POST)', () => {
     expect(run('?org=Acme-Co&src=talk-acme-co')).toEqual({ dest: '/assessment?org=acme-co&src=talk-acme-co', store: { my4m_org: 'acme-co' } });
