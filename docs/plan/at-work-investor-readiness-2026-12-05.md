@@ -53,8 +53,8 @@ Dr. TJ, 2026-12-05: one exit option is a sale to private equity or an investor. 
 
 | Covered lives | ARR | Implied value |
 |---|---|---|
-| 10,000 | about $360K | about $1–2M |
-| 50,000 | about $1.8M | about $5–9M |
-| 150,000 | about $5.4M | about $15–27M |
+| 10,000 | about $360K | about $0.7–1.8M |
+| 50,000 | about $1.8M | about $3.6–9M |
+| 150,000 | about $5.4M | about $11–27M |
 
 The physician-path revenue on top of this is real but valued lower, because it is transactional. Get an M&A advisor's opinion before any sale.
