@@ -1,0 +1,52 @@
+name_as_parsed,source_type,registry_state,reason
+"1204 Lexington Avenue, Ste 2A",registry,NY,street address parsed as name
+1309 Ridge Road,registry,NY,street address parsed as name
+160 E Tasman Drive,registry,NY,street address parsed as name
+2261 Market St,registry,NY,street address parsed as name
+"360 N. Main Street, Suite 410 Royal Oak",registry,NY,street address parsed as name
+4000 Hollywood Blvd,registry,NY,street address parsed as name
+538 Broadhollow Road,registry,OR,street address parsed as name
+"54 Friends Lane, Ste 116",registry,NY,street address parsed as name
+548 Market Street,registry,NY,street address parsed as name
+7234 W North Ave.,registry,NY,street address parsed as name
+7361 Calhoun Place,registry,NY,street address parsed as name
+Administrative Rules of Montana 24.38,registry,MT,page boilerplate / parse artifact
+"After paying an online payment, do not forget to submit your completed application electronically using an ePass Montana account. Send to DLIERDPEOResource@mt.gov .",registry,MT,page boilerplate / parse artifact
+"All PEO, Inc.",registry,OR,truncated generic fragment (group-filing parse artifact)
+As of 10/2/26,registry,MT,page boilerplate / parse artifact
+As of 8/28/2026,registry,MT,page boilerplate / parse artifact
+As of 9/11/2026,registry,MT,page boilerplate / parse artifact
+As of 9/18/2026,registry,MT,page boilerplate / parse artifact
+Client Addition/Termination Instructions,registry,MT,page boilerplate / parse artifact
+Client Addition/Termination notices are now submitted entirely online within the UI eServices for Employers. Please click below for instructions on creating an account and making payments.,registry,MT,page boilerplate / parse artifact
+Company List,registry,UT,truncated generic fragment (group-filing parse artifact)
+"Due to added security measures, you will now be required to register an OKTA account in order to pay online.",registry,MT,page boilerplate / parse artifact
+"For the most recent, updated list, you can look up all PEO’s on our website at www.ok.gov/oid , Under Licensing & Education, Scroll down to the bottom of the page, Click on SBS (State Based System), Under SBS for Licensees, click on Lookup-One Search, enter the jurisdiction, enter the Search Type as Company, enter the Company",registry,OK,page boilerplate / parse artifact
+"Group, Inc.",registry,UT,truncated generic fragment (group-filing parse artifact)
+HR 2 INC,registry,FL,truncated generic fragment (group-filing parse artifact)
+"HR, INC.",registry,FL,truncated generic fragment (group-filing parse artifact)
+"Human Resources, Inc.",registry,CT,truncated generic fragment (group-filing parse artifact)
+"Human Resources, Inc.",registry,MO,truncated generic fragment (group-filing parse artifact)
+INC.,registry,UT,truncated generic fragment (group-filing parse artifact)
+INCORPORATED,registry,UT,truncated generic fragment (group-filing parse artifact)
+If you have already submitted your application please notify ERD of your payment.,registry,MT,page boilerplate / parse artifact
+Instructions,registry,MT,page boilerplate / parse artifact
+LLC.,registry,UT,truncated generic fragment (group-filing parse artifact)
+"Montana Code Annotated Title 39, Chapter 8",registry,MT,page boilerplate / parse artifact
+Newly added (as of 7/10/26),registry,MT,page boilerplate / parse artifact
+Newly added as of 8/7/2026,registry,MT,page boilerplate / parse artifact
+OKTA Registration Guide,registry,MT,page boilerplate / parse artifact
+Online Payment,registry,MT,page boilerplate / parse artifact
+Online Payment Link,registry,MT,page boilerplate / parse artifact
+PEO Admin LLC,registry,UT,page boilerplate / parse artifact
+PEO Initial Application,registry,MT,page boilerplate / parse artifact
+PEO Regulations,registry,MT,page boilerplate / parse artifact
+PEO Renewal Application,registry,MT,page boilerplate / parse artifact
+PEO Resources,registry,MT,truncated generic fragment (group-filing parse artifact)
+"PEO Services, Inc.",registry,CT,truncated generic fragment (group-filing parse artifact)
+Please read these instructions before visiting the online payment link:,registry,MT,page boilerplate / parse artifact
+"Services I, LLC",registry,OK,truncated generic fragment (group-filing parse artifact)
+Services Inc. Solutions,registry,CT,truncated generic fragment (group-filing parse artifact)
+Surety Bond,registry,MT,page boilerplate / parse artifact
+Test PEO Renewal for Webinar,napeo,,page boilerplate / parse artifact
+You may pay your application fees for the Professional Employer Organization (PEO) license by clicking on the link.,registry,MT,page boilerplate / parse artifact

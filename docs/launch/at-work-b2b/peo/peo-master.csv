@@ -1,0 +1,977 @@
+brand,legal_entities_count,example_legal_names,hq_city,hq_state,website,states_licensed,states_served,size_signal,wse_estimate,in_top36,napeo_member,esac,irs_cpeo,sources,confidence,tier,notes
+ADP TotalSource,29,"ADP TotalSource | ADP TotalSource DE IV, Inc. | ADP TotalSource FL XI, Inc.",Miami,FL,https://totalsource.adp.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,ALL,"~771K avg paid WSEs in ADP PEO segment, Q1 FY2027; PEO revenue $1,808.1M/qtr",771000,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+Vensure Employer Solutions,7,Emplicity | Emplicity HR | STAFFPAY LLC,Mesa,AZ,https://www.vensure.com,CT FL KY MO MT NE NY OK OR TX UT,ALL,"~526K WSEs (third-party, confirm); 100+ acquired brands; ~8,500 WSEs; ~300 clients",526000,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,Emplicity is a Vensure division since June 2024 (top-peos.csv); StaffPay LLC is the legal entity dba Emplicity (NY DOL); other Vensure acquisitions not merged unless a source says so; Top-36 size ranking source
+Insperity,9,"Insperity PEO HR, Inc. | Insperity PEO Services, L.P. | ADMINISTAFF INC",Kingwood (Houston),TX,https://www.insperity.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,ALL,"~307K avg paid WSEs Q3 2026; revenue $1,651M/qtr; ~90 offices",307000,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Administaff = former Insperity name; IRS CPEO; Top-36 size ranking source
+TriNet,23,"TriNet HR III-B, Inc. | Amlease Corporation | SOI-23 Of FL, Inc.",Dublin,CA,https://www.trinet.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,ALL,"~295K WSEs Q3 2026; revenue $1,175M/qtr",295000,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,SOI 23 of FL and AmLease grouped with TriNet via OK/CT group-filing text (confirm); IRS CPEO; Top-36 size ranking source
+BBSI (Barrett Business Services),6,Barret Business Services Inc DBA BBSI | BARRETT BUSINESS SERVICES INC | BBSI,Vancouver,WA,https://www.bbsi.com,CT FL KY MO MT NC NY OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA PR RI SC SD TN TX UT VA WA WI WV WY,"138,218 avg WSEs (2025); 8,200+ clients",138218,Y,Y,Y,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,Top-36 size ranking source
+G&A Partners,10,"G&A Outsourcing VII, LLC | G&A OUTSOURCING LLC | G&A OUTSOURCING II LLC",Houston,TX,https://www.gnapartners.com,CT FL KY MO MT NC NE NY OK OR TX UT,ALL,~130K WSEs,130000,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+CoAdvantage,17,"CoAdvantage Resources 85, LLC | CoAd | CoAdvantage",Tampa,FL,https://www.coadvantage.com,CT FL KY MO NC NE NY OK OR SC TX UT,ALL,~110K WSEs,110000,Y,Y,,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,CoAdvantage merged with PrimePay June 2025 (top-peos.csv); IRS CPEO; Top-36 size ranking source
+FrankCrum,26,"Frank Crum 1, Inc. | FRANK CRUM 11, INC. | Frank Crum 6",Clearwater,FL,https://www.frankcrum.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,ALL,"90K+ WSEs; 4,800+ clients",90000,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Top-36 size ranking source
+Group Management Services (GMS),4,"Group Management Services Inc | GMS II, LLC | GMS Missouri",,OH,https://www.gms-peo.com,CT FL KY MO NC NE NY OK OR TX UT,,50K+ WSEs (company statement May 2025),50000,Y,,,Y,Top-36 (HR Stacks/PEO Consulting Partners); IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+ProService Hawaii,1,ProService Hawaii,,HI,https://www.proservicehawaii.com,UT,,50K+ WSEs in Hawaii,50000,Y,,,,Top-36 (HR Stacks/PEO Consulting Partners); UT registry,high,A,Top-36 size ranking source
+DecisionHR,23,"DecisionHR 65, Inc. | DecisionHR 92, Inc. | DecisionHR PEO, Inc.",St Petersburg,FL,https://www.decisionhr.com,CT FL KY MO MT NC NY OK OR SC TX UT,ALL,30K+ WSEs (Dec 2021),30000,Y,Y,,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+Resourcing Edge (OneDigital),11,"Resourcing Edge 2, LLC | Resourcing Edge 3, LLC | Resourcing Edge I, LLC",Houston,TX,https://www.resourcingedge.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,AK AL AR AZ CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MS ND NE NJ NM NV NY OH OK OR PA SC SD TN TX UT VA WA WI WV WY,~20K WSEs (OneDigital PEO arm ~62K+),20000,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,AdaptiveHR grouped with Resourcing Edge via registry group filing (confirm); IRS CPEO; Top-36 size ranking source
+AccessPoint,2,ACCESS POINT LLC | AccessPoint,Chandler,AZ,http://www.apteam.com,FL,ALL,,,,Y,,,NAPEO Find a PEO; FL registry,high,A,HQ from registry (confirm)
+Alcott HR,3,Alcott HR Group LLC | Alcott HR Group I LLC | Alcott HR,Farmingdale,NY,http://www.alcotthr.com,CT FL KY MO NC NY OK OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NV NY OH OK OR PA PR RI SC SD TN TX UT VA VT WA WI WV WY,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Alliance Alpine,1,Alliance Alpine,,CO,https://allianceutah.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Arkenstone Defense,1,"Arkenstone Defense, Inc.",,,http://arkenstonedefense.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Atlas Professional Services,1,"Atlas Professional Services, L.L.C.",,MI,http://www.atlasproserv.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Certipay PEO Solutions,9,"Certipay PEO Solutions, Inc | CERTIPAY PEO SOLUTIONS II, INC. | CERTIPAY PEO SOLUTIONS III, INC.",Chandler,AZ,https://www.certipay.com,FL KY NC,ALL,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; NC registry,high,A,HQ from registry (confirm)
+CoStaff Services,1,"CoStaff Services, LLC",,AZ,http://www.costaffservices.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Employers Resource Management,1,Employers Resource Management,Chandler,AZ,http://www.employersresource.com,CT FL KY MT NC NE NY OR SC TX UT,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MT registry; NC registry; NE registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Engage PEO (S2 HR),17,"Engage PEO | S2 HR Solutions 1A, LLC | S2 HR Solutions 1B, LLC",Atlanta,GA,https://www.engagepeo.com,CT FL KY MO MT NC NE NY OK OR TX UT,ALL,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,S2 HR Solutions entities use engagepeo.com (IRS list); Fusion Employer Services grouped via registry group filing (confirm); IRS CPEO; Top-36 size ranking source
+ExtensisHR,9,"Extensis Inc. | Extensis II Inc. | Extensis III, Inc.",Horsham,PA,https://extensishr.com,CT FL MO MT NC NE NY OK SC TX UT,ALL,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+FullStack PEO,2,FULLSTACK INC | FullStack PEO,Indianapolis,IN,http://www.fullstackpeo.com,CT FL KY MO MT OR SC TX UT,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Harbor America Holdings,1,Harbor America Holdings Inc.,,,http://www.hapeo.com,OK,ALL,,,,Y,,,NAPEO Find a PEO; OK registry,high,A,HQ unknown
+Helpside (incl. High Road PEO),7,"Helpside | Helpside ID, LLC | Helpside IW Inc",Lindon,UT,https://www.helpside.com,CT FL KY MO MT NY OK OR SC TX UT,ALL,800+ clients,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Helpside merged with High Road PEO Oct 2025 (top-peos.csv); Top-36 size ranking source
+HRDelivered,1,HRDelivered,,,http://www.hrdelivered.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Impact Professional Employment,1,Impact Professional Employment,,,http://www.impact-peo.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Justworks,6,Justworks Employment Group LLC | Justworks Employment Group II LLC | Justworks Employment Group III LLC,New York,NY,https://www.justworks.com,CT FL KY MO NC NE OK OR SC TX UT,ALL,No PEO-only count published,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NE registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+Kruse PEO,1,"Kruse PEO, Inc.",Tulsa,OK,http://www.krusepeo.com,FL KY MO OK OR TX UT,ALL,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MO registry; OK registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Legacy Employer Solutions,1,Legacy Employer Solutions,Chandler,AZ,http://www.legacypeo.com,TX,ALL,,,,Y,,,NAPEO Find a PEO; TX registry,high,A,HQ from registry (confirm)
+LL Roberts Group,1,LL Roberts Group,Dallas,TX,http://www.llroberts.com,TX,ALL,,,,Y,,,NAPEO Find a PEO; TX registry,high,A,HQ from registry (confirm)
+Marathon HR Services,1,Marathon HR Services,,,http://www.marathonhr.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Matrix OneSource,1,Matrix OneSource,,,http://www.matrixonesource.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+MedHQ,1,"MedHQ, LLC",Westchester,IL,http://www.medhq.net,FL NY,ALL,,,,Y,,,NAPEO Find a PEO; FL registry; NY registry,high,A,HQ from registry (confirm)
+National PEO,1,"National PEO, LLC",,AR,http://www.nationalpeo.com,MO UT,ALL,,,,Y,,,NAPEO Find a PEO; MO registry; UT registry,high,A,HQ from napeo (confirm)
+Nextep,8,"Nextep | Nextep Business Solutions, Inc. | Nextep Business Solutions III Inc.",,OK,https://www.nextep.com,CT FL KY MO MT NC NE NY OK OR TX UT,ALL,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+OneSource Employee Management,2,"One Source Employee Management, LLC | OneSource Employee Management",Cincinnati,OH,http://www.onesourceem.com,CT KY MO NC NY SC TX UT,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; KY registry; MO registry; NC registry; NY registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Pando,1,Pando LLC,,NE,https://www.pandopeo.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Paychex PEO (incl. Oasis),56,"Oasis HR Solutions III, LLC | Paychex PEO VI LLC | Paychex PEO VII, LLC",Rochester,NY,https://www.paychex.com/peo,CT FL KY MO MT NC NE OK OR SC TX UT,ALL,PEO+Insurance revenue $367.6M/qtr (Aug 2026); WSEs not disclosed,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Oasis = Paychex PEO; Employers Alliance and HR Outsourcing Associates grouped via Oasis group filings in OK/CT/MO lists (confirm); IRS CPEO; Top-36 size ranking source
+People,5,"PEOPLE, INC. | THE PEOPLE COMPANY II INC. | THE PEOPLE COMPANY III INC.",Palm Beach Gardens,FL,https://peoplehro.com,FL,ALL,,,,Y,,,NAPEO Find a PEO; FL registry,high,A,HQ from registry (confirm)
+PrestigePEO,12,"Pathgoal Employer Services, LLC | Prestige Employee Administrators, LLC | Prestige Employee Administrators II, LLC.",Long Island,NY,https://www.prestigepeo.com,CT FL MO NC NE NY OK OR TX UT,ALL,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; MO registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,Pathgoal and Stafflink grouped with Prestige via NY/MO group filings (confirm); IRS CPEO; Top-36 size ranking source
+Quality Business Solutions,1,"Quality Business Solutions, Inc.",Chandler,AZ,http://www.qualitybsolutions.net,CT KY MO NC NY SC TX,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; KY registry; MO registry; NC registry; NY registry; SC registry; TX registry,high,A,HQ from registry (confirm)
+Rippling PEO,7,"Rippling PEO | RIPPLING PEO 1, INC | Rippling PEO 1, 2, 3",San Francisco,CA,https://www.rippling.com,CT FL KY MO MT NC NY OR TX UT,ALL,Not stated,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,high,A,Top-36 size ranking source
+ShiftableHR,1,ShiftableHR,,IL,https://shiftablehr.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Solid Business Solutions,2,"Solid Business Solutions | SOLID BUSINESS SOLUTIONS II, LLC",Chandler,AZ,http://www.solidbusinesssolutions.com,FL NC OK TX,ALL,,,,Y,,,NAPEO Find a PEO; FL registry; NC registry; OK registry; TX registry,high,A,HQ from registry (confirm)
+Staff Management,1,"Staff Management, Inc.",Rockford,IL,http://www.staffmgmt.com,CT FL KY MO NY OK TX,ALL,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NY registry; OK registry; TX registry,high,A,IRS CPEO
+Surge Resources,2,"Surge Resources, Inc. | SURGE RESOURCES II LLC",Chandler,AZ,http://www.surgehrs.com,CT MO NY SC TX UT,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; MO registry; NY registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Synuity,1,Synuity,,,http://synuity.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Tandem HR,1,Tandem HR,,AR,http://www.tandemhr.com,UT,ALL,,,,Y,,,NAPEO Find a PEO; UT registry,high,A,HQ from napeo (confirm)
+The Alliance Group,1,"The Alliance Group, Inc.",,CO,http://www.alliance-peo.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Tilson HR,2,"Tilson HR | TILSON HR OF FLORIDA, INC.",Greenwood,IN,http://www.tilsonhr.com,CT FL KY MO MT NC NE NY OK OR TX UT,ALL,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Worklogic HR,1,Worklogic HR,,AR,http://www.worklogichr.com,,ALL,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+XcelHR,1,XcelHR,Rockville,MD,https://www.xcelhr.com,,ALL,Not stated,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO,high,A,Top-36 size ranking source
+Landrum HR,14,"Landrum Professional Employer Services, Inc. III | Landrum | Landrum HR Solutions",Pensacola,FL,https://www.landrumhr.com,CT FL KY MO NC NY OK OR TX UT,AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA WA WI WV WY,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+WorkSmart Systems,1,"WorkSmart Systems, Inc.",Indianapolis,IN,http://www.worksmartpeo.com,CT FL KY MO NC NY OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Accurate Employer Solutions,5,Accurate Employer Solutions | ACCURATE EMPLOYER SOLUTIONS 2 INC | ACCURATE EMPLOYER SOLUTIONS 3 INC,Tampa,FL,https://www.aes-hr.com,FL KY MT TX UT,AK AL AR AZ CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT ND NE NH NJ NM NV OK OR PR RI SC SD TN TX UT VA VI VT WA WI WV WY,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MT registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+AlphaStaff,21,"ALPHA ASO, INC | ALPHA FLA. 6, INC. | ALPHA NJ1 INC",Fort Lauderdale,FL,https://www.alphastaff.com,CT FL MO NC NE NY OK OR TX UT,AL AR AZ CA CO CT DC DE FL GA HI IA ID IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA WA WI WV WY,Not stated,,Y,,Y,,Top-36 (HR Stacks/PEO Consulting Partners); ESAC accredited; CT registry; FL registry; MO registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,"Short ""Alpha NY/NJ/Fla"" registry names assumed AlphaStaff sub-entities (confirm); Top-36 size ranking source"
+Galactic,1,"Galactic, Inc.",Birmingham,AL,http://www.galactic-inc.com,CT FL KY NY UT,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD MI MN MO MS NC NE NH NJ NM NV NY OH OK OR PA PR RI SC SD TN TX UT VA VI WA WI WV WY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; NY registry; UT registry,high,A,HQ from registry (confirm)
+IronRoad,1,IronRoad,Cincinnati,OH,http://ironroad.us,KY MO OR,AK AL AR AZ CA CO CT DE GA IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SD TN TX UT VA VI VT WA WI WV WY,,,,Y,,,NAPEO Find a PEO; KY registry; MO registry; OR registry,high,A,HQ from registry (confirm)
+Peoplease Group,6,"PAYROLL PLUS GLOBAL, LLC | Payroll Plus Corporation (Peoplease) | PEOPLEASE LLC",Orlando,FL,https://napeo.org/intro-to-peos/find-a-peo/www.peoplease.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,AL AR AZ CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Transport Leasing/Contract and Payroll Plus Global are Peoplease affiliates per registry group-filing labels (confirm); HQ from registry (confirm)
+Xenium,1,Xenium,,,http://www.xeniumhr.com,,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA SD TN TX UT VA VT WA WI WV WY,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Adams Keegan,3,"Adams Keegan, Inc. | ADAMS KEEGAN-GA LLC | Adams Keegan Group INC",Memphis,TN,https://www.adamskeegan.com,CT FL KY MO MT NC NE NY OK OR TX UT,AK AL AR AZ CA CO CT DC FL GA IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA SC SD TN TX UT VA WA WI WV WY,,,,,Y,,ESAC accredited; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Niural,3,Niural Inc | Niural PEO | NIURAL PEO ONE LLC,,TX,https://www.niural.com,FL NY TX UT,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD MI MN MO MS MT NC NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA WA WI WV WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; FL registry; NY registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Sequoia One,2,"Sequoia One PEO, LLC | Sequoia One",Tempe,AZ,https://www.sequoia.com,CT FL KY MT NC NE NY OK OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO NC NE NH NJ NM NV NY OH OK OR PA SC TN TX UT VA VT WA WI WV WY,Not stated,,Y,Y,Y,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+Trion Solutions,3,Trion Solutions Inc | TRION SOLUTIONS I INC | TRION SOLUTIONS II INC,Troy,MI,http://www.relyontrion.com,CT FL KY NC SC TX UT,AL AR AZ CA CO CT DC DE FL GA IA IL IN KS KY LA MA MD ME MI MN MO MS MT NC NE NH NJ NM NV NY OH OK OR PA RI SC TN TX UT VA VT WA WI WV,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; NC registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Abel HR,5,Abel HR | Abel HR II Inc | Abel HR III Inc,,NJ,https://www.abelhr.com,CT FL KY MO NC NY OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA IL IN KS KY LA MA MD ME MI MN MO MS NC NE NH NJ NV NY OH OK OR PA PR RI SC TN TX UT VA VI WA WI WV,Not stated,,Y,Y,,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO; Top-36 size ranking source
+Fourth,1,Fourth,,,https://www.fourth.com/solution/human-capital-management/restaurant-peo,,AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MA MD MI MN MO MS MT NC NE NJ NM NV NY OH OK OR PA RI SC TN TX UT VA WA WI WV WY,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Resource Management,1,"Resource Management, Inc.",Chandler,AZ,http://www.rminc.com,CT FL MO NY OK SC TX UT,AK AL AZ CA CO DC FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NJ NM NV NY OH OK OR PA SC SD TN TX UT VA WA WI WV WY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; MO registry; NY registry; OK registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+"ESI (eEmployers Solutions, Inc.)",2,"eEmployers Solutions, Inc. | ESI (eEmployers Solutions, Inc.)",San Antonio,TX,http://www.eesipeo.com,CT FL KY MO MT NC NE NY OR TX UT,AL AR AZ CA CO CT DC FL GA IA ID IL IN KS KY LA MA MD MI MN MO MT NC ND NE NH NJ NM NV NY OH OK OR PA SC SD TN TX UT VA VT WA WV,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Key HR,1,Key HR,Orlando,FL,https://keyhro.com,CT FL KY MO MT NC NY OR SC TX UT,AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KY LA MA MD ME MN MO MS MT NC ND NH NJ NY OH OR PA RI SC SD TN TX UT VA WA WI WY,,,,,Y,,ESAC accredited; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Lever1,1,Lever1,Overland Park,KS,http://www.lever1.com,CT FL KY MO NE NY OK OR SC TX UT,AL AR AZ CA CO CT DC FL GA IA ID IL IN KS KY LA MA MD MI MN MO MS MT NC NE NH NJ NM NV NY OH OK OR PA SC TN TX UT VA VT WA WI,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,All TX licenses past expiry date shown (confirm renewal); IRS CPEO
+SWBC PEO,16,SWBC Professional Employer Services I LLC | SWBC Professional Employer Services II LLC | SWBC Professional Employer Services III LLC,Bulverde,TX,http://www.swbcpeo.com,CT FL KY MO MT NC NE NY OK OR TX UT,AL AR AZ CA CO CT DC FL GA IA ID IL IN KS KY LA MA MD ME MI MO MS MT NC NE NJ NM NV NY OH OK OR PA RI SC TN TX UT VA WA WI WV,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Vested HR Solutions,6,"Vested HR | VESTED HR II, LLC | VESTED HR III LLC",Palm Harbor,FL,https://www.vestedhr.com,CT FL MO MT NC NY OR TX UT,AL AR AZ CA CO CT DE FL GA IA ID IL IN KS KY LA MA MD ME MN MO MS NC NE NH NJ NY OH OK OR PA SC SD TN TX UT VA WA WI WV WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+E3 HR,1,"E3 HR, Inc.",Summit,NJ,http://www.e3peo.com,CT FL KY MO NC NY OR TX UT,AL AZ CA CO CT DE FL GA IA ID IL IN KY LA MA MD ME MI MO NC NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA WI WV WY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; NC registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Spirit HR,3,"Spirit HR | SPIRIT HUMAN RESOURCES II, LLC | Spirit Human Resources II, LLC. Oklahoma City",,OK,https://www.spirithr.com,FL MO NC NY OK OR SC TX UT,AK AL AR AZ CA CO DC FL GA IA ID IL IN KS LA MA MD MI MN MO MS NC ND NJ NM NY OH OK OR PA SC SD TN TX UT VA WA WI WY,Not stated,,Y,Y,Y,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; ESAC accredited; FL registry; MO registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Top-36 size ranking source
+CalmHR,1,CalmHR,Rockville,MD,http://www.calmhr.com,CT FL NY TX,AK AL AZ CA CO CT DC DE FL GA IA ID MA MD ME MN MS NC NH NJ NV NY OH OR PA RI SC SD TN TX UT VA WA WV WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; NY registry; TX registry,high,A,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Emplova,1,Emplova,Huntington Station,NY,https://www.emplova.com,CT FL KY MO NY OR TX UT,AK AZ CA CO CT DC DE FL GA IA ID IL IN KS MA MD ME MI MN MS NC NJ NM NV NY OR PA SC SD TN TX UT VA WA WY,,,,,Y,,ESAC accredited; CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+RealTime PEO,4,"RealTime PEO, LLC | REALTIME PEO II LLC | REALTIME PEO III LLC",Winter Park,FL,http://www.realtimeservices.com,CT FL MO MT NC OK OR SC TX UT,AL AR AZ CA CO CT DE FL GA IL IN KS KY LA MA MD MI MN MO MS NC NJ NM NY OH OK PA SC SD TN TX VA VT WI WV,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; MO registry; MT registry; NC registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Payrolling Partners,1,"Payrolling Partners, Inc.",Clifton,NJ,http://www.payrollingpartners.com,CT FL MO NC NY TX UT,AL CO CT FL GA IA IN KY LA MA MD ME MI MN MO MS NC ND NE NH NJ NY OH PA RI SC SD TN TX UT VA WA WV,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; MO registry; NC registry; NY registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Syndeo Outsourcing,2,"Syndeo Outsourcing LLC | Syndeo Outsourcing II, LLC",Wichita,KS,http://www.syndeohro.com,KY MO MT NE OR TX UT,AL AR AZ CA CO DC GA IA ID IL IN KS KY LA MA MI MN MO MS MT ND NE NM NV OH OK OR RI TN TX UT WI WY,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; KY registry; MO registry; MT registry; NE registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Lightsource HR,2,Lightsource HR | LIGHTSOURCE PEO LLC,Chandler,AZ,http://www.lightsourcehr.com,CT FL KY MO MT OR SC TX UT,AL AR CO CT FL IL IN KS KY LA ME MI MN MO NC ND NE NH NJ NM NV NY OH OK OR RI SC TN TX UT VA WI,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Lone Star PEO,1,"Lone Star PEO, Inc.",San Antonio,TX,http://www.lonestarpeo.com,FL TX,AK AL AZ CO DC DE FL GA IA ID IL IN KS KY LA MD MI MN MO MS NC OH OK PA SD TN TX UT WA WI WV WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; FL registry; TX registry,high,A,HQ from registry (confirm)
+HR Plus,1,"HR Plus, LLC",Covington,KY,http://www.hrplusadvantage.com,FL KY MO NY TX UT,AK AL CO CT DC DE GA HI KS MA ME MN MS MT ND NH NM NV NY OR PR RI SD UT VA VI VT WA WI WV WY,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MO registry; NY registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+ProService - AdvanStaff HR - ProCare - Obsidian HR,1,ProService - AdvanStaff HR - ProCare - Obsidian HR,Honolulu,HI,https://www.proservice.com,,AZ CA CO CT FL HI ID IL IN LA MA ME MI MN MO MT NC ND NE NH NJ NV NY OR TN TX UT VA WA WI WV,,,,,Y,,ESAC accredited,medium,A,HQ from esac (confirm)
+Regis HR Group,24,Regis Group 2 | Regis Group 3 Inc | Regis Group 4 Inc,Miami,FL,http://www.regishr.com,CT FL KY MO MT NC NY OR SC TX UT,AR CA CO CT DC FL GA IL IN MA MD MI MN MO NC NH NJ NM NV NY OH OR PA SC TN TX UT VA WA WI WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Simploy,2,"Simploy, Inc. | SIMPLOY OF FLORIDA INC",Saint Louis,MO,http://www.simploy.com,CT FL KY MO NY OK OR SC TX,AR AZ CA CO FL GA HI IA IL IN KS KY LA MA MI MN MO NC NE NJ NV OH OK PA SC TN TX VA WI WV,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; NY registry; OK registry; OR registry; SC registry; TX registry,high,A,HQ from registry (confirm)
+Bearing Tree,1,"Bearing Tree, Incorporated",Chicago,IL,http://bearingtree.com,FL KY MO MT NY TX UT,AZ CA CO DC FL GA IL IN KY MD MI MN MO MS MT NC NE NJ NY OH OR PA TN TX UT VA WA WI WV,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MO registry; MT registry; NY registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Sustainable HR,2,Sustainable HR | SustainableHR PEO LLC,Madison,WI,http://www.sustainablehrpeo.com,NY,AZ CO CT FL GA IA ID IL KY MD ME MI MN MO NC NE NJ NY OH OK OR PA SC SD TN TX WA WI WV,,,,Y,,,NAPEO Find a PEO; NY registry,high,A,HQ from registry (confirm)
+Clear Employer Services,3,"CLEAR PEO III INC | Clear Employer Services | CLEAR PEO, LLC",Newtown,PA,http://www.clearemployerservices.com,FL NY OR TX,AK AZ CA CT DC DE FL GA IA ID IN LA MD MN MO MS NC NJ NY OH OK PA SD TX VA WA WY,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; FL registry; NY registry; OR registry; TX registry,high,A,IRS CPEO
+EmPowerHR,2,EMPOWER HR LLC | EmPowerHR,Chandler,AZ,https://empowerhr.com,CT FL KY MO MT NC NY TX UT,AR AZ CA CO CT DC FL GA IA IL IN KY MD MI MO MT NC ND NE NH NJ NM NV NY OH TN WI,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Quadrant PHR,5,Quadrant PHR | QUADRANT PHR 2 LLC | QUADRANT PHR 3 LLC,St Petersburg,FL,http://www.quadrantphr.com,CT FL KY OK SC,AL AZ CO DC FL GA IA ID IN KY LA MD MN NC ND NE NV OH OK OR SC SD TX WA WI WY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; OK registry; SC registry,high,A,HQ from registry (confirm)
+The Employer Group,1,The Employer Group,Verona,WI,https://www.theemployergroup.com,FL MO OR TX UT,AZ CO CT FL GA ID IL IN KS MN MO NC ND NE NV NY OH OR PA SD TX UT VA WA WI,Not stated,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; FL registry; MO registry; OR registry; TX registry; UT registry,high,A,Top-36 size ranking source
+Thrive PEO,1,Thrive PEO,Tulsa,OK,http://www.thrivepeo.com,NY,AR AZ CA CO FL GA IL KS KY LA MO NE NJ NM NV NY OH OK PA SC TN TX UT VA WA,,,,Y,,,NAPEO Find a PEO; NY registry,high,A,HQ from registry (confirm)
+PassioHR,1,"PassioHR, Inc.",Unit A212 Englewood,CO,https://passiopeo.com,MO NY UT,AR AZ CA CO CT DC DE GA IA ID IN LA MD ME MI MO MS NH NY PA UT VA WI WY,,,,Y,,,NAPEO Find a PEO; MO registry; NY registry; UT registry,high,A,HQ from registry (confirm)
+Acadia HR,1,Acadia HR,,CO,http://www.acadiahr.com,,CO CT FL GA IL KY MA ME MI MO NC ND NE NJ NM NV NY OH OR PA SC TX WI,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Amplify HR Management,1,Amplify HR Management,Northbrook,IL,https://www.amplifyhr.com,CT FL KY MO MT NC NY OK OR TX UT,CA CO FL GA IL IN KS LA MI MN MO NC NE NJ NM OH PA SC TN TX UT WI,,,,,Y,Y,ESAC accredited; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Diamond PEO,1,"Diamond PEO, LLC.",Ocala,FL,http://www.diamondpeo.com,CT FL,AZ CA CT DE FL GA IL IN LA MN NJ NM NV OH OR PA SC TN TX UT VA WI,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry,high,A,HQ from registry (confirm)
+ManagedPAY,1,ManagedPAY,,CA,http://www.managedpay.com,,AZ CA FL HI IA ID IL IN KS NJ NM NV NY OH OR PA SD TN TX UT VA WV,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+LaunchPoint,2,LaunchPoint | LAUNCHPOINT PEO INC,Manassas,VA,https://www.launchpointpeo.com,FL TX UT,AL CA CO DC FL GA HI IL MD MO NC NJ OK PA RI TN TX UT VA WA WV,,,,Y,,,NAPEO Find a PEO; FL registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+The Applied Companies,1,The Applied Companies LLC,,,https://theappliedcompanies.com/hrbenefits,,AK AZ CA CO FL ID IL KY LA ME MO MS NC NJ NV OR PA TX UT VA WA,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+ScalePEO,1,ScalePEO,Bellevue,WA,http://www.scalepeo.com,,AL AZ CA IA ID LA MA MI MO NC NJ NV NY OH OR PA TN TX UT WA,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited,high,A,HQ from esac (confirm)
+Allstaff Payroll,2,"Allstaff Payroll, Inc. | ALLSTAFF PAYROLL II, INC",Pensacola,FL,http://www.allstaffpayrollservices.com,FL NC TX,AL AR AZ FL GA IA KY LA MS NC ND OH OR SC SD TN TX VA WI,,,,Y,,,NAPEO Find a PEO; FL registry; NC registry; TX registry,high,A,HQ from registry (confirm)
+Allevity HR & Payroll,1,Allevity HR & Payroll,,HI,http://www.allevity.com,UT,AL AZ CA DC HI ID IL KY NC NH NJ NM NV NY OR UT VA WA,,,,Y,,,NAPEO Find a PEO; UT registry,high,A,HQ from napeo (confirm)
+Row Partners,1,Row Partners,,,http://www.rowrowrow.io,,AK AR CA CO CT FL ID KS LA MA MT NV OR TN TX UT VA WA,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Back Office Risk,1,Back Office Risk,,TX,http://www.borpeo.com,,AR CA FL IL IN KS KY LA MD NJ NM OH TN TX UT VA WA,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Current HR,1,Current HR,Fort Wright,KY,https://getcurrenthr.com,CT FL KY NY OR TX UT,AL AR FL GA IN KS KY LA NE OH OK PA SC TN TX VA WV,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; CT registry; FL registry; KY registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Stitch PEO,1,Stitch PEO,,,http://stitchpeo.com,,AL AZ CA CO FL GA IL IN MD MI NC NJ NV NY PA TN TX,,,,Y,,,NAPEO Find a PEO,medium,A,HQ unknown
+Axcet HR Solutions,1,Axcet HR Solutions,Overland Park,KS,http://www.axcethr.com,CT FL KY MO MT NY OR TX UT,AL AR CO FL KS KY MD MO MS NE NM PA TX VA WI WV,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Arkenstone Systems,1,"Arkenstone Systems, LLC",Menlo Park,CA,,FL MO NY OR TX,AK AZ CA DC DE GA IA ID IN MD MS PA SD WA WY,,,,,Y,,ESAC accredited; FL registry; MO registry; NY registry; OR registry; TX registry,high,A,HQ from registry (confirm)
+Avalon HR,2,Avalon HR LLC | Avalon HR 2 LLC,Pensacola,FL,http://www.avalonhr.com,FL MO OK SC TX,AL CA CO FL GA IL LA MD MI MS NC NV SC TX VA,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; FL registry; MO registry; OK registry; SC registry; TX registry,high,A,IRS CPEO
+Gusto PEO,4,Gusto | Gusto PEO | GUSTO PEO I LLC,San Francisco,CA,https://gusto.com,FL MO TX,AK AZ DC DE GA IA ID MD MS PA SD TX WA WY,,,,Y,Y,,NAPEO Find a PEO; ESAC accredited; FL registry; MO registry; TX registry,high,A,HQ from registry (confirm)
+American One Source,1,"American One Source, Inc.",Waco,TX,http://aospeo.com,MO OK TX UT,AZ CA CO GA IL KS KY LA MO MS NM TN TX,,,,Y,Y,Y,NAPEO Find a PEO; ESAC accredited; IRS CPEO list; MO registry; OK registry; TX registry; UT registry,high,A,IRS CPEO
+Avitus Group,2,AVITUS INC | Avitus Group,Billings,MT,https://www.avitusgroup.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,,Not stated,,Y,,,,Top-36 (HR Stacks/PEO Consulting Partners); CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,Top-36 size ranking source
+Genesis HR Solutions,1,"Genesis HR Solutions, Inc.",Burlington,MA,https://genesishrsolutions.com,CT FL KY MO MT NC NE NY OK OR SC TX UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+OEM America,1,OEM America,,CA,http://www.oemamerica.com,,CA CT GA IN MA NC NJ NY OR RI SC TN TX,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+Affinity HR,1,"Affinity HR, Inc",Saint George,UT,http://www.affinityhrinc.com,CT FL TX UT,CA FL ID MO MT NM NV OR TX UT VA WA,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Congruity HR,4,"Congruity HR | CONGRUITY HR II LLC | CONGRUITY HR III, LLC F/K/A JANUSHR II LLC",Kernersville,NC,http://www.congruityhr.com,CT FL KY MO MT NC NY OK OR SC TX UT,NC,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Emergent,5,EMERGENT IV LLC | EMERGENT XIII LLC | EMERGENT XIV LLC,The Woodlands,TX,,CT FL MO MT NC NE NY OK OR SC TX UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Employee Management Services,2,"Employee Management Services | EMPLOYEE MANAGEMENT SERVICES III, INC.",Cincinnati,OH,http://www.emshro.com,FL KY MO NC NY OR TX,CA FL GA IN KY MD MI NC NJ OH PA UT,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MO registry; NC registry; NY registry; OR registry; TX registry,high,A,HQ from registry (confirm)
+InTANDEM Human Resources,2,"InTANDEM Human Resources, LLC | In Tandem Human Resources, LLC",Denver,CO,http://www.intandemhr.com/peo-referral,CT FL KY MO MT NE NY OK OR SC TX UT,CO,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,All TX licenses past expiry date shown (confirm renewal); IRS CPEO
+LBMC Employment Partners,1,"LBMC Employment Partners, LLC",Brentwood,TN,http://www.lbmcep.com,FL KY MO MT NC NY OK OR UT,CO FL IN LA NC NJ NV NY OK TN TX WA,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; UT registry,high,A,IRS CPEO
+Alabama Staff,1,"Alabama Staff, Inc.",Birmingham,AL,,CT FL MO MT NC NE NY OK OR TX UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Optimum HR,3,"Optimum Employer Solutions, LLC. | Optimum HR | OPTIMUM HR II, LLC",Santa Ana,CA,http://www.optimumhr.net,CT FL KY MO MT NE NY OK OR TX UT,CA,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,IRS CPEO
+Propel PEO,3,"Propel PEO, Inc. | Propel PEO Of Texas Inc. | PropelPEO, Inc. dba Propel HR",Greenville,SC,http://www.propelhr.com,CT FL KY MO MT NC NY OR SC TX UT,AZ CA GA IL NC NJ NY OH SC TN TX,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Samuel Hale,1,Samuel Hale,Rancho Cordova,CA,http://www.samuelhale.com,MO NY OR TX UT,AZ CA CO GA ID IL NJ NM NV UT WA,,,,Y,,,NAPEO Find a PEO; MO registry; NY registry; OR registry; TX registry; UT registry,high,A,HQ from registry (confirm)
+Aspen HR PEO,3,"Aspen HR PEO II, LLC | ASPEN HR PEO LLC | AspenHR",Boston,MA,https://aspenhr.com,CT FL MO MT NC NY OR SC TX UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; MO registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Choice Employer Solutions,2,Choice Employer Solutions Inc | Choice Employer Solutions III Inc,Tampa,FL,,CT FL MO NC NY OK OR SC TX UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; MO registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,high,A,IRS CPEO
+Delta Administrative Services,1,Delta Administrative Services,Metairie,LA,http://www.deltapeo.com,FL,AL AR CO FL GA KY LA MS TN TX,,,,Y,,,NAPEO Find a PEO; FL registry,high,A,HQ from registry (confirm)
+Employer Flexible,9,"Employer Flexible HR, LLC | EMPLOYER FLEXIBLE HR II LLC | EMPLOYER FLEXIBLE HR III, LLC",Houston,TX,https://flexible.com,CT FL KY MO MT NY OK OR TX UT,,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,A,Kept separate from Vensure (no source ties them); HQ from registry (confirm)
+People Management,1,People Management Inc.,,FL,http://www.peoplemanagement.com,,FL GA MA MD NC NJ NY PA TX WA,,,,Y,,,NAPEO Find a PEO,medium,A,HQ from napeo (confirm)
+UniqueHR,1,UniqueHR,Austin,TX,https://uniquehr.com,,AR FL IL LA NE NM NV OK TX WI,,,,,Y,,ESAC accredited,medium,A,HQ from esac (confirm)
+Deel PEO,2,"Deel PEO | Deel PEO US, LLC",San Francisco,CA,https://www.deel.com,CT FL KY MO MT NC OR TX UT,,Not stated; $125 PEPM starting rate,,Y,,,,Top-36 (HR Stacks/PEO Consulting Partners); CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; OR registry; TX registry; UT registry,high,A,Top-36 size ranking source
+Comploy,1,Comploy,,CO,https://www.comploy.com,,CO IL IN MS NV WA,Not disclosed,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO,high,A,Top-36 size ranking source
+Questco,4,QUESTCO HR LLC | Questco | QUESTCO COMPANIES,The Woodlands,TX,https://www.questco.com,KY MO TX,TX,Not stated,,Y,Y,,Y,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; IRS CPEO list; KY registry; MO registry; TX registry,high,A,IRS CPEO; Top-36 size ranking source
+Stratus HR,4,Stratus HR | STRATUS PEO 1 LLC | STRATUS PEO 2 LLC,,UT,https://www.stratushr.com,CT FL OR,UT,Not stated,,Y,Y,,,Top-36 (HR Stacks/PEO Consulting Partners); NAPEO Find a PEO; CT registry; FL registry; OR registry,high,A,Top-36 size ranking source
+Infiniti HR,1,INFINITI HR,,MD,https://www.infinitihr.com,TX,,Not stated,,Y,,,Y,Top-36 (HR Stacks/PEO Consulting Partners); IRS CPEO list; TX registry,high,A,All TX licenses past expiry date shown (confirm renewal); IRS CPEO; Top-36 size ranking source
+Amplify PEO,1,Amplify PEO,Chicago area,IL,https://www.amplifypeo.com,,,Not stated,,Y,,,,Top-36 (HR Stacks/PEO Consulting Partners),high,A,Top-36 size ranking source
+SouthEast Personnel Leasing (SPLI),1,SouthEast Personnel Leasing (SPLI),,,,,,Not stated,,Y,,,,Top-36 (HR Stacks/PEO Consulting Partners),high,A,HQ unknown; Top-36 size ranking source
+Armhr,1,"Armhr, LLC",East Syracuse,NY,https://armhr.com,CT FL KY MO MT NC NY OR UT,,,,,,,Y,IRS CPEO list; CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; UT registry,high,B,IRS CPEO
+Human Capital,1,Human Capital LLC,,FL,http://www.human-capital.com,,FL IN KS MI NV OH OR SC WI,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Servant HR,1,"Servant HR, Inc.",Fishers,IN,https://servanthr.com,CT FL KY MO NY OR SC TX UT,IL IN KY MI OH VA,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; SC registry; TX registry; UT registry,high,B,HQ from registry (confirm)
+America's Back Office (AZ),2,"America's Back Office | AMERICA'S BACK OFFICE, INC.-CA",Chandler,AZ,http://americasbackoffice.com,FL KY NC NY OK OR TX UT,,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; NC registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,B,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+Charter HR,1,"Charter HR, Inc.",,,http://www.mycharterhr.com,CT,AL GA KY LA MO MS TN TX,,,,Y,,,NAPEO Find a PEO; CT registry,high,B,HQ unknown
+Concurrent HRO,1,Concurrent HRO LLC,Broomfield,CO,https://concurrenthro.com,FL KY MO MT NC OR TX UT,,,,,,,Y,IRS CPEO list; FL registry; KY registry; MO registry; MT registry; NC registry; OR registry; TX registry; UT registry,high,B,IRS CPEO
+Integrated Employer Solutions,1,"Integrated Employer Solutions, Inc.",Salt Lake City,UT,http://www.ieshrbenefits.com,CT FL MO NE NY OR TX UT,UT,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; MO registry; NE registry; NY registry; OR registry; TX registry; UT registry,high,B,HQ from registry (confirm)
+HR Service Group,1,HR Service Group LLC,Columbia,MD,,FL KY MO NY OR TX UT,,,,,,,Y,IRS CPEO list; FL registry; KY registry; MO registry; NY registry; OR registry; TX registry; UT registry,high,B,All TX licenses past expiry date shown (confirm renewal); IRS CPEO
+Professional Employer Resources,2,"Professional Employer Resources, Inc. | PROFESSIONAL EMPLOYER RESOURCES TWO INC",Maitland,FL,http://www.perhumanresources.com,FL TX,CA FL GA MI NC TX VA,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; FL registry; TX registry,high,B,IRS CPEO
+Staffpro,1,"Staffpro, Inc.",Inwood,NY,http://www.staffproinc.com,CT FL NY,CT FL GA MA MD NJ NY,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; NY registry,high,B,HQ from registry (confirm)
+Managepoint,1,Managepoint,,IN,http://www.managepoint.biz,,IL IN KY ME MS OH,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+OnePoint HRO,3,"HR Resourcing LLC | OnePoint HRO LLC | One Point HRO, LLC",Englewood,CO,https://www.onepointhro.com,KY MO MT OR TX UT,,,,,,,Y,IRS CPEO list; KY registry; MO registry; MT registry; OR registry; TX registry; UT registry,high,B,IRS CPEO
+PRemployer,4,"PRemployer, Inc. | PREMPLOYER II, INC. | PREMPLOYER III, INC.",Dothan,AL,http://www.premployerinc.com,CT FL TX,AL FL GA MS SC TN,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; TX registry,high,B,HQ from registry (confirm)
+Simple HR,1,Simple HR,,FL,http://www.simplehr.com,,AL FL GA MS SC TN,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+The Employer Advantage,1,"The Employer Advantage, LLC",Joplin,MO,https://www.employeradvantage.com,CT NY OK OR TX UT,,,,,,,Y,IRS CPEO list; CT registry; NY registry; OK registry; OR registry; TX registry; UT registry,high,B,IRS CPEO
+LeelynHR,1,LeelynHR,,FL,http://www.leelynhr.com,,AL FL GA SC TN,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+T&T Staff Management,1,"T&T Staff Management, Inc.",El Paso,TX,http://www.ttstaff.com,FL TX,AZ CO KS NM TX,,,,Y,,,NAPEO Find a PEO; FL registry; TX registry,high,B,HQ from registry (confirm)
+Advanced PEO Solutions,5,"Advanced PEO Solutions, LLC | ADVANCED PEO SOLUTIONS II LLC | ADVANCED PEO SOLUTIONS III LLC",Lakeland,FL,http://www.advancedpeo.com,CT FL,FL GA LA TN,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry,high,B,HQ from registry (confirm)
+American Payroll Service,1,American Payroll Service,,GA,http://www.apspeo.com,KY,GA KY OH PA,,,,Y,,,NAPEO Find a PEO; KY registry,high,B,HQ from napeo (confirm)
+Central Staff Services,1,"Central Staff Services, Inc.",Mount Sinai,NY,http://www.centralstaffservicesinc.com,CT FL NY,FL NJ NY PA,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; NY registry,high,B,HQ from registry (confirm)
+Erigo Employer Solutions,2,"Erigo, Inc. | Erigo Employer Solutions",Ft. Mitchell,KY,http://www.erigoes.com,FL KY,IN KY OH TN,,,,Y,,Y,NAPEO Find a PEO; IRS CPEO list; FL registry; KY registry,high,B,IRS CPEO
+HexagonHR,2,"HEXAGON HR, LLC | HexagonHR",Lakewood,NJ,http://www.hexagonhr.com,CT FL NY TX,GA NJ,,,,Y,,,NAPEO Find a PEO; CT registry; FL registry; NY registry; TX registry,high,B,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Ingram & Co,1,"Ingram & Co., Inc.",,AZ,http://www.ingramco.com,UT,AZ CA NC UT,,,,Y,,,NAPEO Find a PEO; UT registry,high,B,HQ from napeo (confirm)
+Marvel HR,1,Marvel HR,,CA,http://www.marvelhr.com,,CA CO NJ TN,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Myconstructionpayroll.com,1,Myconstructionpayroll.com,,NJ,http://myconstructionpayroll.com,,CT NJ NY PA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Opes Companies,1,Opes Companies,Kansas City,MO,,FL KY MO TX,MO,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry; MO registry; TX registry,high,B,HQ from registry (confirm)
+PEOple Premier,2,"PEOple Premier, Inc. | PEOple Premier II, LLC",Saint Petersburg,FL,http://www.peoplepremier.com,FL OK SC TX,FL,,,,Y,,,NAPEO Find a PEO; FL registry; OK registry; SC registry; TX registry,high,B,HQ from registry (confirm)
+Pinnacle Employee Services,1,Pinnacle Employee Services,Syracuse,NY,https://pinnacleemployeeservices.com,MO NY OR UT,NY,,,,Y,,,NAPEO Find a PEO; MO registry; NY registry; OR registry; UT registry,high,B,HQ from registry (confirm)
+StaffScapes,1,StaffScapes,,AZ,http://www.staffscapes.com,,AZ CO MD WY,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+The Labor Source,1,"The Labor Source, Inc.",Orlando,FL,,CT OR TX UT,,,,,,,Y,IRS CPEO list; CT registry; OR registry; TX registry; UT registry,high,B,IRS CPEO
+TNT Management Resources,1,"TNT Management Resources, Inc.",Turner,OR,http://www.tntmanagement.com,OR,ID OR UT WA,,,,Y,,,NAPEO Find a PEO; OR registry,high,B,HQ from registry (confirm)
+WHR Associates,1,WHR Associates,Ocala,FL,,FL MT OR TX,FL,,,,Y,,,NAPEO Find a PEO; FL registry; MT registry; OR registry; TX registry,high,B,HQ from registry (confirm)
+Workforce Business Services,4,Workforce Business Services | WORKFORCE BUSINESS SERVICES FOUR INC | WORKFORCE BUSINESS SERVICES THREE INC,Bradenton,FL,http://www.gowbs.com,FL MT SC TX,CA FL GA,,,,Y,,,NAPEO Find a PEO; FL registry; MT registry; SC registry; TX registry,high,B,HQ from registry (confirm)
+C2Essentials,2,"C2Essentials Inc | C2 Essentials, Inc.",Leesburg,VA,https://www.c2essentials.com,CT OR UT,,,,,,,Y,IRS CPEO list; CT registry; OR registry; UT registry,high,B,IRS CPEO
+collabPEO,2,"collabPEO | COLLABPEO 1, LLC",Sterling Heights,MI,http://www.collabpeo.com,MO NY TX,MI,,,,Y,,,NAPEO Find a PEO; MO registry; NY registry; TX registry,high,B,HQ from registry (confirm)
+CSL Solutions,1,CSL Solutions,,CA,http://www.cslweb.com,,CA GA WA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+GTM Professional Employer Organization,3,GTM Professional Employer Organization Inc. | GTM PROFESSIONAL EMPLOYER ORGANIZATION I LLC | GTM PROFESSIONAL EMPLOYER ORGANIZATION II LLC,,NY,,FL MO NY,,,,,Y,,,NAPEO Find a PEO; FL registry; MO registry; NY registry,high,B,HQ from registry (confirm)
+Kaya HR,1,Kaya HR,,ID,http://www.kayahr.com,,ID OR WA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+NEMR Total HR,1,NEMR Total HR,,NJ,http://www.nemrhr.com,,NJ NY PA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Oms PEO,3,"OMS PEO, Inc. | OMS PEO II, LLC | OMS PEO III, LLC",Lakeland,FL,http://www.omsgroup.com,FL MO TX,FL,,,,Y,,,NAPEO Find a PEO; FL registry; MO registry; TX registry,high,B,HQ from registry (confirm)
+PayDay Benefits,5,"PayDay Benefits LLC | PayDay Benefits II | PAYDAY BENEFITS III, LLC",Lehi,UT,http://pdrutah.com,NY OR UT,UT,,,,Y,,,NAPEO Find a PEO; NY registry; OR registry; UT registry,high,B,HQ from registry (confirm)
+People Lease,1,"People Lease, Inc.",,MS,http://www.peoplelease.com,,GA LA MS,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Preference Employment Solutions,1,Preference Employment Solutions,,ND,https://www.preferenceemploymentsolutions.com,,MN ND SD,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+PRO Systems/PRO Resources,1,PRO Systems/PRO Resources,,MN,http://www.proresourceshr.com,,MN ND SD,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Southeast Personnel Leasing,3,"SOUTH EAST PERSONNEL LEASING, INC. | SOUTH EAST PERSONNEL LEASING II, INC | Southeast Personnel Leasing, Inc.",Holiday,FL,http://www.spli.com,FL OK SC,FL,,,,Y,,,NAPEO Find a PEO; FL registry; OK registry; SC registry,high,B,HQ from registry (confirm)
+Vision HR,2,"Vision HR, Inc. | VISION HR II, INC.",Daytona Beach,FL,http://www.vision-hr.com,FL SC,FL GA SC,,,,Y,,,NAPEO Find a PEO; FL registry; SC registry,high,B,HQ from registry (confirm)
+Advantage Personnel Resources,2,"Advantage Personnel Resources, LLC | Advantage Personnel Resources III, LLC",Melville,NY,,FL NY,,,,,,,Y,IRS CPEO list; FL registry; NY registry,high,B,IRS CPEO
+Ahead Human Resources,2,AHEAD | Ahead Human Resources,,IN,https://www.aheadhr.com,KY,IN KY,,,,Y,,,NAPEO Find a PEO; KY registry,high,B,HQ from napeo (confirm)
+Allied Workforce,1,"Allied Workforce, Inc.",Abilene,TX,http://www.coemployer.com,TX,NM TX,,,,Y,,,NAPEO Find a PEO; TX registry,high,B,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+AscendHR,1,AscendHR,Beckley,WV,https://ascend-hr.com,FL KY,WV,,,,Y,,,NAPEO Find a PEO; FL registry; KY registry,high,B,HQ from registry (confirm)
+Cardinal Services,1,"Cardinal Services, Inc.",,CA,http://www.cardinal-services.com,,CA OR,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+DmDickason Staff Leasing Company,1,DmDickason Staff Leasing Company,El Paso,TX,http://www.dmdickason.com,TX,NM TX,,,,Y,,,NAPEO Find a PEO; TX registry,high,B,HQ from registry (confirm)
+Employ Source,2,"Employ Source | EMPLOYSOURCE, INC",Naperville,IL,http://www.employsource.net,FL MO,IL,,,,Y,,,NAPEO Find a PEO; FL registry; MO registry,high,B,HQ from registry (confirm)
+Employee Resource Administration (TX),1,"Employee Resource Administration, L.P.",Dallas,TX,http://www.erapeo.com,CT SC,TX,,,,Y,,,NAPEO Find a PEO; CT registry; SC registry,high,B,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+Employers One Source Group,1,Employers One Source Group,Katy,TX,http://www.eosg.com,OK TX,TX,,,,Y,,,NAPEO Find a PEO; OK registry; TX registry,high,B,HQ from registry (confirm)
+"EmPro Employer Solutions, a",1,"EmPro Employer Solutions, a LLC",,ID,http://emproes.com,,ID WA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Enterprise HR,2,"Enterprise HR | ENTERPRISE HR II, INC.",St. Petersburg,FL,http://www.enterprisehr.com,FL MO,FL,,,,Y,,,NAPEO Find a PEO; FL registry; MO registry,high,B,HQ from registry (confirm)
+ESG Personnel Leasing,1,ESG Personnel Leasing Inc.,,CA,http://www.esgteam.com,,AZ CA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+G & H Services,1,G & H Services LTD,Leola,PA,,KY NY,,,,,,,Y,IRS CPEO list; KY registry; NY registry,high,B,IRS CPEO
+Intellipro Service,1,INTELLIPRO SERVICE INC.,San Jose,CA,,NC TX,,,,,,,Y,IRS CPEO list; NC registry; TX registry,high,B,IRS CPEO
+Keena,2,"Keena | KEENA PEO II, Inc.",Queensbury,NY,http://www.keena.com,NY,FL NY,,,,Y,,,NAPEO Find a PEO; NY registry,high,B,HQ from registry (confirm)
+Maxx Outsourcing,1,Maxx Outsourcing Inc.,,GA,,,GA IL,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+RMPersonnel,2,"RM PERSONNEL INC | RMPersonnel, Inc.",El Paso,TX,http://www.rmpersonnel.com,TX,NM TX,,,,Y,,,NAPEO Find a PEO; TX registry,high,B,HQ from registry (confirm)
+The Intelligent Companies,1,The Intelligent Companies,,MI,http://www.inteligentco.com,,MI OH,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Adapt HR,1,Adapt HR,,FL,http://www.adapthr.com,,FL,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Aloha International Employment,1,"Aloha International Employment, Inc.",,HI,http://www.alohainternationalemployment.com,,HI,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Altres,1,"ALTRES, Inc.",Honolulu,HI,https://www.altres.com,,HI,,,,,Y,,ESAC accredited,medium,B,HQ from esac (confirm)
+American Admin,1,American Admin,Tualatin,OR,http://www.americanadmin.com,OR,OR,,,,Y,,,NAPEO Find a PEO; OR registry,high,B,HQ from registry (confirm)
+Employ-Ease,2,"Employ-Ease, Inc. | Employ-Ease of NY, Inc.",Rochester,NY,http://www.employ-ease-inc.com,NY,NY,,,,Y,,,NAPEO Find a PEO; NY registry,high,B,HQ from registry (confirm)
+ESC Business Solutions,1,ESC Business Solutions,Amherst,NY,http://www.myesc.com,NY,NY,,,,Y,,,NAPEO Find a PEO; NY registry,high,B,HQ from registry (confirm)
+Ethan Allen HR Services,1,Ethan Allen HR Services,,NY,http://www.eapeo.com,,NY,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+FurstPEOple,1,FurstPEOple,,IL,https://napeo.org/intro-to-peos/find-a-peo/?state=TX,,IL,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Highpoint Resources,1,"Highpoint Resources, Inc.",Spring,TX,http://www.highpointri.com,TX,TX,,,,Y,,,NAPEO Find a PEO; TX registry,high,B,HQ from registry (confirm)
+HR & P Solutions,1,"HR & P Solutions, Inc.",,TX,http://www.hrp.net,,TX,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+HR Hawaii,1,HR Hawaii,Kailua-Kona,HI,https://hrhawaii.com,,HI,,,,,Y,Y,ESAC accredited; IRS CPEO list,high,B,IRS CPEO
+Infiniti Resource Management of South Florida,1,Infiniti Resource Management of South Florida,Tampa,FL,http://www.irmpeo.com,FL,FL,,,,Y,,,NAPEO Find a PEO; FL registry,high,B,HQ from registry (confirm)
+Mid Oregon Personnel,1,Mid Oregon Personnel,,OR,http://midoregonpersonnel.com,,OR,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+OneSource PEO,1,OneSource PEO Inc.,,GA,https://www.onesourcepeo.com,,GA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Pacific HR,1,"Pacific HR, Inc.",,CA,https://pachr.com,,CA,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Paycorp HR,1,Paycorp HR,Saint Augustine,FL,http://paycorphr.com,FL,FL,,,,Y,,,NAPEO Find a PEO; FL registry,high,B,HQ from registry (confirm)
+PMG,1,PMG,,TX,http://www.offsitepersonnel.com,,TX,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Professional Aviation Management,1,"Professional Aviation Management, Inc.",Doral,FL,http://www.professional1.com,FL,FL,,,,Y,,,NAPEO Find a PEO; FL registry,high,B,HQ from registry (confirm)
+ProSourceSolutions,2,ProSourceSolutions Inc. | PROSOURCESOLUTIONS III INC,Houston,TX,http://www.prosourcesolutionsinc.com,TX,TX,,,,Y,,,NAPEO Find a PEO; TX registry,high,B,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Prosperity PEO,4,Prosperity PEO LLC | PROSPERITY PEO II LLC | PROSPERITY PEO III LLC,Bradenton,FL,http://www.prosperitypeo.com,FL,FL,,,,Y,,,NAPEO Find a PEO; FL registry,high,B,HQ from registry (confirm)
+simplicityHR by ALTRES,1,simplicityHR by ALTRES,,HI,http://www.simplicityhr.com,,HI,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Staff Leasing of Central New York,1,"Staff Leasing of Central New York, Inc.",Syracuse,NY,http://www.staffleasing-peo.com,NY,NY,,,,Y,,,NAPEO Find a PEO; NY registry,high,B,HQ from registry (confirm)
+Thanexus,1,"Thanexus, Inc.",,NJ,http://www.thanexus.coop,,NJ,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+Transcomp,1,"TRANSCOMP, INC.",Waco,TX,,TX,,,,,,,Y,IRS CPEO list; TX registry,high,B,IRS CPEO
+Transport Tax Consulting,1,TRANSPORT TAX CONSULTING INC.,The Woodlands,TX,,UT,,,,,,,Y,IRS CPEO list; UT registry,high,B,IRS CPEO
+VertiSource HR,1,VertiSource HR,,UT,http://www.vertisourcehr.com,,UT,,,,Y,,,NAPEO Find a PEO,medium,B,HQ from napeo (confirm)
+ABS Payroll,1,ABS Payroll,,,,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+American One Source Southwest,1,"AMERICAN ONE SOURCE SOUTHWEST, INC.",Waco,TX,,,,,,,,,Y,IRS CPEO list,medium,B,IRS CPEO
+G-P (Globalization Partners),1,G-P (Globalization Partners),,,http://www.globalization-partners.com,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+Hawaii Employee Leasing Professionals,1,HAWAII EMPLOYEE LEASING PROFESSIONALS LLC,Kailua Kona,HI,,,,,,,,,Y,IRS CPEO list,medium,B,IRS CPEO
+Insured Solutions,1,"Insured Solutions, Inc.",,,http://www.insuredsolutions.net,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+Invisible Ink,1,"Invisible Ink, LLC",,,https://www.invisiblenow.com,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+JobArc Enterprises,1,JobArc Enterprises Inc.,,,https://www.jobarc.com,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+Northline Workforce Partners,1,Northline Workforce Partners LLC,,,https://www.northlineworkforce.com,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+OI Group of Companies,1,OI Group of Companies,,,http://www.oigroup.ca,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+Oyster HR,1,"Oyster HR, Inc.",,,http://oysterhr.com,,,,,,Y,,,NAPEO Find a PEO,medium,B,HQ unknown
+APEO,1,APEO LLC,East Syracuse,NY,,CT FL KY MO MT NC NE NY OK OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Cohesive Networks,2,"COHESIVE NETWORKS INC | COHESIVE NETWORKS 2, INC",Chandler,AZ,,CT FL KY MO MT NC NE NY OK OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Ceohr,3,"CEOHR INC | CEOHR 1, INC | CEOHR 2, INC.",Tampa,FL,,CT FL KY MO MT NC NY OK OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Essential HR,3,"ESSENTIAL HR INC | ESSENTIAL HR II INC | ESSENTIAL HR III, INC.",Dallas,TX,,CT FL KY MO MT NC OK OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; OK registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Tandem Professional Employer Services,5,"TANDEM PROFESSIONAL EMPLOYER SERVICES, LLC | Tandem Professional Employer Services Group | Tandem Professional Employer Services II, LLC",Chandler,AZ,,CT FL KY MO MT NC NE NY OK OR UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NE registry; NY registry; OK registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+DCXL,1,DCXL INC,Bethesda,MD,,CT FL MO NC NE NY OK OR TX UT,,,,,,,,CT registry; FL registry; MO registry; NC registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Invo PEO,10,"INVO PEO, INC. | INVO PEO, INC. II | INVO PEO INC III",Oak Ridge,TN,,CT FL KY MT NC NY OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Payroll Made Easy,3,PAYROLL MADE EASY INC | PAYROLL MADE EASY II INC | PAYROLL MADE EASY III INC,Fort Myers,FL,,CT FL KY MO MT NC NY OK OR UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OK registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+Platinum-HR,2,"PLATINUM-HR LLC | PLATINUM-HR II, LLC",Chandler,AZ,,CT FL KY MO MT NC NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+RMI Resource Management,1,"RMI RESOURCE MANAGEMENT, LLC",Chandler,AZ,,CT FL KY MO MT NC NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Sheakley HR,1,SHEAKLEY HR LLC,Chandler,AZ,,CT FL KY MO MT NY OK OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+United Benefits Consulting,1,"UNITED BENEFITS CONSULTING, INC",Tampa,FL,,CT FL KY MO MT NC NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+AK Employer Services,1,AK EMPLOYER SERVICES LLC,Memphis,TN,,FL MO MT NC NE NY OR TX UT,,,,,,,,FL registry; MO registry; MT registry; NC registry; NE registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Cornerstone Employer Solutions,5,"CORNERSTONE EMPLOYER SOLUTIONS LLC | CORNERSTONE EMPLOYER SOLUTIONS I, LLC | CORNERSTONE EMPLOYER SOLUTIONS II, LLC",Medford,NJ,,CT FL KY MO NY OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Dynamic HR Services,1,DYNAMIC HR SERVICES LLC,Auburn Hills,MI,,CT FL KY MT NC NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Isi HR,1,ISI HR INC,Sandy,UT,,KY MO MT NE NY OK OR TX UT,,,,,,,,KY registry; MO registry; MT registry; NE registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Modern HR,1,MODERN HR INC,Burbank,CA,,CT FL KY MT NY OK OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MT registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+PBS of America,1,PBS OF AMERICA LLC,Rochester,NY,,FL MO MT NC NE OK OR TX UT,,,,,,,,FL registry; MO registry; MT registry; NC registry; NE registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Pro Resources,1,PRO RESOURCES CORPORATION,Detroit Lakes,MN,,CT FL KY MO MT NE NY TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NE registry; NY registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+ProService National,1,"PROSERVICE NATIONAL, INC.",Honolulu,HI,,CT FL KY MO MT NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Sidecar HR,4,"SIDECAR HR, LLC | SIDECAR HR II LLC | SIDECAR HR III, LLC",Orlando,FL,,CT FL KY MO NY OR SC TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Staff One,4,STAFF ONE LLC | STAFF ONE HR LLC | STAFF ONE HR II LLC,West Palm Beach,FL,,CT FL MO NC NE OK OR TX UT,,,,,,,,CT registry; FL registry; MO registry; NC registry; NE registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+True PEO,2,"TRUE PEO, LLC | TRUE PEO II, LLC",Orlando,FL,,FL KY MO MT NC NY OR TX UT,,,,,,,,FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Xen,2,XEN 1 INC | XEN 2 INC,Tualatin,OR,,CT FL KY MO MT NY OR TX UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; MT registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Access Management,1,ACCESS MANAGEMENT LLC,Chandler,AZ,,CT KY MO NE NY OR TX UT,,,,,,,,CT registry; KY registry; MO registry; NE registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+EA Advantage,1,EA ADVANTAGE LLC,Joplin,MO,,FL MO MT NY OK OR TX UT,,,,,,,,FL registry; MO registry; MT registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Kymberly Group Payroll Solutions,3,"KYMBERLY GROUP PAYROLL SOLUTIONS INC | KYMBERLY GROUP PAYROLL SOLUTIONS II INC | KYMBERLY GROUP PAYROLL SOLUTIONS III, INC",Orlando,FL,,FL MT NC NY OR SC TX UT,,,,,,,,FL registry; MT registry; NC registry; NY registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Mutual PEO,4,MUTUAL PEO INC | MUTUAL PEO INC II | MUTUAL PEO INC III,Oak Ridge,TN,,FL KY MO MT NC NY OR TX,,,,,,,,FL registry; KY registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Obsidian HR,1,"OBSIDIAN HR, INC.",Honolulu,HI,,CT FL MO MT NC NY OR TX,,,,,,,,CT registry; FL registry; MO registry; MT registry; NC registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Progressive Employer Management Company,11,"PROGRESSIVE EMPLOYER MANAGEMENT COMPANY, INC | PROGRESSIVE EMPLOYER MANAGEMENT COMPANY II, INC | PROGRESSIVE EMPLOYER MANAGEMENT COMPANY III LLC",Bradenton,FL,,CT FL MO MT NC NY OR UT,,,,,,,,CT registry; FL registry; MO registry; MT registry; NC registry; NY registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+SourcePointe of AL,1,SOURCEPOINTE OF AL LLC,Bradenton,FL,,FL MT NC NY OK OR TX UT,,,,,,,,FL registry; MT registry; NC registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Strategic Staffing Services,2,"STRATEGIC STAFFING SERVICES INC | Strategic Staffing Services, Inc. UT",Bradenton,FL,,CT FL MO NC NY OK TX UT,,,,,,,,CT registry; FL registry; MO registry; NC registry; NY registry; OK registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+ABS Four,1,"ABS FOUR, INC",Jacksonville,FL,,FL MO MT NY OR TX UT,,,,,,,,FL registry; MO registry; MT registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Advanstaff,1,"ADVANSTAFF, INC.",Las Vegas,NV,,CT FL MO NY OR TX UT,,,,,,,,CT registry; FL registry; MO registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Carelon Employment Company,1,"CARELON EMPLOYMENT COMPANY, LLC",Indianapolis,IN,,CT FL KY MO NY OR TX,,,,,,,,CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+CoStaff National Services,1,COSTAFF NATIONAL SERVICES INC,Royal Oak,MI,,CT FL MO OK OR TX UT,,,,,,,,CT registry; FL registry; MO registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+HR Buds,1,"HR BUDS, LLC",Chandler,AZ,,CT FL KY MO NY OR UT,,,,,,,,CT registry; FL registry; KY registry; MO registry; NY registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+Innoworks Employment Services,1,Innoworks Employment Services Inc.,Dallas,TX,,CT KY MO MT NC OR UT,,,,,,,,CT registry; KY registry; MO registry; MT registry; NC registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+Offsite HR,2,OFFSITE HR LLC | OFFSITE HR II LLC,Chandler,AZ,,FL MO MT NC NY TX UT,,,,,,,,FL registry; MO registry; MT registry; NC registry; NY registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Payroll Plus,1,PAYROLL PLUS CORPORATION,Orlando,FL,,CT MO NY OK OR TX UT,,,,,,,,CT registry; MO registry; NY registry; OK registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+PBS of Central Florida,1,PBS OF CENTRAL FLORIDA LLC,Rochester,NY,,FL MT NC NE OR TX UT,,,,,,,,FL registry; MT registry; NC registry; NE registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Thrive Partners,1,THRIVE PARTNERS LLC,Tulsa,OK,,FL KY MO NY OR TX UT,,,,,,,,FL registry; KY registry; MO registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Total Human Resources,1,TOTAL HUMAN RESOURCES LLC,The Woodlands,TX,,CT FL NC NY SC TX UT,,,,,,,,CT registry; FL registry; NC registry; NY registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Worksite,16,"WORKSITE, LLC | WORKSITE 10 LLC | WORKSITE 11 LLC",North Port,FL,,FL KY MO MT NC SC TX,,,,,,,,FL registry; KY registry; MO registry; MT registry; NC registry; SC registry; TX registry,low,C,HQ from registry (confirm)
+America's Back Office (AZ),2,"AMERICA'S BACK OFFICE, LLC - U.S. | America's Back Office, Inc. - US",Chandler,AZ,,FL MO NC NY SC TX,,,,,,,,FL registry; MO registry; NC registry; NY registry; SC registry; TX registry,low,C,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+American United Employers,1,AMERICAN UNITED EMPLOYERS II LLC,West Palm Beach,FL,,CT FL MO OR TX UT,,,,,,,,CT registry; FL registry; MO registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Applied Business Solutions,1,"APPLIED BUSINESS SOLUTIONS, INC.",Jacksonville,FL,,CT FL MO NY OR TX,,,,,,,,CT registry; FL registry; MO registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Ataraxis Nevada,1,ATARAXIS NEVADA INC,Boise,ID,,FL KY NY OR TX UT,,,,,,,,FL registry; KY registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Axios,2,"AXIOS, LLC | Axios HR Incorporated",Grand Rapids,MI,,KY MO NY OR TX UT,,,,,,,,KY registry; MO registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+BCN Resources,1,"BCN RESOURCES, INC.",Ann Arbor,MI,,FL MT NY OR TX UT,,,,,,,,FL registry; MT registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Century II Staffing (FL),1,CENTURY II STAFFING LLC,West Palm Beach,FL,,CT MO NE OR TX UT,,,,,,,,CT registry; MO registry; NE registry; OR registry; TX registry; UT registry,low,C,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+Connectify HR,1,CONNECTIFY HR LLC,Des Moines,IA,,FL KY MO NY TX UT,,,,,,,,FL registry; KY registry; MO registry; NY registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Cornerstone Capital Group,1,CORNERSTONE CAPITAL GROUP CORP.,Medford,NJ,,FL MO NC OR TX UT,,,,,,,,FL registry; MO registry; NC registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Cornerstone Underwriters,1,"CORNERSTONE UNDERWRITERS, LLC",Medford,NJ,,FL NC OR SC TX UT,,,,,,,,FL registry; NC registry; OR registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Greenleaf HR,1,"GREENLEAF HR, LLC",Chandler,AZ,,FL KY MT NY OR TX,,,,,,,,FL registry; KY registry; MT registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Integrity Employee Leasing,5,INTEGRITY EMPLOYEE LEASING INC | INTEGRITY EMPLOYEE LEASING II INC | INTEGRITY EMPLOYEE LEASING IV INC,Port Charlotte,FL,,FL KY NC NY SC TX,,,,,,,,FL registry; KY registry; NC registry; NY registry; SC registry; TX registry,low,C,HQ from registry (confirm)
+Namely PEO,1,"NAMELY PEO, LLC",Chandler,AZ,,FL MO MT NY TX UT,,,,,,,,FL registry; MO registry; MT registry; NY registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+National Employer Services,1,NATIONAL EMPLOYER SERVICES LLC,Chandler,AZ,,CT FL NY OR SC TX,,,,,,,,CT registry; FL registry; NY registry; OR registry; SC registry; TX registry,low,C,HQ from registry (confirm)
+Plg PEO,1,PLG PEO LLC,Tempe,AZ,,FL KY MO NY OR TX,,,,,,,,FL registry; KY registry; MO registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+ProCare HR,2,ProCare HR Corporation | PROCARE HR CORPORATION II,Minneapolis,MN,,FL MO NC NY OR TX,,,,,,,,FL registry; MO registry; NC registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+United Employee Services,2,"UNITED EMPLOYEE SERVICES, INC. | United Employee Services of NY, Inc.",Tampa,FL,,FL MO MT NY TX UT,,,,,,,,FL registry; MO registry; MT registry; NY registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Vision Employee Services,1,"VISION EMPLOYEE SERVICES, LLC",Dallas,TX,,FL KY MO NY OR TX,,,,,,,,FL registry; KY registry; MO registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+AdventHealth Team Member Services,1,"ADVENTHEALTH TEAM MEMBER SERVICES, INC",Altamonte Springs,FL,,FL KY NY OR TX,,,,,,,,FL registry; KY registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+America's Back Office - Midwest,1,AMERICA'S BACK OFFICE INC-MIDWEST,Chandler,AZ,,FL NC NY OR TX,,,,,,,,FL registry; NC registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Anthros,2,ANTHROS INC | ANTHROS II INC,Winter Park,FL,,CT FL NE NY OK,,,,,,,,CT registry; FL registry; NE registry; NY registry; OK registry,low,C,HQ from registry (confirm)
+Consolidated Personnel Services,1,"CONSOLIDATED PERSONNEL SERVICES, INCORPORATED",Phoenix,AZ,,FL MO NY OK OR,,,,,,,,FL registry; MO registry; NY registry; OK registry; OR registry,low,C,HQ from registry (confirm)
+ESG Entities,2,"ESG ENTITIES LLC | ESG ENTITIES II, LLC",Provo,UT,,MO MT OR TX UT,,,,,,,,MO registry; MT registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Essential HR Services,1,"ESSENTIAL HR SERVICES, LLC",Chandler,AZ,,FL MO MT NY TX,,,,,,,,FL registry; MO registry; MT registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+HRSmarter,3,"HR Smarter IX, LLC | HRSMARTER II LLC | HRSMARTER IX LLC",Saint Petersburg,FL,,FL MO NC TX UT,,,,,,,,FL registry; MO registry; NC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Hybrid HR,1,HYBRID HR LLC,Wheaton,IL,,FL KY NY OR TX,,,,,,,,FL registry; KY registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Idilus,1,Idilus LLC,Warrenville,IL,,CT KY MO NY OR,,,,,,,,CT registry; KY registry; MO registry; NY registry; OR registry,low,C,HQ from registry (confirm)
+Madison PEO,1,"MADISON PEO, INC",Oak Ridge,TN,,FL KY NC SC TX,,,,,,,,FL registry; KY registry; NC registry; SC registry; TX registry,low,C,HQ from registry (confirm)
+Newton PEO,1,"NEWTON PEO, LLC",San Antonio,TX,,KY MO NC TX UT,,,,,,,,KY registry; MO registry; NC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Payday,3,"PAYDAY, INC | PAYDAY INC II | PAYDAY INC III",Pensacola,FL,,FL NC SC TX UT,,,,,,,,FL registry; NC registry; SC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Payday HR Connections,1,"PAYDAY HR CONNECTIONS, INC.",Pensacola,FL,,MO MT OR TX UT,,,,,,,,MO registry; MT registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Pbs Aso,1,PBS ASO LLC,Birmingham,AL,,FL KY MO NY TX,,,,,,,,FL registry; KY registry; MO registry; NY registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Pro PEO,1,"PRO PEO, LLC",Knoxville,TN,,FL KY MO TX UT,,,,,,,,FL registry; KY registry; MO registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Remote Professional Services,1,REMOTE PROFESSIONAL SERVICES INC.,San Francisco,CA,,FL KY MO OR TX,,,,,,,,FL registry; KY registry; MO registry; OR registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Scale Human Capital,1,"SCALE HUMAN CAPITAL, LLC",Yakima,WA,,FL NY OR TX UT,,,,,,,,FL registry; NY registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Synergy HR,1,"SYNERGY HR, LLC",Crown Point,IN,,MO NC OR TX UT,,,,,,,,MO registry; NC registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+The New Alliance Group,1,"THE NEW ALLIANCE GROUP, LLC.",Chandler,AZ,,FL MO NY OR TX,,,,,,,,FL registry; MO registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+TLC Labor Source,1,TLC LABOR SOURCE INC,Orlando,FL,,FL MT NC NY OK,,,,,,,,FL registry; MT registry; NC registry; NY registry; OK registry,low,C,HQ from registry (confirm)
+7 Star Hospitality Resource,1,7 STAR HOSPITALITY RESOURCE LLC,Woodbridge,NJ,,CT FL NY TX,,,,,,,,CT registry; FL registry; NY registry; TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Advisor IRep,1,"ADVISOR IREP, INC.",Huntersville,NC,,FL NC TX UT,,,,,,,,FL registry; NC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Alliance Resource Services,4,"ALLIANCE RESOURCE SERVICES INC | ALLIANCE RESOURCE SERVICES ONE, INC | ALLIANCE RESOURCE SERVICES THREE, INC",Chandler,AZ,,CT FL TX UT,,,,,,,,CT registry; FL registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Ampian HR Outsourcing,1,AMPIAN HR OUTSOURCING LLC,Sandy,UT,,FL OR TX UT,,,,,,,,FL registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Associate Payroll Services,1,"ASSOCIATE PAYROLL SERVICES, LLC",Louisville,KY,,FL KY MO OR,,,,,,,,FL registry; KY registry; MO registry; OR registry,low,C,HQ from registry (confirm)
+Canal HR,1,CANAL HR INC,Metairie,LA,,FL MO OK TX,,,,,,,,FL registry; MO registry; OK registry; TX registry,low,C,HQ from registry (confirm)
+Corner Pocket,1,"CORNER POCKET, INC",Phoenix,AZ,,CT MT TX UT,,,,,,,,CT registry; MT registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Cornerstone Insurance Placements,1,"CORNERSTONE INSURANCE PLACEMENTS, LLC",,TX,,FL NC TX UT,,,,,,,,FL registry; NC registry; TX registry; UT registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Cpe HR,1,"CPE HR, INC",Burbank,CA,,CT FL NY UT,,,,,,,,CT registry; FL registry; NY registry; UT registry,low,C,HQ from registry (confirm)
+EIN Alliance,1,EIN ALLIANCE LLC,Scott Depot,WV,,FL KY MO TX,,,,,,,,FL registry; KY registry; MO registry; TX registry,low,C,HQ from registry (confirm)
+Employee Resource Administration (TX),1,EMPLOYEE RESOURCE ADMINISTRATION LP,Dallas,TX,,FL NY OK TX,,,,,,,,FL registry; NY registry; OK registry; TX registry,low,C,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+Employer Administration Services International,1,"EMPLOYER ADMINISTRATION SERVICES INTERNATIONAL, LLC",Chandler,AZ,,FL KY NC NY,,,,,,,,FL registry; KY registry; NC registry; NY registry,low,C,HQ from registry (confirm)
+EvolveHR,4,"EVOLVEHR I, INC. | EVOLVEHR II, INC. | EVOLVEHR III, INC.",Chicago,IL,,FL KY MO TX,,,,,,,,FL registry; KY registry; MO registry; TX registry,low,C,HQ from registry (confirm)
+Harbor America Central,1,HARBOR AMERICA CENTRAL INC,Chandler,AZ,,CT MO NE TX,,,,,,,,CT registry; MO registry; NE registry; TX registry,low,C,HQ from registry (confirm)
+Human Capital Concepts,1,"Human Capital Concepts, LLC",Indianapolis,IN,,CT OK SC UT,,,,,,,,CT registry; OK registry; SC registry; UT registry,low,C,HQ from registry (confirm)
+ISHR,1,ISHR LLC,Midvale,UT,,CT OR TX UT,,,,,,,,CT registry; OR registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+J. Gregory PEO,3,"J GREGORY PEO LLC | J GREGORY PEO II LLC | J. GREGORY PEO III, LLC",Lake Suzy,FL,,FL NC NY TX,,,,,,,,FL registry; NC registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+OneSource Business Solutions,1,"ONESOURCE BUSINESS SOLUTIONS, L.L.C.",Cumming,GA,,FL MO NC TX,,,,,,,,FL registry; MO registry; NC registry; TX registry,low,C,HQ from registry (confirm)
+QTI Human Resources,1,"QTI Human Resources, Inc.",Madison,WI,,CT OK SC UT,,,,,,,,CT registry; OK registry; SC registry; UT registry,low,C,HQ from registry (confirm)
+South East Employee Leasing Services,1,"SOUTH EAST EMPLOYEE LEASING SERVICES, INC",Holiday,FL,,FL KY NC NY,,,,,,,,FL registry; KY registry; NC registry; NY registry,low,C,HQ from registry (confirm)
+Staff-Line,1,"STAFF-LINE, INC.",Austin,TX,,CT MO TX UT,,,,,,,,CT registry; MO registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Staffing & Payroll Alternative,1,STAFFING & PAYROLL ALTERNATIVE INC,The Woodlands,TX,,FL OK SC TX,,,,,,,,FL registry; OK registry; SC registry; TX registry,low,C,HQ from registry (confirm)
+Strategic HR Management Services,1,STRATEGIC HR MANAGEMENT SERVICES INC,Bradenton,FL,,CT FL NY TX,,,,,,,,CT registry; FL registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+TwentyAI Employ,1,TWENTYAI EMPLOY LLC,New York,NY,,FL NY OR TX,,,,,,,,FL registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Unique Staff Leasing,2,UNIQUE STAFF LEASING I LTD | UNIQUE STAFF LEASING III LTD,Corpus Christi,TX,,FL NY OR TX,,,,,,,,FL registry; NY registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Alliance HR,1,ALLIANCE HR LLC,Tequesta,FL,,FL OR TX,,,,,,,,FL registry; OR registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+American Payroll & Benefits,1,AMERICAN PAYROLL AND BENEFITS I LLC,Orlando,FL,,FL NC SC,,,,,,,,FL registry; NC registry; SC registry,low,C,HQ from registry (confirm)
+American Staff Management,3,"AMERICAN STAFF MANAGEMENT, INC. | AMERICAN STAFF MANAGEMENT III, INC. | AMERICAN STAFF MANAGEMENT IV INC",Lutz,FL,,FL NC TX,,,,,,,,FL registry; NC registry; TX registry,low,C,HQ from registry (confirm)
+Aureon HR,1,"Aureon HR, Inc.",,,,CT MO OK,,,,,,,,CT registry; MO registry; OK registry,low,C,HQ unknown
+Complete Employee Services,1,"Complete Employee Services, LLC",Columbia,SC,,CT NC NY,,,,,,,,CT registry; NC registry; NY registry,low,C,HQ from registry (confirm)
+Core Benefit Solutions,1,CORE BENEFIT SOLUTIONS LLC,Houston,TX,,NY TX UT,,,,,,,,NY registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Elevationhr,1,ELEVATIONHR LLC,Houston,TX,,FL TX UT,,,,,,,,FL registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Employer Services,2,Employer Services Corporation | Employer Services Corporation IV,Amherst,NY,,CT MO NY,,,,,,,,CT registry; MO registry; NY registry,low,C,HQ from registry (confirm)
+Employer's Resources of Colorado,1,EMPLOYER'S RESOURCES OF COLORADO INC,Colorado Springs,CO,,NC TX UT,,,,,,,,NC registry; TX registry; UT registry,low,C,HQ from registry (confirm)
+Employer's Risk Administrators,1,"Employer's Risk Administrators, LLC",McKinney,TX,,CT SC UT,,,,,,,,CT registry; SC registry; UT registry,low,C,HQ from registry (confirm)
+Employers' Innovative Network,1,"Employers' Innovative Network, LLC",Charleston,WV,,KY NY SC,,,,,,,,KY registry; NY registry; SC registry,low,C,HQ from registry (confirm)
+Equity HR,1,"EQUITY HR, INC",San Jose,CA,,FL OR TX,,,,,,,,FL registry; OR registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+EssentL Creators,1,ESSENTL CREATORS CORP.,Reno,NV,,FL NY TX,,,,,,,,FL registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+GTD Benefits,1,GTD BENEFITS INC,Fort Myers,FL,,FL NC TX,,,,,,,,FL registry; NC registry; TX registry,low,C,HQ from registry (confirm)
+Harbor America Coastal,1,"HARBOR AMERICA COASTAL, INC.",Chandler,AZ,,FL NC TX,,,,,,,,FL registry; NC registry; TX registry,low,C,HQ from registry (confirm)
+Higginbotham PEO,1,"HIGGINBOTHAM PEO, LLC",Chandler,AZ,,MO NY TX,,,,,,,,MO registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+Howard Leasing,7,"HOWARD LEASING, INC | HOWARD LEASING II LLC | HOWARD LEASING III INC",Bradenton,FL,,CT FL NC,,,,,,,,CT registry; FL registry; NC registry,low,C,HQ from registry (confirm)
+Ideal Business Solutions,1,"Ideal Business Solutions, LLC",Greenville,SC,,MT NC SC,,,,,,,,MT registry; NC registry; SC registry,low,C,HQ from registry (confirm)
+Ideal People Services,3,"IDEAL PEOPLE SERVICES, LLC | IDEAL PEOPLE SERVICES 2, LLC | IDEAL PEOPLE SERVICES 3 LLC",Dallas,TX,,FL NC TX,,,,,,,,FL registry; NC registry; TX registry,low,C,HQ from registry (confirm)
+Impact Staff Leasing,1,"IMPACT STAFF LEASING, LLC",Jupiter,FL,,FL NC OK,,,,,,,,FL registry; NC registry; OK registry,low,C,HQ from registry (confirm)
+Innovative Employer Solutions,1,"Innovative Employer Solutions, Inc.",,,,CT OK UT,,,,,,,,CT registry; OK registry; UT registry,low,C,HQ unknown
+Kismet PEO,1,KISMET PEO LLC,Sharon,PA,,FL SC TX,,,,,,,,FL registry; SC registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Legacy Human Resources,1,"LEGACY HUMAN RESOURCES, INC.",Englewood,CO,,FL KY UT,,,,,,,,FL registry; KY registry; UT registry,low,C,HQ from registry (confirm)
+Lettuce PEO,1,LETTUCE PEO 1 LLC,Atlanta,GA,,FL OR TX,,,,,,,,FL registry; OR registry; TX registry,low,C,HQ from registry (confirm)
+Lyons HR,1,"Lyons HR, LLC",Florence,AL,,CT SC UT,,,,,,,,CT registry; SC registry; UT registry,low,C,HQ from registry (confirm)
+NexFirm,1,NexFirm LLC,Scarsdale,NY,,NY OR UT,,,,,,,,NY registry; OR registry; UT registry,low,C,HQ from registry (confirm)
+OCMI,5,OCMI III INC | OCMI IV INC | OCMI V INC,Dania Beach,FL,,FL NY TX,,,,,,,,FL registry; NY registry; TX registry,low,C,HQ from registry (confirm)
+Onondaga Employee Leasing Services,1,"Onondaga Employee Leasing Services, Inc.",Syracuse,NY,,CT NY OR,,,,,,,,CT registry; NY registry; OR registry,low,C,HQ from registry (confirm)
+PRO Systems,1,PRO SYSTEMS CORP,Detroit Lakes,MN,,FL MO OR,,,,,,,,FL registry; MO registry; OR registry,low,C,HQ from registry (confirm)
+Pro Workforce,1,PRO WORKFORCE INC,Detroit Lakes,MN,,FL MT TX,,,,,,,,FL registry; MT registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Solution Services,1,"Solution Services, Inc.",American Fork,UT,,CT NY UT,,,,,,,,CT registry; NY registry; UT registry,low,C,HQ from registry (confirm)
+Stitch Employment Services,1,"STITCH EMPLOYMENT SERVICES, INC.",Brentwood,CA,,FL MO OR,,,,,,,,FL registry; MO registry; OR registry,low,C,HQ from registry (confirm)
+Surety HR,1,"SURETY HR, INC.",Westlake,OH,,FL TX UT,,,,,,,,FL registry; TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Total Leasing Company,1,"TOTAL LEASING COMPANY, INC.",Pensacola,FL,,FL MO TX,,,,,,,,FL registry; MO registry; TX registry,low,C,HQ from registry (confirm)
+Ach Corporation Of America,3,"ACH CORPORATION OF AMERICA, LLC | ACH CORPORATION OF AMERICA III, LLC | ACH CORPORATION OF AMERICA IV, LLC",West Palm Beach,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Advisor HR,1,ADVISOR HR INC,Huntersville,NC,,FL NC,,,,,,,,FL registry; NC registry,low,C,HQ from registry (confirm)
+America's Back Office - MWS,1,"AMERICA'S BACK OFFICE, INC - MWS",Chandler,AZ,,CT FL,,,,,,,,CT registry; FL registry,low,C,HQ from registry (confirm)
+Ampian HR,4,AMPIAN HR SUB Four LLC | AMPIAN HR SUB ONE LLC | AMPIAN HR SUB THREE LLC,,,,MT UT,,,,,,,,MT registry; UT registry,low,C,HQ unknown
+Apex Employer Solutions Of Florida,1,APEX EMPLOYER SOLUTIONS OF FLORIDA LLC I,East Syracuse,NY,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Aramark Processing,1,ARAMARK PROCESSING LLC,Pittsburgh,PA,,FL KY,,,,,,,,FL registry; KY registry,low,C,HQ from registry (confirm)
+AscendHR Energy,1,"ASCENDHR ENERGY, INC",Beckley,WV,,TX UT,,,,,,,,TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Black & White Leasing,1,"Black & White Leasing, LLC",Suagrcreek,OH,,MO NY,,,,,,,,MO registry; NY registry,low,C,HQ from registry (confirm)
+Brook Hill Services,1,BROOK HILL SERVICES LLC,Naples,FL,,FL UT,,,,,,,,FL registry; UT registry,low,C,HQ from registry (confirm)
+Buoy PEO,1,BUOY PEO LLC,Midlothian,VA,,KY TX,,,,,,,,KY registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+CBR Management Services,1,"CBR Management Services, Inc.",Phoenix,AZ,,SC UT,,,,,,,,SC registry; UT registry,low,C,HQ from registry (confirm)
+Century Employer Organization,1,Century Employer Organization LLC,,,,CT OK,,,,,,,,CT registry; OK registry,low,C,"HQ unknown; STALE registry only (CT list dated 2023-09, OK list dated 2019-06); confirm still operating"
+Century II Staffing (FL),1,"CENTURY II STAFFING USA, LLC.",West Palm Beach,FL,,FL NC,,,,,,,,FL registry; NC registry,low,C,"HQ from registry (confirm); duplicate display name, kept as separate entities"
+Comp Central,1,COMP CENTRAL LLC,Irvine,CA,,FL OR,,,,,,,,FL registry; OR registry,low,C,HQ from registry (confirm)
+Complete Physicians' Resources,1,"Complete Physicians' Resources, LLC",Chandler,AZ,,KY NC,,,,,,,,KY registry; NC registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Continuum HR Of Texas,1,CONTINUUM HR OF TEXAS LLC,Fort Myers,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Core Innovative Solutions,1,CORE INNOVATIVE SOLUTIONS LLC,,,,MO UT,,,,,,,,MO registry; UT registry,low,C,HQ unknown
+Cornerstone Ag,1,"CORNERSTONE AG, INC.",Medford,NJ,,FL NC,,,,,,,,FL registry; NC registry,low,C,HQ from registry (confirm)
+CTMJ,3,CTMJ INC. | CTMJ II INC | CTMJ III INC.,Tampa,FL,,FL NY,,,,,,,,FL registry; NY registry,low,C,HQ from registry (confirm)
+Dynamic HR of Florida,1,DYNAMIC HR OF FLORIDA LLC,Auburn Hills,MI,,FL MO,,,,,,,,FL registry; MO registry,low,C,HQ from registry (confirm)
+Elevated Payroll Services,1,ELEVATED PAYROLL SERVICES LLC,Houston,TX,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Employers Resource,2,Employers Resource | EMPLOYERS RESOURCE II INC,Brandon,FL,,FL MO,,,,,,,,FL registry; MO registry,low,C,HQ from registry (confirm)
+Employers Resource of America,1,"Employers Resource of America, Inc.",Attn: Compliance Chandler,AZ,,NY UT,,,,,,,,NY registry; UT registry,low,C,HQ from registry (confirm)
+ESG Achievement,1,"ESG ACHIEVEMENT, LLC",West Palm Beach,FL,,NE UT,,,,,,,,NE registry; UT registry,low,C,HQ from registry (confirm)
+Esg Administration,1,ESG ADMINISTRATION LLC,Provo,UT,,TX UT,,,,,,,,TX registry; UT registry,low,C,HQ from registry (confirm)
+ESG Consulting,2,"ESG Consulting, Inc | ESG CONSULTING II, LLC",,,,MO UT,,,,,,,,MO registry; UT registry,low,C,HQ unknown
+ESSG,1,"ESSG, Inc. DBA Employer Solutions Staffing",,,,MO UT,,,,,,,,MO registry; UT registry,low,C,HQ unknown
+Evolution Systems,1,"Evolution Systems, LLC",Bountiful,UT,,OR UT,,,,,,,,OR registry; UT registry,low,C,HQ from registry (confirm)
+Executive Resource Group,1,"EXECUTIVE RESOURCE GROUP, LLC",Irmo,SC,,FL OR,,,,,,,,FL registry; OR registry,low,C,HQ from registry (confirm)
+Focused Business Partners,1,FOCUSED BUSINESS PARTNERS LLC,Sugar Land,TX,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Focused Employer,1,"Focused Employer, Inc.",Stamford,CT,,CT OR,,,,,,,,CT registry; OR registry,low,C,HQ from registry (confirm)
+Fortune HR,1,Fortune HR LLC,,,,KY UT,,,,,,,,KY registry; UT registry,low,C,HQ unknown
+Freemark HR,1,FREEMARK HR LLC,Westmont,IL,,FL NC,,,,,,,,FL registry; NC registry,low,C,HQ from registry (confirm)
+GA Leasing,1,GA Leasing,New Holland,PA,,MO NY,,,,,,,,MO registry; NY registry,low,C,HQ from registry (confirm)
+Gana Pay,1,"GANA PAY, LLC",Pierson,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Harbor America East,1,HARBOR AMERICA EAST INC.,Chandler,AZ,,FL KY,,,,,,,,FL registry; KY registry,low,C,HQ from registry (confirm)
+HCSG Staff Leasing Solutions,1,HCSG STAFF LEASING SOLUTIONS LLC,Bensalem,PA,,NY TX,,,,,,,,NY registry; TX registry,low,C,HQ from registry (confirm)
+HR Management,1,HR MANAGEMENT LLC,Chandler,AZ,,SC TX,,,,,,,,SC registry; TX registry,low,C,HQ from registry (confirm)
+HR Outsourcing Enterprises,1,"HR Outsourcing Enterprises, LLC",Palm Beach,FL,,NC UT,,,,,,,,NC registry; UT registry,low,C,HQ from registry (confirm)
+Human Capital Management,1,HUMAN CAPITAL MANAGEMENT LLC,San Antonio,TX,,NY TX,,,,,,,,NY registry; TX registry,low,C,HQ from registry (confirm)
+Human Resources and Payroll,1,HUMAN RESOURCES & PAYROLL INC,Houston,TX,,MT TX,,,,,,,,MT registry; TX registry,low,C,HQ from registry (confirm)
+IRM,1,IRM LLC,Tampa,FL,,FL KY,,,,,,,,FL registry; KY registry,low,C,HQ from registry (confirm)
+IS Business Services,1,"IS Business Services, LLC",Duluth,GA,,CT NY,,,,,,,,CT registry; NY registry,low,C,HQ from registry (confirm)
+Judy Madrigal & Associates,1,Judy Madrigal and Associates,Rockwall,TX,,MO OR,,,,,,,,MO registry; OR registry,low,C,HQ from registry (confirm)
+KimstaffHR,1,"KimstaffHR, Inc.",,,,CT OK,,,,,,,,CT registry; OK registry,low,C,"HQ unknown; STALE registry only (CT list dated 2023-09, OK list dated 2019-06); confirm still operating"
+Leading Edge Leadership Group,1,LEADING EDGE LEADERSHIP GROUP LLC,Doral,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+LevelUp HR,1,"LEVELUP HR, INC.",Claymont,DE,,FL OR,,,,,,,,FL registry; OR registry,low,C,HQ from registry (confirm)
+Management Personnel Xchange,1,Management Personnel Xchange LLC,Fairfax,VA,,NY OR,,,,,,,,NY registry; OR registry,low,C,HQ from registry (confirm)
+MasTec Services Company,1,"MasTec Services Company, Inc.",,,,MO UT,,,,,,,,MO registry; UT registry,low,C,HQ unknown
+MCS Resources,1,MCS RESOURCES INC,Abilene,TX,,MO TX,,,,,,,,MO registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+MedHQ PEO Services,1,MEDHQ PEO SERVICES LLC,Westchester,IL,,NC TX,,,,,,,,NC registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Method HRM,1,METHOD HRM LLC,Mckinney,TX,,MO TX,,,,,,,,MO registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+MFD2,1,MFD2 LLC,Tampa,FL,,TX UT,,,,,,,,TX registry; UT registry,low,C,HQ from registry (confirm)
+Modern Business Associates,2,"Modern Business Associates, Inc. | Modern Business Associates V, Inc.",,,,CT OK,,,,,,,,CT registry; OK registry,low,C,"HQ unknown; STALE registry only (CT list dated 2023-09, OK list dated 2019-06); confirm still operating"
+National Employee Management Resources,1,"NATIONAL EMPLOYEE MANAGEMENT RESOURCES, LLC",Marlton,NJ,,FL MO,,,,,,,,FL registry; MO registry,low,C,HQ from registry (confirm)
+Pay + Benefits,1,PAY + BENEFITS INC,Kennewick,WA,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+PBS GovCon Services,1,PBS GOVCON SERVICES LLC,Birmingham,AL,,FL MO,,,,,,,,FL registry; MO registry,low,C,HQ from registry (confirm)
+PCF PEO Group,1,"PCF PEO Group, LLC",Midvale,UT,,NY UT,,,,,,,,NY registry; UT registry,low,C,HQ from registry (confirm)
+PCI Staff Leasing,1,"PCI Staff Leasing, Inc.",Park Ridge,NJ,,CT OR,,,,,,,,CT registry; OR registry,low,C,HQ from registry (confirm)
+Personnel Management,1,PERSONNEL MANAGEMENT INC,Shreveport,LA,,TX UT,,,,,,,,TX registry; UT registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+PLC Services,1,"PLC Services, LLC",Office D Avon,IN,,NC NY,,,,,,,,NC registry; NY registry,low,C,HQ from registry (confirm)
+Pro Alliance,1,"Pro Alliance, LLC",Lehi,UT,,MO OR,,,,,,,,MO registry; OR registry,low,C,HQ from registry (confirm)
+Professional Staff Management,2,"Professional Staff Management, Inc. | Professional Staff Management Inc,. II",,,,MO UT,,,,,,,,MO registry; UT registry,low,C,HQ unknown
+Radiation Billing Solutions,1,RADIATION BILLING SOLUTIONS INC,Joelton,TN,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Real Benefits Group,1,"Real Benefits Group, Inc.",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+RMI Management,4,RMI MANAGEMENT I LLC | RMI MANAGEMENT II LLC | RMI MANAGEMENT III LLC,Chandler,AZ,,FL NY,,,,,,,,FL registry; NY registry,low,C,HQ from registry (confirm)
+Selective HR Solutions,6,"Selective HR Solutions, Inc. | Selective HR Solutions II, Inc | Selective HR Solutions III, Inc",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+Sequent,1,"Sequent, Inc.",,,,CT OK,,,,,,,,CT registry; OK registry,low,C,"HQ unknown; STALE registry only (CT list dated 2023-09, OK list dated 2019-06); confirm still operating"
+Smartpay Payroll Solutions,1,SMARTPAY PAYROLL SOLUTIONS LLC,Oklahoma City,OK,,OK TX,,,,,,,,OK registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+South East Employee Leasing,1,SOUTH EAST EMPLOYEE LEASING INC,Holiday,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Springboard HR,1,SPRINGBOARD HR LLC,Birmingham,AL,,FL KY,,,,,,,,FL registry; KY registry,low,C,HQ from registry (confirm)
+Spur Employment,1,"Spur Employment, Inc.",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+Staff Leasing Specialist,1,"STAFF LEASING SPECIALIST, LLC",Jupiter,FL,,FL NC,,,,,,,,FL registry; NC registry,low,C,HQ from registry (confirm)
+Staffing Alternatives,1,STAFFING ALTERNATIVES INC,Spring,TX,,OK TX,,,,,,,,OK registry; TX registry,low,C,HQ from registry (confirm)
+Staffmark Investment,1,Staffmark Investment LLC Dba Employee Management Services,,,,CT MO,,,,,,,,CT registry; MO registry,low,C,HQ unknown
+Streamline Cxo,1,"STREAMLINE CXO, LLC",Birmingham,AL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Team Ahr,1,"TEAM AHR, LLC",San Diego,CA,,NY TX,,,,,,,,NY registry; TX registry,low,C,HQ from registry (confirm)
+Teamworks PEO,3,"Teamworks PEO 2 LLC | Teamworks PEO 21, LLC | Teamworks PEO 5, LLC",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+TIA Group,1,"TIA Group, LLC",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+Title Staffing Company,1,"Title Staffing Company, Inc.",New York,NY,,MO NY,,,,,,,,MO registry; NY registry,low,C,HQ from registry (confirm)
+TLC Payroll Plus,1,TLC PAYROLL PLUS CORPORATION,Orlando,FL,,FL NC,,,,,,,,FL registry; NC registry,low,C,HQ from registry (confirm)
+Tlr Of Bonita,1,TLR OF BONITA INC,Saint Petersburg,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Total Lc,4,"TOTAL LC, INC | TOTAL LC II, INC. | TOTAL LC III, INC.",Pensacola,FL,,FL TX,,,,,,,,FL registry; TX registry,low,C,HQ from registry (confirm)
+Transport Labor Contract/leasing,1,"Transport Labor Contract/leasing, Inc.",Orlando,FL,,CT NY,,,,,,,,CT registry; NY registry,low,C,HQ from registry (confirm)
+Union Strategic Alliance,1,Union Strategic Alliance Inc.,Chandler,AZ,,CT NY,,,,,,,,CT registry; NY registry,low,C,HQ from registry (confirm)
+VL Best PEO,1,VL BEST PEO INC.,Ocala,FL,,FL UT,,,,,,,,FL registry; UT registry,low,C,HQ from registry (confirm)
+Workcentric,1,"Workcentric, Llc",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+Workforce Advantage,1,WORKFORCE ADVANTAGE INC,Montgomery,TX,,MO TX,,,,,,,,MO registry; TX registry,low,C,HQ from registry (confirm)
+Xmi Peo,1,"Xmi Peo, LLC",,,,CT UT,,,,,,,,CT registry; UT registry,low,C,HQ unknown
+541 Staffing,1,"541 Staffing, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+A-1 Contract Staffing,1,"A-1 Contract Staffing II, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Abracadabra Personnel,1,Abracadabra Personnel Inc.,Tampa,FL,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+ABS,1,"ABS of FL, Inc.",,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Abs One,1,"ABS ONE, INC.",Jacksonville,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Accent Employer Solutions,1,ACCENT EMPLOYER SOLUTIONS INC,Spring,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Access Employer Resources,1,"Access Employer Resources, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Accord Human Resources,1,Accord Human Resources,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Accountants One,1,"ACCOUNTANTS ONE, INC.",Atlanta,GA,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Accountcat,1,"Accountcat, LLC",Hillsboro,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Acrisure IP,1,"Acrisure IP 3, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Acrisure Ip1,1,"ACRISURE IP1, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Advanced Employer Solutions,1,"Advanced Employer Solutions, Inc.",Hillsboro,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Advantage Management Resources,1,"Advantage Management Resources, LLC",Simpsonville,SC,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+AdvanTech Solutions,1,"AdvanTech Solutions I, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Advisor HR Professionals,1,ADVISOR HR PROFESSIONALS INC,Huntersville,NC,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Advisor HR South Carolina,1,"Advisor HR South Carolina, LLC",Huntersville,NC,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+Advisor HR-Carolinas,1,"Advisor HR-Carolinas, Inc.",Huntersville,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+"Alabama Staff, Inc. And Dcxl",1,"ALABAMA STAFF, INC. AND DCXL INC",,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Allevity,2,"Allevity, Inc. | Allevity HR, Inc",Chico,CA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Alliance Business Solutions,1,ALLIANCE BUSINESS SOLUTIONS LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Allied Employer Group,1,ALLIED EMPLOYER GROUP INC,Abilene,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Allowance,1,"Allowance, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Ally HR,2,ALLY HR LLC | ALLY HR II LLC,Chandler,AZ,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Aloha Workforce Management Solutions,1,Aloha Workforce Management Solutions,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Alpha NY,2,"Alpha NY 2, Inc. | Alpha NY 3, Inc.",Sunrise,FL,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Alternative Solutions PEO,1,"ALTERNATIVE SOLUTIONS PEO, LLC",Jupiter,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Ambrose Employer Group,1,"Ambrose Employer Group, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+America's HR Team,1,America's HR Team Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+American Benefits Company (Primary),1,American Benefits Company (Primary),,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+"American Benefits Consulting, Inc.. (Afililate)",1,"American Benefits Consulting, Inc.. (Afililate)",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+"American Benefits of Utah, Inc. (Affiliate)",1,"American Benefits of Utah, Inc. (Affiliate)",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+American Benefits Services,1,"American Benefits Services, Inc",Spanish Fork,UT,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+American Benefits Services (Afililate),1,American Benefits Services (Afililate),,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+American One Source Southeast,1,AMERICAN ONE SOURCE SOUTHEAST INC,Waco,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+American PEO,1,"American PEO, Inc.",Tualatin,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+American Personnel Of Maine,1,AMERICAN PERSONNEL OF MAINE INC,Rye,NH,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Amerihealth Universal Workforce,1,"AMERIHEALTH UNIVERSAL WORKFORCE, LLC",San Antonio,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Amigo Consultants,1,AMIGO CONSULTANTS INC,Brownsville,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+AMS Outsourcing,1,AMS Outsourcing,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+AMS Staff Leasing,1,AMS Staff Leasing,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Amstaff Human Resources,1,"Amstaff Human Resources, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Anchor QEA,1,"Anchor QEA, Inc.",Seattle,WA,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Anthem Services Company,1,"Anthem Services Company, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Anthology Leasing,1,Anthology Leasing LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Ap Veritas,1,"AP VERITAS, LLC",Chandler,AZ,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Apex Human Resources,1,Apex Human Resources INC,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Applied Business Solutions LC,1,Applied Business Solutions LC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Applied PEO,1,APPLIED PEO INC,Jacksonville,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Applied Power Solutions,1,"Applied Power Solutions, LLC Dba KDBC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Aq PEO,5,AQ PEO I LLC | AQ PEO II LLC | AQ PEO III LLC,Bradenton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Aramark Personnel Services,1,"ARAMARK PERSONNEL SERVICES, LLC",Philadelphia,PA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Arise Management Associates,1,"Arise Management Associates, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Arkenstone,1,Arkenstone,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Array HI,1,Array HI Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Asc PEO,1,"ASC PEO, LLC",Birmingham,AL,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Ashley Management,1,Ashley Management Corporation,Rochester,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Asl Plus,1,ASL PLUS LLC,Chandler,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Asm PEO,1,ASM PEO INC,Lutz,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Aspen Cove Insurance,1,Aspen Cove Insurance,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025; Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)"
+"Astra Group, The",1,"Astra Group, The",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Atkinson Staffing,1,"Atkinson Staffing, Inc",Hermiston,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Atlantic Payroll Partners,5,"ATLANTIC PAYROLL PARTNERS, LLC | ATLANTIC PAYROLL PARTNERS II, LLC | ATLANTIC PAYROLL PARTNERS III, LLC",Fort Pierce,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Atlantic Staff Leasing,1,"ATLANTIC STAFF LEASING, LLC",Jupiter,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Atlas Leasing,1,"Atlas Leasing, Inc.",Coos Bay,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Axiom Employer Services,1,"Axiom Employer Services, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Axis PEO,1,AXIS PEO LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Ays Employee Leasing,1,AYS EMPLOYEE LEASING INC,Vero Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Aysel B,2,AYSEL A LLC | AYSEL B LLC,Vero Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Azure Payroll Services,1,"AZURE PAYROLL SERVICES, LLC",St Petersburg,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+B & T Fulton Enterprises,1,B & T FULTON ENTERPRISES INC,Highlands,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Basic Pay,1,"Basic Pay II, LLC",New York,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+BCN PEO Group,1,BCN PEO Group,,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Benefit & Compensation Consultants,1,"Benefit & Compensation Consultants, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Bodock,1,BODOCK INC,Memphis,TN,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Bon Secours Community Hospital,1,Bon Secours Community Hospital,Suffern,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Brighter Future Employment Services,1,Brighter Future Employment Services,Columbia,SC,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+BSL Professionals,1,BSL Professionals LLC,Waltham,MA,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Building Trades Consultants,1,"BUILDING TRADES CONSULTANTS, INC.",Ft Myers,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Burkholder Employment Agency,1,Burkholder Employment Agency LLC,Salisbury,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+Business Human Capital,1,BUSINESS HUMAN CAPITAL LLC,Kissimmee,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Business Personnel Management,1,"Business Personnel Management, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Ca Payroll Solutions,1,"CA PAYROLL SOLUTIONS, LLC",Houston,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Caduceus Health Foundation,1,Caduceus Health Foundation,,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Canstaff Employment Services,1,"Canstaff Employment Services, LLC",Keizer,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Cardinal Employers Organization,1,"Cardinal Employers Organization, Inc.",Coos Bay,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+CareOregon,1,"CareOregon, Inc.",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Cascade Comprehensive Care,1,"Cascade Comprehensive Care, Inc.",Klamath Falls,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Caseem,1,CASEEM INC,El Paso,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Catalyst PEO,1,"Catalyst PEO, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Certified PEO,1,CERTIFIED PEO INC,Houston,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+CFM Group,1,CFM Group,Fremont,CA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+CFSI Employment Services,1,CFSI Employment Services,,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+CheckMate Management,1,CheckMate Management Inc.,Saratoga Springs,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+CheckMate Services,1,CheckMate Services Inc.,Saratoga Springs,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Choice Payroll Services,2,CHOICE PAYROLL SERVICES LLC | CHOICE PAYROLL SERVICES II LLC,Pensacola,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Cinder,1,"Cinder, LLC",Beaverton,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Co-Advantage Resources,2,CO-ADVANTAGE RESOURCES INC | CO-ADVANTAGE RESOURCES IV INC,Bradenton,FL,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Coast PEO,1,"COAST PEO, LLC",Parrish,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Coastal Bend HR Solutions,1,COASTAL BEND HR SOLUTIONS INC,Mcallen,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Coastal HR Systems,1,"Coastal HR Systems, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Coastal Labor of Florida,1,Coastal Labor of Florida LLC DBA Coastal Labor,Coral Springs,FL,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+Coastal Services,1,Coastal Services LLC,,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Cognos HR,1,"Cognos HR, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Collaborative Office Solutions,1,"Collaborative Office Solutions, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Columbia Hospitality,1,"Columbia Hospitality, Inc.",Seattle,WA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Compensation Solutions,1,"Compensation Solutions, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Confident Employee Leasing,1,"Confident Employee Leasing, Inc.",Medford,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Connecticut Data Solutions,1,Connecticut Data Solutions,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Consco,1,CONSCO LLC,Wilmington,DE,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Consolidated Benefit Systems,1,CONSOLIDATED BENEFIT SYSTEMS INC,Waco,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Convergence Employee Leasing,3,CONVERGENCE EMPLOYEE LEASING INC | CONVERGENCE EMPLOYEE LEASING II INC | CONVERGENCE EMPLOYEE LEASING III INC,Jacksonville,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Coopers Corner PEO,1,Coopers Corner PEO LLC,New York,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Core HR,1,CORE HR LLC,Katy,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Corporate Connection International,1,CORPORATE CONNECTION INTERNATIONAL,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Covenant Strategies,1,COVENANT STRATEGIES INC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+CrossCountry Salt Lake City,1,"CrossCountry Salt Lake City, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Cs Professional Employment,1,CS PROFESSIONAL EMPLOYMENT LLC,Lake Charles,LA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Csi HR America,1,CSI HR AMERICA INC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Csi PEO,1,CSI PEO INC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+D. Trent Holman & Associates,1,"D. Trent Holman & Associates, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Dailey And Wells Communications,1,DAILEY AND WELLS COMMUNICATIONS INC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Delaware Resource Group of Oklahoma,1,"Delaware Resource Group of Oklahoma, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Deluca Enterprises,1,DELUCA ENTERPRISES INC,Georgetown,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Denali HR,1,"Denali HR, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Dialysis Newco,1,"Dialysis Newco, Inc.",Plano,TX,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Direct Labor,1,"Direct Labor, Inc.",Hillsboro,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Doherty Employer Services,1,Doherty Employer Services,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Dowling,1,Dowling Corporation,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Dsk Group,3,"DSK GROUP, INC. | DSK GROUP, INC. II | DSK GROUP, INC. III",Homosassa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Dsk Resourcing,1,"DSK RESOURCING, INC.",Homosassa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Earls Payroll Solutions,1,EARLS PAYROLL SOLUTIONS INC,Greenville,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Easi Texas,1,EASI TEXAS INC,Mcallen,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+East Texas Quality Care Network,1,EAST TEXAS QUALITY CARE NETWORK,Tyler,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+eEmployer Solutions,1,"eEmployer Solutions, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Elements PEO,1,Elements PEO,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Elevated Employee Group,1,"Elevated Employee Group, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Elijah,1,ELIJAH 19 INC,Punta Gorda,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Elite Services,1,Elite Services NY INC,Brooklyn,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Emergent 1 Source,1,"Emergent 1 Source, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Employee Leasing Fund,1,"Employee Leasing Fund, Inc.",Corvallis,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Employee Leasing Guy,1,EMPLOYEE LEASING GUY LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Employee Leasing Marketplace,1,"EMPLOYEE LEASING MARKETPLACE, INC",Boca Raton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Employee Leasing Strategies,1,"EMPLOYEE LEASING STRATEGIES, LLC",Dunedin,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Employee Professionals-North East,1,"EMPLOYEE PROFESSIONALS-NORTH EAST, LLC",Pensacola,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+"Employee Resource Administration, L.P. (ERA)",1,"Employee Resource Administration, L.P. (ERA)",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Employee Resources Administration,1,Employee Resources Administration LP,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Employee Risk Management Co,1,EMPLOYEE RISK MANAGEMENT CO LLC,Corpus Christi,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Employer Administration Serv Int'l,1,EMPLOYER ADMINISTRATION SERV INT'L LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Employer HR Synergies,1,"Employer HR Synergies, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Employer Payroll Solutions,1,EMPLOYER PAYROLL SOLUTIONS INC,Winter Haven,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Employer Service Assurance,1,Employer Service Assurance Corporation,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Employer Solutions Group Of Slc,1,EMPLOYER SOLUTIONS GROUP OF SLC INC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+"Employer Solutions Group of Utah II, Inc. DBA",2,"EMPLOYER SOLUTIONS GROUP OF IDAHO INC | Employer Solutions Group of Utah II, Inc. DBA",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Employers Pay-Care Services,1,"EMPLOYERS PAY-CARE SERVICES, INC.",Bradenton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Employers Resource Services,1,"Employers Resource Services, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Employers Select,1,Employers Select LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Employers' Administrative Service,1,EMPLOYERS' ADMINISTRATIVE SERVICE INC,Mobile,AL,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Employers' Innovative Network Cross Lanes,1,Employers' Innovative Network Cross Lanes,,WV,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+Employer’s Resource Mgmt Co,1,Employer’s Resource Mgmt Co.,,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+"Empower HR, LLC (fka Waterstone)",1,"Empower HR, LLC (fka Waterstone)",Chandler,AZ,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Encore Business Solutions,1,"ENCORE BUSINESS SOLUTIONS, INC.",St. Petersburg,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Encore PEO,1,"ENCORE PEO, INC.",St. Petersburg,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Equity Leasing Finance,1,"Equity Leasing Finance II, Inc.",Ft. Lauderdale,FL,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Erapeo,1,ERAPEO LP,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+ESC Choice,1,"ESC Choice, Inc",Amherst,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+ESC Premier,1,ESC Premier Inc,Amherst,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+ESC Select,1,"ESC Select, Inc.",Amherst,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+ESG Assistance,1,"ESG Assistance, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG Direction,1,"ESG Direction, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG Fulfillment,1,"ESG Fulfillment, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG Management,1,"ESG Management, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG of Utah,2,"ESG of Utah | ESG PEO, INC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG Offerings,1,"ESG Offerings, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ESG Republic,1,ESG Republic,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+ESG Services,2,"ESG Services, Inc | ESG Services II, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Esg Supervision,1,ESG SUPERVISION INC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Ess Employee Leasing,1,ESS EMPLOYEE LEASING LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Excelium HR,1,EXCELIUM HR INC.,Laud. By The Sea,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Excelium Leasing,1,EXCELIUM LEASING INC.,Lauderdale By The Se,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Ezpro Staffing,1,EZPRO STAFFING LLC,Mcallen,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Fathom5,1,FATHOM5 CORPORATION,Austin,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Financial Solutions Risk Purchasing Group,1,Financial Solutions Risk Purchasing Group,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Florida Payroll Options,1,"FLORIDA PAYROLL OPTIONS, INC",Houston,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Florida Resource Management,3,"FLORIDA RESOURCE MANAGEMENT LLC | FLORIDA RESOURCE MANAGEMENT II, LLC | FLORIDA RESOURCE MANAGEMENT III, LLC",Sarasota,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Florida Staffing Service,1,FLORIDA STAFFING SERVICE INC,Houston,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Foothills HR Pros,1,"FOOTHILLS HR PROS, LLC",Lakewood Ranch,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Fortune Business Solutions,1,Fortune Business Solutions,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Four Point HR,1,FOUR POINT HR LLC,Atlanta,GA,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Front Line PEO,1,FRONT LINE PEO CORP.,Fort Myers,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+GalaxyHR,1,"GalaxyHR, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Garry Bradford Management Company,1,GARRY BRADFORD MANAGEMENT COMPANY LTD,Corpus Christi,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Gda Zhr,1,GDA ZHR LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Gevity HR,1,"Gevity HR, LP",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Ghaly Sleep Management Services,1,"Ghaly Sleep Management Services, LLC",Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Gig Worker Solutions Peo,1,Gig Worker Solutions Peo Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+GL Employee Services,1,"GL Employee Services, LLC",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+Global Impact Partners,1,Global Impact Partners LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Go Slow to Go Fast,1,Go Slow to Go Fast LLC,Bend,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Go-Hire Employment and Development,1,"Go-Hire Employment and Development, Inc.",,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Good Help Of Florida,1,"GOOD HELP OF FLORIDA, INC.",Houston,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Good Samaritan Hospital of Suffern,1,"Good Samaritan Hospital of Suffern, NY",suffern,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Great Northern Staff Administrators,1,"Great Northern Staff Administrators, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Greater Shield,1,Greater Shield LLC,Brooklyn,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Gtm Professional Employer Org,1,GTM PROFESSIONAL EMPLOYER ORG I LLC,Clifton Park,NY,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+H K E,1,H K E INCORPORATED dba Employ/Ease,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Halcyon HR,1,HALCYON HR INC,Corpus Christi,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Halcyon HR Partners,1,HALCYON HR PARTNERS INC,Corpus Christi,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Halifax Benefits,1,"Halifax Benefits, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Halifax Payroll Services,1,"Halifax Payroll Services, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Harbor America Florida,1,"HARBOR AMERICA FLORIDA, INC.",Chandler,AZ,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Harbor America-Southwest,1,"Harbor America-Southwest, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Haslem Enterprises,1,"HASLEM ENTERPRISES V, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+HealthAlliance Hospital Mary's Avenue Campus,1,HealthAlliance Hospital Mary's Avenue Campus,Poughkeepsie,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Heart Employee Leasing,1,HEART EMPLOYEE LEASING INC,Chandler,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+HHG,1,"HHG III, INC.",Pensacola,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+HHGM Services,1,HHGM Services LLC,,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Higgenbotham PEO,1,Higgenbotham PEO LLC,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Hirely Group,1,Hirely Group Inc,Plainfield,NJ,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Hogan Resources,1,"Hogan Resources, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Honorhr,1,"HONORHR, INC.",Lutz,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Hospitality Associates,1,"Hospitality Associates, Inc.",Spokane Valley,WA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Howard Employee Services,2,"HOWARD EMPLOYEE SERVICES, INC. | HOWARD EMPLOYEE SERVICES II, INC.",Sarasota,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+HR Administration,1,"HR Administration, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+HR Concepts,1,"HR Concepts, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+HR Connect Employment Solutions,1,HR Connect Employment Solutions Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+HR One Source,1,"HR One Source, LLC",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+HR Services Group,1,"HR Services Group, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+HR Suite,1,"HR Suite, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+HR3,1,HR3 INC,Destin,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+HRAdvantage,1,"HRAdvantage, Inc.",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Hraow,1,"HRAOW, Inc.",Vancouver,WA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Hrc-Svl,1,"HRC-SVL, LLC",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+HREssentials,1,"HREssentials, Inc.",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Hrmstx,1,HRMSTX INC,Mcallen,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Hrsmarteri,1,HRSMARTERI LLC,West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Hrsmarteriii,1,"HRSMARTERIII, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Hrsmarteriv,1,"HRSMARTERIV, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Hrsmarterix,1,"HRSMARTERIX, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Hrsmartervi,1,"HRSMARTERVI, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Hrsmartervii,1,"HRSMARTERVII, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Hrsmarterviii,1,"HRSMARTERVIII, LLC",West Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Huddle Resources Services,1,Huddle Resources Services LLC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Hudson Valley Staff,1,Hudson Valley Staff Ltd. Dba Acadia HR,Red Hook,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Human Capital Business Resource Group,1,Human Capital Business Resource Group Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+HVSL,1,HVSL INC,Red Hook,NY,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+III,1,"III, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Impact Outsourcing Solution,1,IMPACT OUTSOURCING SOLUTION VII LLC,Chandler,AZ,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Impact Outsourcing Solutions,1,"IMPACT OUTSOURCING SOLUTIONS VII, LLC",Chandler,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Impact Staff Services,1,"IMPACT STAFF SERVICES, LLC",Jupiter,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Infiniti Resource Management Of Sf,1,INFINITI RESOURCE MANAGEMENT OF SF INC.,Tampa,FL,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+"Ingram And Co., Inc. Flpeo",1,"INGRAM AND CO., INC. FLPEO",Tempe,AZ,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Innerstaff,1,INNERSTAFF LLC,Conroe,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Innoworks Emplyment Services,1,"Innoworks Emplyment Services, Inc.",Lehighton,PA,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+Integrated Solutions,1,"INTEGRATED SOLUTIONS, INC. dba GENESIS",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Integrity HR Management,1,"Integrity HR Management, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+International Management Services,1,"INTERNATIONAL MANAGEMENT SERVICES, INC.",Doral,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+International Outsource Management,1,"INTERNATIONAL OUTSOURCE MANAGEMENT, INC.",Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+International Outsource Solutions,1,"INTERNATIONAL OUTSOURCE SOLUTIONS, INC.",Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+International Resource Management,1,"INTERNATIONAL RESOURCE MANAGEMENT, INC.",Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Invictus PEO,1,Invictus PEO Corp,Cary,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+IRM Management,1,"IRM Management, LLC",Tampa,FL,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Irri*tech Construction,1,IRRI*TECH CONSTRUCTION CORPORATION,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+IS Administrative Services,1,"IS Administrative Services, LLC",,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+IS Management,1,"IS Management, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+IS PEO Holdings,1,"IS PEO Holdings, LLC",Chandler,AZ,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+IS Staffing,1,"IS Staffing, LLC",Chandler,AZ,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+J Solutions,1,J SOLUTIONS INC,Beaumont,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+J.c. Barnett Insurors,1,"J.C. BARNETT INSURORS, INC.",Homosassa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Jaa Zhr,1,JAA ZHR LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+KAYE,1,KAYE 16 INC,Punta Gorda,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Keena Staffing,1,Keena Staffing Inc.,Queensbury,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Key2cash,1,KEY2CASH LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Kirt04,1,"KIRT04, INC.",Punta Gorda,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Kl Health,1,KL HEALTH LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Labcon,1,LABCON INC,Grand Prairie,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Lca Zhr,1,LCA ZHR LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Lcr Resource,1,LCR RESOURCE INC,El Paso,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Leith,1,"Leith, LLC",Raleigh,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+LFG Financial Services,1,LFG Financial Services LLC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Liberty Employee Leasing,3,LIBERTY EMPLOYEE LEASING INC | LIBERTY EMPLOYEE LEASING II INC | LIBERTY EMPLOYEE LEASING III INC,Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Liberty Payroll,1,Liberty Payroll,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Logan Payroll Systems,1,"Logan Payroll Systems, Inc",,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Lutra,1,LUTRA LLC,Fort Collins,CO,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Lwa Zhr,1,LWA ZHR LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Lynn Group,1,"Lynn Group, Inc. D/b/a Total Team Solutions",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Management Solutions Co,1,MANAGEMENT SOLUTIONS CO,Houston,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Mdxcel,1,MDXCEL INC.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+MedBest Medical Management,1,"MedBest Medical Management, Inc.",Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+MedHQ OR Care,1,"MedHQ OR Care, LLC",Westchester,IL,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Medical Arts Office Services,1,"Medical Arts Office Services, Inc.",Port Washington,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Megha Services,1,MEGHA SERVICES LLC,The Woodlands,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Meza Employee Management Solutions,1,MEZA EMPLOYEE MANAGEMENT SOLUTIONS LLC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Mid Oregon Personnel Services,1,"Mid Oregon Personnel Services, Inc.",Prineville,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+MidHudson Valley Staffco,1,"MidHudson Valley Staffco, LLC",Poughkeepsie,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Midwest HR Ventures,1,"Midwest HR Ventures, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+MidwestHR Solutions,1,MidwestHR Solutions LLC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+"Mirage Consulting, Inc. Of",1,"Mirage Consulting, Inc. Of TX",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Mj Staffing Solutions,1,MJ STAFFING SOLUTIONS LLC,Laredo,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Mm Business And Accounting Services,1,MM BUSINESS AND ACCOUNTING SERVICES INC.,Jacksonville,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Molari,1,"Molari, Inc",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+Money Mizer Management,1,"MONEY MIZER MANAGEMENT, INC.",Columbus,GA,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Monroe Capital,1,"Monroe Capital, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+MRP,1,"MRP, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+MTA Industries,1,MTA Industries. Inc.,Tillamook,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Multiporpoise Management,1,"Multiporpoise Management, LLC",Lincoln City,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Multistate Payroll Solutions,1,"MULTISTATE PAYROLL SOLUTIONS, INC.",St. Petersburg,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+My Construction Payroll,1,My Construction Payroll Inc,Great Neck,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+National Brands Staffing Solutions,1,National Brands Staffing Solutions LLC,,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+National Healthcare Professionals,1,NATIONAL HEALTHCARE PROFESSIONALS LLC,Chicago,IL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Ndm Investments Payroll,1,NDM INVESTMENTS PAYROLL LLC,Boca Raton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+NELCO International,1,"NELCO International, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+"New England Orthopaedic Services, LLC (nEOS)",1,"New England Orthopaedic Services, LLC (nEOS)",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating; Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Next Level Payroll Services,5,NEXT LEVEL PAYROLL SERVICES INC | NEXT LEVEL PAYROLL SERVICES II INC | NEXT LEVEL PAYROLL SERVICES III INC,Clearwater,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Nexus Professional,1,"Nexus Professional, LLC",Sacramento,CA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Nnroad,1,NNROAD INC.,San Jose,CA,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Odyssey One Source,1,"Odyssey One Source, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+OELS Solutions,1,"OELS Solutions, Inc.",Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+OEM Of Connecticut,1,"OEM Of Connecticut, Inc. D/b/a OEM America",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Oep Holdings,1,OEP HOLDINGS LLC,El Paso,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Ofcourse,1,"OFCOURSE, INC.",Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Ohana Management,1,"Ohana Management, LLC",Wilsonville,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Onondaga Employee Leasing of Syracuse,1,Onondaga Employee Leasing of Syracuse Inc.,Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Onondago Employee Leasing Services,1,"Onondago Employee Leasing Services, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Optimum HR 2 and Optimum Employer Solutions,1,Optimum HR 2 and Optimum Employer Solutions LLC,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Orgone Medical & Health Staffing Assoc,1,ORGONE MEDICAL & HEALTH STAFFING ASSOC.,Plano,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm); All TX licenses past expiry date shown (confirm renewal)
+P20 HR Partners,1,"P20 HR Partners, LLC",King of Prussia,PA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Partner Group Services,1,PARTNER GROUP SERVICES CORP,Doral,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Partners Human Resources Company,1,Partners Human Resources Company,,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Partners Workforce,1,"Partners Workforce, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Partnership for Academically Creative Teaching,1,Partnership for Academically Creative Teaching,Terrebonne,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Pay Plus Benefits,1,"Pay Plus Benefits, Inc.",Kennewick,WA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Paychecks Plus,1,PAYCHECKS PLUS INC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Payday Payroll,1,PAYDAY PAYROLL LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Payroll,1,PAYROLL USA INC.,Bradenton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Payroll Express,1,"Payroll Express, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+"Payroll Management, Inc. Of Delaware",1,"Payroll Management, Inc. Of Delaware",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Payroll Services Plus,1,"Payroll Services Plus, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+PB12,1,PB12 LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Pbc Management Services,1,"PBC MANAGEMENT SERVICES, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+PBWC,1,PBWC LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+PCI,1,PCI,Park Ridge,NJ,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+PCZ,1,PCZ LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+PDR Holdings,1,"PDR Holdings, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Peak HR,2,"PEAK HR, LLC | PEAK HR II, LLC",Dunedin,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Pei Ohio,1,"PEI OHIO, INC.",Medina,OH,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+PEMCO America,1,"PEMCO America, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+PEO Dudes,2,PEO DUDES LLC | PEO DUDES II LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+PEO Risk Management,1,PEO RISK MANAGEMENT INC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+PEO-Gov,1,PEO-GOV INC.,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+People First HR,1,PEOPLE FIRST HR INC,Saint Augustine,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+PeopleReady,1,"PeopleReady, Inc. fka Labor Ready Mid-Atlantic",Tacoma,WA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Per Nw,1,"PER NW, Inc",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Permanent Employee Management,1,"Permanent Employee Management, Inc",Hillsboro,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Personnel Outsource Leasing,1,"Personnel Outsource Leasing, LLC",Kinston,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+Pinnacle Midwest,1,"Pinnacle Midwest, LP.",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+Pinnacle Mountain West,1,Pinnacle Mountain West LP,San Antonio,TX,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Pinnacle Northeast,1,"Pinnacle Northeast, LP",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Pinnacle PEO,1,PINNACLE PEO CORPORATION,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Pinnacle Southeast,1,"PINNACLE SOUTHEAST, LP",San Antonio,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Pinnacle Swusa,1,"PINNACLE SWUSA, LP",San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Pinnacle Workforce,1,PINNACLE WORKFORCE CORPORATION,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Platinum Solution Services D2,1,"Platinum Solution Services D2, Inc.",Great Neck,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+PMG Staffing,1,"PMG Staffing, Inc",Chandler,AZ,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+PMI Services,1,"PMI Services, LLC",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+Polity Staffing,1,"Polity Staffing, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Praevo,1,PRAEVO LLC,Garland,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Preferred Employer Solutions,2,"Preferred Employer Solutions, LLC | Preferred Employer Solutions II, LLC",Coos Bay,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Premier Agriculture,1,"Premier Agriculture, LLC",Lenoir,NC,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Premier Medical Resources,1,PREMIER MEDICAL RESOURCES LLC,Houston,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Premium Of Tennessee,1,"PREMIUM OF TENNESSEE, INC",Medina,OH,,FL,,,,,,,,FL registry,low,C,"HQ from registry (confirm); FL de minimis code only (DM); may be staffing/de minimis, not a full PEO (confirm)"
+Prime Source Too,1,PRIME SOURCE TOO INC,Chandler,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Primecore,1,"PRIMECORE, INC.",St. Petersburg,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Priority HR,2,PRIORITY HR INC | PRIORITY HR I LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Pro Sales,1,"Pro Sales, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Pro System,1,Pro System Corp,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Professional Aviation Marketing,1,PROFESSIONAL AVIATION MARKETING INC.,Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Professional Business Concepts,1,"PROFESSIONAL BUSINESS CONCEPTS, INC.",Miami,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Professional Business Solutions,1,"Professional Business Solutions, Inc.",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Professional Driven Solutions,1,"Professional Driven Solutions, LLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Professional Employer Services,1,"Professional Employer Services, Inc.",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+Progressive Business Services,1,"Progressive Business Services, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Progressive Employer Mgmt Co,1,PROGRESSIVE EMPLOYER MGMT CO III LLC,Bradenton,FL,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Progressive Payroll Administration,1,"PROGRESSIVE PAYROLL ADMINISTRATION, INC.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+ProService Connect,1,"ProService Connect, Inc",Honolulu,HI,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+"Qbs, Inc. Of",2,"QBS, INC. OF FL | QBS, INC. OF FL II",Chandler,AZ,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Quality Administrative Services,1,Quality Administrative Services,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Quality Concierge Services,1,Quality Concierge Services Inc.,Brooklyn,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Quality Payroll & Benefits,1,QUALITY PAYROLL & BENEFITS,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Quality Payroll Administrators,1,"Quality Payroll Administrators, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Quality Payroll Services,1,"Quality Payroll Services, Inc.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+"Quite Contrary, PLLC",1,"Quite Contrary, PLLC",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+R.j. Payroll Services,1,"R.J. PAYROLL SERVICES, INC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Raleigh,1,Raleigh,,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+Reliance HR Solutions,1,"Reliance HR Solutions, LLC",Portland,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Remedy Employer Services,1,REMEDY EMPLOYER SERVICES II LLC,Bradenton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Renhill Staffing Services Of Texas,1,RENHILL STAFFING SERVICES OF TEXAS INC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Resilient Strategies,1,Resilient Strategies LLC,Oakland,CA,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Riverview Benefits & Services,1,"RIVERVIEW BENEFITS & SERVICES, INC",Waco,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Rogue River Hospitality Services,1,"Rogue River Hospitality Services, LLC",Eugene,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Rp Employer Solutions Of Texas,1,RP EMPLOYER SOLUTIONS OF TEXAS INC,Beaumont,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Rp Group,1,RP GROUP LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Rui NY Hcp,1,"RUI NY HCP, LLC",New York,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Sa Restaurant Group Payroll,1,SA RESTAURANT GROUP PAYROLL LLC,San Antonio,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Sbrus,1,"SBRUS, INC.",Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Seaside Temps,1,"Seaside Temps, LLC",Seaside,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Securus HR,1,SECURUS HR INC,Metairie,LA,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Select Focus,1,Select Focus,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Sharecare Cl,1,"SHARECARE CL, LLC",Atlanta,GA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Shift Human Capital Management,1,Shift Human Capital Management Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Signum,1,"Signum, LLC",A Lexington,SC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+Simpeo,1,"Simpeo, LLC",Birmingham,AL,,SC,,,,,,,,SC registry,low,C,HQ from registry (confirm); STALE registry only (SC list dated 2022-07); confirm still operating
+Simple PEO,1,Simple PEO LLC,Huntersville,NC,,NC,,,,,,,,NC registry,low,C,HQ from registry (confirm)
+"Simplex Group, The",1,"Simplex Group, The DBA Regis HR Group",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+SinglePoint Outsourcing,1,SinglePoint Outsourcing Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Sky High PEO Florida,1,SKY HIGH PEO FLORIDA INC,Ocala,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Sleep Insights Management Services,1,"Sleep Insights Management Services, LLC",Rochester,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Smart Consulting,1,"SMART CONSULTING, INC.",Fort Myers,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Sonderbloom Staff Leasing,1,"SONDERBLOOM STAFF LEASING, LLC",Spring,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Southern Temporaries Of Florida,1,SOUTHERN TEMPORARIES OF FLORIDA INC,Houston,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+SPC Utah,1,SPC Utah LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+SPEO,1,"SPEO, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+SPHR Solutions,1,SPHR Solutions LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Sprunger PEO,1,Sprunger PEO,Berne,IN,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Sps Employer Risk Management,1,SPS EMPLOYER RISK MANAGEMENT LLC,El Paso,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+"St. Anthony Community Hospital, Warwick",1,"St. Anthony Community Hospital, Warwick, NY",Suffern,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Staff 360 Administrators,1,STAFF 360 ADMINISTRATORS LLC,Lakeland,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Staff Leasing,1,Staff Leasing Inc.,Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Staff Leasing of New York,1,Staff Leasing of New York Inc.,Syracuse,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Staff Source PEO,1,STAFF SOURCE PEO LLC,Cartersville,GA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+StaffCo of Brooklyn,1,"StaffCo of Brooklyn, LLC",Brooklyn,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Staffing Concepts National,1,"Staffing Concepts National, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+State 24 Holdings,1,"State 24 Holdings, LLC",,,,MO,,,,,,,,MO registry,low,C,HQ unknown; MO list abbreviated/partial (confirm)
+"Statewide Professionals, PC",1,"Statewide Professionals, PC",Creswell,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Straight-Line PEO,2,"STRAIGHT-LINE PEO, LLC | STRAIGHT-LINE PEO II, LLC",Lakeland,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Strategic Employer Services,1,Strategic Employer Services LLC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Strategic Focus,1,STRATEGIC FOCUS LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Strategic Staffing Group,1,Strategic Staffing Group,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+Sunpay HR Services,1,SUNPAY HR SERVICES LLC,Phoenix,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Sunwest Employer Services,1,"SUNWEST EMPLOYER SERVICES V, INC.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Superior Staffing,1,"Superior Staffing, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+Sw Administration,1,SW ADMINISTRATION INC,Corsicana,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Swift Payroll,1,SWIFT PAYROLL INC,Cypress,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+SYH,1,"SYH, INC.",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+SynchronyHR,1,SynchronyHR,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Tampa Service Company,1,TAMPA SERVICE COMPANY INC,Houston,TX,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Tandem Professional Employer Resources,1,"Tandem Professional Employer Resources II, LLC",Chandler,AZ,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Tandem Professional Employer Servs,1,TANDEM PROFESSIONAL EMPLOYER SERVS LLC,Chandler,AZ,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Tandium Elite PEO,1,"Tandium Elite PEO, Inc",Edgewater,MD,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+TB Employment Services,1,TB Employment Services Inc.,Glens Falls,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Team Direct,1,TEAM DIRECT LLC,San Diego,CA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Team One Personnel Services,1,TEAM ONE PERSONNEL SERVICES INC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Team Pfs Direct,1,"TEAM PFS DIRECT, LLC",San Diego,CA,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Teamworxpro Utah,1,"Teamworxpro Utah, LLC",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+The Arnold Companies,1,THE ARNOLD COMPANIES X LLC,Dallas,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+The Employee Management Team,4,THE EMPLOYEE MANAGEMENT TEAM I LLC | THE EMPLOYEE MANAGEMENT TEAM II LLC | THE EMPLOYEE MANAGEMENT TEAM III LLC,Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+The Iserv Group,1,"THE ISERV GROUP, INC.",Ocala,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+The People Company,1,THE PEOPLE COMPANY ONE INC.,Palm Beach Gardens,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+The Synergy Companies,1,"The Synergy Companies, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Theradynamics Rehab Management,1,"Theradynamics Rehab Management, LLC",Woodbury,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Thr Outsourcing,1,THR OUTSOURCING LLC,Rockwall,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Thrive HR AO,1,"Thrive HR AO, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Time HR Payroll Solutions,1,"TIME HR PAYROLL SOLUTIONS, INC.",Punta Gorda,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+TLC Companies,1,TLC Companies,,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Total Benefit Management,1,Total Benefit Management Inc.,Glens Falls,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Total Employee Staffing,1,"TOTAL EMPLOYEE STAFFING, INC.",Pensacola,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+TPON,1,TPON LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Trend Outsourcing,1,"TREND OUTSOURCING, INC.",Rockwall,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Trendsetter HR,1,Trendsetter HR LLC,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Triad Solutions,1,"Triad Solutions, Inc",,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+TriNext HR,1,"TriNext HR X, Inc",Dunwoody,GA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Truhr,1,TRUHR INC,El Paso,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+TS Employment Services,1,"TS Employment Services, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+TSL Staff Leasing,1,"TSL Staff Leasing, Inc.",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Tucker’s Payroll Solutions,1,"Tucker’s Payroll Solutions, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+U.S. Renal Care,1,"U.S. Renal Care, Inc",Plano,TX,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Unified HR,2,"UNIFIED HR, LLC | UNIFIED HR 1, LLC",Bradenton,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Union KY Management,1,Union KY Management LLC,,,,KY,,,,,,,,KY registry,low,C,HQ unknown
+Unique Administrative Services Org,1,UNIQUE ADMINISTRATIVE SERVICES ORG LLC,Corpus Christi,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+United Professional Staff,1,UNITED PROFESSIONAL STAFF LLC,Chicago,IL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+United Tech Employee Management,1,"UNITED TECH EMPLOYEE MANAGEMENT, INC.",North Palm Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Universal Select,1,"UNIVERSAL SELECT, INC",Jacksonville,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+Upsource PEO,1,"UPSOURCE PEO, CORP.",Edmond,OK,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm)
+Urban Employee Management,4,URBAN EMPLOYEE MANAGEMENT INC | URBAN EMPLOYEE MANAGEMENT II INC | URBAN EMPLOYEE MANAGEMENT III INC,Brandon,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
+USA Partners,1,"USA Partners, Inc.",,,,OK,,,,,,,,OK registry,low,C,HQ unknown; STALE registry only (OK list dated 2019-06); confirm still operating
+V,1,V.,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Venture Resources Group,1,"Venture Resources Group, LLC",,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Venture Workforce Solutions,1,VENTURE WORKFORCE SOLUTIONS,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Vigilant,1,Vigilant,Tigard,OR,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Vindicare Hospitality,1,VINDICARE HOSPITALITY LLC,Plano,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm); All TX licenses past expiry date shown (confirm renewal)
+Vision HR Services,1,"VISION HR SERVICES, INC.",Daytona Beach,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+Visionary Payroll Solutions,1,"Visionary Payroll Solutions, LLC",Rochester Hills,MI,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Vista Pro PEO,1,"VISTA PRO PEO, LLC",Tampa,FL,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm); FL group-leasing MEMBER license only; likely an affiliate of another PEO group (confirm)
+VS Management,1,VS Management,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+Waterbury Workforce Solution,1,"Waterbury Workforce Solution, Inc.",Oriskany,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Westcorp Management Group,1,Westcorp Management Group One,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Western Collegiate Consulting,1,"Western Collegiate Consulting, LLC",Dollar Bay,MI,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm)
+Western University of Health Sciences,1,Western University of Health Sciences,Pomona,CA,,OR,,,,,,,,OR registry,low,C,HQ from registry (confirm); Name looks like a non-PEO entity (health/insurance/hospitality); FL group-member artifact likely (confirm)
+Westpharm Management,1,Westpharm Management Corp,Mount Vernon,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Wise PEO,1,WISE PEO LLC,Frisco,TX,,TX,,,,,,,,TX registry,low,C,HQ from registry (confirm); All TX licenses past expiry date shown (confirm renewal)
+Workforce Business Service,1,Workforce Business Service Inc,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+WTA,1,WTA INC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Xen 1 and,1,Xen 1 and 2 DBA Xenium Resources,,,,MT,,,,,,,,MT registry,low,C,HQ unknown
+XMI Holdings,1,XMI Holdings Inc.,,,,CT,,,,,,,,CT registry,low,C,HQ unknown; STALE registry only (CT list dated 2023-09); confirm still operating
+YB-ABA Management Company,1,"YB-ABA Management Company, LLC",Pomona,NY,,NY,,,,,,,,NY registry,low,C,HQ from registry (confirm)
+Zamp HR,1,ZAMP HR,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Zhr PEO,1,ZHR PEO LLC,,,,UT,,,,,,,,UT registry,low,C,"HQ unknown; UT list names only, 07/2025"
+Zynergia,1,ZYNERGIA LLC,Crown Point,IN,,FL,,,,,,,,FL registry,low,C,HQ from registry (confirm)
