@@ -14,6 +14,8 @@ export const ORGS: Record<string, { company: string; peoId: string }> = {
   'test-co': { company: 'Test Company', peoId: 'test-peo' },
   // Beta placeholder (TJ 2026-12-05): Matt Loman, CEO. Rename company/peoId when the real names are known; keep the code.
   loman: { company: 'Matt Loman', peoId: 'loman' },
+  // Second beta company (TJ 2026-12-06): Fidelity Title, DFW. CEO Paula Hester. Direct employer (no PEO), free pilot.
+  'fidelity-title': { company: 'Fidelity Title', peoId: 'fidelity-title' },
 };
 
 const ORG_RE = /^[a-z0-9-]{2,32}$/;
