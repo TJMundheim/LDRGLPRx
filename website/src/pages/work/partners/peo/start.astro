@@ -1,0 +1,37 @@
+---
+// /work/partners/peo/start: PEO self-serve. Form -> one PEO link for every client company, plus co-brand logo.
+import WorkLayout from '../../../../layouts/WorkLayout.astro';
+import WorkSignupForm from '../../../../components/WorkSignupForm.astro';
+import { PILOT, FAMILY, COBRAND, PRIVACY_RULES } from '../../../../data/work';
+---
+<WorkLayout
+  title="Get Your PEO Link | My4MLife at Work"
+  description="Get one link to hand to every client company in your PEO. Each client starts a free 90-day pilot in about a minute, with your logo beside ours."
+  canonical="https://www.my4mlife.com/work/partners/peo/start"
+  active="/work/partners"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR PEOs</p>
+    <h1>One link for every client company.</h1>
+    <p class="wk-line">Get your PEO link now and hand it to every client. Each client starts its own free 90-day pilot in about a minute. {COBRAND} {PILOT.line} {FAMILY}</p>
+  </div>
+</section>
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <WorkSignupForm kind="peo" submitLabel="Get my PEO link" />
+  </div>
+</section>
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">The same privacy promise for every client</h2>
+    <ul class="wk-list">{PRIVACY_RULES.map((r) => <li>{r}</li>)}</ul>
+    <p class="wk-note">The program runs on its own. Want to talk first? <a href="/work/partners/peo#peo-form">Talk to us</a>. Are you an employer? <a href="/work/start">Start your free pilot</a>.</p>
+  </div>
+</section>
+</WorkLayout>
+<script>
+  import { initSignup } from '../../../../scripts/work-signup';
+  initSignup('peo');
+</script>

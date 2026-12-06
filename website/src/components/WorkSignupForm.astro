@@ -1,0 +1,29 @@
+---
+/** Self-serve At Work signup form. Behaviour lives in scripts/work-signup.ts. kind: 'employer' | 'peo'. */
+interface Props { kind: 'employer' | 'peo'; submitLabel: string }
+const { kind, submitLabel } = Astro.props;
+const peo = kind === 'peo';
+---
+<div class="wk-form-wrap" data-wk-signup={kind}>
+  <form id="su-form" novalidate aria-label={peo ? 'Get your PEO link' : 'Start your free pilot'}>
+    <p class="wk-intro">It takes about a minute. <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>
+    <p class="wk-note" id="su-peo-note" hidden>You are signing up through your PEO&rsquo;s link. Your company will sit beside theirs.</p>
+    <div class="wk-field"><label for="su-company">{peo ? 'PEO name' : 'Company name'} <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="su-company" name="company" autocomplete="organization" maxlength="80" required aria-required="true" /></div>
+    <div class="wk-field"><label for="su-name">Your name <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="su-name" name="name" autocomplete="name" maxlength="80" required aria-required="true" /></div>
+    <div class="wk-field"><label for="su-email">Work email <span class="wk-req" aria-hidden="true">*</span></label><input type="email" id="su-email" name="email" autocomplete="email" required aria-required="true" /></div>
+    <div class="wk-field"><label for="su-headcount">{peo ? 'Number of client companies (optional)' : 'Number of employees (optional)'}</label><input type="text" id="su-headcount" name="headcount" inputmode="numeric" autocomplete="off" /></div>
+    <div class="wk-field"><label for="su-logo">Logo link for co-branding (optional)</label><input type="url" id="su-logo" name="logo" autocomplete="off" placeholder="https://" /></div>
+    <label class="wk-check"><input type="checkbox" id="su-consent" name="consent" required /><span>I agree to be contacted by My4MLife about my free pilot. <span class="wk-req">Required.</span></span></label>
+    <p class="wk-missing" id="su-missing" role="alert"></p>
+    <button type="submit" class="wk-btn wk-submit" id="su-submit">{submitLabel}</button>
+    <p class="wk-form-error" id="su-error" role="alert" hidden></p>
+  </form>
+  <div class="wk-success" id="su-result" role="status" tabindex="-1" hidden></div>
+</div>
+<style is:global>
+  .su-link { word-break: break-all; margin: 1rem 0; }
+  .su-qr { background: #fff; display: inline-block; padding: 0.5rem; border-radius: 10px; margin: 0.5rem 0 1rem; }
+  .su-qr svg { width: 200px; height: 200px; display: block; }
+  .su-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .su-ghost { background: transparent; color: var(--dark); border: 1px solid var(--border); }
+</style>

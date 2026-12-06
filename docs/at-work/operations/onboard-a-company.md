@@ -1,6 +1,10 @@
 # Onboard a company
 
-Owner: account lead and launch partner. No engineer or deploy is needed to add a company (one command, step 3); the engineer is only needed for problems. Time from signed pilot to launch: about 10 days.
+Owner: account lead and launch partner.
+
+**Self-serve is the default.** Any employer starts a pilot at `https://www.my4mlife.com/work/start` (about a minute, no human needed). The form creates the company in the registry, writes the signer to the Contact list (source `work-signup`), emails the signer the join link, launch-kit link and next steps, and sends an internal notification. The same email and company name returns the existing code, so a double click is safe. Companies arriving through a PEO link (`/work/start?peo=<peoId>`) are tagged to that PEO automatically. The command in step 3 below (`work-org.mjs`) is the **manual fallback**: use it for a company that cannot use the form, for a custom code, or to fix a record. Self-serve companies skip steps 1 and 3; check the new row in the internal notification, then continue from step 2 (log the pilot) and step 4 (insert card) when the company wants printed cards. Rewards and HR reports are never switched on by signup; do those steps below as usual.
+
+No engineer or deploy is needed to add a company (one command, step 3); the engineer is only needed for problems. Time from signed pilot to launch: about 10 days.
 
 ## What you need before you start
 - A signed or confirmed free 90-day pilot (agreement by reply email is fine; keep the thread).

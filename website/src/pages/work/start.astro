@@ -1,0 +1,37 @@
+---
+// /work/start: employer self-serve. Form -> instant join link, QR and launch kit. No human in the loop.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkSignupForm from '../../components/WorkSignupForm.astro';
+import { PILOT, FAMILY, COBRAND, PRIVACY_RULES } from '../../data/work';
+---
+<WorkLayout
+  title="Start Your Free Pilot Now | My4MLife at Work"
+  description="Start a free 90-day brain-health pilot for your company in about a minute. Get your join link, QR code and launch kit instantly."
+  canonical="https://www.my4mlife.com/work/start"
+  active="/work/start"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">START NOW</p>
+    <h1>Start your free pilot now.</h1>
+    <p class="wk-line">Tell us about your company and get your join link, QR code and launch kit right away. {PILOT.line} {FAMILY} {COBRAND}</p>
+  </div>
+</section>
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <WorkSignupForm kind="employer" submitLabel="Start my free pilot" />
+  </div>
+</section>
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What you see, and what you never see</h2>
+    <ul class="wk-list">{PRIVACY_RULES.map((r) => <li>{r}</li>)}</ul>
+    <p class="wk-note">The program runs on its own. Want to talk first? <a href="/work/pilot#pilot-signup">Talk to us</a>. Are you a PEO? <a href="/work/partners/peo/start">Get your PEO link</a>.</p>
+  </div>
+</section>
+</WorkLayout>
+<script>
+  import { initSignup } from '../../scripts/work-signup';
+  initSignup('employer');
+</script>

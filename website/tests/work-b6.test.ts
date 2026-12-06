@@ -20,7 +20,7 @@ describe('B6 sources', () => {
   it('work.astro: uses WorkLayout, categories, approved strings', () => {
     expect(work).toContain('WorkLayout');
     for (const c of ['Wellness platforms', 'Brain-training apps', 'Mental-health apps', 'Big benefits suites', 'My4MLife at Work']) expect(work).toContain(c);
-    expect(work).toContain('Start a free pilot');
+    expect(work).toContain('Start your free pilot now');
     expect(work).toContain("'lunch-and-learn'");
     expect(work).toContain('You see group totals. Never a person.');
     expect(work).toContain('PRIVACY_RULES');
