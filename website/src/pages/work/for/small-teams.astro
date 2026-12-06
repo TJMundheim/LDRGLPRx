@@ -1,0 +1,53 @@
+---
+// /work/for/small-teams: small or no HR team (employer voice).
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES, COBRAND } from '../../../data/work';
+
+const steps = [
+  { h: 'You say yes', p: 'Tell us your company name and a start date. That is your whole job.' },
+  { h: 'We build the launch kit', p: `Posters, table tents, an insert card and a short announcement. ${COBRAND}` },
+  { h: 'You hand it out', p: 'Put the kit where your people will see it. We handle the sign-ups and the program.' },
+  { h: 'You read one report', p: 'A short monthly report of group totals. Nothing to log into every week.' },
+];
+---
+<WorkLayout
+  title="Small Teams and No HR Department | My4MLife at Work"
+  description="No HR team? We run the program. A ready launch kit, 14 days to launch, and nothing for you to manage."
+  canonical="https://www.my4mlife.com/work/for/small-teams"
+  active="/work/for/small-teams"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR SMALL TEAMS</p>
+    <h1>No HR team? We run it.</h1>
+    <p class="wk-line">You do not need a wellness manager. We build the launch kit, set up the program and run it. You launch in 14 days and have nothing to manage.</p>
+    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Four steps. Fourteen days.</h2>
+    <div class="wk-steps">
+      {steps.map((s, i) => <div class="wk-step"><h3>{i + 1}. {s.h}</h3><p>{s.p}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What stays private</h2>
+    <ul class="wk-list">{PRIVACY_RULES.map((p) => <li>{p}</li>)}</ul>
+    <p class="wk-more">See the <a href="/work/launch">launch plan</a> or the <a href="/work/faq">buyer FAQ</a>.</p>
+  </div>
+</section>
+
+<section class="wk-section" id="pilot">
+  <div class="container">
+    <WorkLeadForm id="small-teams" heading="Ask about a pilot" intro="Tell us about your team. We will do the rest." defaultInterest="pilot" submitLabel="Request a pilot call" />
+  </div>
+</section>
+</WorkLayout>

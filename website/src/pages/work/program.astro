@@ -1,0 +1,135 @@
+---
+// /work/program: the voyage. 12 weeks of counts, 6-week bridge, then every week all year.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { FAMILY, INCENTIVES, PROGRAM } from '../../data/work';
+
+// Week titles mirror WORK_MOVES / WORK_BRIDGE in apps/clientportal/src/lib/program.ts;
+// lesson titles mirror docs/at-work/lessons/lessons.json.
+const moves: Array<{ w: number; t: string; l: string }> = [
+  { w: 1, t: 'The 32: chew each bite 32 times, fork down between bites', l: 'The 32: Slow Down on Purpose' },
+  { w: 2, t: 'The space: 12 overnight hours, same last bite, same first bite', l: 'The Space: Give Your Body a Night Off' },
+  { w: 3, t: 'The walk: make the morning walk your anchor', l: 'The Walk: One Appointment With Yourself' },
+  { w: 4, t: 'Protect the streak: never miss twice', l: 'Never Miss Twice' },
+  { w: 5, t: 'Stretch to 14 overnight hours', l: 'Stretch to 14' },
+  { w: 6, t: 'The 3-hour rule: last bite three hours before lights out', l: 'The 3-Hour Rule' },
+  { w: 7, t: 'Taste: notice which foods stop being worth 32 chews', l: 'Taste, and the Honest Number' },
+  { w: 8, t: 'Two months strong: 5,000 steps a day', l: 'Two Months Strong: 5,000 Steps' },
+  { w: 9, t: 'The 16 experiment: two or three days, see how your body votes', l: 'The 16 Experiment' },
+  { w: 10, t: 'Someone else: invite one person to start Week 1', l: 'Someone Else' },
+  { w: 11, t: 'The maintenance question: pick the counts you’ll keep forever', l: 'The Maintenance Question' },
+  { w: 12, t: 'Finish loud: seven for seven', l: 'Finish Loud: Seven for Seven' },
+];
+const bridge: Array<{ w: number; t: string; l: string }> = [
+  { w: 13, t: 'Name the face: write down who you’re doing this for', l: 'Name the Face' },
+  { w: 14, t: 'Find your numbers: last BP and A1C, or check BP at a pharmacy', l: 'Find Your Numbers' },
+  { w: 15, t: '10 sit-to-stands', l: '10 Sit-to-Stands' },
+  { w: 16, t: 'Protein first at your first meal', l: 'Protein First' },
+  { w: 17, t: 'Stop one thing that’s hurting you: name it, skip it', l: 'Stop One Thing' },
+  { w: 18, t: 'Retake MindSpan: see where you stand now', l: 'Retake MindSpan: See Where You Stand' },
+];
+// Real examples from docs/at-work/year-steps/2027-01-january.md
+const yearSteps = [
+  { w: 'Week 1', t: 'Name the face you’re doing this for' },
+  { w: 'Week 2', t: 'Write your four-sentence why' },
+  { w: 'Week 3', t: 'Pick your daily slot and show up for it' },
+];
+const sampleWeek = [
+  { c: '32 chews', hit: 5, goal: 5 },
+  { c: 'Steps', hit: '2,800', goal: '2,500' },
+  { c: 'Overnight hours', hit: 4, goal: 5 },
+];
+---
+<WorkLayout
+  title="The Program: 18 Weeks, Then Every Week | My4MLife at Work"
+  description="The voyage: 12 weeks of daily counts, a 6-week bridge, then one new step every week, year-round."
+  canonical="https://www.my4mlife.com/work/program"
+  active="/work/program"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE PROGRAM</p>
+    <h1>The voyage: 18 weeks to get under way, then every week, all year.</h1>
+    <p class="wk-line">Each employee sails at their own pace. One focus a week. Two minutes a day.</p>
+    <a href="/work/pilot" class="wk-btn">Start a free pilot</a>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Weeks 1 to 12: the daily counts</h2>
+    <p class="wk-intro">The daily counts come from the book Count Yourself Skinny. One focus each week, with a 2-minute lesson.</p>
+    <ol class="pg-weeks">
+      {moves.map((m) => (
+        <li><span class="pg-wk">Week {m.w}</span><span class="pg-t">{m.t}</span><span class="pg-l">Lesson: {m.l}</span></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Weeks 13 to 18: the bridge</h2>
+    <p class="wk-intro">Six weeks that carry the habits into daily life and into the book Begin with the End in Mind.</p>
+    <ol class="pg-weeks">
+      {bridge.map((m) => (
+        <li><span class="pg-wk">Week {m.w}</span><span class="pg-t">{m.t}</span><span class="pg-l">Lesson: {m.l}</span></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Then every week, all year</h2>
+    <p class="wk-intro">From week 19, one new step every week. Keep last week&rsquo;s step, add one tiny thing. Here are three real examples from the first month.</p>
+    <div class="wk-cards">{yearSteps.map((s) => <div class="wk-card"><p class="wk-tag">{s.w}</p><h3>{s.t}</h3></div>)}</div>
+    <p class="wk-note">{PROGRAM.retakes}</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">A sample week</h2>
+    <div class="pg-card" role="img" aria-label="Sample week card with made-up counts showing Hit and Goal for each daily count">
+      <span class="wk-tag">Sample. Made-up data.</span>
+      <p class="pg-card-h">Week 1: The 32</p>
+      <table class="pg-grid">
+        <thead><tr><th scope="col">Daily count</th><th scope="col">Hit</th><th scope="col">Goal</th></tr></thead>
+        <tbody>{sampleWeek.map((r) => <tr><th scope="row">{r.c}</th><td>{r.hit}</td><td>{r.goal}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Along the way</h2>
+    <div class="wk-cards">
+      <div class="wk-card"><h3>Quarterly retakes</h3><p>MindSpan at week 18 and every quarter after, so the group trend shows what changed.</p></div>
+      <div class="wk-card"><h3>A weekly live group session</h3><p>Optional. Employees who want company join Dr. TJ&rsquo;s team live each week.</p></div>
+      <div class="wk-card"><h3>A book in every hand</h3><p>Every employee gets the book Still You.</p></div>
+      <div class="wk-card"><h3>Family on board</h3><p>{FAMILY} They are counted separately from your totals.</p></div>
+      <div class="wk-card"><h3>Participation rewards</h3><p>{INCENTIVES.summary} {INCENTIVES.rule}</p></div>
+    </div>
+    <p class="wk-note">Rewards are earned for: {INCENTIVES.earnedFor.join(', ').toLowerCase()}.</p>
+  </div>
+</section>
+
+<WorkLeadForm id="program" heading="Ask about a free pilot" intro="Tell us about your company. We will reply within two business days." defaultInterest="pilot" />
+</WorkLayout>
+
+<style>
+  .pg-weeks { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+  .pg-weeks li { display: grid; gap: .1rem; padding: .75rem 1rem; background: #fff; border-left: 4px solid #c99a2e; border-radius: 8px; }
+  .pg-wk { font-weight: 700; color: #0b1f3a; }
+  .pg-l { color: #51607a; font-size: .95rem; }
+  .pg-card { max-width: 420px; margin: 1rem auto 0; border: 2px solid #0b1f3a; border-radius: 16px; padding: 1.25rem; background: #fff; }
+  .pg-card-h { font-weight: 700; font-size: 1.2rem; margin: .5rem 0; }
+  .pg-grid { width: 100%; border-collapse: collapse; }
+  .pg-grid th, .pg-grid td { text-align: left; padding: .6rem .4rem; border-top: 1px solid #e6e9f0; min-height: 44px; }
+  @media (min-width: 768px) {
+    .pg-weeks li { grid-template-columns: 6rem 1fr 1fr; align-items: center; gap: 1rem; }
+  }
+</style>

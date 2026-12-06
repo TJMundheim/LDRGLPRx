@@ -1,0 +1,89 @@
+---
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PRIVACY_RULES, CHALLENGE_RULE, FAMILY } from '../../data/work';
+
+const never = [
+  'We never sell data.',
+  'We never show an individual to you.',
+  'We never use clinical data for marketing.',
+  'We never put health data in a text message or an HR email.',
+];
+const qa = [
+  ['Where is the data stored?', 'In Amazon Web Services (AWS).'],
+  ['Does AI touch health data?', 'Yes, inside AWS only. Health data is never sent to outside AI services.'],
+  ['Is data encrypted?', 'Data moves over encrypted connections. Data is stored in AWS services that encrypt data at rest by default.'],
+  ['Who can see an employee’s data?', 'The employee. You get group totals only, and nothing is reported for any group under 10 people.'],
+  ['Can the employer see or delete an account?', 'No. Employees own their accounts. You can never see or delete one.'],
+  ['What happens when someone leaves?', 'They keep their account. Leaving only removes them from your group totals.'],
+  ['How long is data kept?', 'For as long as the employee keeps their account. An employee can ask us to delete theirs.'],
+  ['What if there is a breach?', 'We notify affected people and your company as the law requires.'],
+];
+---
+<WorkLayout
+  title="Trust Center | My4MLife at Work"
+  description="Exactly how My4MLife at Work protects employee data: group totals only, nothing under 10, data in AWS, and AI that stays inside AWS."
+  canonical="https://www.my4mlife.com/work/trust"
+  active="/work/trust"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">TRUST CENTER</p>
+    <h1>You see group totals. Never a person.</h1>
+    <p class="wk-line">Here is what we do with employee data, in plain words.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">The privacy rules</h2>
+    <ul class="wk-list">{PRIVACY_RULES.map((p) => <li>{p}</li>)}<li>{CHALLENGE_RULE.text}</li></ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Data ownership</h2>
+    <p class="wk-intro">Employees own their accounts. If someone leaves your company, they keep their account. Leaving only removes them from your group totals.</p>
+    <h2 class="wk-h2">Where data lives</h2>
+    <p class="wk-intro">Data lives in Amazon Web Services. When AI works with health data, it runs inside AWS. Health data is never sent to outside AI services.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What we never do</h2>
+    <ul class="wk-list">{never.map((n) => <li>{n}</li>)}</ul>
+    <h2 class="wk-h2">Spouses and partners</h2>
+    <p class="wk-intro">{FAMILY} They are kept out of your company totals.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Our claims standard</h2>
+    <p class="wk-intro">We teach education and risk reduction. We cite our sources. We never say a program &ldquo;prevents&rdquo; a disease.</p>
+    <h2 class="wk-h2">Security questions</h2>
+    <p class="wk-intro">Security questions? Ask us with the form below and we&rsquo;ll answer in writing.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Security answers at a glance</h2>
+    <div class="wk-table-wrap">
+      <table class="wk-table">
+        <thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
+        <tbody>{qa.map(([q, a]) => <tr><th scope="row">{q}</th><td>{a}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container">
+    <WorkLeadForm id="trust" heading="Ask us a security question" intro="We&rsquo;ll answer in writing." defaultInterest="decide" />
+  </div>
+</section>
+</WorkLayout>

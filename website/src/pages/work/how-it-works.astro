@@ -1,0 +1,124 @@
+---
+// /work/how-it-works: Measure. Build. Keep going. Employer voice.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PILOT, PROGRAM, PRIVACY_RULES } from '../../data/work';
+
+const steps = [
+  { n: '1', h: 'Measure', p: 'The MindSpan assessment. About 10 minutes, no needle. Each employee gets a score, a Brain Risk Map and one next step.' },
+  { n: '2', h: 'Build', p: 'Two minutes a day of small daily counts, with one weekly focus. 12 weeks that build the habits.' },
+  { n: '3', h: 'Keep going', p: `One new step every week, year-round. ${PROGRAM.retakes}` },
+];
+const employee = [
+  { d: 'Day 1', t: 'Gets your company link and takes the MindSpan assessment (about 10 minutes).' },
+  { d: 'Day 2', t: 'Sees a score, a Brain Risk Map and one next step.' },
+  { d: 'Days 3 to 7', t: 'Starts the daily counts. Two minutes a day. Week 1 focus: slow down and chew.' },
+  { d: 'Days 8 to 14', t: 'Week 2 focus: give the body a night off. Keeps last week, adds one small thing.' },
+  { d: 'Days 15 to 30', t: 'Weeks 3 and 4: a daily walk, then "never miss twice". The habit is in place.' },
+];
+const hr = [
+  { d: 'Day 1', t: 'You share the company link. Your logo sits beside ours.' },
+  { d: 'Day 2', t: 'You send the launch email. We give you the words.' },
+  { d: 'Days 3 to 10', t: 'Dr. TJ gives the kickoff talk. No pitch from the stage.' },
+  { d: 'Days 3 to 21', t: 'The registration window is open. Every employee can join.' },
+  { d: 'Day 30', t: 'Your first group report, once 10 or more employees have joined. Under 10, nothing is reported.' },
+];
+const split = [
+  { you: 'Share the company link and send the launch email', we: 'Write the launch email, the posters and the kit for you' },
+  { you: 'Pick the participation reward and fund it', we: 'Track the milestones and deliver the reward, so you never see a name' },
+  { you: 'Open the registration window', we: 'Run sign-up, the assessment, the daily counts and the weekly steps' },
+  { you: 'Read the group report', we: 'Build the group report: totals only, nothing under 10' },
+];
+---
+<WorkLayout
+  title="How It Works: Measure, Build, Keep Going | My4MLife at Work"
+  description="Measure with the MindSpan assessment, build with two minutes a day, keep going with one new step every week. We run it."
+  canonical="https://www.my4mlife.com/work/how-it-works"
+  active="/work/how-it-works"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">HOW IT WORKS</p>
+    <h1>Measure. Build. Keep going.</h1>
+    <p class="wk-line">Three steps for every employee. We run all of it.</p>
+    <a href="/work/pilot" class="wk-btn">Start a free pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Three steps</h2>
+    <ol class="hw-steps">
+      {steps.map((s, i) => (
+        <li class="hw-step">
+          <span class="hw-num" aria-hidden="true">{s.n}</span>
+          <h3>{s.h}</h3>
+          <p>{s.p}</p>
+          {i < steps.length - 1 && <span class="hw-arrow" aria-hidden="true">&rarr;</span>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">The first 30 days</h2>
+    <div class="hw-cols">
+      <div class="wk-card">
+        <h3>Your employee&rsquo;s first 30 days</h3>
+        <ol class="hw-time">{employee.map((e) => <li><strong>{e.d}</strong><span>{e.t}</span></li>)}</ol>
+      </div>
+      <div class="wk-card">
+        <h3>Your HR team&rsquo;s first 30 days</h3>
+        <ol class="hw-time">{hr.map((e) => <li><strong>{e.d}</strong><span>{e.t}</span></li>)}</ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">From company link to first step: under 15 minutes.</h2>
+    <p class="wk-intro">Your employee opens the link, takes the assessment and sees a first step. Nothing to install and no forms for you to fill in.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What you do vs. what we do</h2>
+    <div class="wk-table-wrap">
+      <table class="wk-table">
+        <caption class="hw-cap">We run it.</caption>
+        <thead><tr><th scope="col">What you do</th><th scope="col">What we do</th></tr></thead>
+        <tbody>{split.map((r) => <tr><th scope="row">{r.you}</th><td>{r.we}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="wk-note">{PRIVACY_RULES[0]} {PRIVACY_RULES[1]}</p>
+    <p><a href="/work/pilot" class="wk-btn">See the free pilot</a></p>
+  </div>
+</section>
+
+<WorkLeadForm id="how" heading="Ask about a free pilot" intro="Tell us about your company. We will reply within two business days." defaultInterest="pilot" />
+</WorkLayout>
+
+<style>
+  .hw-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .hw-step { position: relative; border: 1px solid var(--wk-line, #d9dee8); border-radius: 12px; padding: 1.25rem; background: #fff; }
+  .hw-num { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; background: #0b1f3a; color: #e0b64a; font-weight: 700; font-size: 1.25rem; }
+  .hw-step h3 { margin: .5rem 0 .25rem; }
+  .hw-arrow { display: none; }
+  .hw-cols { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .hw-time { list-style: none; margin: 0; padding: 0; }
+  .hw-time li { display: grid; gap: .15rem; padding: .6rem 0; border-top: 1px solid #e6e9f0; }
+  .hw-time li:first-child { border-top: 0; }
+  .hw-time strong { color: #0b1f3a; }
+  .hw-cap { text-align: left; font-weight: 700; padding-bottom: .5rem; }
+  @media (min-width: 768px) {
+    .hw-steps { grid-template-columns: repeat(3, 1fr); }
+    .hw-cols { grid-template-columns: 1fr 1fr; }
+    .hw-arrow { display: block; position: absolute; right: -1.1rem; top: 1.6rem; font-size: 1.5rem; color: #c99a2e; z-index: 1; }
+  }
+</style>

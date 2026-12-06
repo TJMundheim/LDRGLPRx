@@ -1,0 +1,81 @@
+---
+// /work/partners: door for PEOs, benefits brokers and consultants.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES, COBRAND, FAMILY } from '../../../data/work';
+
+const gives = [
+  { h: 'One program for every client company', p: 'Build it once. Every client company gets the same brain-health program, its own link and its own group report.' },
+  { h: 'A benefit your clients feel', p: 'Employees get a daily habit, a MindSpan Score and a physician path. Your clients see a benefit their people talk about.' },
+  { h: 'Your logo beside ours', p: 'Co-brand the link, the insert card and the launch kit. Your name stays in front of every client and every employee.' },
+  { h: 'A free pilot to open the door', p: `${PILOT.line} ${FAMILY}` },
+];
+---
+<WorkLayout
+  title="Partners: PEOs, Brokers and Consultants | My4MLife at Work"
+  description="Offer one brain-health program to every client company, with your logo beside ours and a free 90-day pilot for each."
+  canonical="https://www.my4mlife.com/work/partners"
+  active="/work/partners"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR PEOs, BROKERS AND CONSULTANTS</p>
+    <h1>One brain-health program for every client company you serve.</h1>
+    <p class="wk-line">Offer your clients something no other benefit does: a program that measures the mind, not the logins. {COBRAND}</p>
+    <a href="#partner-form" class="wk-btn">Talk to us about a partnership</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What you get</h2>
+    <div class="wk-cards">
+      {gives.map((g) => <div class="wk-card"><h3>{g.h}</h3><p>{g.p}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Pick your door</h2>
+    <div class="wk-cards">
+      <div class="wk-card">
+        <h3>I run a PEO</h3>
+        <p>One program, every client company. Each company gets its own link, insert card, launch kit and report. Companies can compete on one board inside your PEO.</p>
+        <p class="wk-more"><a href="/work/partners/peo">See the PEO page &rarr;</a></p>
+      </div>
+      <div class="wk-card">
+        <h3>I am a broker or consultant</h3>
+        <p>Add a brain-health benefit to every renewal. You get a broker kit: a one-pager, a sample report, a kickoff talk and a launch kit.</p>
+        <p class="wk-more"><a href="/work/partners/brokers">See the broker page &rarr;</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">The privacy promise travels with you</h2>
+    <p class="wk-intro">Every client company gets the same rules. You can say them to any buyer.</p>
+    <ul class="wk-list">
+      {PRIVACY_RULES.map((r) => <li>{r}</li>)}
+      <li>The employer never learns who took a physician step.</li>
+    </ul>
+    <p class="wk-more"><a href="/work/trust">Read the Trust Center &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="partner-form">
+  <div class="container">
+    <WorkLeadForm
+      id="partner"
+      heading="Talk to us about a partnership"
+      intro="Tell us about your firm. Dr. TJ&rsquo;s team will set up a short call."
+      defaultInterest="partner"
+      submitLabel="Request a partner call"
+    />
+  </div>
+</section>
+</WorkLayout>

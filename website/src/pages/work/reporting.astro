@@ -1,0 +1,192 @@
+---
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PRIVACY_RULES, INCENTIVES, CHALLENGE_RULE } from '../../data/work';
+
+const months = [
+  { key: 'oct', label: 'October 2026', registered: 48, score: 36, scoreNote: 'First month. This is the starting point.',
+    risks: [['Gut health', 66], ['Weight and body fat', 64], ['Sleep', 51], ['Stress', 40]],
+    daily: 41, followed: 12, challenge: 'Your company is ranked #5 of 12 companies.', rewards: 9 },
+  { key: 'nov', label: 'November 2026', registered: 67, score: 34, scoreNote: 'Down 2 points since October. Lower is better.',
+    risks: [['Gut health', 68], ['Weight and body fat', 66], ['Sleep', 52], ['Stress', 41]],
+    daily: 55, followed: 17, challenge: 'Your company is ranked #4 of 12 companies.', rewards: 21 },
+  { key: 'dec', label: 'December 2026', registered: 73, score: 32, scoreNote: 'Down 4 points since October. Lower is better.',
+    risks: [['Gut health', 69], ['Weight and body fat', 68], ['Sleep', 52], ['Stress', 42]],
+    daily: 61, followed: 22, challenge: 'Your company is ranked #3 of 12 companies.', rewards: 34 },
+];
+const never = [
+  'Any name or contact detail',
+  'Any individual score or result',
+  'Who took a physician step',
+  'Who earned a reward',
+  'Anything for a group under 10 people',
+  'Spouses and partners. They are kept out of your totals.',
+];
+---
+<WorkLayout
+  title="Sample Monthly Report | My4MLife at Work"
+  description="See the monthly group report your HR contact gets: group totals only, nothing under 10 people. This sample uses a made-up company and made-up numbers."
+  canonical="https://www.my4mlife.com/work/reporting"
+  active="/work/reporting"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">REPORTING</p>
+    <h1>See the report before you say yes.</h1>
+    <p class="wk-line">One monthly report. Group totals only. Never a person.</p>
+    <a href="#report" class="wk-btn">Open the sample report</a>
+  </div>
+</section>
+
+<section class="wk-section" id="report">
+  <div class="container wk-narrow">
+    <p class="rp-label"><strong>Sample report. Made-up company, made-up numbers.</strong></p>
+    <h2 class="wk-h2">Sample Company, monthly report</h2>
+    <label for="rp-month" class="rp-sel-label">Choose a month</label>
+    <select id="rp-month" class="rp-select">
+      {months.map((m, i) => <option value={m.key} selected={i === months.length - 1}>{m.label}</option>)}
+    </select>
+
+    <div class="rp-card">
+      <h3>Registration rate</h3>
+      <p class="rp-stat"><span id="rp-reg">73</span>%</p>
+      <div class="rp-track" role="img" aria-label="Registration rate bar"><div class="rp-fill" id="rp-reg-bar" style="width:73%"></div></div>
+      <p class="rp-muted">Share of your people who have taken the MindSpan assessment.</p>
+      <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Group MindSpan Score trend</h3>
+      <p class="rp-stat"><span id="rp-score">32</span> / 100</p>
+      <svg viewBox="0 0 300 90" class="rp-svg" role="img" aria-label="Group MindSpan Score over three months" id="rp-trend">
+        {months.map((m, i) => (
+          <g>
+            <rect class="rp-bar" data-month={m.key} x={20 + i * 95} y={80 - m.score * 1.8} width="60" height={m.score * 1.8} rx="3"></rect>
+            <text x={50 + i * 95} y={74 - m.score * 1.8} text-anchor="middle" class="rp-val">{m.score}</text>
+          </g>
+        ))}
+      </svg>
+      <p class="rp-muted">October, November, December. <span id="rp-score-note">Down 4 points since October. Lower is better.</span></p>
+      <p class="rp-priv">Group average only. Hidden for any group under 10.</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Where the group is most at risk</h3>
+      <p class="rp-muted">Share of the group with each area in their personal top three.</p>
+      <div id="rp-risks"></div>
+      <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Daily-count participation</h3>
+      <p class="rp-stat"><span id="rp-daily">61</span>%</p>
+      <div class="rp-track" role="img" aria-label="Daily count participation bar"><div class="rp-fill rp-gold" id="rp-daily-bar" style="width:61%"></div></div>
+      <p class="rp-muted">Share of registered people who kept their daily counts this month.</p>
+      <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Follow-through to a next step</h3>
+      <p class="rp-stat"><span id="rp-follow">22</span>%</p>
+      <div class="rp-track" role="img" aria-label="Follow-through rate bar"><div class="rp-fill" id="rp-follow-bar" style="width:22%"></div></div>
+      <p class="rp-muted">A rate only. You never learn who, and never which step.</p>
+      <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Company challenge standing</h3>
+      <p class="rp-stat-sm" id="rp-challenge">Your company is ranked #3 of 12 companies.</p>
+      <p class="rp-priv">{CHALLENGE_RULE.text}</p>
+    </div>
+
+    <div class="rp-card">
+      <h3>Rewards earned</h3>
+      <p class="rp-stat"><span id="rp-rewards">34</span> rewards</p>
+      <p class="rp-muted">A count only. {INCENTIVES.rule}</p>
+      <p class="rp-priv">Never who. Hidden for any group under 10.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What you will never see</h2>
+    <ul class="wk-list">{never.map((n) => <li>{n}</li>)}</ul>
+    <ul class="wk-list">{PRIVACY_RULES.map((p) => <li>{p}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">How reports arrive</h2>
+    <p class="wk-intro">A monthly email to your HR contact, with the report inside. That is it. You do not need to log in to anything.</p>
+    <p class="wk-more"><a href="/work/trust">Read how we protect the data &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container">
+    <WorkLeadForm id="reporting" heading="Want this report for your company?" intro="Tell us about your company. Dr. TJ&rsquo;s team will reply within two business days." defaultInterest="pilot" />
+  </div>
+</section>
+
+<script type="application/json" id="rp-data" set:html={JSON.stringify(months)}></script>
+<script>
+  type Month = { key: string; registered: number; score: number; scoreNote: string; risks: [string, number][]; daily: number; followed: number; challenge: string; rewards: number };
+  const el = document.getElementById('rp-data');
+  const data: Month[] = el ? JSON.parse(el.textContent || '[]') : [];
+  const q = (id: string) => document.getElementById(id);
+  const setText = (id: string, v: string | number) => { const n = q(id); if (n) n.textContent = String(v); };
+  const setW = (id: string, v: number) => { const n = q(id); if (n) n.style.width = v + '%'; };
+  function show(key: string) {
+    const m = data.find((d) => d.key === key);
+    if (!m) return;
+    setText('rp-reg', m.registered); setW('rp-reg-bar', m.registered);
+    setText('rp-score', m.score); setText('rp-score-note', m.scoreNote);
+    setText('rp-daily', m.daily); setW('rp-daily-bar', m.daily);
+    setText('rp-follow', m.followed); setW('rp-follow-bar', m.followed);
+    setText('rp-challenge', m.challenge); setText('rp-rewards', m.rewards);
+    document.querySelectorAll<SVGRectElement>('.rp-bar').forEach((b) => b.classList.toggle('rp-on', b.dataset.month === key));
+    const box = q('rp-risks');
+    if (box) {
+      box.innerHTML = '';
+      m.risks.forEach(([name, pct]) => {
+        const row = document.createElement('div'); row.className = 'rp-row';
+        const lab = document.createElement('span'); lab.className = 'rp-lab'; lab.textContent = name;
+        const tr = document.createElement('span'); tr.className = 'rp-track rp-grow';
+        const fl = document.createElement('span'); fl.className = 'rp-fill'; fl.style.width = pct + '%';
+        tr.appendChild(fl);
+        const v = document.createElement('span'); v.className = 'rp-pct'; v.textContent = pct + '%';
+        row.append(lab, tr, v); box.appendChild(row);
+      });
+    }
+  }
+  const sel = q('rp-month') as HTMLSelectElement | null;
+  if (sel) { sel.addEventListener('change', () => show(sel.value)); show(sel.value); }
+</script>
+</WorkLayout>
+
+<style>
+  .rp-label { background: #fff6dc; border: 1px solid #c9a227; padding: 12px 16px; border-radius: 6px; color: #0b2545; }
+  .rp-sel-label { display: block; font-weight: 600; margin: 16px 0 6px; color: #0b2545; }
+  .rp-select { min-height: 44px; padding: 8px 12px; font-size: 1rem; border: 2px solid #0b2545; border-radius: 6px; background: #fff; }
+  .rp-select:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+  .rp-card { border: 1px solid #d5dbe6; border-radius: 10px; padding: 18px; margin: 20px 0; background: #fff; }
+  .rp-card h3 { margin: 0 0 8px; color: #0b2545; }
+  .rp-stat { font-size: 2.2rem; font-weight: 700; margin: 4px 0; color: #0b2545; }
+  .rp-stat-sm { font-size: 1.3rem; font-weight: 600; color: #0b2545; }
+  .rp-muted { color: #44506a; margin: 6px 0; }
+  .rp-priv { font-size: 0.9rem; color: #44506a; border-top: 1px dashed #c3cbd9; padding-top: 8px; margin-top: 12px; }
+  .rp-track { display: block; background: #e6eaf2; border-radius: 6px; height: 16px; overflow: hidden; }
+  .rp-fill { display: block; height: 100%; background: #0b2545; }
+  .rp-gold { background: #c9a227; }
+  .rp-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .rp-lab { flex: 0 0 9.5em; }
+  .rp-grow { flex: 1; }
+  .rp-pct { flex: 0 0 3em; font-weight: 600; text-align: right; }
+  .rp-svg { width: 100%; max-width: 420px; height: auto; }
+  .rp-bar { fill: #9fb0cc; }
+  .rp-bar.rp-on { fill: #0b2545; }
+  .rp-val { font-size: 12px; font-weight: 700; fill: #0b2545; }
+</style>

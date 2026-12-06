@@ -1,0 +1,77 @@
+---
+// /work/partners/brokers: benefits brokers and consultants.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES, COBRAND, FAMILY } from '../../../data/work';
+
+const kit = [
+  { h: 'One-pager', p: 'A printable overview you can hand to any client.', href: '/work-one-pager', link: 'See the one-pager' },
+  { h: 'Sample report', p: 'Exactly what HR sees: group totals and the MindSpan trend.', href: '/work/reporting', link: 'See the sample report' },
+  { h: 'Kickoff talk', p: "Dr. TJ's lunch-and-learn for your client's employees.", href: '/work/talks', link: 'See the talk' },
+  { h: 'Launch kit', p: 'The day-by-day plan, emails and posters for a client launch.', href: '/work/launch', link: 'See the launch kit' },
+];
+---
+<WorkLayout
+  title="For Benefits Brokers and Consultants | My4MLife at Work"
+  description="Add a brain-health benefit to every renewal. Free 90-day pilot for each client, a broker kit, and your logo beside ours."
+  canonical="https://www.my4mlife.com/work/partners/brokers"
+  active="/work/partners"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR BROKERS AND CONSULTANTS</p>
+    <h1>Add a brain-health benefit to every renewal.</h1>
+    <p class="wk-line">Walk into the renewal with something new that employees use every day, and a free 90-day pilot your client can say yes to.</p>
+    <a href="#broker-form" class="wk-btn">Talk to us about your clients</a>
+    <p class="wk-hero-sub">{PILOT.line} {FAMILY}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Why it helps your renewal</h2>
+    <ul class="wk-list">
+      <li>It measures an outcome: the group MindSpan trend, not a login count.</li>
+      <li>It fits next to what you already sell. It does not replace a plan.</li>
+      <li>The pilot is free and open to every employee, so the client risks nothing to try it.</li>
+      <li>Spouses and partners join too. Many midlife employees also help an aging parent.</li>
+      <li>You can repeat the privacy rules to any buyer, because they are published.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">The broker kit</h2>
+    <p class="wk-intro">Everything you need for the client meeting.</p>
+    <div class="wk-cards">
+      {kit.map((k) => (
+        <div class="wk-card"><h3>{k.h}</h3><p>{k.p}</p><p class="wk-more"><a href={k.href}>{k.link} &rarr;</a></p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Your logo beside ours</h2>
+    <p class="wk-intro">{COBRAND} Co-brand the company link, the insert card and the launch kit, so your client sees your name on a benefit that works.</p>
+    <h3 class="wk-big">The privacy rules, in one place</h3>
+    <ul class="wk-list">{PRIVACY_RULES.map((r) => <li>{r}</li>)}<li>The employer never learns who took a physician step.</li></ul>
+    <p class="wk-more"><a href="/work/trust">Read the Trust Center &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="broker-form">
+  <div class="container">
+    <WorkLeadForm
+      id="broker"
+      heading="Talk to us about your clients"
+      intro="Tell us about your firm and the client you have in mind."
+      defaultInterest="partner"
+      submitLabel="Request a broker call"
+    />
+  </div>
+</section>
+</WorkLayout>

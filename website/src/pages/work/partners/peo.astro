@@ -1,0 +1,110 @@
+---
+// /work/partners/peo: one program for every client company of a PEO.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES, COBRAND, FAMILY, CHALLENGE_RULE } from '../../../data/work';
+
+const each = [
+  { h: 'Its own link', p: 'Employees join through a link made for their company. They see their company name and the privacy promise first.' },
+  { h: 'An insert card with a QR code', p: 'A printed card for paychecks, break rooms and onboarding packets. One scan starts the assessment.' },
+  { h: 'A launch kit', p: 'Emails, posters, a manager huddle script and a day-by-day plan. Add the client logo and your own.' },
+  { h: 'A group report', p: 'Group totals and the MindSpan trend, never a person. Nothing is reported for any group under 10.' },
+];
+const renewal = [
+  'Your clients get a benefit their people use every day.',
+  'It shows up on the renewal conversation as a group trend, not a login count.',
+  'Spouses and partners can join, so the benefit reaches the whole household.',
+  'Your name sits beside ours on the link, the card and the kit.',
+  'The pilot is free, so you add a benefit without adding a cost to any client.',
+];
+const need = [
+  'An intro email to your clients (we draft it, you send it under your name).',
+  'A list of the companies that are interested.',
+];
+---
+<WorkLayout
+  title="For PEOs: One Program, Every Client Company | My4MLife at Work"
+  description="A brain-health program for every client company in your PEO, each with its own link, card, kit and report. Your logo beside ours. Free 90-day pilot."
+  canonical="https://www.my4mlife.com/work/partners/peo"
+  active="/work/partners"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR PEOs</p>
+    <h1>One program. Every client company.</h1>
+    <p class="wk-line">Give every company in your PEO a brain-health benefit, with {COBRAND.toLowerCase()} Each company starts with a free 90-day pilot for every employee.</p>
+    <a href="#peo-form" class="wk-btn">Talk to us about your PEO</a>
+    <p class="wk-hero-sub">{PILOT.line} {FAMILY}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What each client company gets</h2>
+    <div class="wk-cards">
+      {each.map((e) => <div class="wk-card"><h3>{e.h}</h3><p>{e.p}</p></div>)}
+    </div>
+    <p class="wk-note">The minimum for a group report is 10 people. Smaller groups see nothing reported.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">One board for the whole PEO</h2>
+    <p class="wk-intro">Your client companies can compete with each other on one board inside your PEO. It is friendly, and it keeps people coming back.</p>
+    <ul class="wk-list">
+      <li>The board shows company averages and ranks only. It never shows a person.</li>
+      <li>Any team under 5 people is hidden from the board. {CHALLENGE_RULE.text}</li>
+      <li>Companies take part. Nobody is pushed to take part.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Your logo beside ours</h2>
+    <p class="wk-intro">Your PEO is the name your clients already trust. We put it where employees look.</p>
+    <ul class="wk-list">
+      <li>Your logo beside ours on every company link.</li>
+      <li>Your logo beside ours on the insert card and the launch kit.</li>
+      <li>Your clients hear about the benefit from you.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">How your PEO looks good at renewal</h2>
+    <ul class="wk-list">{renewal.map((r) => <li>{r}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">The privacy rules you can repeat to any client</h2>
+    <ul class="wk-list">{PRIVACY_RULES.map((r) => <li>{r}</li>)}<li>The employer never learns who took a physician step.</li></ul>
+    <p class="wk-more"><a href="/work/trust">Read the Trust Center &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What we need from you</h2>
+    <p class="wk-intro">Two things. We handle the rest.</p>
+    <ul class="wk-list">{need.map((n) => <li>{n}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section" id="peo-form">
+  <div class="container">
+    <WorkLeadForm
+      id="peo"
+      heading="Talk to us about your PEO"
+      intro="Tell us about your PEO and how many client companies you serve."
+      defaultInterest="partner"
+      submitLabel="Request a PEO call"
+    />
+  </div>
+</section>
+</WorkLayout>

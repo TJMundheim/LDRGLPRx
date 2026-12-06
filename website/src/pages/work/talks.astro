@@ -1,0 +1,96 @@
+---
+// /work/talks: Dr. TJ's kickoff lunch-and-learn and related talks.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PILOT } from '../../data/work';
+
+const outline = [
+  { h: 'The 4M foundation', p: 'Why the mind belongs in your health plan, and the simple frame everything else hangs on.' },
+  { h: 'The 32 chews and the daily counts', p: 'Small daily counts that build habits: 32 chews, steps, overnight hours, sleep and water. Everyone can start at the next meal.' },
+  { h: 'How to help a parent', p: 'Many in the room are caring for an aging parent. They learn how to help that parent take the assessment and join the free program.' },
+  { h: 'Your company link', p: 'How to join, what the company sees (group totals only) and what it never sees.' },
+];
+const walkAway = [
+  'A two-minute exercise nobody forgets',
+  'Two numbers to start tomorrow: 32 chews a bite and a daily step goal',
+  'The privacy promise, in plain words',
+  'Their company link and a QR card to join',
+  'A way to bring a spouse, partner or parent',
+];
+const formats = [
+  { h: 'On-site', p: 'Dr. TJ comes to your lunch room or meeting hall. Best for groups that want to meet in person.' },
+  { h: 'Virtual', p: 'Live on video, with questions. Best for remote and multi-site teams.' },
+  { h: 'Recorded', p: 'A recording for new hires and anyone who missed the live talk.' },
+];
+---
+<WorkLayout
+  title="Dr. TJ's Kickoff Talk | My4MLife at Work"
+  description="Dr. TJ's kickoff lunch-and-learn for your employees, a talk for business owners and a quarterly science hour for HR. No pitch from the stage."
+  canonical="https://www.my4mlife.com/work/talks"
+  active="/work/talks"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">TALKS</p>
+    <h1>Dr. TJ&rsquo;s kickoff lunch-and-learn.</h1>
+    <p class="wk-line">A short talk that gets your people started and your managers on board. <strong>No pitch from the stage.</strong> The talk educates, and trust does the rest.</p>
+    <a href="#talk-form" class="wk-btn">Request a date</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">The talk, for your employees</h2>
+    <div class="wk-cards">
+      {outline.map((o) => <div class="wk-card"><h3>{o.h}</h3><p>{o.p}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What employees walk away with</h2>
+    <ul class="wk-list">{walkAway.map((w) => <li>{w}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Formats</h2>
+    <div class="wk-grid-3">
+      {formats.map((f) => <div class="wk-card"><h3>{f.h}</h3><p>{f.p}</p></div>)}
+    </div>
+    <p class="wk-note">Optional weekly group session for every employee in the program. The time is shown in the app.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">More from Dr. TJ</h2>
+    <div class="wk-cards">
+      <div class="wk-card">
+        <h3>A talk for business owners</h3>
+        <p>For chambers of commerce, CEO peer groups and HR associations. The question it answers: what a company can do on Monday to protect its people&rsquo;s minds. No pitch from the stage.</p>
+      </div>
+      <div class="wk-card">
+        <h3>A quarterly science hour for HR teams</h3>
+        <p>A short session on the research behind the program and what is new, with time for your questions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section" id="talk-form">
+  <div class="container">
+    <WorkLeadForm
+      id="talk"
+      heading="Request a date"
+      intro="Tell us about your company or group and the kind of talk you want."
+      defaultInterest="talk"
+      submitLabel="Request a date"
+    />
+  </div>
+</section>
+</WorkLayout>

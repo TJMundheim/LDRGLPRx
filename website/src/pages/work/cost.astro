@@ -1,0 +1,91 @@
+---
+// /work/cost: cost-of-doing-nothing calculator (employer). Math lives in src/scripts/work-cost.ts. No fixed dollar figures in source.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+---
+<WorkLayout
+  title="What Caregiving Costs Your Company | My4MLife at Work"
+  description="Estimate the work time your company may lose to employees caring for an aging parent, using your own numbers."
+  canonical="https://www.my4mlife.com/work/cost"
+  active="/work/cost"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">MY4MLIFE AT WORK</p>
+    <h1>What does doing nothing cost?</h1>
+    <p class="wk-line">Many midlife employees are caring for an aging parent. Enter your numbers to see a range of work time that may be affected. Every assumption is yours to change.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Your numbers</h2>
+    <p class="wk-intro">We do not supply a default where we have no solid public source. Those fields are marked &ldquo;your estimate&rdquo; and are required.</p>
+    <form id="cost-form" class="wk-form-wrap" novalidate>
+      <div class="wk-field"><label for="c-head">Employees</label><input id="c-head" type="number" min="0" step="1" inputmode="numeric" required /></div>
+      <div class="wk-field"><label for="c-40">Share aged 40 or older: <output id="c-40-out">50%</output></label><input id="c-40" type="range" min="0" max="100" step="1" value="50" /><p class="wk-note">Your estimate. Starts at half; change it.</p></div>
+      <div class="wk-field"><label for="c-care">Share of those employees caring for an aging parent (percent)</label><input id="c-care" type="number" min="0" max="100" step="1" inputmode="numeric" required /><p class="wk-note">Your estimate. Required.</p></div>
+      <div class="wk-field"><label for="c-pay">Average annual pay per employee</label><input id="c-pay" type="number" min="0" step="1" inputmode="numeric" required /><p class="wk-note">Your number. Required.</p></div>
+      <div class="wk-field"><label for="c-lo">Hours lost per caregiver per week, low</label><input id="c-lo" type="number" min="0" step="0.5" inputmode="decimal" required /><p class="wk-note">Your estimate. Required.</p></div>
+      <div class="wk-field"><label for="c-hi">Hours lost per caregiver per week, high</label><input id="c-hi" type="number" min="0" step="0.5" inputmode="decimal" required /><p class="wk-note">Your estimate. Required.</p></div>
+      <div class="wk-field"><label for="c-wk">Working weeks per year</label><input id="c-wk" type="number" min="1" max="52" step="1" value="48" /><p class="wk-note">Standard full-time year. Change it if yours differs.</p></div>
+      <div class="wk-field"><label for="c-hrs">Paid hours per year</label><input id="c-hrs" type="number" min="1" step="1" value="2080" /><p class="wk-note">Standard full-time year. Change it if yours differs.</p></div>
+      <button type="submit" class="wk-btn">Show my range</button>
+      <p id="c-error" class="wk-form-error" role="alert" hidden>Fill in every required field with your own estimate.</p>
+    </form>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="cost-result" aria-live="polite" hidden>
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Your range</h2>
+    <p class="wk-big" id="r-people"></p>
+    <p class="wk-big" id="r-hours"></p>
+    <p class="wk-big" id="r-dollars"></p>
+    <p class="wk-note">This is arithmetic on the numbers you entered, not a forecast and not a promise about any program.</p>
+    <h3>Assumptions used</h3>
+    <div class="wk-table-wrap"><table class="wk-table"><thead><tr><th scope="col">Assumption</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead><tbody id="r-assume"></tbody></table></div>
+  </div>
+</section>
+
+<section class="wk-cta-band">
+  <div class="container wk-narrow">
+    <h2>What would help your people?</h2>
+    <p>Start with a free 90-day pilot. Every employee can join.</p>
+    <a href="/work/pilot" class="wk-btn">Talk about a pilot</a>
+  </div>
+</section>
+</WorkLayout>
+
+<script>
+  import { computeCost, fmtMoney, fmtHours } from '../../scripts/work-cost';
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const slider = $('c-40');
+  slider.addEventListener('input', () => { $('c-40-out').textContent = slider.value + '%'; });
+  const val = (id: string) => ($(id).value.trim() === '' ? NaN : Number($(id).value));
+  document.getElementById('cost-form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const req = ['c-head', 'c-care', 'c-pay', 'c-lo', 'c-hi'].map(val);
+    const err = document.getElementById('c-error')!;
+    if (req.some((n) => !Number.isFinite(n))) { err.hidden = false; return; }
+    err.hidden = true;
+    const r = computeCost({
+      headcount: val('c-head'), shareOver40: val('c-40') / 100, shareCaring: val('c-care') / 100,
+      annualPay: val('c-pay'), hoursLostLow: val('c-lo'), hoursLostHigh: val('c-hi'),
+      weeksPerYear: val('c-wk'), paidHoursPerYear: val('c-hrs'),
+    });
+    document.getElementById('r-people')!.textContent = `About ${fmtHours(r.caregivers)} employees may be caring for a parent.`;
+    document.getElementById('r-hours')!.textContent = `${fmtHours(r.hoursLow)} to ${fmtHours(r.hoursHigh)} hours of work time a year.`;
+    document.getElementById('r-dollars')!.textContent = `${fmtMoney(r.dollarsLow)} to ${fmtMoney(r.dollarsHigh)} in paid time a year.`;
+    const pct = (v: number, l: string) => (l.startsWith('Share') ? Math.round(v * 100) + '%' : l.includes('pay') ? fmtMoney(v) : String(v));
+    const body = document.getElementById('r-assume')!;
+    body.replaceChildren(...r.assumptions.map((a) => {
+      const tr = document.createElement('tr');
+      for (const t of [a.label, pct(a.value, a.label), a.source]) { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); }
+      return tr;
+    }));
+    const box = document.getElementById('cost-result')!;
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth' });
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+// /work/for: index of the problem pages (employer voice).
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import { PILOT } from '../../../data/work';
+
+const pages = [
+  { href: '/work/for/small-teams', h: 'Small teams, no HR department', p: 'We run it. A ready launch kit, 14 days, nothing to manage.' },
+  { href: '/work/for/frontline-and-shift', h: 'Frontline and shift teams', p: 'A QR code, two minutes a day, any phone.' },
+  { href: '/work/for/midlife-workforce', h: 'A midlife workforce', p: 'Brain health in the prevention window, and help for caregivers.' },
+];
+---
+<WorkLayout
+  title="Start With Your Problem | My4MLife at Work"
+  description="Pick the situation that sounds like yours: a small team, frontline shifts or a midlife workforce."
+  canonical="https://www.my4mlife.com/work/for"
+  active="/work/for"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">START WITH YOUR PROBLEM</p>
+    <h1>Which sounds like your company?</h1>
+    <p class="wk-line">Pick the one closest to yours.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <div class="wk-cards">
+      {pages.map((p) => <div class="wk-card"><h3><a href={p.href}>{p.h}</a></h3><p>{p.p}</p></div>)}
+    </div>
+    <p class="wk-more">{PILOT.line} <a href="/work/pilot">Ask about a pilot &rarr;</a></p>
+  </div>
+</section>
+</WorkLayout>

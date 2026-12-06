@@ -1,0 +1,53 @@
+---
+// /work/for/frontline-and-shift: frontline and shift workers (employer voice).
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES } from '../../../data/work';
+
+const points = [
+  { h: 'A QR code on a poster or table tent', p: 'Post it in the break room, on the line or at the time clock. A phone camera is all it takes to start.' },
+  { h: 'Two minutes a day', p: 'Small daily counts fit a break. No long sessions, no desk required.' },
+  { h: 'Works on any phone', p: 'It is a web app. No download is needed for week 1, and employees can add it to their home screen when they are ready.' },
+  { h: 'Shift-friendly sessions', p: "Dr. TJ's kickoff talk can be recorded so every shift can watch it when it suits them." },
+];
+---
+<WorkLayout
+  title="Frontline and Shift Workers | My4MLife at Work"
+  description="A QR code, two minutes a day and any phone. My4MLife at Work reaches frontline and shift teams with no download needed for week 1."
+  canonical="https://www.my4mlife.com/work/for/frontline-and-shift"
+  active="/work/for/frontline-and-shift"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR FRONTLINE AND SHIFT TEAMS</p>
+    <h1>Your people are not at a desk. The program still reaches them.</h1>
+    <p class="wk-line">Scan a QR code, start in two minutes, and keep going on any phone.</p>
+    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Built for the floor, the road and the night shift</h2>
+    <div class="wk-cards">
+      {points.map((p) => <div class="wk-card"><h3>{p.h}</h3><p>{p.p}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Every employee can join</h2>
+    <p>The free pilot has no cap, so a full shift roster can start together. Here is what you see.</p>
+    <ul class="wk-list">{PRIVACY_RULES.map((p) => <li>{p}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section" id="pilot">
+  <div class="container">
+    <WorkLeadForm id="frontline" heading="Ask about a pilot" intro="Tell us how your shifts run. We will plan the launch around them." defaultInterest="pilot" submitLabel="Request a pilot call" />
+  </div>
+</section>
+</WorkLayout>

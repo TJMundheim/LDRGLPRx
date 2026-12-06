@@ -2,7 +2,7 @@
 // /work: My4MLife at Work (uses WorkLayout, which wraps BaseLayout with logoOnlyNav) (working name). Copy approved by Dr. TJ 2026-12-05 ("A private mental-health screen" kept as a placeholder until the ConnectedMind link arrives). No price shown.
 import WorkLayout from '../layouts/WorkLayout.astro';
 import WorkLeadForm from '../components/WorkLeadForm.astro';
-import { MISSION, PRIVACY_RULES, PILOT } from '../data/work';
+import { MISSION, PRIVACY_RULES, PILOT, DIFFERENTIATORS, INCENTIVES, FAMILY, COBRAND } from '../data/work';
 
 const familiar = [
   'A health assessment (the MindSpan assessment)',
@@ -20,6 +20,33 @@ const better = [
   { h: 'Help for caregivers', p: 'Many midlife employees are caring for an aging parent. The same education helps them understand what their parent is facing, and they can help that parent take the MindSpan assessment and join the free program too.' },
   { h: 'Dr. TJ in the room', p: 'A kickoff lunch-and-learn from Dr. TJ for your company. No pitch from the stage.' },
 ];
+
+const tiles = [
+  { h: 'Measure', p: 'The MindSpan Score at the start, at week 18 and every quarter after.', href: '/work/mindspan-score' },
+  { h: 'Build', p: 'Small daily counts that become habits, with a physician-led path when a number is off.', href: '/work/program' },
+  { h: 'Keep going', p: 'One new step every week, year-round. It does not end at week 8.', href: '/work/how-it-works' },
+];
+const cols = ['Wellness platforms', 'Brain-training apps', 'Mental-health apps', 'Big benefits suites', 'My4MLife at Work'];
+const Y = 'Yes', P = 'Partly', N = 'No';
+const rows: [string, string[]][] = [
+  ['Measures brain health and re-measures it', [N, P, P, N, Y]],
+  ['A two-minute daily habit', [P, N, P, P, Y]],
+  ['Keeps going all year', [P, N, P, P, Y]],
+  ['A physician-led path', [N, N, P, P, Y]],
+  ['A caregiver and family path', [N, P, N, N, Y]],
+  ['A published privacy rule', [N, P, P, N, Y]],
+  ['Team and company challenges', [Y, N, N, Y, Y]],
+  ['Participation rewards, with no names to the employer', [Y, N, N, Y, Y]],
+  ['A launch kit, and we run it for you', [Y, P, Y, Y, Y]],
+  ['A book for every employee', [N, N, N, N, Y]],
+];
+const mark: Record<string, string> = { Yes: '\u25CF', Partly: '\u25D0', No: '\u25CB' };
+const firstSentence = (t: string) => t.split(/(?<=\.)\s/)[0];
+const hr = [
+  { h: 'Participation', p: 'Share of employees who took part this quarter.', v: '68%' },
+  { h: 'Average MindSpan Score', p: 'The group trend since the baseline.', v: '+4 points' },
+  { h: 'Top focus area', p: 'Where the group has the most room to grow.', v: 'Sleep' },
+];
 ---
 <WorkLayout
   title="My4MLife at Work: Brain Health for Your People | My4MLife"
@@ -33,12 +60,26 @@ const better = [
     <p class="wk-kicker">MY4MLIFE AT WORK</p>
     <h1>Everyone else tracks activity. We track what it protects: your people&rsquo;s minds.</h1>
     <p class="wk-line">Steps, blood pressure, blood sugar and sleep all feed one number, the MindSpan Score, with a physician-led path when a number is off.</p>
-    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+    <div class="b6-actions">
+      <a href="#pilot" class="wk-btn">Start a free pilot</a>
+      <a href="/work/pilot" class="wk-btn b6-alt">Talk to Dr. TJ&rsquo;s team</a>
+    </div>
     <p class="wk-hero-sub">{PILOT.line}</p>
   </div>
 </section>
 
 <section class="wk-band"><div class="container wk-narrow"><p>{MISSION}</p></div></section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Measure. Build. Keep going.</h2>
+    <div class="wk-grid-3">
+      {tiles.map((t) => (
+        <a class="wk-card b6-tile" href={t.href}><h3>{t.h}</h3><p>{t.p}</p><span class="b6-more">Learn more &rarr;</span></a>
+      ))}
+    </div>
+  </div>
+</section>
 
 <section class="wk-section">
   <div class="container wk-narrow">
@@ -58,6 +99,79 @@ const better = [
         </div>
       ))}
     </div>
+  </div>
+</section>
+
+<section class="wk-section" id="compare">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Everyone else tracks activity</h2>
+    <p class="wk-intro">Here is how the categories compare. Marks summarize each category in general, not any one product.</p>
+    <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Comparison of program categories">
+      <table class="wk-table b6-compare">
+        <thead><tr><th scope="col">Capability</th>{cols.map((c, i) => <th scope="col" class={i === 4 ? 'b6-us' : undefined}>{c}</th>)}</tr></thead>
+        <tbody>
+          {rows.map(([r, vals]) => (
+            <tr><th scope="row">{r}</th>{vals.map((v, i) => <td class={i === 4 ? 'b6-us' : undefined}><span aria-hidden="true">{mark[v]}</span> <span class="b6-sr">{v}</span></td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Only we</h2>
+    <ul class="b6-only">
+      {DIFFERENTIATORS.map((d) => <li><strong>{d.h}.</strong> {firstSentence(d.p)}</li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What HR sees</h2>
+    <p class="wk-intro"><span class="wk-tag">Sample</span> Sample data to show the layout. Group totals only.</p>
+    <div class="wk-grid-3">
+      {hr.map((t) => <div class="wk-card"><h3>{t.h}</h3><p class="b6-val">{t.v}</p><p>{t.p}</p></div>)}
+    </div>
+    <p class="wk-more"><a href="/work/reporting">See the full report &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-cta-band">
+  <div class="container wk-narrow">
+    <h2>Rewards for taking part</h2>
+    <p>{INCENTIVES.summary} {INCENTIVES.rule}</p>
+    <a href="/work/incentives" class="wk-btn">See incentives</a>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Caregivers and families</h2>
+    <p class="wk-big">Many of your people are caring for an aging parent.</p>
+    <p>They can help that parent take the MindSpan assessment and join the free program. {FAMILY}</p>
+    <p class="wk-more"><a href="/work/caregivers">See the caregiver path &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow b6-book">
+    <div class="b6-bookmock" aria-hidden="true"><span>Still You</span></div>
+    <div>
+      <h2 class="wk-h2">A book for every employee</h2>
+      <p>Every employee can get <em>Still You</em>, with your company insert card and a QR code. A physical thing to keep.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">For PEOs, brokers and consultants</h2>
+    <p class="wk-big">{COBRAND}</p>
+    <p>Offer My4MLife at Work to your clients under both names.</p>
+    <p class="wk-more"><a href="/work/partners">See the partner program &rarr;</a></p>
   </div>
 </section>
 
@@ -84,3 +198,21 @@ const better = [
   </div>
 </section>
 </WorkLayout>
+
+<style>
+  .b6-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0 0.5rem; }
+  .b6-alt { background: transparent; border: 2px solid #d4af5a; color: #d4af5a; }
+  .b6-tile { text-decoration: none; display: block; color: inherit; }
+  .b6-tile:focus-visible, .b6-alt:focus-visible { outline: 2px solid #d4af5a; outline-offset: 2px; }
+  .b6-more { font-weight: 700; display: inline-block; min-height: 44px; line-height: 44px; }
+  .b6-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .b6-compare td, .b6-compare th[scope="col"] { text-align: center; }
+  .b6-compare th[scope="row"] { text-align: left; }
+  .b6-us { background: rgba(212,175,90,0.16); font-weight: 700; }
+  .b6-only { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: 1fr; }
+  .b6-only li { border-left: 3px solid #d4af5a; padding: 0.4rem 0 0.4rem 0.9rem; line-height: 1.5; }
+  .b6-val { font-size: 1.8rem; font-weight: 700; margin: 0.2rem 0; }
+  .b6-book { display: grid; gap: 1.5rem; align-items: center; }
+  .b6-bookmock { width: 120px; height: 168px; background: #0a1628; border: 2px solid #d4af5a; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; color: #d4af5a; font-family: 'Playfair Display', serif; font-weight: 700; text-align: center; box-shadow: 4px 4px 0 rgba(10,22,40,0.25); }
+  @media (min-width: 768px) { .b6-only { grid-template-columns: repeat(2, 1fr); } .b6-book { grid-template-columns: 140px 1fr; } }
+</style>

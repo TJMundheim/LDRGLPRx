@@ -1,0 +1,60 @@
+---
+// /work/caregivers: the caregiver advantage (employer voice). Education only. No cost claims, no statistics.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PILOT, FAMILY } from '../../data/work';
+
+const gets = [
+  { h: 'A caregiver guide', p: 'A plain-language guide for the employee who is helping a parent. What the program is, how the parent joins, and how to keep it small and steady.' },
+  { h: 'A "how to bring it up with your parent" outline', p: 'A short conversation outline. It helps the employee start a kind, calm talk about brain health without it feeling like a lecture.' },
+  { h: 'A "what to watch for" list', p: 'Education about changes worth noticing and writing down. It is not a diagnosis. If something worries the employee, the list points them to a physician.' },
+];
+---
+<WorkLayout
+  title="The Caregiver Advantage | My4MLife at Work"
+  description="Many midlife employees care for an aging parent. My4MLife at Work lets them bring that parent into the free program and gives them a guide, a conversation outline and a watch-for list."
+  canonical="https://www.my4mlife.com/work/caregivers"
+  active="/work/caregivers"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE CAREGIVER ADVANTAGE</p>
+    <h1>Your people are caring for a parent. Give them a way to help.</h1>
+    <p class="wk-line">Many midlife employees are caring for an aging parent. It weighs on their focus and on their days. This program lets them bring that parent in.</p>
+    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What changes for the employee</h2>
+    <p class="wk-big">They can help their parent take the MindSpan assessment and join the free program.</p>
+    <p class="wk-intro">The same education helps the employee understand what their parent is facing. {FAMILY} Spouses and partners are counted separately from your company totals.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What each caregiver gets</h2>
+    <div class="wk-cards">
+      {gets.map((g) => <div class="wk-card"><h3>{g.h}</h3><p>{g.p}</p></div>)}
+    </div>
+    <p class="wk-note">Education only. The watch-for list is not a diagnosis, and nothing here replaces a physician.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What you see</h2>
+    <p>Group totals only. Nothing is reported for any group under 10 people. You never learn who brought a parent in, and you never see a parent&rsquo;s information. <a href="/work/trust">Read the full privacy rule &rarr;</a></p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="pilot">
+  <div class="container">
+    <WorkLeadForm id="caregivers" heading="Ask about a pilot" intro="Tell us about your company. Dr. TJ&rsquo;s team will set up a short call." defaultInterest="pilot" submitLabel="Request a pilot call" />
+  </div>
+</section>
+</WorkLayout>

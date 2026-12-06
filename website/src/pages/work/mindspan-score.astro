@@ -1,0 +1,110 @@
+---
+// /work/mindspan-score: the assessment as a product. Employer voice.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PRIVACY_RULES, PROGRAM } from '../../data/work';
+
+// The 14 modifiable factors (2024 Lancet Commission), mirrored from the app's Brain Risk Map.
+const factors = [
+  'Less education early in life', 'Hearing loss', 'High LDL cholesterol', 'Depression', 'Traumatic brain injury',
+  'Physical inactivity', 'Diabetes and high blood sugar', 'Smoking', 'High blood pressure', 'Obesity',
+  'Excessive alcohol', 'Social isolation', 'Air pollution', 'Untreated vision loss',
+];
+const measures = [
+  { h: 'The daily habits', p: 'Whether the small daily counts get done.' },
+  { h: 'The risk picture', p: 'Sleep, gut, weight, nutrition, hormones, environment, cognitive health and stress, from the assessment answers.' },
+  { h: 'The streak', p: 'How steadily the habit holds from day to day.' },
+];
+const sample = [
+  { k: 'Blood pressure', s: 'Worth a look' },
+  { k: 'Physical inactivity', s: 'Worth a look' },
+  { k: 'Hearing loss', s: 'Not yet known' },
+  { k: 'Social isolation', s: 'Looks good' },
+];
+---
+<WorkLayout
+  title="The MindSpan Score: One Number for Brain Health | My4MLife at Work"
+  description="The MindSpan assessment gives each employee a score, a Brain Risk Map and one next step. You see the group trend only. It is not a diagnosis."
+  canonical="https://www.my4mlife.com/work/mindspan-score"
+  active="/work/mindspan-score"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE MINDSPAN SCORE</p>
+    <h1>One number your people can act on. One trend you can read.</h1>
+    <p class="wk-line">A 10-minute assessment, no needle. Each employee gets a score, a Brain Risk Map and one next step. You get the group trend, never a person.</p>
+    <a href="/assessment?src=work-buyer" class="wk-btn">Try it yourself</a>
+    <p class="wk-hero-sub">You take it as an individual. Your answers are not tagged to your company.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What it measures</h2>
+    <div class="wk-cards">{measures.map((m) => <div class="wk-card"><h3>{m.h}</h3><p>{m.p}</p></div>)}</div>
+    <h3 class="ms-sub">The Brain Risk Map</h3>
+    <p class="wk-intro">The map follows the 2024 Lancet Commission&rsquo;s 14 modifiable risk factors. The Commission estimates about 45% of dementia cases are potentially preventable by addressing them. Each employee sees where they stand on each one, in plain words.</p>
+    <ul class="ms-factors">{factors.map((f) => <li>{f}</li>)}</ul>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What each person gets, and what you get</h2>
+    <div class="ms-cols">
+      <div class="wk-card">
+        <h3>Your employee gets</h3>
+        <ul class="wk-list"><li>A MindSpan Score</li><li>A band that says where they are</li><li>A Brain Risk Map</li><li>One next step</li></ul>
+      </div>
+      <div class="wk-card">
+        <h3>You get</h3>
+        <ul class="wk-list"><li>The group trend only</li><li>{PRIVACY_RULES[1]}</li><li>{PRIVACY_RULES[3]}</li></ul>
+      </div>
+    </div>
+    <p class="ms-dx"><strong>It&rsquo;s not a diagnosis.</strong> The MindSpan Score is education and risk reduction. It does not diagnose anything.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">A sample result</h2>
+    <div class="ms-screen" role="img" aria-label="Sample MindSpan result screen with made-up data">
+      <span class="wk-tag">Sample. Made-up data.</span>
+      <p class="ms-label">MindSpan Score</p>
+      <p class="ms-score">64<span> / 100</span></p>
+      <p class="ms-band">Band: Building</p>
+      <ul class="ms-rows">{sample.map((r) => <li><span>{r.k}</span><em>{r.s}</em></li>)}</ul>
+      <p class="ms-next"><strong>Your one next step:</strong> Check your blood pressure this week.</p>
+    </div>
+    <p class="wk-note">Everything on this screen is a made-up example.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">Retakes show what changed</h2>
+    <p class="wk-intro">{PROGRAM.retakes} Your group trend moves as your people do.</p>
+    <p><a href="/assessment?src=work-buyer" class="wk-btn">Try it yourself</a></p>
+  </div>
+</section>
+
+<WorkLeadForm id="score" heading="Ask about a free pilot" intro="Tell us about your company. We will reply within two business days." defaultInterest="pilot" />
+</WorkLayout>
+
+<style>
+  .ms-sub { margin-top: 1.5rem; }
+  .ms-factors { columns: 1; padding-left: 1.2rem; }
+  .ms-cols { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .ms-dx { margin-top: 1.25rem; font-size: 1.1rem; }
+  .ms-screen { max-width: 380px; margin: 1rem auto; border: 2px solid #0b1f3a; border-radius: 18px; padding: 1.25rem; background: #fff; }
+  .ms-label { margin: .5rem 0 0; color: #51607a; }
+  .ms-score { margin: 0; font-size: 3.5rem; font-weight: 800; color: #0b1f3a; line-height: 1.1; }
+  .ms-score span { font-size: 1.1rem; font-weight: 400; color: #51607a; }
+  .ms-band { font-weight: 700; color: #8a6a14; }
+  .ms-rows { list-style: none; padding: 0; margin: .75rem 0; }
+  .ms-rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid #e6e9f0; }
+  .ms-rows em { font-style: normal; color: #51607a; }
+  .ms-next { background: #f6f1e0; border-radius: 10px; padding: .75rem; }
+  @media (min-width: 768px) { .ms-factors { columns: 2; } .ms-cols { grid-template-columns: 1fr 1fr; } }
+</style>

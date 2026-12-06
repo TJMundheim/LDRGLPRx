@@ -1,0 +1,209 @@
+---
+// /work/resources/playbook: The Brain Health at Work Playbook. Free, ungated, printable.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, PRIVACY_RULES, CHALLENGE_RULE, INCENTIVES, PROGRAM } from '../../../data/work';
+
+const vendorChecklist = [
+  'Does the employer see only group totals, never a person?',
+  'Is there a published minimum group size, and is nothing reported below it?',
+  'Do employees own their accounts, and keep them if they leave the company?',
+  'Can the employer ever see, or delete, an individual account? (It should be no.)',
+  'Does the employer ever learn who took a medical step? (It should be no.)',
+  'Where does health data go when AI is used, and is it ever sent to an outside AI service?',
+  'Are company challenge numbers hidden for small teams?',
+  'Is it all written down in plain words, where a buyer can read it before signing?',
+];
+const calendar = [
+  { m: 'Month 1', t: 'Choose the pilot, name a leader, set the launch date, brief managers.' },
+  { m: 'Month 2', t: 'Launch. Kickoff talk, registration window, manager huddles.' },
+  { m: 'Month 3', t: 'Weeks of daily counts. First company challenge. Weekly nudges from managers.' },
+  { m: 'Month 4', t: 'Pilot wrap-up. Read the group report. Decide what to keep.' },
+  { m: 'Month 5', t: 'The bridge weeks carry habits into daily life. Share a company win.' },
+  { m: 'Month 6', t: 'First MindSpan retake window. Report the trend to leadership.' },
+  { m: 'Month 7', t: 'Open the door again for new hires and families.' },
+  { m: 'Month 8', t: 'A second company challenge. Rewards for taking part.' },
+  { m: 'Month 9', t: 'Quarterly MindSpan retake. Refresh posters and cards.' },
+  { m: 'Month 10', t: 'Caregiver focus: help staff help their parents.' },
+  { m: 'Month 11', t: 'Plan next year with the group trend in hand.' },
+  { m: 'Month 12', t: 'Annual review. Thank participants. Set next year’s one ask.' },
+];
+---
+<WorkLayout
+  title="The Brain Health at Work Playbook | My4MLife at Work"
+  description="A free, printable guide for HR and owners: why the mind belongs in your wellness plan, a 90-day pilot, launch tips and the privacy rules to demand from any vendor."
+  canonical="https://www.my4mlife.com/work/resources/playbook"
+  active="/work/resources"
+  audience="employer"
+>
+<style>
+  .pb-toc { columns: 1; padding-left: 1.2rem; line-height: 1.9; margin: 0; }
+  .pb-toc a { display: inline-block; min-height: 44px; line-height: 44px; font-weight: 600; }
+  .pb h2 { scroll-margin-top: 8rem; }
+  .pb h3 { font-family: 'Playfair Display', serif; color: var(--dark); margin: 1.4rem 0 0.4rem; }
+  .pb p { line-height: 1.7; color: var(--text); margin: 0 0 1rem; }
+  .pb .wk-list { margin-bottom: 1rem; }
+  .pb-print { margin-top: 1rem; background: transparent; color: #d4af5a; border-color: #d4af5a; }
+  .pb-chapter { padding: 2rem 0; border-bottom: 1px solid var(--border); }
+  .pb-check { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.6rem; }
+  .pb-check li { padding-left: 2rem; position: relative; line-height: 1.6; }
+  .pb-check li::before { content: ''; position: absolute; left: 0; top: 0.25em; width: 18px; height: 18px; border: 2px solid var(--dark); border-radius: 3px; }
+  @media (min-width: 700px) { .pb-toc { columns: 2; } }
+  @media print {
+    .wk-subnav, .pb-print, .wk-cta-band, .wk-lead, #playbook-form, header, nav, footer, .wk-hero-sub a { display: none !important; }
+    .wk-hero { background: #fff !important; padding: 0 0 1rem !important; }
+    .wk-hero h1, .wk-line { color: #000 !important; }
+    .wk-section { padding: 1rem 0 !important; }
+    .pb-chapter { break-inside: avoid-page; page-break-inside: avoid; }
+    .pb h2 { break-after: avoid; }
+    a { color: #000; text-decoration: none; }
+    .wk-band { background: #fff !important; }
+    .wk-band p { color: #000 !important; }
+  }
+</style>
+
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE PLAYBOOK</p>
+    <h1>The Brain Health at Work Playbook</h1>
+    <p class="wk-line">A plain guide for HR leaders and owners. Free to read, print and share. No form to fill in.</p>
+    <button type="button" class="wk-btn pb-print" id="pb-print">Print or save as PDF</button>
+  </div>
+</section>
+
+<section class="wk-section pb">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2" id="contents">Contents</h2>
+    <ol class="pb-toc">
+      <li><a href="#ch1">Why the mind belongs in your wellness plan</a></li>
+      <li><a href="#ch2">What good looks like</a></li>
+      <li><a href="#ch3">A 90-day pilot, step by step</a></li>
+      <li><a href="#ch4">Launch communications that work</a></li>
+      <li><a href="#ch5">Privacy rules to demand from any vendor</a></li>
+      <li><a href="#ch6">Incentives that don&rsquo;t backfire</a></li>
+      <li><a href="#ch7">Caregivers</a></li>
+      <li><a href="#ch8">Measuring success</a></li>
+      <li><a href="#ch9">A 12-month calendar</a></li>
+    </ol>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch1">1. Why the mind belongs in your wellness plan</h2>
+      <p>Most wellness plans track the body: steps, weight, blood pressure. Those numbers matter to the mind too. The brain is the organ that all of them protect.</p>
+      <h3>The Lancet Commission, 2024</h3>
+      <p>The 2024 Lancet Commission named 14 modifiable risk factors for dementia and estimates that about 45% of dementia cases are potentially preventable by addressing them. Blood pressure, blood sugar, cholesterol, inactivity and weight are on that list.</p>
+      <h3>The US POINTER trial, 2025</h3>
+      <p>In the US POINTER trial (JAMA, 2025), a structured program beat a self-guided one. A program with a plan, a routine and support did better than a pile of advice.</p>
+      <h3>The midlife caregiver squeeze</h3>
+      <p>Many of your midlife employees are caring for an aging parent while still working. They are the group most likely to be worn down, and most motivated to learn what their parent is facing.</p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch2">2. What good looks like</h2>
+      <p>Whatever program you choose, look for these six things.</p>
+      <ul class="wk-list">
+        <li><strong>It measures an outcome.</strong> A score that moves over time, not only a count of logins.</li>
+        <li><strong>A daily habit.</strong> Small daily counts beat a one-time challenge.</li>
+        <li><strong>It runs year-round.</strong> A program that ends at week 8 ends the habit.</li>
+        <li><strong>A physician path.</strong> When a number is off, the employee gets a clear next step with a licensed physician, as their own choice.</li>
+        <li><strong>Family.</strong> Spouses, partners and parents can take part.</li>
+        <li><strong>Privacy rules you can read.</strong> Written down, in plain words, before you sign.</li>
+      </ul>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch3">3. A 90-day pilot, step by step</h2>
+      <p>A pilot answers one question: will your people use it? Keep it short, dated and simple. {PILOT.line}</p>
+      <ol class="wk-steps">
+        <li><h3>Week 0: pick a leader and a date</h3>One person owns the pilot. Set a launch date on the calendar.</li>
+        <li><h3>Week 1: brief your managers</h3>Give them the one ask and a five-minute huddle script.</li>
+        <li><h3>Weeks 1 to 2: open registration</h3>Kickoff talk, insert cards with a QR code, one email from the leader.</li>
+        <li><h3>Weeks 3 to 12: daily counts</h3>{PROGRAM.phases[0].p}</li>
+        <li><h3>Week 12: read the group report</h3>Registration, participation and the MindSpan trend. Decide what to keep.</li>
+      </ol>
+      <p><a href="/work/pilot">Open the pilot planner &rarr;</a></p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch4">4. Launch communications that work</h2>
+      <ul class="wk-list">
+        <li><strong>One ask.</strong> Every message says the same single thing: start the assessment.</li>
+        <li><strong>The leader goes first.</strong> When the owner or CEO shares that they started, others follow.</li>
+        <li><strong>Managers huddle.</strong> A five-minute talk at the start of a shift or meeting beats a long email.</li>
+        <li><strong>QR codes everywhere.</strong> Cards, posters, break rooms, onboarding packets. One scan, one step.</li>
+        <li><strong>Say the privacy promise early.</strong> People join when they know what you will never see.</li>
+      </ul>
+      <p><a href="/work/launch">See the launch kit &rarr;</a></p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch5">5. Privacy rules to demand from any vendor</h2>
+      <p>Employees only take part in a program they trust. Ask every vendor these questions, including us, and get the answers in writing.</p>
+      <ul class="pb-check">{vendorChecklist.map((v) => <li>{v}</li>)}</ul>
+      <p>Here is what we promise:</p>
+      <ul class="wk-list">
+        {PRIVACY_RULES.map((r) => <li>{r}</li>)}
+        <li>{CHALLENGE_RULE.text}</li>
+        <li>The employer never learns who took a physician step.</li>
+        <li>Health data with AI runs inside AWS and is never sent to outside AI services.</li>
+      </ul>
+      <p><a href="/work/trust">Read the Trust Center &rarr;</a></p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch6">6. Incentives that don&rsquo;t backfire</h2>
+      <p>{INCENTIVES.rule} Rewarding results pushes people to hide or fake them. Rewarding taking part invites everyone in.</p>
+      <ul class="wk-list">{INCENTIVES.earnedFor.map((e) => <li>{e}</li>)}</ul>
+      <p>The employer picks and funds the reward. The program tracks the milestones and delivers it, so the employer never sees a name.</p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch7">7. Caregivers</h2>
+      <p>Employees who care for an aging parent carry a heavy load. Tell them the program is for them too.</p>
+      <ul class="wk-list">
+        <li>Say it out loud in your launch: &ldquo;If you care for a parent, this is for you.&rdquo;</li>
+        <li>Show them how to help a parent take the assessment and join the free program.</li>
+        <li>Open the door to spouses and partners. They join free, any time, and they are counted separately from your totals.</li>
+        <li>Be flexible. A caregiver&rsquo;s week is unpredictable.</li>
+      </ul>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch8">8. Measuring success</h2>
+      <p>Measure four things, in this order.</p>
+      <ol class="wk-steps">
+        <li><h3>Registration</h3>How many of your people started the assessment.</li>
+        <li><h3>Participation</h3>How many keep the daily counts week after week.</li>
+        <li><h3>The MindSpan trend</h3>The group average at the start and at each retake. {PROGRAM.retakes}</li>
+        <li><h3>Follow-through</h3>How many take the next step when a number is off. You see this only as a group total, and you never learn who.</li>
+      </ol>
+      <p>Reports are group totals only. Nothing is reported for any group under 10. <a href="/work/reporting">See the sample report &rarr;</a></p>
+    </div>
+
+    <div class="pb-chapter">
+      <h2 class="wk-h2" id="ch9">9. A 12-month calendar</h2>
+      <div class="wk-table-wrap" tabindex="0" role="region" aria-label="12-month calendar">
+        <table class="wk-table">
+          <thead><tr><th scope="col">When</th><th scope="col">What to do</th></tr></thead>
+          <tbody>{calendar.map((c) => <tr><th scope="row">{c.m}</th><td>{c.t}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="playbook-form">
+  <div class="container">
+    <WorkLeadForm
+      id="playbook"
+      heading="Want help putting this into practice?"
+      intro="Tell us about your company. Dr. TJ&rsquo;s team will reply within two business days."
+      defaultInterest="decide"
+      submitLabel="Ask for help"
+    />
+  </div>
+</section>
+
+<script>
+  document.getElementById('pb-print')?.addEventListener('click', () => window.print());
+</script>
+</WorkLayout>

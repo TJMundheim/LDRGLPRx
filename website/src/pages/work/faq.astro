@@ -1,0 +1,72 @@
+---
+// /work/faq: buyer FAQ (employer voice) with FAQPage JSON-LD.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { PILOT, PRIVACY_RULES, FAMILY, COBRAND, INCENTIVES } from '../../data/work';
+
+const faqs: { q: string; a: string }[] = [
+  { q: 'What does it cost?', a: 'The pilot is free for every employee, and there is no cap. It runs 90 days. After the pilot we agree on next steps together.' },
+  { q: 'What do we see?', a: `${PRIVACY_RULES.join(' ')} You also see how the group's MindSpan Score moves over time.` },
+  { q: 'What if an employee leaves?', a: 'They keep their account. Every employee owns it, even if they change jobs. You can never see or delete it.' },
+  { q: 'Is it HIPAA-compliant?', a: 'Health data is handled with HIPAA-minded safeguards inside AWS, and health data used with AI runs inside AWS and is never sent to outside AI services. Employers only ever see group totals. We do not claim a certification we do not hold.' },
+  { q: 'How long does it take to launch?', a: '14 days from your yes. We build the launch kit and you hand it out.' },
+  { q: 'Do employees need an app?', a: 'No download is needed. It is a web app that works on any phone, and employees can add it to their home screen.' },
+  { q: 'What about frontline and shift workers?', a: 'A QR code on a poster starts it, it takes two minutes a day, and it works on any phone. The kickoff talk can be recorded so every shift can watch.' },
+  { q: 'What languages does it come in?', a: 'English today. We make no promise beyond that.' },
+  { q: 'Is it medical care?', a: 'The program is education. There is an optional physician-led path that the employee chooses privately. You never learn who took a physician step.' },
+  { q: 'Can spouses and partners join?', a: `${FAMILY} They are counted separately from your company totals.` },
+  { q: 'Can we offer incentives?', a: `Yes. ${INCENTIVES.summary} ${INCENTIVES.rule}` },
+  { q: 'Can we co-brand it?', a: `Yes, for any employer or PEO. ${COBRAND}` },
+  { q: 'Do you work with PEOs and brokers?', a: 'Yes. PEOs, brokers and consultants can offer the program to their clients, with their logo beside ours.' },
+  { q: 'Who is Dr. TJ?', a: 'Dr. TJ is a health-span educator and the creator of the program. He gives the kickoff talk. No pitch from the stage.' },
+  { q: "What's in it for the employee?", a: 'A free way to learn what protects their mind, small daily counts that build habits, a way to bring a parent along, and an optional physician path they choose in private.' },
+  { q: 'What is the book?', a: 'Still You is the At Work employee book. Every employee can get a copy, with your company card and a QR code.' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<WorkLayout
+  title="Buyer FAQ | My4MLife at Work"
+  description="Straight answers on the free 90-day pilot, what you see, privacy, launch time, spouses, incentives and co-branding."
+  canonical="https://www.my4mlife.com/work/faq"
+  active="/work/faq"
+  audience="employer"
+>
+<JsonLd schema={schema} />
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">BUYER FAQ</p>
+    <h1>Straight answers before you decide.</h1>
+    <p class="wk-line">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    {faqs.map((f) => (
+      <details class="wk-faq">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="pilot">
+  <div class="container">
+    <WorkLeadForm id="faq" heading="Still have a question?" intro="Ask about a pilot or tell us what you need to know." defaultInterest="decide" submitLabel="Send" />
+  </div>
+</section>
+</WorkLayout>
+
+<style>
+  .wk-faq { border-bottom: 1px solid rgba(0,0,0,0.12); padding: 0.25rem 0; }
+  .wk-faq summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 1.1rem; }
+  .wk-faq summary:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+  .wk-faq p { margin: 0 0 1rem; }
+</style>

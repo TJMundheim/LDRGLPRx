@@ -1,0 +1,56 @@
+---
+// /work/welcome: employee page, What you get. Employee voice.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+
+const gets = [
+  { h: 'Your MindSpan Score and Brain Risk Map', p: 'Two clear pictures of where your mind health stands today, and what you can do about it.' },
+  { h: 'Two minutes a day', p: 'Small daily counts, like chews, steps, sleep and water. Easy to start. Easy to keep.' },
+  { h: 'A 2-minute lesson each week', p: 'One short lesson, one step. No homework.' },
+  { h: 'Your book, Still You', p: 'A real book to keep, with the plain story behind the program.' },
+  { h: 'Rewards for taking part', p: 'If your company offers them. Your company never sees who earned what.' },
+  { h: 'A physician when you want one', p: 'A licensed physician is there if you choose. It is private. Your company never sees it.' },
+  { h: 'Your spouse or partner, free', p: 'They can join free, any time. Their results are theirs alone.' },
+  { h: 'Your parent, free', p: 'Your parent can join the free program too.' },
+  { h: 'You keep it all', p: 'If you change jobs, your account, results and history go with you.' },
+];
+---
+<WorkLayout
+  title="Welcome: What You Get | My4MLife at Work"
+  description="What you get through My4MLife at Work: your MindSpan Score, two minutes a day, a weekly lesson and a book. Private to you."
+  canonical="https://www.my4mlife.com/work/welcome"
+  robots="noindex, follow"
+  audience="employee"
+  active="/work/welcome"
+>
+  <section class="wk-hero">
+    <div class="wk-narrow">
+      <p class="wk-kicker">MY4MLIFE AT WORK</p>
+      <h1>What you get.</h1>
+      <p class="wk-hero-sub">Your company opened a door. What is behind it is yours.</p>
+    </div>
+  </section>
+
+  <section class="wk-section">
+    <div class="wk-narrow">
+      <ul class="wk-list">
+        {gets.map((g) => <li><strong>{g.h}.</strong> {g.p}</li>)}
+      </ul>
+      <p><a href="/work/privacy">Read exactly what your company sees</a></p>
+      <p><a class="wk-btn" id="welcome-go" href="/work/join">Start with the assessment</a></p>
+    </div>
+  </section>
+</WorkLayout>
+<script is:inline>
+  (function () {
+    var RE = /^[a-z0-9-]{2,32}$/;
+    var v = '';
+    try { v = (new URLSearchParams(location.search).get('org') || '').toLowerCase(); } catch (e) {}
+    if (!RE.test(v)) return;
+    var a = document.getElementById('welcome-go');
+    if (a) a.setAttribute('href', '/work/join?org=' + v);
+  })();
+</script>
+<style>
+  #welcome-go, .wk-btn { min-height: 44px; }
+  .wk-list li { margin-bottom: 0.75rem; }
+</style>

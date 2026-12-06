@@ -1,0 +1,59 @@
+---
+import WorkLayout from '../../layouts/WorkLayout.astro';
+
+const items = [
+  { h: 'The 2024 Lancet Commission', p: 'The Commission named 14 modifiable risk factors for dementia. It estimates about 45% of dementia cases are potentially preventable by addressing them.', src: 'Source: Livingston et al., The Lancet, 2024 Commission on dementia prevention, intervention and care.' },
+  { h: 'US POINTER', p: 'In the US POINTER trial, a structured lifestyle program beat a self-guided one on cognition. Structure and support mattered.', src: 'Source: US POINTER, JAMA, 2025.' },
+  { h: 'A disease of middle age', p: 'Alzheimer’s changes in the brain begin years, often decades, before symptoms appear. That is why midlife is the time to act.', src: 'Source: Alzheimer’s Association and the National Institute on Aging.' },
+  { h: 'Caregiving and working adults', p: 'Many working adults are also caring for an aging parent or another adult. It is common, and it adds load to the work day.', src: 'Source: AARP and the National Alliance for Caregiving, “Caregiving in the U.S.”' },
+];
+const never = [
+  'We never say a program prevents a disease.',
+  'We never promise a result for any one person.',
+  'We never replace a doctor’s care.',
+  'We never publish a number we cannot source.',
+];
+---
+<WorkLayout
+  title="The Science | My4MLife at Work"
+  description="Why brain health belongs at work: plain summaries of the research behind My4MLife at Work, each with its source."
+  canonical="https://www.my4mlife.com/work/science"
+  active="/work/science"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE SCIENCE</p>
+    <h1>Why brain health belongs at work.</h1>
+    <p class="wk-line">Four findings, in plain words, each with its source.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    {items.map((i) => (
+      <div class="wk-card">
+        <h2 class="wk-h2">{i.h}</h2>
+        <p>{i.p}</p>
+        <p class="wk-note">{i.src}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What we never claim</h2>
+    <ul class="wk-list">{never.map((n) => <li>{n}</li>)}</ul>
+    <p class="wk-intro">Dr. TJ speaks as a health-span educator.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">See how it works</h2>
+    <p class="wk-more"><a href="/work/program">See the program &rarr;</a></p>
+    <p class="wk-more"><a href="/work/pilot" class="wk-btn">Start a free pilot</a></p>
+  </div>
+</section>
+</WorkLayout>

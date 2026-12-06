@@ -1,0 +1,105 @@
+---
+// /work/incentives: full incentives, designed for privacy. No dollar figures.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PILOT, INCENTIVES, CHALLENGE_RULE, COBRAND } from '../../data/work';
+
+const how = [
+  { h: 'You choose the reward', p: 'Gift cards, extra PTO hours, premium credits, a team lunch, charity gifts. Your call.' },
+  { h: 'You fund it', p: 'You decide how much goes into each reward. That number stays between you and us.' },
+  { h: 'We track the milestones', p: 'My4MLife tracks who reaches each milestone. You never have to.' },
+  { h: 'We deliver the reward', p: 'The reward goes straight to the person, so you never see a name.' },
+  { h: 'You see totals', p: 'How many rewards were earned, by milestone. Group totals only.' },
+];
+const ladder = [
+  { m: 'Join and finish the assessment', r: 'Your reward here' },
+  { m: '4 weeks of counts', r: 'Your reward here' },
+  { m: 'Week 12 finish', r: 'Your reward here' },
+  { m: 'Week 18 retake', r: 'Your reward here' },
+  { m: 'Every quarter after', r: 'Your reward here' },
+];
+const challenges = [
+  { h: 'Team challenges', p: 'Small teams count together for a few weeks. The goal is taking part, and everyone on the team can win.' },
+  { h: 'Company challenges', p: `Sites or departments compete on participation, never on health results. ${CHALLENGE_RULE.text}` },
+];
+---
+<WorkLayout
+  title="Incentives Designed for Privacy | My4MLife at Work"
+  description="You pick and fund the reward, we track the milestones and deliver it, so you never see a name. Rewards are for taking part."
+  canonical="https://www.my4mlife.com/work/incentives"
+  active="/work/incentives"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">INCENTIVES</p>
+    <h1>Reward people for taking part. Never see a name.</h1>
+    <p class="wk-line">{INCENTIVES.summary}</p>
+    <a href="#incentive-signup" class="wk-btn">Ask about incentives</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">How it works</h2>
+    <ol class="wk-steps">
+      {how.map((s) => <li><h3>{s.h}</h3>{s.p}</li>)}
+    </ol>
+    <p class="wk-big in-line">You never see a name.</p>
+    <p class="wk-intro">You see how many rewards were earned at each milestone. You never see who earned them, and nothing is reported for any group under 10 people.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-narrow">
+    <h2 class="wk-h2">What earns points</h2>
+    <p class="wk-big">{INCENTIVES.rule}</p>
+    <ul class="wk-list">{INCENTIVES.earnedFor.map((e) => <li>{e}</li>)}</ul>
+    <p class="wk-note">Because points come from taking part, everyone can win, whatever their numbers are.</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">A sample reward ladder</h2>
+    <p class="wk-intro">Use this ladder or change it. You fill in the rewards.</p>
+    <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Sample reward ladder, scrolls sideways on small screens">
+      <table class="wk-table">
+        <caption class="in-sr">Sample reward ladder</caption>
+        <thead><tr><th scope="col">Milestone</th><th scope="col">Reward</th></tr></thead>
+        <tbody>{ladder.map((r) => <tr><th scope="row">{r.m}</th><td>{r.r}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Challenges and recognition</h2>
+    <div class="wk-cards">
+      {challenges.map((c) => <div class="wk-card"><h3>{c.h}</h3><p>{c.p}</p></div>)}
+      <div class="wk-card"><h3>Recognition without rewards</h3><p>Milestone badges in the app mark every step. Some people want a badge, not a prize, and that works too.</p></div>
+      <div class="wk-card"><h3>Your logo beside ours</h3><p>{COBRAND} Rewards arrive under your company name.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section" id="incentive-signup">
+  <div class="container">
+    <WorkLeadForm
+      id="incentives"
+      heading="Ask about incentives"
+      intro="Tell us about your company and the rewards you have in mind."
+      defaultInterest="pilot"
+      submitLabel="Ask about incentives"
+      successMessage="Thank you. Your launch partner will answer within one business day."
+    />
+  </div>
+</section>
+</WorkLayout>
+
+<style>
+  .in-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .in-line { margin-top: 1.75rem; }
+</style>

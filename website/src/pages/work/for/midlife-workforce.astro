@@ -1,0 +1,46 @@
+---
+// /work/for/midlife-workforce: midlife workforce, caregivers, retention (employer voice). Never print an age range.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../../components/WorkLeadForm.astro';
+import { PILOT, FAMILY } from '../../../data/work';
+
+const cards = [
+  { h: 'Brain health is a middle-age window', p: "Alzheimer's is a disease of middle age: the changes start years before symptoms. That makes midlife the time to act, for women and for men." },
+  { h: 'Many are caregivers', p: 'A lot of your experienced people are caring for an aging parent. They can bring that parent into the free program. <a href="/work/caregivers">See the caregiver advantage &rarr;</a>' },
+  { h: 'It supports the people you want to keep', p: 'Your most experienced people carry knowledge no new hire has. A program that helps them and their families is a reason to stay with you.' },
+  { h: 'Spouses and partners too', p: `${FAMILY} They are counted separately from your totals.` },
+];
+---
+<WorkLayout
+  title="Your Midlife Workforce | My4MLife at Work"
+  description="Your experienced people are in the window where brain health matters most. Help them protect it, and help the parents they care for."
+  canonical="https://www.my4mlife.com/work/for/midlife-workforce"
+  active="/work/for/midlife-workforce"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">FOR YOUR MIDLIFE WORKFORCE</p>
+    <h1>Your most experienced people are in the prevention window.</h1>
+    <p class="wk-line">Alzheimer&rsquo;s is a disease of middle age: the changes start years before symptoms. Education and small daily habits can lower the risk. This program gives your people both.</p>
+    <a href="#pilot" class="wk-btn">Ask about a pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Why this fits your experienced people</h2>
+    <div class="wk-cards">
+      {cards.map((c) => <div class="wk-card"><h3>{c.h}</h3><p set:html={c.p} /></div>)}
+    </div>
+    <p class="wk-note">The 2024 Lancet Commission estimates about 45% of dementia cases are potentially preventable. This is education and risk reduction, not a promise about any one person.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="pilot">
+  <div class="container">
+    <WorkLeadForm id="midlife" heading="Ask about a pilot" intro="Tell us about your company. Dr. TJ&rsquo;s team will set up a short call." defaultInterest="pilot" submitLabel="Request a pilot call" />
+  </div>
+</section>
+</WorkLayout>

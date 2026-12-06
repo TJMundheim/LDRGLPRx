@@ -1,0 +1,100 @@
+---
+// /work/family: employee page, two doors (partner, parent). Employee voice. No price.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+
+const outline = [
+  'Pick a calm moment, not a crisis. A walk or a cup of coffee works.',
+  'Start with love: "I have been thinking about us getting older, and I want us both to stay sharp."',
+  'Share one thing you did: "I took a short assessment. It showed me simple things I can do."',
+  'Ask, do not tell: "Would you want to see what yours says? It is free and private."',
+  'Leave the door open: "No rush. I will send you the link, and I am here when you want to talk."',
+];
+const watch = [
+  'Forgetting things that matter, again and again, not just the odd lost key.',
+  'Trouble with familiar tasks, like paying bills or following a recipe.',
+  'Getting lost in places that used to be easy.',
+  'Changes in mood, sleep or interest in things they loved.',
+  'Trouble finding words, or repeating the same questions.',
+];
+---
+<WorkLayout
+  title="Bring Your Family | My4MLife at Work"
+  description="Your spouse or partner can join free, and your parent can join the free program. Their results stay theirs."
+  canonical="https://www.my4mlife.com/work/family"
+  robots="noindex, follow"
+  audience="employee"
+  active="/work/family"
+>
+  <section class="wk-hero">
+    <div class="wk-narrow">
+      <p class="wk-kicker">MY4MLIFE AT WORK</p>
+      <h1>Bring the people you love.</h1>
+      <p class="wk-hero-sub">Your company opened a door. You can hold it open for your family.</p>
+    </div>
+  </section>
+
+  <section class="wk-section" id="partner">
+    <div class="wk-narrow">
+      <h2 class="wk-h2">Bring your spouse or partner</h2>
+      <p>They join free, any time. Their results are theirs alone. They are never counted in your company's totals or challenges.</p>
+      <p>
+        <button type="button" class="wk-btn" id="fam-copy" data-path="partner">Copy link</button>
+        <button type="button" class="wk-btn" id="fam-share" hidden>Share</button>
+      </p>
+      <p id="fam-status" role="status" aria-live="polite"></p>
+      <p class="wk-fine"><a id="fam-link" href="/assessment?src=work-family">Your partner's link</a></p>
+    </div>
+  </section>
+
+  <section class="wk-section wk-soft" id="parent">
+    <div class="wk-narrow">
+      <h2 class="wk-h2">Help your parent</h2>
+      <p>Your parent joins the regular free program. It is separate from your company's.</p>
+      <h3>How to bring it up</h3>
+      <ol class="wk-steps">{outline.map((o) => <li>{o}</li>)}</ol>
+      <h3>What to watch for</h3>
+      <p>This is education, not a diagnosis. If something worries you, see a physician.</p>
+      <ul class="wk-list">{watch.map((w) => <li>{w}</li>)}</ul>
+      <p>
+        <button type="button" class="wk-btn" id="par-copy">Copy link for your parent</button>
+        <button type="button" class="wk-btn" id="par-share" hidden>Share</button>
+      </p>
+      <p class="wk-fine"><a href="/assessment?src=work-parent">Your parent's link</a></p>
+    </div>
+  </section>
+</WorkLayout>
+<script is:inline>
+  (function () {
+    var RE = /^[a-z0-9-]{2,32}$/;
+    var org = '';
+    try {
+      org = (new URLSearchParams(location.search).get('org') || '').toLowerCase();
+      if (!RE.test(org)) org = (sessionStorage.getItem('my4m_org') || '').toLowerCase();
+    } catch (e) {}
+    if (!RE.test(org)) org = '';
+    var partner = org ? '/work/join?org=' + org + '&rel=partner' : '/assessment?src=work-family';
+    var parent = '/assessment?src=work-parent';
+    var link = document.getElementById('fam-link');
+    if (link) link.setAttribute('href', partner);
+    var status = document.getElementById('fam-status');
+    function abs(p) { return location.origin + p; }
+    function wire(copyId, shareId, path, text) {
+      var c = document.getElementById(copyId), s = document.getElementById(shareId);
+      if (c) c.addEventListener('click', function () {
+        var done = function () { if (status) status.textContent = 'Link copied.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(abs(path)).then(done, function () { if (status) status.textContent = abs(path); });
+        else if (status) status.textContent = abs(path);
+      });
+      if (s && navigator.share) {
+        s.hidden = false;
+        s.addEventListener('click', function () { navigator.share({ title: 'My4MLife', text: text, url: abs(path) }).catch(function () {}); });
+      }
+    }
+    wire('fam-copy', 'fam-share', partner, 'Join me. It is free and your results stay yours.');
+    wire('par-copy', 'par-share', parent, 'A free brain-health program I thought of you for.');
+  })();
+</script>
+<style>
+  .wk-btn { min-height: 44px; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+  .wk-narrow h3 { margin-top: 1.5rem; }
+</style>

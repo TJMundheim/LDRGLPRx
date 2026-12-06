@@ -1,0 +1,51 @@
+---
+// /work/resources: the library.
+import WorkLayout from '../../../layouts/WorkLayout.astro';
+import { PILOT } from '../../../data/work';
+
+const items = [
+  { h: 'The Brain Health at Work Playbook', p: 'Free and ungated. A step-by-step guide to bringing brain health into your wellness plan, with the privacy rules to demand from any vendor.', href: '/work/resources/playbook', link: 'Read the playbook' },
+  { h: 'Sample report', p: 'Exactly what HR sees: group totals and the MindSpan trend, never a person.', href: '/work/reporting', link: 'See the sample report' },
+  { h: 'One-pager', p: 'A printable overview to hand to your leadership team or your clients.', href: '/work-one-pager', link: 'Open the one-pager' },
+  { h: 'Launch kit', p: 'The day-by-day plan, emails, posters and manager huddle script.', href: '/work/launch', link: 'See the launch kit' },
+  { h: 'Pilot planner', p: 'Plan your free 90-day pilot, step by step.', href: '/work/pilot', link: 'Plan your pilot' },
+  { h: 'Cost calculator', p: 'Run the numbers for your own company.', href: '/work/cost', link: 'Open the calculator' },
+  { h: 'The science', p: 'Why brain health, the sources, and what we never claim.', href: '/work/science', link: 'Read the science' },
+  { h: 'Trust Center', p: 'Privacy, security and the claims standard, all in one place.', href: '/work/trust', link: 'Open the Trust Center' },
+];
+---
+<WorkLayout
+  title="Resources: Playbook, Sample Report, Launch Kit | My4MLife at Work"
+  description="The free Brain Health at Work Playbook, a sample report, the one-pager, the launch kit, the pilot planner and the Trust Center."
+  canonical="https://www.my4mlife.com/work/resources"
+  active="/work/resources"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">RESOURCES</p>
+    <h1>Everything you need to decide, in one place.</h1>
+    <p class="wk-line">Start with the free playbook. Then see the report, plan the pilot and read exactly how we protect your people&rsquo;s privacy.</p>
+    <a href="/work/resources/playbook" class="wk-btn">Read the free playbook</a>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">The library</h2>
+    <div class="wk-cards">
+      {items.map((i) => (
+        <div class="wk-card"><h3>{i.h}</h3><p>{i.p}</p><p class="wk-more"><a href={i.href}>{i.link} &rarr;</a></p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="wk-cta-band">
+  <div class="container wk-narrow">
+    <h2>Ready to try it?</h2>
+    <p>{PILOT.line}</p>
+    <a href="/work/pilot" class="wk-btn">Plan your free pilot</a>
+  </div>
+</section>
+</WorkLayout>

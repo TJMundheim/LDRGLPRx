@@ -1,0 +1,197 @@
+---
+// /work/pilot: the offer. Free 90-day pilot, every employee can join. Pilot planner runs in the browser.
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import WorkLeadForm from '../../components/WorkLeadForm.astro';
+import { PILOT, FAMILY, COBRAND, INCENTIVES, PRIVACY_RULES } from '../../data/work';
+
+const weeks = [
+  { w: 'Week 0', h: 'Launch prep', p: 'Kickoff call, your named launch partner, your launch kit. You send one email.' },
+  { w: 'Week 1', h: 'Launch', p: 'Your leader’s email goes out and registration opens. Everyone takes the MindSpan assessment and starts the first count.' },
+  { w: 'Week 2', h: 'Registration', p: 'The two-week registration window stays open. Spouses and partners can join too.' },
+  { w: 'Week 3', h: 'First counts', p: 'Daily counts are underway. We tell you the registration total once 10 or more have joined.' },
+  { w: 'Week 4', h: 'First group report', p: 'Your first group report is expected once 10 or more have joined. Group totals only.' },
+  { w: 'Weeks 5 and 6', h: 'Keep it going', p: 'One new weekly focus, one reminder message from you if you like.' },
+  { w: 'Week 7', h: 'Mid-point check-in', p: 'A short call with your launch partner: what is working, what to adjust.' },
+  { w: 'Weeks 8 to 12', h: 'Steady weeks', p: 'Daily counts continue. A group report arrives each month.' },
+  { w: 'Week 13', h: 'Day 90', p: 'Your day-90 cohort report and a live session with Dr. TJ for your whole company.' },
+];
+const get = [
+  'A day-90 cohort report: registration, the group MindSpan trend and daily-count participation. Group totals only.',
+  'A live session with Dr. TJ for your company. No pitch from the stage.',
+  'A clear next step for your people: the free program keeps going with a new step every week, all year.',
+];
+const ask = [
+  'One launch email from your leader.',
+  'One manager huddle.',
+  'One champion who knows your building and your people.',
+];
+---
+<WorkLayout
+  title="Free 90-Day Pilot | My4MLife at Work"
+  description="A free 90-day pilot where every employee can join, with a dated plan, a group report and a live session with Dr. TJ at day 90."
+  canonical="https://www.my4mlife.com/work/pilot"
+  active="/work/pilot"
+  audience="employer"
+>
+<section class="wk-hero">
+  <div class="container wk-narrow">
+    <p class="wk-kicker">THE PILOT</p>
+    <h1>Free 90-day pilot. Every employee can join.</h1>
+    <p class="wk-line">No cap on how many people join. {FAMILY} {COBRAND}</p>
+    <a href="#planner" class="wk-btn">Plan your pilot</a>
+    <p class="wk-hero-sub">{PILOT.line}</p>
+  </div>
+</section>
+
+<section class="wk-section">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">What happens each week</h2>
+    <p class="wk-intro">Launch day is day 1. Day 90 is the end of week 13.</p>
+    <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Pilot weeks table, scrolls sideways on small screens">
+      <table class="wk-table">
+        <caption class="pl-sr">The pilot, week by week</caption>
+        <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Details</th></tr></thead>
+        <tbody>
+          {weeks.map((r) => <tr><th scope="row">{r.w}</th><td>{r.h}</td><td>{r.p}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section wk-soft">
+  <div class="container wk-wide">
+    <div class="wk-cards">
+      <div class="wk-card"><h3>What you get at day 90</h3><ul class="wk-list">{get.map((g) => <li>{g}</li>)}</ul></div>
+      <div class="wk-card"><h3>What we ask of you</h3><ul class="wk-list">{ask.map((g) => <li>{g}</li>)}</ul></div>
+      <div class="wk-card"><h3>Spouses and partners</h3><p>{FAMILY} They are counted separately from your company&rsquo;s totals.</p></div>
+      <div class="wk-card"><h3>Your logo beside ours</h3><p>The join page, posters and emails carry your company name. <a href="/work/launch">See the launch kit</a>.</p></div>
+      <div class="wk-card"><h3>Rewards are optional</h3><p>You can add participation rewards. You choose and fund them, we deliver them, and you never see a name. <a href="/work/incentives">See incentives</a>.</p></div>
+      <div class="wk-card"><h3>What you always see</h3><p>{PRIVACY_RULES[0]} {PRIVACY_RULES[1]}</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wk-section" id="planner">
+  <div class="container wk-wide">
+    <h2 class="wk-h2">Pilot planner</h2>
+    <p class="wk-intro">Four answers give you a dated plan and the program calendar for your start date. It runs in your browser. Nothing is sent.</p>
+    <form class="pl-form" id="pl-form" novalidate aria-label="Pilot planner" onsubmit="return false;">
+      <div class="wk-field"><label for="pl-head">Number of employees</label><input type="number" id="pl-head" min="1" inputmode="numeric" placeholder="For example, 120" /></div>
+      <div class="wk-field"><label for="pl-start">Launch day (start date)</label><input type="date" id="pl-start" /><span class="pl-hint" id="pl-start-hint">We suggest a Monday at least 14 days out.</span></div>
+      <div class="wk-field"><label for="pl-sites">Number of sites</label><input type="number" id="pl-sites" min="1" value="1" inputmode="numeric" /></div>
+      <div class="wk-field"><label for="pl-shifts">Shifts</label>
+        <select id="pl-shifts"><option value="day">Day shift only</option><option value="multi">More than one shift</option></select></div>
+    </form>
+    <div id="pl-out" aria-live="polite">
+      <div class="pl-print-area" id="pl-print">
+        <h3 class="pl-h3">Your dated plan</h3>
+        <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Your dated plan, scrolls sideways on small screens">
+          <table class="wk-table">
+            <caption class="pl-sr">Your pilot dates</caption>
+            <thead><tr><th scope="col">Milestone</th><th scope="col">Date</th></tr></thead>
+            <tbody id="pl-dates"></tbody>
+          </table>
+        </div>
+        <ul class="wk-list pl-notes" id="pl-notes"></ul>
+        <h3 class="pl-h3">Program calendar</h3>
+        <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Program calendar, scrolls sideways on small screens">
+          <table class="wk-table">
+            <caption class="pl-sr">Program weeks 1 to 18 for your start date</caption>
+            <thead><tr><th scope="col">Week</th><th scope="col">Dates</th><th scope="col">Phase</th><th scope="col">This week&rsquo;s focus</th></tr></thead>
+            <tbody id="pl-cal"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="pl-actions">
+      <button type="button" class="wk-btn" id="pl-print-btn">Print this plan</button>
+      <a class="wk-btn pl-ghost" href="#pilot-signup" id="pl-email">Email me this plan</a>
+    </div>
+    <p class="wk-note">Weekly steps run all year after week 18. Nothing personal is filled in for you below.</p>
+  </div>
+</section>
+
+<section class="wk-section wk-soft" id="pilot-signup">
+  <div class="container">
+    <WorkLeadForm
+      id="pilot"
+      heading="Start your free pilot"
+      intro="Tell us about your company. Your named launch partner answers within one business day."
+      defaultInterest="pilot"
+      submitLabel="Request my pilot"
+      successMessage="Thank you. Your launch partner will answer within one business day."
+    />
+  </div>
+</section>
+</WorkLayout>
+
+<style>
+  .pl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pl-form { display: grid; grid-template-columns: 1fr; gap: 0 1.25rem; max-width: 820px; }
+  .pl-form input[type="number"], .pl-form input[type="date"] { width: 100%; min-height: 44px; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem; background: #fff; color: var(--text); }
+  .pl-hint { display: block; font-size: 0.8rem; color: var(--text-light); margin-top: 0.3rem; }
+  .pl-h3 { font-family: 'Playfair Display', serif; color: var(--dark); margin: 1.5rem 0 0.7rem; font-size: 1.25rem; }
+  .pl-notes { margin: 1rem 0; }
+  .pl-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .pl-ghost { background: #fff; color: var(--accent); }
+  .pl-ghost:hover { color: #fff; }
+  @media (min-width: 700px) { .pl-form { grid-template-columns: 1fr 1fr; } }
+  @media print {
+    body * { visibility: hidden; }
+    #pl-print, #pl-print * { visibility: visible; }
+    #pl-print { position: absolute; left: 0; top: 0; width: 100%; }
+  }
+</style>
+
+<script>
+  import { defaultStart, localTodayISO, parseISO, isMonday, pilotDates, programCalendar, weeklyStepsStart, formatLong, formatShort } from '../../scripts/work-pilot-dates';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+  function render() {
+    const today = localTodayISO();
+    if (!$('pl-start').value) $('pl-start').value = defaultStart(today);
+    const start = $('pl-start').value;
+    if (!parseISO(start)) return;
+    const head = parseInt($('pl-head').value, 10) || 0;
+    const sites = Math.max(1, parseInt($('pl-sites').value, 10) || 1);
+    const multi = $('pl-shifts').value === 'multi';
+    const d = pilotDates(start);
+
+    $('pl-start-hint').textContent = isMonday(start)
+      ? 'A Monday. Good. We suggest at least 14 days out.'
+      : 'Mondays work best, and we suggest at least 14 days out.';
+
+    const rows: [string, string][] = [
+      ['Launch prep begins (kickoff call)', d.prepStart],
+      ['Launch day, registration opens (day 1)', d.launch],
+      ['Registration window closes', d.registrationCloses],
+      ['First group report expected', d.firstReport],
+      ['Mid-point check-in', d.midpoint],
+      ['Day 90: cohort report and live session with Dr. TJ', d.day90],
+    ];
+    $('pl-dates').innerHTML = rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(formatLong(v))}</td></tr>`).join('');
+
+    const notes: string[] = [];
+    if (head > 0 && head < 10) notes.push('With fewer than 10 people, no group report can be shown. Nothing is reported for any group under 10.');
+    if (head >= 10) notes.push('The first group report is expected once 10 or more people have joined.');
+    if (sites > 1) notes.push(`Plan one champion for each of your ${sites} sites, and put a poster in each break room.`);
+    if (multi) notes.push('With more than one shift, hold the manager huddle once per shift and send the leader’s email at the start of each.');
+    notes.push('Spouses and partners can join any time.');
+    $('pl-notes').innerHTML = notes.map((n) => `<li>${esc(n)}</li>`).join('');
+
+    $('pl-cal').innerHTML = programCalendar(start).map((r) =>
+      `<tr><th scope="row">Week ${r.week}</th><td>${esc(formatShort(r.start))} to ${esc(formatShort(r.end))}</td><td>${esc(r.phase)}</td><td>${esc(r.title)}</td></tr>`
+    ).join('') + `<tr><th scope="row">Week 19 on</th><td>From ${esc(formatShort(weeklyStepsStart(start)))}</td><td>Weekly steps</td><td>One new step every week, all year</td></tr>`;
+  }
+
+  ['pl-head', 'pl-start', 'pl-sites', 'pl-shifts'].forEach((id) => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+  $('pl-print-btn').addEventListener('click', () => window.print());
+  $('pl-email').addEventListener('click', () => {
+    (window as any).posthog?.capture?.('work_pilot_plan_emailed_click', {});
+    window.setTimeout(() => document.getElementById('pilot-name')?.focus({ preventScroll: true }), 400);
+  });
+  render();
+</script>
