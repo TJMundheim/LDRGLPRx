@@ -187,13 +187,13 @@ export const BRIDGE_WEEKS: WorkWeekCopy[] = [
   {
     week: 15,
     actionId: 'strength',
-    why: 'Leg strength is one of the best predictors of staying sharp. Strong legs keep you moving, and moving keeps your brain fed. You do not need a gym.',
+    why: 'Leg strength tracks with staying sharp and staying independent, and it means fewer falls. Today you retest the 30-second chair stand from week 3.',
     how: [
-      'Sit on a sturdy chair. Stand up without using your hands. Sit back down.',
-      'Do 10. Use your hands if you need to, and work toward none.',
-      'Three days this week is the goal.',
+      'Sit on a sturdy chair, arms crossed over your chest if you can.',
+      'Stand all the way up and sit back down as many times as you can in 30 seconds.',
+      'Enter your number in the app. It shows your change since week 3.',
     ],
-    tonight: 'Do 10 sit-to-stands before bed.',
+    tonight: 'Do the 30-second chair stand and enter your number.',
   },
   {
     week: 16,

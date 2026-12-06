@@ -37,6 +37,10 @@
   import WorkExtras from './WorkExtras.svelte';
   import LessonCard from './LessonCard.svelte';
   import HomeMore from './HomeMore.svelte';
+  import StrengthCard from './StrengthCard.svelte';
+  import WorkdayPicker from './WorkdayPicker.svelte';
+  import { workdayFromRows, workdayCopy, WORKDAY_ACTION, WORKDAY_OPTIONS, type WorkdayKey } from '../workday.js';
+  import { strengthVisible, chairStandSummary } from '../strength.js';
   import { isWorkMember } from '../workExtras.js';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
   import { weekSummary } from '../counts.js';
@@ -74,6 +78,11 @@
   let programTrack = $state<string | null>(null);
   const track = $derived<ProgramTrack>(programTrack === 'work' ? 'work' : 'standard');
   const isWork = $derived(track === 'work');
+  // Private workday-start answer (Adherence row `pref-workday`); adapts light/walk labels only.
+  const workday = $derived(workdayFromRows(entries));
+  const wc = $derived(workdayCopy(workday));
+  const showStrength = $derived(isWork && strengthVisible(programWeekRaw(profile?.createdAt ?? null, now)));
+  const chair = $derived(chairStandSummary(entries));
   const move = $derived(moveForWeek(currentWeek, track));
   const isCountMove = $derived(move.actionId.startsWith('count-'));
   const workTargets = $derived(workDailyTargets(programWeekRaw(profile?.createdAt ?? null, now)));
@@ -136,8 +145,8 @@
   const GRID_ROWS = $derived.by(() => {
     const mv = (id: string) => !pastOnRamp && move.actionId === id;
     const rows: Array<{ id: string; label: string; cap: number; isMove: boolean }> = isWork ? [
-      { id: 'morning-routine', label: 'Morning walk', cap: 7, isMove: mv('morning-routine') },
-      { id: 'cys-light', label: '10 min morning light', cap: 7, isMove: false },
+      { id: 'morning-routine', label: wc.walkLabel, cap: 7, isMove: mv('morning-routine') },
+      { id: 'cys-light', label: wc.lightLabel, cap: 7, isMove: false },
       ...(workTargets.threeHours ? [{ id: 'cys-3-hours', label: '3 hours before bed', cap: 7, isMove: mv('cys-3-hours') }] : []),
     ] : [
       { id: 'biome-ns-ultra', label: 'Gut protocol', cap: 7, isMove: move.actionId === 'biome-ns-ultra' },
@@ -163,7 +172,7 @@
     && new Date(profile.weeklyZoomAttestedAt).getTime() >= liveWeekStart.getTime());
 
   // ── trends ──
-  const DOT_BEHAVIORS = $derived<Array<[string, string]>>(isWork ? [['morning-routine', 'Morning walk'], ['cys-light', 'Morning light']] : [
+  const DOT_BEHAVIORS = $derived<Array<[string, string]>>(isWork ? [['morning-routine', wc.walkLabel], ['cys-light', workday && workday !== 'day' ? wc.lightLabel : 'Morning light']] : [
     ['biome-ns-ultra', 'Gut protocol'],
     ['eating-window', 'Eating window'],
     ['protein-breakfast', 'Protein-first'],
@@ -355,6 +364,20 @@
       pushToast({ message: 'Could not save that action — check your connection.', retry: () => logAction(actionId, dateStr) });
     } finally {
       saving[saveKey] = false;
+    }
+  }
+
+  async function setWorkday(key: WorkdayKey): Promise<void> {
+    const value = WORKDAY_OPTIONS.find(o => o.key === key)!.value;
+    const id = `${today}#${WORKDAY_ACTION}`;
+    const prev = entries;
+    entries = [...entries.filter(e => e.dateActionId !== id), { userId: '', dateActionId: id, completedAt: new Date().toISOString(), value } as AdherenceEntry];
+    try {
+      await recordAdherence({ date: today, actionId: WORKDAY_ACTION, completed: true, value } as any);
+    } catch (err) {
+      console.error('[MissionControl] workday save failed', (err as Error)?.message ?? 'error');
+      entries = prev;
+      pushToast({ message: 'Could not save that — check your connection.', retry: () => setWorkday(key) });
     }
   }
 
@@ -550,6 +573,10 @@
           </div>
   {/snippet}
 
+  {#snippet strengthCard()}
+        <StrengthCard {entries} {weekDates} {today} week={rawWeek} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
+  {/snippet}
+
   {#snippet gridCard()}
         <div class="gridcard">
           <table>
@@ -586,7 +613,7 @@
   {/snippet}
 
   {#snippet countsCard()}
-        <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} {track} week={rawWeek} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
+        <CountsCard {entries} {today} {weekDates} weekStart={liveWeekStart} {track} week={rawWeek} {workday} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />
   {/snippet}
 
   {#snippet measurements()}
@@ -744,6 +771,7 @@
     {#if simple}
       <section class="simple-block" data-testid="simple-today">
         <h2 class="sec simple-h">Today</h2>
+        {#if !workday}<WorkdayPicker mode="card" onPick={setWorkday} />{/if}
         {@render countsCard()}
       </section>
       <section class="simple-block" data-testid="simple-week">
@@ -751,6 +779,7 @@
         {@render topCard()}
         {#if moveBranch}{@render focusBlock()}{/if}
         {#if inBridge}<LessonCard week={rawWeek} {entries} />{/if}
+        {#if showStrength}{@render strengthCard()}{/if}
       </section>
       <section class="simple-block" data-testid="your-number">
         <h2 class="sec simple-h">Your number</h2>
@@ -760,12 +789,16 @@
             <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>{/each}</div>
           {/if}
           {#if !retakeDue}<div class="zm">{retestLine}</div>{/if}
+          {#if chair.latest !== null}
+            <div class="zm" data-testid="chair-number">30-second chair stand: <b>{chair.latest}</b>{#if chair.delta !== null} ({chair.delta >= 0 ? '+' : ''}{chair.delta} since your baseline of {chair.baseline}){:else} (your baseline){/if}</div>
+          {/if}
         </div>
         {#if retakeDue}{@render retakeCard()}{/if}
       </section>
       {@render companyCard()}
       <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
       <HomeMore>
+        <WorkdayPicker mode="change" value={workday} onPick={setWorkday} />
         {@render hero()}
         {@render gridCard()}
         {@render measurements()}
@@ -790,6 +823,8 @@
         {@render gridCard()}
 
         {@render countsCard()}
+
+        {#if showStrength}{@render strengthCard()}{/if}
 
         {@render measurements()}
 

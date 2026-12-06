@@ -49,7 +49,7 @@ If you take blood-sugar medicine, are pregnant, or have a history of disordered 
 ---
 
 ## Week 3: The Walk: One Appointment With Yourself
-**Pillar:** Muscle  |  **This week's focus:** The walk — make the morning walk your anchor  |  **Words:** 227
+**Pillar:** Muscle  |  **This week's focus:** The walk — make the morning walk your anchor  |  **Words:** 298
 
 *Why this matters for your mind: One fixed walk beats a daily fight with your own willpower.*
 
@@ -65,9 +65,13 @@ This is why a bundle beats a checklist. You are not keeping six habits. You are 
 
 The walk also works on your mind in a simple way. Moving sends more blood to your brain. It is one of the most reliable things you can do for how you think and feel today.
 
-Bad knees? Walk in place by a window. Rainy? Walk the halls. Short on time? Five minutes still counts.
+Bad knees? Walk in place by a window. Short on time? Five minutes still counts.
 
-**Try this today:** Tonight, put your shoes by the door. Pick a time for tomorrow. Then tap Morning walk when you get back.
+Start before sunrise or work nights? Get your light and your walk at the start of your shift or after you wake, whenever your day begins. Tap the workday question in the app and it will adjust the labels for you.
+
+One new thing joins the walk this week: the sit-to-stand. Sit on a sturdy chair, stand up, sit down. Do 5 now, then a 30-second test: count how many stands you can do in 30 seconds. Write that number down. It is your starting line. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
+
+**Try this today:** Tonight, put your shoes by the door and pick a time to walk. Then do the 30-second chair stand and enter your number in the app.
 
 *Source: Count Yourself Skinny, Chapter 11 (One Walk, Five Boxes); Begin with the End in Mind, Chapter 2 (Muscle: the engine)*
 
@@ -97,7 +101,7 @@ Your whole streak is one question you ask each evening: did I hit my counts toda
 ---
 
 ## Week 5: Stretch to 14
-**Pillar:** Mitigate  |  **This week's focus:** Stretch to 14 overnight hours  |  **Words:** 241
+**Pillar:** Mitigate  |  **This week's focus:** Stretch to 14 overnight hours  |  **Words:** 278
 
 *Why this matters for your mind: Small stretches add up, and your body does more repair work in a longer quiet gap.*
 
@@ -114,6 +118,8 @@ Inside your eating window, eat real meals. Water, black coffee, and tea do not c
 Go only as far as feels good. If 14 hours leaves you dizzy or grumpy, back off.
 
 If you take blood-sugar medicine, are pregnant, or have a history of disordered eating, check with your clinician first. Some women do better staying at 12 hours a little longer before stretching.
+
+This week, add the push. Pick the rung where you can do 8 to 10 good reps: wall push-up, counter push-up, sturdy-desk push-up, floor on your knees, then a full push-up. Two or three short sessions of 5 to 8 minutes is plenty, in your work clothes. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
 
 **Try this today:** Tonight, pick an earlier dinner time. Tell the people you eat with. Aim for 14 overnight hours on three days this week.
 
@@ -145,7 +151,7 @@ Hungry late? Have water or tea. The kitchen is closed, and that is okay.
 ---
 
 ## Week 7: Taste, and the Honest Number
-**Pillar:** Mind  |  **This week's focus:** Taste — notice which foods stop being worth 32 chews  |  **Words:** 240
+**Pillar:** Mind  |  **This week's focus:** Taste — notice which foods stop being worth 32 chews  |  **Words:** 280
 
 *Why this matters for your mind: Noticing without judging is a mind skill, and it works on food and on every other count.*
 
@@ -158,6 +164,8 @@ Here is why that matters for your mind. Chewing is not only about the stomach. I
 The same idea applies to your drinks count. Each day, write down an honest number: how many alcoholic drinks you had. Not water, coffee, or tea. There is no target. There is no scolding. Zero is a fine number. So is any other. You just write it.
 
 The number you write down is the one you can change. Seeing it clearly is the first step.
+
+This week, add the pull. Pick the rung where you can do 8 to 10 good reps: a door-frame lean-back row, then a door-jamb pull-up bar with your legs taking half your weight, then less help from the legs, then a supported dead hang. No bar? A resistance band row works. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
 
 **Try this today:** At dinner, taste each bite on purpose. Write down one thing you noticed. Then log today's drinks number, whatever it is.
 
@@ -187,7 +195,7 @@ Two months in, your counts should feel more like reflexes than rules. If one sti
 ---
 
 ## Week 9: The 16 Experiment
-**Pillar:** Mitigate  |  **This week's focus:** The 16 experiment — two or three days, see how your body votes  |  **Words:** 237
+**Pillar:** Mitigate  |  **This week's focus:** The 16 experiment — two or three days, see how your body votes  |  **Words:** 267
 
 *Why this matters for your mind: Learning how your own body responds is better than following anyone else's rules.*
 
@@ -202,6 +210,8 @@ Here is how to run it. Pick two or three days. Change nothing else. Build your f
 Stop if you feel unwell. Talk with your clinician first if you take blood-sugar medicine, are pregnant, or have a history of disordered eating. Some women do better staying at 12 hours a little longer before stretching.
 
 Your body gets a vote. Listen to it.
+
+This week, add the carry. Fill a water jug or a bag in each hand and walk one lap of the office. Grip strength tracks closely with staying strong and independent. Two or three times this week is plenty. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
 
 **Try this today:** Choose which two days this week you will try the 16. Write them down. Log the hours and how you felt.
 
@@ -233,7 +243,7 @@ You do not need a speech. Just start with the chew.
 ---
 
 ## Week 11: The Maintenance Question
-**Pillar:** Motivate  |  **This week's focus:** The maintenance question — pick the counts you'll keep forever  |  **Words:** 246
+**Pillar:** Motivate  |  **This week's focus:** The maintenance question — pick the counts you'll keep forever  |  **Words:** 261
 
 *Why this matters for your mind: Habits you choose yourself are the ones you keep when no one is watching.*
 
@@ -249,6 +259,8 @@ This is also the heart of staying motivated for years. Motivation is not a feeli
 
 Pick two. Make them yours.
 
+This week, add balance. Stand on one foot while the coffee brews or while you brush your teeth. Switch feet. Holding it a little longer each week is the whole plan. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
+
 **Try this today:** Look back at your counts. Choose your two keepers and write them on a sticky note. Put it where you will see it, then tap Pick your keepers.
 
 *Source: Count Yourself Skinny, Chapter 12 and Week 13 and Forever; Lally et al., 2010; Begin with the End in Mind, Chapter 2 (Motivate)*
@@ -256,7 +268,7 @@ Pick two. Make them yours.
 ---
 
 ## Week 12: Finish Loud: Seven for Seven
-**Pillar:** Mind  |  **This week's focus:** Finish loud — seven for seven  |  **Words:** 247
+**Pillar:** Mind  |  **This week's focus:** Finish loud — seven for seven  |  **Words:** 269
 
 *Why this matters for your mind: Finishing what you said you would do teaches your brain that you keep your word.*
 
@@ -271,6 +283,8 @@ Remember the facts that built this. Chewing 32 times helped people stop sooner a
 On Sunday, do one last thing. Turn back to your starting line and read your sentence out loud. Who did you write? Look at what you did for them.
 
 What comes next is bigger. You counted yourself skinny. Now the question is how to keep this mind sharp for the rest of your life. We start that next week.
+
+Take a quick strength check-in this week. Which rung are you on for the squat, push, pull, carry and balance? Moving up one rung on any move counts as a win. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
 
 **Try this today:** Walk all seven days. On Sunday, read your starting-line sentence out loud. Then tell one person what you finished.
 
@@ -324,24 +338,22 @@ If a number surprises you, bring it to your clinician. This is not about worry. 
 
 ---
 
-## Week 15: 10 Sit-to-Stands
-**Pillar:** Muscle  |  **This week's focus:** 10 sit-to-stands  |  **Words:** 231
+## Week 15: The Chair-Stand Retest
+**Pillar:** Muscle  |  **This week's focus:** The 30-second chair-stand retest  |  **Words:** 235
 
 *Why this matters for your mind: Strong legs keep you moving, and moving keeps your brain fed.*
 
 You do not need a gym. You need a chair.
 
-Here is the move. Sit on a sturdy chair. Stand up without using your hands. Sit back down. That is one. Do ten.
+Back in week 3 you did the 30-second chair stand and wrote down your number. Today you do it again. Sit on a sturdy chair, arms crossed over your chest if you can. Stand all the way up and sit back down, as many times as you can in 30 seconds. Count the good ones.
 
-Why does this matter for your mind? Muscle is not just about looks. In Begin with the End in Mind, Dr. TJ calls it the engine. Lean muscle is one of the strongest predictors of how long you stay well and how sharp you stay. As we age, we lose muscle unless we use it. That loss is called sarcopenia, and it drives problems with metabolism, hormones, and thinking all at once.
+Why does this matter for your mind? Muscle is not just about looks. In Begin with the End in Mind, Dr. TJ calls it the engine. Leg strength tracks with staying sharp and staying independent. It also means fewer falls. As we age, we lose muscle unless we use it, and that loss drives problems with metabolism, hormones, and thinking all at once.
 
-Strength training also raises BDNF, a growth factor that helps brain cells survive and connect. The simple idea is this: a body that can stand up easily is a body that keeps going out into the world. Walking, errands, stairs, grandkids, trips. Each of those is exercise for your brain too.
+Strength training also raises BDNF, a growth factor that helps brain cells survive and connect. A body that can stand up easily is a body that keeps going out into the world. Walking, errands, stairs, grandkids, trips.
 
-Use your hands if you need to at first. Work toward using none. Go slowly on the way down.
+Compare today's number with week 3. Up is a win. The same is a win too. If it is lower, check the rung you have been using and keep going. Keep your strength snacks to 2 or 3 days a week. Start on the easy rung. Pain means stop. If you have a condition, check with your doctor first.
 
-Three days this week is the goal. Ten reps takes under a minute. Keep the walk and the chewing going too.
-
-**Try this today:** Tonight, before bed, do 10 sit-to-stands from a sturdy chair. Use your hands if you need to. Tap Sit-to-stands.
+**Try this today:** Do the 30-second chair stand today, enter your number in the app, and compare it with week 3.
 
 *Source: Begin with the End in Mind, Chapter 2 (Muscle: the engine) and Part II (Muscle, Chapter 13)*
 

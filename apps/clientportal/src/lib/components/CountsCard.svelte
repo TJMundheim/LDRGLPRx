@@ -8,6 +8,7 @@
   import { pushToast } from '../toast/toast.svelte.js';
   import { workDailyTargets, moveForWeek } from '../program.js';
   import { COUNT_WHY } from '../content/workOnRamp.js';
+  import { workdayCopy, GEAR_URL, type WorkdayKey } from '../workday.js';
   import {
     countFieldsFor, parseCountInput, countRowsToValues, saveCounts, weekSummary, countNotes, TEN_K_ACTION,
     type CountValues, type CountKey,
@@ -24,9 +25,12 @@
     /** Raw program week (work targets rise through the 12 weeks). */
     week?: number;
     onEntries: (next: Row[]) => void;
+    /** Private workday-start answer; only adapts the light/walk labels and help. */
+    workday?: WorkdayKey | null;
   };
-  const { entries, today, weekDates, weekStart, track = null, week = 1, onEntries }: Props = $props();
+  const { entries, today, weekDates, weekStart, track = null, week = 1, onEntries, workday = null }: Props = $props();
   const isWork = $derived(track === 'work');
+  const wc = $derived(workdayCopy(workday));
   const fields = $derived(countFieldsFor(track));
   const targets = $derived(workDailyTargets(week));
   const overnightMove = $derived.by(() => {
@@ -166,8 +170,13 @@
     {#if isWork}
       <details class="why">
         <summary>Why these counts</summary>
-        {#each Object.values(COUNT_WHY) as w}
-          <div class="why-item"><b>{w.label}</b><p>{w.why}</p></div>
+        {#each Object.entries(COUNT_WHY) as [k, w]}
+          <div class="why-item"><b>{k === 'light' ? wc.lightLabel : k === 'walk' ? wc.walkLabel : w.label}</b><p>{w.why}</p>
+            {#if k === 'light' && wc.help.length}
+              <ul>{#each wc.help as t}<li>{t}</li>{/each}</ul>
+              {#if wc.gear}<p><a href={GEAR_URL} target="_blank" rel="noopener">Shift-work gear →</a></p>{/if}
+            {/if}
+          </div>
         {/each}
       </details>
     {/if}
