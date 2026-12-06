@@ -75,7 +75,7 @@ export const DIFFERENTIATORS: Differentiator[] = [
   { h: 'Bring your parent', p: 'Many of your midlife employees are caring for an aging parent. They can help that parent take the MindSpan assessment and join the free program.' },
   { h: 'A book in every hand', p: 'Every employee can get the book Still You, with your company card and a QR code. A physical thing to keep.' },
   { h: 'Here is exactly what your company sees', p: 'We publish the rule: group totals, nothing under 10 people, challenge numbers hidden under 5, and employees keep their accounts if they leave.' },
-  { h: 'No pitch from the stage', p: "Dr. TJ's kickoff talk educates. Trust is the product." },
+  { h: 'A kickoff talk, no pitch', p: 'A live or recorded kickoff lunch-and-learn, led by a trained My4MLife presenter. No pitch from the stage. Trust is the product.' },
   { h: 'Your company opened a door', p: 'Your employees see a gift from you, not a business case. They never see the sales side of this program.' },
 ];
 

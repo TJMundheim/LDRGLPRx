@@ -18,7 +18,7 @@ const better = [
   { h: 'A structured program that keeps going', p: 'In the US POINTER trial (JAMA, 2025), a structured program beat a self-guided one. Others hand out an app. We start with 12 weeks of small daily counts that build the habits: chewing, steps, overnight hours, sleep and water. Then a 6-week bridge, then one new step every week, year-round. A baseline, the same counts every day, and MindSpan retakes to show what changed.' },
   { h: 'A physician-led path behind every number', p: 'When a number is off, the employee gets a clear next step with a licensed physician, not a "see your doctor" message. Any treatment is the employee\'s own private choice, and you never see it.' },
   { h: 'Help for caregivers', p: 'Many midlife employees are caring for an aging parent. The same education helps them understand what their parent is facing, and they can help that parent take the MindSpan assessment and join the free program too.' },
-  { h: 'Dr. TJ in the room', p: 'A kickoff lunch-and-learn from Dr. TJ for your company. No pitch from the stage.' },
+  { h: 'A kickoff talk in the room', p: 'A live or recorded kickoff lunch-and-learn for your company, led by a trained My4MLife presenter, often our founder, Dr. TJ. No pitch from the stage.' },
 ];
 
 const tiles = [
@@ -62,7 +62,7 @@ const hr = [
     <p class="wk-line">Steps, blood pressure, blood sugar and sleep all feed one number, the MindSpan Score, with a physician-led path when a number is off.</p>
     <div class="b6-actions">
       <a href="#pilot" class="wk-btn">Start a free pilot</a>
-      <a href="/work/pilot" class="wk-btn b6-alt">Talk to Dr. TJ&rsquo;s team</a>
+      <a href="/work/pilot" class="wk-btn b6-alt">Talk to our team</a>
     </div>
     <p class="wk-hero-sub">{PILOT.line}</p>
   </div>
@@ -94,7 +94,7 @@ const hr = [
     <h2 class="wk-h2">What is better</h2>
     <div class="wk-cards">
       {better.map((b) => (
-        <div class="wk-card" id={b.h === 'Dr. TJ in the room' ? 'lunch-and-learn' : undefined}>
+        <div class="wk-card" id={b.h === 'A kickoff talk in the room' ? 'lunch-and-learn' : undefined}>
           <h3>{b.h}</h3><p>{b.p}</p>
         </div>
       ))}
@@ -189,10 +189,10 @@ const hr = [
     <WorkLeadForm
       id="pilot"
       heading="Ask about a pilot"
-      intro="Tell us about your company. Dr. TJ&rsquo;s team will set up a short call to describe the pilot."
+      intro="Tell us about your company. our team will set up a short call to describe the pilot."
       defaultInterest="pilot"
       submitLabel="Request a pilot call"
-      successMessage="Thank you. Dr. TJ&rsquo;s team will reply within two business days to set up your pilot call."
+      successMessage="Thank you. our team will reply within two business days to set up your pilot call."
     />
     <p class="wk-note">Prefer to talk first? Add your phone number above and we&rsquo;ll call you. Printable summary for your clients: <a href="/work-one-pager">one-page overview</a>.</p>
   </div>

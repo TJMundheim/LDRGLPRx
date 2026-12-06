@@ -1,0 +1,38 @@
+# Onboard a company
+
+Owner: account lead and launch partner. Engineer on duty does steps 3, 5 and 9. Time from signed pilot to launch: about 10 days.
+
+## What you need before you start
+- A signed or confirmed free 90-day pilot (agreement by reply email is fine; keep the thread).
+- Company name, a short code, the name and title of one leader who will sign the insert-card note, an HR contact, and the approximate headcount.
+- If the company comes through a PEO or broker, the partner's id (see partner-peo-channel.md).
+
+## Steps
+1. **Pick the org code.** 2 to 32 characters: lowercase letters, digits, hyphens. Example: `acme`. The code goes into every link and cannot be changed later without reprinting cards. Check it is not already in `lambdas/audit-complete/src/orgs.ts`.
+2. **Log the pilot.** Add a row to the pipeline tracker (`docs/launch/at-work-b2b/pipeline-tracker.csv`) at stage `pilot agreed`. Record the agreed start date. Day 1 is the day the registration window opens.
+3. **Engineer: register the company.** Edit `lambdas/audit-complete/src/orgs.ts` and add one line inside `ORGS`:
+   `acme: { company: 'Acme Co', peoId: 'acme' },`
+   Use the PEO's id for `peoId` if the company comes through a PEO; otherwise reuse the company code. Then from `lambdas/audit-complete/` run `pnpm test`. A company that is not registered still lets people sign up normally, but their results will not count toward the company, so do this before cards are printed.
+4. **Make the insert card.** From `docs/at-work/insert-card/`:
+   - copy `test-co.json` to `acme.json` and fill in `code`, `company`, `leaderName`, `leaderTitle`, and `note` (2 to 4 sentences in the leader's own words; no prices, "FDA" or "coming soon").
+   - run `python3 make_card.py acme.json`
+   - open `out/acme-card.pdf` (page 1 front, page 2 back). Print a proof and scan the QR with a phone. It must open `https://www.my4mlife.com/work/join?org=acme&src=book-acme`.
+   - send the PDF to the company leader for approval. Do not print until the leader approves the note.
+5. **Engineer: deploy the registry.** Deploy audit-complete with its script: `bash lambdas/audit-complete/infra/deploy.sh`. Confirm by opening `https://www.my4mlife.com/work/join?org=acme` and checking the company name shows.
+6. **Build the launch kit.** Open `https://www.my4mlife.com/work/launch`, use the Launch Kit Generator (five boxes), and print or save the emails, posters, huddle cards and the Slack or Teams post. Send them to the company's HR contact for approval. They send one email; you do the rest.
+7. **Set the kickoff.** Agree a date with the company, 3 to 10 days after the first email. Choose live, virtual or recorded (see run-the-kickoff-talk.md). Book a presenter. Create the QR for the room with `src=kickoff-<company>` in the link.
+8. **Rewards (optional).** If the employer wants rewards, follow fulfill-rewards.md, "Turn rewards on for a company." Do this before day 1 so the first milestones count.
+9. **Open the registration window.** On day 1 the company sends the email and posts the poster. Watch sign-ups daily for the first week (see kpis.md, registration rate). If fewer than 10 people have joined by day 7, the HR report will be suppressed, so ask the HR contact for a second nudge, a manager huddle, or a QR at the lunch table.
+10. **Report setup.** Follow monthly-hr-report.md to set the HR contact and turn reports on after the dry run looks right.
+11. **Day-30 and day-90 calls.** Day 30: share the group totals and what is working. Day 90: the cohort report plus a short wrap-up session for the whole company. Update the pipeline stage each time. At day 90, ask plainly whether the company wants to continue.
+
+## Done when
+- The company is in `orgs.ts` and deployed; the join link shows its name.
+- The leader approved the insert card; a proof scanned correctly.
+- The kit was approved and the kickoff has a date.
+- The pipeline row says `launched`.
+
+## Common problems
+- QR opens a page without the company name: the registry was not deployed (step 5) or the code has a typo.
+- Company wants to see who joined: the answer is no. Offer the group registration rate instead.
+- Company wants to know who took a physician step: the answer is no, never. This is part of the privacy promise.

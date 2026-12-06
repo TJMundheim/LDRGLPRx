@@ -2,6 +2,8 @@
 
 _Draft 2026-12-05. Re-angle of the main "Body, Brain, Bank" talk (source: `docs/talk/README.md`). For chambers, CEO groups, SHRM chapters, and owner-heavy clubs. Dr. TJ speaks to business owners, not to individual customers._
 
+_Scope: this is the marketing talk to business owners, led by Dr. TJ. The employee kickoff talk is a separate program asset any trained presenter can give: see `docs/at-work/operations/run-the-kickoff-talk.md`. At Work does not depend on this talk._
+
 **Rule: "No pitch from the stage."** Say it in the first minute. The only call to action is two QR codes on the last slide.
 
 ## Claims rule

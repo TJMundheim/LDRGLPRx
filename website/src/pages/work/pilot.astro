@@ -13,11 +13,11 @@ const weeks = [
   { w: 'Weeks 5 and 6', h: 'Keep it going', p: 'One new weekly focus, one reminder message from you if you like.' },
   { w: 'Week 7', h: 'Mid-point check-in', p: 'A short call with your launch partner: what is working, what to adjust.' },
   { w: 'Weeks 8 to 12', h: 'Steady weeks', p: 'Daily counts continue. A group report arrives each month.' },
-  { w: 'Week 13', h: 'Day 90', p: 'Your day-90 cohort report and a live session with Dr. TJ for your whole company.' },
+  { w: 'Week 13', h: 'Day 90', p: 'Your day-90 cohort report and a live or recorded wrap-up session for your whole company.' },
 ];
 const get = [
   'A day-90 cohort report: registration, the group MindSpan trend and daily-count participation. Group totals only.',
-  'A live session with Dr. TJ for your company. No pitch from the stage.',
+  'A live or recorded wrap-up session for your company. No pitch from the stage.',
   'A clear next step for your people: the free program keeps going with a new step every week, all year.',
 ];
 const ask = [
@@ -28,7 +28,7 @@ const ask = [
 ---
 <WorkLayout
   title="Free 90-Day Pilot | My4MLife at Work"
-  description="A free 90-day pilot where every employee can join, with a dated plan, a group report and a live session with Dr. TJ at day 90."
+  description="A free 90-day pilot where every employee can join, with a dated plan, a group report and a wrap-up session at day 90."
   canonical="https://www.my4mlife.com/work/pilot"
   active="/work/pilot"
   audience="employer"
@@ -170,7 +170,7 @@ const ask = [
       ['Registration window closes', d.registrationCloses],
       ['First group report expected', d.firstReport],
       ['Mid-point check-in', d.midpoint],
-      ['Day 90: cohort report and live session with Dr. TJ', d.day90],
+      ['Day 90: cohort report and wrap-up session', d.day90],
     ];
     $('pl-dates').innerHTML = rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(formatLong(v))}</td></tr>`).join('');
 

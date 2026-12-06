@@ -23,13 +23,13 @@ interface Props {
 }
 const {
   id, heading, intro, defaultInterest = 'pilot', submitLabel = 'Send',
-  successMessage = 'Thank you. Dr. TJ\u2019s team will reply within two business days.',
+  successMessage = 'Thank you. Our team will reply within two business days.',
 } = Astro.props;
 const options = [
   { v: 'pilot', t: `A free ${PILOT.days}-day pilot` },
   { v: 'decide', t: 'Not sure yet. Help me decide.' },
   { v: 'partner', t: "I'm a PEO, broker or consultant" },
-  { v: 'talk', t: 'A talk from Dr. TJ for my company' },
+  { v: 'talk', t: 'A kickoff talk for my company' },
   { v: 'kit', t: 'The launch kit' },
 ];
 const consentPilot = 'I agree to be contacted by My4MLife about a pilot.';
