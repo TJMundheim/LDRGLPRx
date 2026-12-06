@@ -42,7 +42,7 @@ POLICY=$(cat <<POL
     {"Effect":"Allow","Action":["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"],
      "Resource":"arn:aws:logs:$REGION:$AWS_ACCOUNT_ID:log-group:/aws/lambda/$FUNCTION_NAME:*"},
     {"Effect":"Allow","Action":["dynamodb:Scan","dynamodb:GetItem"],"Resource":["$T/Users","$T/WorkOrg"]},
-    {"Effect":"Allow","Action":["dynamodb:Query"],"Resource":["$T/Adherence","$T/WorkRewards/index/byOrg"]},
+    {"Effect":"Allow","Action":["dynamodb:Query"],"Resource":["$T/Adherence","$T/AssessmentHistory","$T/WorkRewards/index/byOrg"]},
     {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem"],"Resource":"$T/$SENT_TABLE"},
     {"Effect":"Allow","Action":["lambda:InvokeFunction"],
      "Resource":"arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:my4mlife-email-sender"}
@@ -54,7 +54,7 @@ $AWS iam put-role-policy --role-name "$ROLE_NAME" --policy-name "${ROLE_NAME}-po
 ROLE_ARN="arn:aws:iam::$AWS_ACCOUNT_ID:role/$ROLE_NAME"
 
 log "Deploying Lambda $FUNCTION_NAME (SEND_ENABLED=$SEND_ENABLED)..."
-ENV_VARS="Variables={SEND_ENABLED=$SEND_ENABLED,USERS_TABLE=Users,WORK_ORG_TABLE=WorkOrg,WORK_REWARDS_TABLE=WorkRewards,ADHERENCE_TABLE=Adherence,SENT_TABLE=$SENT_TABLE}"
+ENV_VARS="Variables={SEND_ENABLED=$SEND_ENABLED,USERS_TABLE=Users,WORK_ORG_TABLE=WorkOrg,WORK_REWARDS_TABLE=WorkRewards,ADHERENCE_TABLE=Adherence,ASSESSMENT_HISTORY_TABLE=AssessmentHistory,SENT_TABLE=$SENT_TABLE}"
 if $AWS lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
   $AWS lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$SCRIPT_DIR/dist/handler.zip" >/dev/null
   $AWS lambda wait function-updated --function-name "$FUNCTION_NAME"

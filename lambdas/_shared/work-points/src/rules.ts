@@ -103,12 +103,13 @@ export function pointEvents(i: PointEventsInput): PointEvent[] {
 
 export interface Milestone { key: string; kind: 'points' | 'weeks'; threshold: number }
 
-/** Keys reached, lowest threshold first, at most `perMemberCap` of them. */
+/** Keys reached, lowest threshold first, at most `perMemberCap` of them in total.
+ * `already` = keys this member was already rewarded for: they count against the cap and are never returned again. */
 export function milestonesReached(
-  progress: { points: number; weeks: number }, milestones: Milestone[], perMemberCap?: number,
+  progress: { points: number; weeks: number }, milestones: Milestone[], perMemberCap?: number, already: string[] = [],
 ): string[] {
   const hit = milestones
     .filter((m) => (m.kind === 'points' ? progress.points : progress.weeks) >= m.threshold)
-    .sort((a, b) => a.threshold - b.threshold).map((m) => m.key);
-  return perMemberCap === undefined ? hit : hit.slice(0, Math.max(0, perMemberCap));
+    .sort((a, b) => a.threshold - b.threshold).map((m) => m.key).filter((k) => !already.includes(k));
+  return perMemberCap === undefined ? hit : hit.slice(0, Math.max(0, perMemberCap - already.length));
 }

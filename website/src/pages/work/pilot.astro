@@ -9,14 +9,14 @@ const weeks = [
   { w: 'Week 1', h: 'Launch', p: 'Your leader’s email goes out and registration opens. Everyone takes the MindSpan assessment and starts the first count.' },
   { w: 'Week 2', h: 'Registration', p: 'The two-week registration window stays open. Spouses and partners can join too.' },
   { w: 'Week 3', h: 'First counts', p: 'Daily counts are underway. We tell you the registration total once 10 or more have joined.' },
-  { w: 'Week 4', h: 'First group report', p: 'Your first group report is expected once 10 or more have joined. Group totals only.' },
+  { w: 'First full month', h: 'First group report', p: 'The monthly report runs on the 1st for the month before. Your first one covers your first full month, and shows once 10 or more have joined. Group totals only.' },
   { w: 'Weeks 5 and 6', h: 'Keep it going', p: 'One new weekly focus, one reminder message from you if you like.' },
   { w: 'Week 7', h: 'Mid-point check-in', p: 'A short call with your launch partner: what is working, what to adjust.' },
   { w: 'Weeks 8 to 12', h: 'Steady weeks', p: 'Daily counts continue. A group report arrives each month.' },
   { w: 'Week 13', h: 'Day 90', p: 'Your day-90 cohort report and a live or recorded wrap-up session for your whole company.' },
 ];
 const get = [
-  'A day-90 cohort report: registration, the group MindSpan trend and daily-count participation. Group totals only.',
+  'A day-90 cohort report: registration, the current group MindSpan average and daily-count participation. Group totals only. The first MindSpan retake is at week 18, after the pilot, so the change in score comes in the report after that.',
   'A live or recorded wrap-up session for your company. No pitch from the stage.',
   'A clear next step for your people: the free program keeps going with a new step every week, all year.',
 ];
@@ -78,7 +78,7 @@ const ask = [
     <p class="wk-intro">Four answers give you a dated plan and the program calendar for your start date. It runs in your browser. Nothing is sent.</p>
     <form class="pl-form" id="pl-form" novalidate aria-label="Pilot planner" onsubmit="return false;">
       <div class="wk-field"><label for="pl-head">Number of employees</label><input type="number" id="pl-head" min="1" inputmode="numeric" placeholder="For example, 120" /></div>
-      <div class="wk-field"><label for="pl-start">Launch day (start date)</label><input type="date" id="pl-start" /><span class="pl-hint" id="pl-start-hint">We suggest a Monday at least 14 days out.</span></div>
+      <div class="wk-field"><label for="pl-start">Launch day (start date)</label><input type="date" id="pl-start" aria-describedby="pl-start-hint" /><span class="pl-hint" id="pl-start-hint">We suggest a Monday at least 14 days out.</span></div>
       <div class="wk-field"><label for="pl-sites">Number of sites</label><input type="number" id="pl-sites" min="1" value="1" inputmode="numeric" /></div>
       <div class="wk-field"><label for="pl-shifts">Shifts</label>
         <select id="pl-shifts"><option value="day">Day shift only</option><option value="multi">More than one shift</option></select></div>
@@ -168,7 +168,7 @@ const ask = [
       ['Launch prep begins (kickoff call)', d.prepStart],
       ['Launch day, registration opens (day 1)', d.launch],
       ['Registration window closes', d.registrationCloses],
-      ['First group report expected', d.firstReport],
+      ['First monthly group report (1st of the month)', d.firstReport],
       ['Mid-point check-in', d.midpoint],
       ['Day 90: cohort report and wrap-up session', d.day90],
     ];
@@ -176,7 +176,7 @@ const ask = [
 
     const notes: string[] = [];
     if (head > 0 && head < 10) notes.push('With fewer than 10 people, no group report can be shown. Nothing is reported for any group under 10.');
-    if (head >= 10) notes.push('The first group report is expected once 10 or more people have joined.');
+    if (head >= 10) notes.push('The first monthly group report shows once 10 or more people have joined.');
     if (sites > 1) notes.push(`Plan one champion for each of your ${sites} sites, and put a poster in each break room.`);
     if (multi) notes.push('With more than one shift, hold the manager huddle once per shift and send the leader’s email at the start of each.');
     notes.push('Spouses and partners can join any time.');

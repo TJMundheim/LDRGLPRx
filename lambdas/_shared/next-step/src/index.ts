@@ -123,7 +123,7 @@ export const NEXT_STEP_RULES: readonly NextStepRule[] = [
     match: (i) => i.surface === 'hr-report',
     card: {
       id: 'hr-lunch-and-learn', kind: 'company',
-      title: 'Lunch-and-learn on your top risk with Dr. TJ',
+      title: 'Lunch-and-learn on your top risk with the My4MLife team',
       body: 'Here is what helps with this. Dr. TJ walks your team through the biggest risk in plain language.',
       href: '/work#lunch-and-learn', ctaLabel: 'Plan a lunch-and-learn',
     },

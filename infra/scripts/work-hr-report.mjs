@@ -27,10 +27,15 @@ if (live) {
     const r = await ddb.send(new libMod.ScanCommand({
       TableName: process.env.USER_PROFILE_TABLE ?? 'Users', ExclusiveStartKey: key,
       FilterExpression: 'orgCode = :o', ExpressionAttributeValues: { ':o': org },
-      ProjectionExpression: 'orgCode, mindspanScore, mindspanBand, auditTop3, intakeAnswers', // no PII fetched
+      ProjectionExpression: 'id, orgCode, familyTag, mindspanScore, mindspanBand, auditTop3, intakeAnswers', // no PII fetched
     }));
     users.push(...(r.Items ?? [])); key = r.LastEvaluatedKey;
   } while (key);
+  // Like-for-like trend input: each member's scores, oldest first. The id is dropped right after.
+  for (const u of users) {
+    const h = await ddb.send(new libMod.QueryCommand({ TableName: process.env.ASSESSMENT_HISTORY_TABLE ?? 'AssessmentHistory', KeyConditionExpression: 'userId = :u', ExpressionAttributeValues: { ':u': u.id }, ProjectionExpression: 'score' }));
+    u.scoreHistory = (h.Items ?? []).map((i) => i.score).filter((n) => typeof n === 'number'); delete u.id;
+  }
   // Counts only: Select COUNT on the byOrg GSI fetches no item fields at all.
   const count = async (status) => (await ddb.send(new libMod.QueryCommand({
     TableName: process.env.WORK_REWARDS_TABLE ?? 'WorkRewards', IndexName: 'byOrg', Select: 'COUNT',

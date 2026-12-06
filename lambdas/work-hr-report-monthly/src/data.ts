@@ -28,7 +28,15 @@ const window = (month: string) => ({ start: `${month}-01`, end: `${month}-${Stri
 export const deps: Deps = {
   listOrgs: async () => (await scan(T('WORK_ORG_TABLE', 'WorkOrg'))) as unknown as OrgCfg[],
   company: (code) => ORGS[code]?.company ?? code,
-  users: (code) => scan(T('USERS_TABLE', 'Users'), ['orgCode = :o', { ':o': code }], 'orgCode, mindspanScore, auditTop3, intakeAnswers'), // no PII fetched
+  async users(code) { // no PII fetched; scoreHistory = this member's scores, oldest first (for like-for-like change)
+    const rows = await scan(T('USERS_TABLE', 'Users'), ['orgCode = :o', { ':o': code }], 'id, orgCode, familyTag, mindspanScore, auditTop3, intakeAnswers');
+    const hist = T('ASSESSMENT_HISTORY_TABLE', 'AssessmentHistory');
+    return Promise.all(rows.map(async (u) => {
+      const r = await db.send(new QueryCommand({ TableName: hist, KeyConditionExpression: 'userId = :u', ExpressionAttributeValues: { ':u': u.id }, ProjectionExpression: 'score', ScanIndexForward: true }));
+      const { id: _id, ...rest } = u; // the id never leaves this function
+      return { ...rest, scoreHistory: (r.Items ?? []).map((i) => i.score).filter((n) => typeof n === 'number') };
+    }));
+  },
   async extras(code, month) {
     const [open, done] = [await count(code, 'earned'), await count(code, 'fulfilled')];
     const reg = ORGS[code]; let challenge = null; let daily: number | null = null;

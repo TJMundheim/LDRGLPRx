@@ -18,17 +18,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function run(deps: Deps, env: Record<string, string | undefined>, now = new Date()) {
   const live = env.SEND_ENABLED === 'true';
   const month = ym(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
-  const prev = ym(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
   const out = { sent: 0, skipped: 0, dryRun: 0, month };
   for (const org of await deps.listOrgs()) {
     const to = org.hrEmail ?? '';
     if (org.reportsEnabled !== true || !EMAIL.test(to)) { out.skipped++; continue; }
     try {
       if (live && (await deps.getMarker(org.orgCode, month))?.sentAt) { out.skipped++; continue; }
-      const [users, x, last] = await Promise.all([deps.users(org.orgCode), deps.extras(org.orgCode, month), deps.getMarker(org.orgCode, prev)]);
+      const [users, x] = await Promise.all([deps.users(org.orgCode), deps.extras(org.orgCode, month)]);
       const report = buildOrgReport(users, {
         orgCode: org.orgCode, company: deps.company(org.orgCode), headcount: org.headcount, challenge: x.challenge ?? undefined,
-        rewards: x.rewards, daily: x.daily, prevScore: last?.avg ?? undefined,
+        rewards: x.rewards, daily: x.daily,
         detail: org.reportDetail === 'participation' ? 'participation' : 'full',
         now: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 15)),
       });

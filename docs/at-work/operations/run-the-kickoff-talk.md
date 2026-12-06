@@ -20,7 +20,7 @@ Say it in the first minute: **"No pitch from the stage."** The talk educates. No
 | 6-10 | The program in one page | Start with what bothers you today, end with a sharper mind. Small daily counts: chews, steps, overnight hours, sleep, water. A baseline score (the MindSpan Score) and a retake so you see what changed. 12 weeks of counts, a 6-week bridge, then one new step each week all year. |
 | 10-15 | **Demo: the 32 chews** | Hand everyone one cracker. "One bite. Count your chews out loud in your head. Fork, or hand, down between bites. Aim for 32." Let them feel how long it is. "Slow chewing gives your body time to say enough, and blood sugar stays steadier. This is week one. Nothing else is required." |
 | 15-20 | A daily step | A daily step goal, plus morning light and water before noon. "Pick one. Do it tomorrow." |
-| 20-24 | How it works for you | Free. You scan, take a 7-minute assessment, get your private Brain Risk Map. Spouses and partners join free. You can help a parent take it too. Weekly optional group session. Challenges are team-based; numbers are hidden for teams under 5. |
+| 20-24 | How it works for you | Free. You scan, take a 7-minute assessment, get your private Brain Risk Map. Spouses and partners join free, but not with this QR: tell them in the room to use my4mlife.com/work/family. You can help a parent take it too. Weekly optional group session. Challenges are team-based; numbers are hidden for teams under 5. |
 | 24-27 | Privacy, plainly | Read the promise below. |
 | 27-30 | Close | The tagline: "Don't lose your identity and your dignity while you still have a choice." Show the QR. "Scan it today, while you are still sitting here." |
 | 30-40 | Questions | Use the answers below. |
@@ -40,7 +40,7 @@ Say it in the first minute: **"No pitch from the stage."** The talk educates. No
 - **Is this medical care?** No. It is health education and coaching. If a number looks off, you get a clear next step: a free call with a care coordinator and, if you choose, a licensed physician through our contracted telemedicine practice. Any treatment is your own private choice.
 - **Will it tell my employer I talked to a doctor?** No, never.
 - **Does it cost anything?** No. The pilot is free for every employee.
-- **Can my spouse join?** Yes, free, any time. They are counted separately from the company's totals.
+- **Can my spouse join?** Yes, free, any time, through my4mlife.com/work/family (not the company QR). They are counted separately from the company's totals.
 - **Can I bring my parent?** Yes. They can take the MindSpan assessment and join the free program.
 - **Does it prevent Alzheimer's?** No. We cannot promise that. It lowers the risks that research links to cognitive decline.
 - **Who is behind this?** My4MLife, founded by Dr. TJ, a health-span educator. Medical care is provided by a contracted licensed telemedicine practice.

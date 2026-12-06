@@ -1,6 +1,6 @@
 /** Pure ranking core. No I/O. Output carries company-level aggregates only. */
 export interface Row { userId: string; dateActionId: string; value?: number | null }
-export interface UserTag { id: string; orgCode?: string | null; peoId?: string | null }
+export interface UserTag { id: string; orgCode?: string | null; peoId?: string | null; familyTag?: string | null }
 export type Registry = Record<string, { company: string; peoId: string }>;
 export interface Window { start: string; end: string }
 export interface CompanyRow { company: string; rank: number | null; avgSteps: number | null; status: 'ranked' | 'warming-up' }
@@ -30,6 +30,7 @@ export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry,
   const f = 10 ** decimals;
   const codeOf = new Map<string, string>();
   for (const u of users) {
+    if (u.familyTag) continue; // family accounts never count toward company totals
     const reg = u.orgCode ? registry[u.orgCode] : undefined;
     if (reg && reg.peoId === peoId && u.peoId === peoId) codeOf.set(u.id, u.orgCode as string);
   }

@@ -36,7 +36,8 @@ import WorkLayout from '../../layouts/WorkLayout.astro';
   </div>
 </section>
 
-<section class="wk-section wk-soft" id="cost-result" aria-live="polite" hidden>
+<div id="cost-live" aria-live="polite" aria-atomic="true">
+<section class="wk-section wk-soft" id="cost-result" hidden>
   <div class="container wk-narrow">
     <h2 class="wk-h2">Your range</h2>
     <p class="wk-big" id="r-people"></p>
@@ -47,6 +48,7 @@ import WorkLayout from '../../layouts/WorkLayout.astro';
     <div class="wk-table-wrap"><table class="wk-table"><thead><tr><th scope="col">Assumption</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead><tbody id="r-assume"></tbody></table></div>
   </div>
 </section>
+</div>
 
 <section class="wk-cta-band">
   <div class="container wk-narrow">

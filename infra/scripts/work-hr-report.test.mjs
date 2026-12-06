@@ -100,16 +100,31 @@ test('spouse rows (familyTag, no orgCode) never change the enrolled count', () =
   assert.equal(buildOrgReport([...mk(4), ...spouses], opts).suppressed, true);
 });
 test("detail 'full' is the default; 'participation' drops score, bands, factors and trend", () => {
-  const f = buildOrgReport(mk(12), { ...opts, prevScore: 30, daily: 61, followThrough: 22 });
+  const f = buildOrgReport(mk(12, { scoreHistory: [30, 26] }), { ...opts, daily: 61, followThrough: 22 });
   assert.equal(f.detail, 'full');
-  assert.equal(f.trend.change, -4);
+  assert.equal(f.trend.change, -4); assert.equal(f.trend.retook, 12);
   const html = renderOrgReportHtml(f);
-  assert.match(html, /Down 4 points since last month/);
+  assert.match(html, /Down 4 points/);
   assert.match(html, /Daily-count participation/);
   assert.match(html, /Follow-through to a next step/);
-  const p = buildOrgReport(mk(12), { ...opts, detail: 'participation', prevScore: 34, daily: 61, headcount: 24 });
+  const p = buildOrgReport(mk(12), { ...opts, detail: 'participation', daily: 61, headcount: 24 });
   assert.equal(p.averageScore, null); assert.deepEqual(p.bands, []); assert.deepEqual(p.factors, []); assert.equal(p.trend, null);
   assert.equal(p.participation, 50);
   const ph = renderOrgReportHtml(p);
-  for (const bad of [/Average MindSpan/, /How the group is doing/, /most at risk/]) assert.doesNotMatch(ph, bad);
+  for (const bad of [/Current group average/, /How the group is doing/, /most at risk/]) assert.doesNotMatch(ph, bad);
+});
+
+test('trend is like-for-like: single-assessment joiners never move it; hidden under 10 retakers', () => {
+  const nine = [...mk(9, { scoreHistory: [40, 30] }), ...mk(5, { scoreHistory: [90] })];
+  assert.equal(buildOrgReport(nine, opts).trend, null);
+  const ten = [...mk(10, { scoreHistory: [40, 30] }), ...mk(20, { scoreHistory: [90] })];
+  const r = buildOrgReport(ten, opts);
+  assert.deepEqual(r.trend, { retook: 10, change: -10 });
+  assert.match(renderOrgReportHtml(r), /Change among people who retook MindSpan/);
+  assert.doesNotMatch(renderOrgReportHtml(r), /since last month/);
+});
+test('family-tagged accounts never count in the HR report', () => {
+  const r = buildOrgReport([...mk(10), ...mk(5, { familyTag: 'abc12345' })], opts);
+  assert.equal(r.enrolled, 10);
+  assert.equal(buildOrgReport([...mk(9), ...mk(5, { familyTag: 'abc12345' })], opts).suppressed, true);
 });

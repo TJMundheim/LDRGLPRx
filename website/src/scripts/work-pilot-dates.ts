@@ -65,13 +65,24 @@ export interface PilotDates {
   day90: string;
 }
 
+/**
+ * The monthly report runs on the 1st for the previous month. The first one covers the first FULL
+ * calendar month of the pilot: a launch on the 1st counts that month, any other day starts with the next.
+ */
+export function firstReportDate(startISO: string): string {
+  const d = parseISO(startISO);
+  if (!d) throw new Error('bad date: ' + startISO);
+  const fullMonth = d.getUTCDate() === 1 ? d.getUTCMonth() : d.getUTCMonth() + 1;
+  return toISO(new Date(Date.UTC(d.getUTCFullYear(), fullMonth + 1, 1)));
+}
+
 /** Key dates. Day 1 = launch day, so day 90 = launch + 89 days. */
 export function pilotDates(startISO: string): PilotDates {
   return {
     prepStart: addDays(startISO, -MIN_LEAD_DAYS),
     launch: startISO,
     registrationCloses: addDays(startISO, 13),
-    firstReport: addDays(startISO, 24),
+    firstReport: firstReportDate(startISO),
     midpoint: addDays(startISO, 44),
     day90: addDays(startISO, PILOT_DAYS - 1),
   };

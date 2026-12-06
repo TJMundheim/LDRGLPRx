@@ -31,7 +31,7 @@ POLICY=$(cat <<EOF
     {"Effect":"Allow","Action":["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"],
      "Resource":"arn:aws:logs:$REGION:$AWS_ACCOUNT_ID:log-group:/aws/lambda/$FUNCTION_NAME:*"},
     {"Effect":"Allow","Action":["dynamodb:Scan"],"Resource":["$TBL/Users","$TBL/WorkOrg"]},
-    {"Effect":"Allow","Action":["dynamodb:Query"],"Resource":["$TBL/Adherence","$TBL/AssessmentHistory"]},
+    {"Effect":"Allow","Action":["dynamodb:Query"],"Resource":["$TBL/Adherence","$TBL/AssessmentHistory","$TBL/WorkPoints","$TBL/WorkRewards/index/byUser"]},
     {"Effect":"Allow","Action":["dynamodb:PutItem"],"Resource":["$TBL/WorkPoints","$TBL/WorkRewards"]}
   ]
 }

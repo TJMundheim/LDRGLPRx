@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const ledger = new Set<string>();
+const ledgerRows = new Map<string, { userId: string; eventKey: string; points: number; earnedAt: string }>();
 const rewards = new Map<string, Record<string, unknown>>();
 let failRewards = false;
 const ORG = { orgCode: 'test-co', reward: { active: true, startsAt: '2026-12-01', endsAt: '2027-03-31', perMemberCap: 5,
@@ -14,9 +15,11 @@ vi.mock('./data', () => ({
   listActiveOrgs: vi.fn(async () => [ORG]),
   listOrgMembers: (...a: unknown[]) => (listOrgMembers as any)(...a),
   loadActivity: vi.fn(async () => activity),
-  putPoint: vi.fn(async (r: { userId: string; eventKey: string }) => {
-    const k = `${r.userId}|${r.eventKey}`; if (ledger.has(k)) return false; ledger.add(k); return true;
+  putPoint: vi.fn(async (r: { userId: string; eventKey: string; points: number; earnedAt: string }) => {
+    const k = `${r.userId}|${r.eventKey}`; if (ledger.has(k)) return false; ledger.add(k); ledgerRows.set(k, r); return true;
   }),
+  loadLedger: vi.fn(async (u: string) => [...ledgerRows.values()].filter(r => r.userId === u)),
+  listMemberRewardKeys: vi.fn(async (u: string, o: string) => [...rewards.values()].filter(r => r.userId === u && r.orgCode === o).map(r => r.milestoneKey as string)),
   putReward: vi.fn(async (r: { rewardId: string }) => {
     if (failRewards) throw new Error('boom');
     if (rewards.has(r.rewardId)) return false; rewards.set(r.rewardId, r); return true;
@@ -25,7 +28,7 @@ vi.mock('./data', () => ({
 import { handler } from './handler';
 
 const NOW = new Date('2026-12-10T08:00:00Z');
-beforeEach(() => { ledger.clear(); rewards.clear(); failRewards = false; members = [member()]; listOrgMembers.mockClear();
+beforeEach(() => { ledger.clear(); ledgerRows.clear(); rewards.clear(); failRewards = false; members = [member()]; listOrgMembers.mockClear();
   activity = { entries: [], assessments: ['2026-12-02T10:00:00Z'] }; });
 
 describe('scorer', () => {
@@ -62,5 +65,24 @@ describe('scorer', () => {
   });
   it('no rewards outside the reward window', async () => {
     await handler(undefined, new Date('2027-05-01T00:00:00Z')); expect(rewards.size).toBe(0);
+  });
+  it('perMemberCap counts rewards already written: cap 1, points then weeks gives one reward ever', async () => {
+    const o = ORG.reward; const saved = [o.perMemberCap, o.milestones];
+    o.perMemberCap = 1;
+    o.milestones = [{ key: 'points-50', kind: 'points', threshold: 50, rewardLabel: 'Gift card' }, { key: 'weeks-1', kind: 'weeks', threshold: 1, rewardLabel: 'Gift card' }] as never;
+    await handler(undefined, NOW); expect(rewards.size).toBe(1);
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-07'].flatMap(d => ['count-steps', 'count-water', 'count-sleep'].map(a => ({ dateActionId: `${d}#${a}`, completedAt: `${d}T20:00:00Z`, value: 1 })));
+    activity.entries = days; await handler(undefined, NOW); await handler(undefined, NOW);
+    expect(rewards.size).toBe(1);
+    [o.perMemberCap, o.milestones] = saved as never;
+  });
+  it('points earned before the reward startsAt do not count toward milestones', async () => {
+    const o = ORG.reward; const s = o.startsAt; o.startsAt = '2026-12-20';
+    await handler(undefined, NOW); // NOW is 12-10: window not open, points are written with earnedAt 12-10
+    o.startsAt = '2026-12-01'; const early = rewards.size;
+    ledgerRows.forEach(r => { r.earnedAt = '2026-11-15T00:00:00Z'; });
+    await handler(undefined, NOW);
+    expect(early).toBe(0); expect(rewards.size).toBe(0);
+    o.startsAt = s;
   });
 });

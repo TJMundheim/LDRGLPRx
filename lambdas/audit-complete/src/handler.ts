@@ -87,6 +87,12 @@ async function seedUserProfile(args: {
   mindspanScore?: number | null; mindspanBand?: string;
 }): Promise<{ programTrack?: string; orgCode?: string }> {
   const now = new Date().toISOString();
+  // Family wins: an existing family-tagged account is never also tagged to a company.
+  let org = args.org ?? null;
+  if (org && !args.newAccount) {
+    const cur: any = await ddb.send(new GetCommand({ TableName: USER_PROFILE_TABLE, Key: { id: args.sub }, ProjectionExpression: 'familyTag' }));
+    if (cur?.Item?.familyTag) org = null;
+  }
   // Audit fields OVERWRITE on retake so the app always reflects the latest assessment.
   const sets: string[] = [
     '#owner = if_not_exists(#owner, :owner)',
@@ -102,7 +108,7 @@ async function seedUserProfile(args: {
     ...(args.consent ? ['#consent = :consent', '#consentedAt = :consentedAt'] : []),
     ...(args.sex ? ['#sex = :sex'] : []),
     // Plain SET: changing employers re-tags. Tag only, never an access gate.
-    ...(args.org ? ['#orgCode = :orgCode', '#peoId = :peoId'] : []),
+    ...(org ? ['#orgCode = :orgCode', '#peoId = :peoId'] : []),
     // Family/partner invite: tag new accounts only, so an existing org member keeps their company.
     ...(args.family && args.newAccount ? ['#familyTag = :familyTag', '#familyKind = :familyKind'] : []),
     // Profile fact (overwrites on retake); never written to Contact.
@@ -120,7 +126,7 @@ async function seedUserProfile(args: {
       '#auditTop3': 'auditTop3', '#auditCompletedAt': 'auditCompletedAt', '#intakeAnswers': 'intakeAnswers',
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
-      ...(args.org ? { '#orgCode': 'orgCode', '#peoId': 'peoId' } : {}),
+      ...(org ? { '#orgCode': 'orgCode', '#peoId': 'peoId' } : {}),
       ...(args.family && args.newAccount ? { '#familyTag': 'familyTag', '#familyKind': 'familyKind' } : {}),
       ...(args.mindspanScore != null ? { '#mindspanScore': 'mindspanScore' } : {}),
       ...(args.mindspanBand ? { '#mindspanBand': 'mindspanBand' } : {}),
@@ -133,7 +139,7 @@ async function seedUserProfile(args: {
       ':intakeAnswers': JSON.stringify(args.intakeAnswers ?? {}),
       ...(args.consent ? { ':consent': JSON.stringify(args.consent), ':consentedAt': args.consentedAt ?? now } : {}),
       ...(args.sex ? { ':sex': args.sex } : {}),
-      ...(args.org ? { ':orgCode': args.org.orgCode, ':peoId': args.org.peoId } : {}),
+      ...(org ? { ':orgCode': org.orgCode, ':peoId': org.peoId } : {}),
       ...(args.family && args.newAccount ? { ':familyTag': args.family.tag, ':familyKind': args.family.kind } : {}),
       ...(args.mindspanScore != null ? { ':mindspanScore': args.mindspanScore } : {}),
       ...(args.mindspanBand ? { ':mindspanBand': args.mindspanBand } : {}),

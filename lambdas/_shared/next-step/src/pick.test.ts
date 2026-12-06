@@ -9,6 +9,8 @@ describe('rules', () => {
     expect(c.kind).toBe('company');
     expect(c.href).toBe('/work#lunch-and-learn');
     expect(c.title).toMatch(/Lunch-and-learn/);
+    expect(c.title).toContain('with the My4MLife team');
+    expect(c.title).not.toMatch(/Dr\. TJ/);
     expect(c.surface).toBe('hr-report');
   });
   it('A1C >= 5.7 -> GLP-1', () => {

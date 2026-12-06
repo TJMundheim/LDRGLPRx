@@ -7,7 +7,7 @@ const USERS = process.env.USERS_TABLE ?? 'Users';
 const ADHERENCE = process.env.ADHERENCE_TABLE ?? 'Adherence';
 
 export async function getUser(id: string): Promise<UserTag | null> {
-  const r = await db.send(new GetCommand({ TableName: USERS, Key: { id }, ProjectionExpression: 'id, orgCode, peoId' }));
+  const r = await db.send(new GetCommand({ TableName: USERS, Key: { id }, ProjectionExpression: 'id, orgCode, peoId, familyTag' }));
   return (r.Item as UserTag) ?? null;
 }
 
@@ -17,7 +17,7 @@ export async function usersInPeo(peoId: string): Promise<UserTag[]> {
   let key: Record<string, unknown> | undefined;
   do {
     const r = await db.send(new ScanCommand({
-      TableName: USERS, ExclusiveStartKey: key, ProjectionExpression: 'id, orgCode, peoId',
+      TableName: USERS, ExclusiveStartKey: key, ProjectionExpression: 'id, orgCode, peoId, familyTag',
       FilterExpression: 'peoId = :p', ExpressionAttributeValues: { ':p': peoId },
     }));
     out.push(...((r.Items ?? []) as UserTag[]));

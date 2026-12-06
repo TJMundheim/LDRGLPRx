@@ -612,7 +612,7 @@ describe('audit-complete handler — talk event src + welcome email', () => {
 describe('audit-complete handler — org tag (My4MLife at Work)', () => {
   const top3 = [{ id: 'gut-microbiome', label: 'Gut', slug: 'gut', score: 5 }];
   const contactCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Contact').map((c: any) => c[0].input);
-  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users').map((c: any) => c[0].input);
+  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users' && c[0].input.UpdateExpression).map((c: any) => c[0].input);
 
   it('known org: tags the Contact org:<code> and SETs orgCode + peoId on Contact and Users', async () => {
     const email = 'org-known@example.com';
@@ -810,7 +810,7 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
 
 describe('audit-complete handler — P7/P8 seams and family/partner signups (amendment 3)', () => {
   const top3 = [{ id: 'gut-microbiome', label: 'Gut', slug: 'gut', score: 5 }];
-  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users').map((c: any) => c[0].input);
+  const usersCalls = () => sendMock.mock.calls.filter((c: any) => c[0].input.TableName === 'Users' && c[0].input.UpdateExpression).map((c: any) => c[0].input);
   const asNewAccount = () => cognitoSendMock.mockImplementation(async (cmd: any) => {
     if ('TemporaryPassword' in (cmd?.input ?? {})) return { User: { Attributes: [{ Name: 'sub', Value: 'sub-new' }] } };
     throw Object.assign(new Error('nope'), { name: 'UserNotFoundException' });

@@ -20,7 +20,7 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
   try {
     const me = await getUser(sub);
     const orgCode = me?.orgCode ?? '';
-    const isOrg = !!me && Object.prototype.hasOwnProperty.call(ORGS, orgCode);
+    const isOrg = !!me && !me.familyTag && Object.prototype.hasOwnProperty.call(ORGS, orgCode);
     const get = event.requestContext?.http?.method === 'GET';
     if (!isOrg) return get ? reply(200, { teams: [], mine: null }, H) : reply(403, { error: 'forbidden' });
     const { teams, members } = await loadOrg(orgCode);

@@ -48,17 +48,28 @@ export function buildItem(o, { orgs, now }) {
   };
 }
 
+/** Two UpdateItem steps: DynamoDB cannot set reward.active when `reward` does not exist yet. */
+export function offSteps(now) {
+  return [
+    { UpdateExpression: 'SET reward = if_not_exists(reward, :empty)', ExpressionAttributeValues: { ':empty': { active: false } } },
+    { UpdateExpression: 'SET reward.active = :f, updatedAt = :n, updatedBy = :b', ExpressionAttributeValues: { ':f': false, ':n': now, ':b': 'drtj' } },
+  ];
+}
+
 async function write(item) {
   const req = createRequire(fileURLToPath(new URL('../../lambdas/work-points-scorer/package.json', import.meta.url)));
   const { DynamoDBClient } = req('@aws-sdk/client-dynamodb');
   const { DynamoDBDocumentClient, UpdateCommand } = req('@aws-sdk/lib-dynamodb');
   const db = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-2' }));
   const now = new Date().toISOString();
-  const sets = item.off
-    ? { expr: 'SET reward.active = :f, updatedAt = :n, updatedBy = :b', vals: { ':f': false, ':n': now, ':b': 'drtj' } }
-    : { expr: 'SET reward = :r, updatedAt = :n, updatedBy = :b' + (item.hrEmail ? ', hrEmail = :h' : '') + (item.headcount ? ', headcount = :c' : ''),
-        vals: { ':r': item.reward, ':n': now, ':b': 'drtj', ...(item.hrEmail && { ':h': item.hrEmail }), ...(item.headcount && { ':c': item.headcount }) } };
-  await db.send(new UpdateCommand({ TableName: 'WorkOrg', Key: { orgCode: item.orgCode }, UpdateExpression: sets.expr, ExpressionAttributeValues: sets.vals }));
+  const Key = { orgCode: item.orgCode };
+  if (item.off) { // works even when the org has no reward map yet: create an empty one first, then switch it off
+    for (const step of offSteps(now)) await db.send(new UpdateCommand({ TableName: 'WorkOrg', Key, ...step }));
+    return;
+  }
+  const sets = { expr: 'SET reward = :r, updatedAt = :n, updatedBy = :b' + (item.hrEmail ? ', hrEmail = :h' : '') + (item.headcount ? ', headcount = :c' : ''),
+    vals: { ':r': item.reward, ':n': now, ':b': 'drtj', ...(item.hrEmail && { ':h': item.hrEmail }), ...(item.headcount && { ':c': item.headcount }) } };
+  await db.send(new UpdateCommand({ TableName: 'WorkOrg', Key, UpdateExpression: sets.expr, ExpressionAttributeValues: sets.vals }));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

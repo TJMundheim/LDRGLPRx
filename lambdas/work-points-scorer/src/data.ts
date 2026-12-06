@@ -35,6 +35,18 @@ export async function loadActivity(userId: string): Promise<{ entries: EntryRow[
   return { entries, assessments: hist.map(h => h.takenAt) };
 }
 
+/** The member's whole point ledger (eventKey, points, earnedAt) so milestones can honor the reward start date. */
+export const loadLedger = (userId: string) => all<{ eventKey: string; points: number; earnedAt?: string }>(k => db.send(new QueryCommand({
+  TableName: T('WORK_POINTS_TABLE', 'WorkPoints'), ExclusiveStartKey: k, KeyConditionExpression: 'userId = :u',
+  ProjectionExpression: 'eventKey, points, earnedAt', ExpressionAttributeValues: { ':u': userId },
+})));
+
+/** Milestone keys this member already holds for this org (counts against perMemberCap). */
+export const listMemberRewardKeys = (userId: string, orgCode: string) => all<{ milestoneKey: string }>(k => db.send(new QueryCommand({
+  TableName: T('WORK_REWARDS_TABLE', 'WorkRewards'), IndexName: 'byUser', ExclusiveStartKey: k, KeyConditionExpression: 'userId = :u',
+  FilterExpression: 'orgCode = :o', ProjectionExpression: 'milestoneKey', ExpressionAttributeValues: { ':u': userId, ':o': orgCode },
+}))).then(rows => rows.map(r => r.milestoneKey));
+
 /** Conditional put: true when newly written, false when it already existed. */
 async function putOnce(table: string, item: Record<string, unknown>, key: string): Promise<boolean> {
   try {

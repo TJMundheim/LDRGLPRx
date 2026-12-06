@@ -4,13 +4,13 @@ import WorkLeadForm from '../../components/WorkLeadForm.astro';
 import { PRIVACY_RULES, INCENTIVES, CHALLENGE_RULE } from '../../data/work';
 
 const months = [
-  { key: 'oct', label: 'October 2026', registered: 48, score: 36, scoreNote: 'First month. This is the starting point.',
+  { key: 'oct', label: 'October 2026', registered: 48, score: 36, scoreNote: 'First month. This is the starting point for the group average. Lower is better.',
     risks: [['Gut health', 66], ['Weight and body fat', 64], ['Sleep', 51], ['Stress', 40]],
     daily: 41, followed: 12, challenge: 'Your company is ranked #5 of 12 companies.', rewards: 9 },
-  { key: 'nov', label: 'November 2026', registered: 67, score: 34, scoreNote: 'Down 2 points since October. Lower is better.',
+  { key: 'nov', label: 'November 2026', registered: 67, score: 34, scoreNote: 'Current group average for the month. Lower is better.',
     risks: [['Gut health', 68], ['Weight and body fat', 66], ['Sleep', 52], ['Stress', 41]],
     daily: 55, followed: 17, challenge: 'Your company is ranked #4 of 12 companies.', rewards: 21 },
-  { key: 'dec', label: 'December 2026', registered: 73, score: 32, scoreNote: 'Down 4 points since October. Lower is better.',
+  { key: 'dec', label: 'December 2026', registered: 73, score: 32, scoreNote: 'Current group average for the month. Lower is better.',
     risks: [['Gut health', 69], ['Weight and body fat', 68], ['Sleep', 52], ['Stress', 42]],
     daily: 61, followed: 22, challenge: 'Your company is ranked #3 of 12 companies.', rewards: 34 },
 ];
@@ -51,23 +51,24 @@ const never = [
     <div class="rp-card">
       <h3>Registration rate</h3>
       <p class="rp-stat"><span id="rp-reg">73</span>%</p>
-      <div class="rp-track" role="img" aria-label="Registration rate bar"><div class="rp-fill" id="rp-reg-bar" style="width:73%"></div></div>
+      <div class="rp-track" role="img" data-name="Registration rate" aria-label="Registration rate: 73%"><div class="rp-fill" id="rp-reg-bar" style="width:73%"></div></div>
       <p class="rp-muted">Share of your people who have taken the MindSpan assessment.</p>
       <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
     </div>
 
     <div class="rp-card">
-      <h3>Group MindSpan Score trend</h3>
+      <h3>Current group average</h3>
       <p class="rp-stat"><span id="rp-score">32</span> / 100</p>
-      <svg viewBox="0 0 300 90" class="rp-svg" role="img" aria-label="Group MindSpan Score over three months" id="rp-trend">
+      <svg viewBox="0 0 300 90" class="rp-svg" role="img" aria-label="Current group average MindSpan Score by month: October 36, November 34, December 32. Lower is better." id="rp-trend">
         {months.map((m, i) => (
           <g>
-            <rect class="rp-bar" data-month={m.key} x={20 + i * 95} y={80 - m.score * 1.8} width="60" height={m.score * 1.8} rx="3"></rect>
+            <rect class="rp-bar" aria-label={`${m.label}: ${m.score}`} data-month={m.key} x={20 + i * 95} y={80 - m.score * 1.8} width="60" height={m.score * 1.8} rx="3"></rect>
             <text x={50 + i * 95} y={74 - m.score * 1.8} text-anchor="middle" class="rp-val">{m.score}</text>
           </g>
         ))}
       </svg>
-      <p class="rp-muted">October, November, December. <span id="rp-score-note">Down 4 points since October. Lower is better.</span></p>
+      <p class="rp-muted">October, November, December. <span id="rp-score-note">Current group average for the month. Lower is better.</span></p>
+      <p class="rp-muted">The change in score is reported separately, among people who retook MindSpan at week 18. It shows once 10 or more have retaken it, so new joiners never move it.</p>
       <p class="rp-priv">Group average only. Hidden for any group under 10.</p>
     </div>
 
@@ -81,7 +82,7 @@ const never = [
     <div class="rp-card">
       <h3>Daily-count participation</h3>
       <p class="rp-stat"><span id="rp-daily">61</span>%</p>
-      <div class="rp-track" role="img" aria-label="Daily count participation bar"><div class="rp-fill rp-gold" id="rp-daily-bar" style="width:61%"></div></div>
+      <div class="rp-track" role="img" data-name="Daily-count participation" aria-label="Daily-count participation: 61%"><div class="rp-fill rp-gold" id="rp-daily-bar" style="width:61%"></div></div>
       <p class="rp-muted">Share of registered people who kept their daily counts this month.</p>
       <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
     </div>
@@ -89,7 +90,7 @@ const never = [
     <div class="rp-card">
       <h3>Follow-through to a next step</h3>
       <p class="rp-stat"><span id="rp-follow">22</span>%</p>
-      <div class="rp-track" role="img" aria-label="Follow-through rate bar"><div class="rp-fill" id="rp-follow-bar" style="width:22%"></div></div>
+      <div class="rp-track" role="img" data-name="Follow-through" aria-label="Follow-through: 22%"><div class="rp-fill" id="rp-follow-bar" style="width:22%"></div></div>
       <p class="rp-muted">A rate only. You never learn who, and never which step.</p>
       <p class="rp-priv">Group totals. Hidden for any group under 10.</p>
     </div>
@@ -138,7 +139,7 @@ const never = [
   const data: Month[] = el ? JSON.parse(el.textContent || '[]') : [];
   const q = (id: string) => document.getElementById(id);
   const setText = (id: string, v: string | number) => { const n = q(id); if (n) n.textContent = String(v); };
-  const setW = (id: string, v: number) => { const n = q(id); if (n) n.style.width = v + '%'; };
+  const setW = (id: string, v: number) => { const n = q(id); if (n) { n.style.width = v + '%'; const t = n.parentElement; if (t && t.getAttribute('role') === 'img') t.setAttribute('aria-label', (t.getAttribute('data-name') || '') + ': ' + v + '%'); } };
   function show(key: string) {
     const m = data.find((d) => d.key === key);
     if (!m) return;
@@ -154,7 +155,7 @@ const never = [
       m.risks.forEach(([name, pct]) => {
         const row = document.createElement('div'); row.className = 'rp-row';
         const lab = document.createElement('span'); lab.className = 'rp-lab'; lab.textContent = name;
-        const tr = document.createElement('span'); tr.className = 'rp-track rp-grow';
+        const tr = document.createElement('span'); tr.className = 'rp-track rp-grow'; tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', name + ': ' + pct + '%');
         const fl = document.createElement('span'); fl.className = 'rp-fill'; fl.style.width = pct + '%';
         tr.appendChild(fl);
         const v = document.createElement('span'); v.className = 'rp-pct'; v.textContent = pct + '%';

@@ -21,7 +21,7 @@
 
 <div class="fc" data-testid="spouse-invite">
   <div class="fc-t">Bring your spouse or partner</div>
-  <p>Spouses and partners join free. They are counted separately and never in your company's numbers.</p>
+  <p>Spouses and partners join free. They are counted separately and never in company numbers.</p>
   <p>Their results stay theirs, just like yours.</p>
   <button type="button" onclick={copy}>Copy link</button>
   {#if msg}<p class="fc-msg" role="status">{msg}</p>{/if}

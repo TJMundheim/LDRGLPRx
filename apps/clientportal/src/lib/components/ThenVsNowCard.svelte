@@ -17,9 +17,10 @@
 {#if cmp.enough}
   <div class="tvn" data-testid="then-vs-now">
     <div class="tvn-cols">
-      <div><div class="tvn-k">Then</div><div class="tvn-d">{day(cmp.first)}</div><div class="tvn-v">{Math.round(cmp.first?.score ?? 0)}</div></div>
-      <div><div class="tvn-k">Now</div><div class="tvn-d">{day(cmp.latest)}</div><div class="tvn-v">{Math.round(cmp.latest?.score ?? 0)}</div></div>
+      <div><div class="tvn-k">Then</div><div class="tvn-d">{day(cmp.first)}</div><div class="tvn-v">{cmp.first?.score == null ? '—' : Math.round(cmp.first.score)}</div></div>
+      <div><div class="tvn-k">Now</div><div class="tvn-d">{day(cmp.latest)}</div><div class="tvn-v">{cmp.latest?.score == null ? '—' : Math.round(cmp.latest.score)}</div></div>
     </div>
+    <div class="tvn-lb">Lower is better</div>
     <p class="tvn-h">{words.headline}</p>
     {#if words.lines.length}<ul>{#each words.lines as l}<li>{l}</li>{/each}</ul>{/if}
   </div>
@@ -37,6 +38,7 @@
   .tvn-k { font-weight: 600; }
   .tvn-d { font-size: 12px; opacity: 0.7; }
   .tvn-v { font-size: 28px; font-weight: 700; }
+  .tvn-lb { font-size: 12px; opacity: 0.7; margin-top: 4px; }
   .tvn-h { margin: 8px 0 4px; }
   ul { margin: 0; padding-left: 18px; font-size: 13px; }
 </style>

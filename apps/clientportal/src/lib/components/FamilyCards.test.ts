@@ -17,7 +17,7 @@ describe('SpouseInviteCard', () => {
   it('shows the counted-separately line and a copy button, no network call until tapped', () => {
     const f = okFetch();
     render(SpouseInviteCard, { props: { familyKind: null, apiBase: 'https://x' } });
-    expect(screen.getByText("Spouses and partners join free. They are counted separately and never in your company's numbers.")).toBeTruthy();
+    expect(screen.getByText("Spouses and partners join free. They are counted separately and never in company numbers.")).toBeTruthy();
     expect(screen.getByRole('button', { name: /copy link/i })).toBeTruthy();
     expect(f).not.toHaveBeenCalled();
   });

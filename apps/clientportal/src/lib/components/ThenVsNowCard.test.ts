@@ -22,6 +22,14 @@ describe('ThenVsNowCard', () => {
     expect(screen.getByText('Now')).toBeTruthy();
     expect(screen.getByTestId('then-vs-now').textContent).toMatch(/Gut/);
   });
+  it('shows Lower is better, and a dash for a null score instead of 0', async () => {
+    mock([{ ...A, score: null }, B]);
+    render(ThenVsNowCard);
+    await waitFor(() => expect(screen.getByTestId('then-vs-now')).toBeTruthy());
+    expect(screen.getByText('Lower is better')).toBeTruthy();
+    expect(screen.getByTestId('then-vs-now').textContent).toContain('—');
+    expect(screen.getByTestId('then-vs-now').textContent).not.toMatch(/Then\s*[A-Za-z]{3} \d+, \d+\s*0\b/);
+  });
   it('one row: baseline and "retake in 90 days"', async () => {
     mock([A]);
     render(ThenVsNowCard);

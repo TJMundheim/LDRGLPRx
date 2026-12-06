@@ -21,8 +21,8 @@ export function scoreOf(u) {
 const top3Of = (u) => (Array.isArray(parse(u.auditTop3, [])) ? parse(u.auditTop3, []) : []).slice(0, 3)
   .map((t) => ({ id: String(t?.id ?? ''), label: String(t?.label ?? pretty(t?.id ?? '')) })).filter((t) => t.id && t.id !== 'already-diagnosed');
 
-export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcount, challenge, rewards, daily, followThrough, prevScore, detail = 'full', now = new Date() } = {}) {
-  const members = (users ?? []).filter((u) => u && u.orgCode === orgCode);
+export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcount, challenge, rewards, daily, followThrough, detail = 'full', now = new Date() } = {}) {
+  const members = (users ?? []).filter((u) => u && u.orgCode === orgCode && !u.familyTag); // family accounts never count
   const base = { orgCode, company: company || orgCode, generatedAt: now.toISOString(), minGroup };
   if (members.length < minGroup) return { ...base, suppressed: true, message: TOO_FEW(minGroup) };
   const enrolled = members.length;
@@ -49,7 +49,11 @@ export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcou
   const rewardsOut = !rewards ? null : (earned >= minGroup && enrolled >= minGroup
     ? { hidden: false, earned, delivered: Math.max(0, Number(rewards.delivered) || 0) }
     : { hidden: true, display: SUBGROUP_HIDDEN(minGroup) });
-  const trend = full && avg !== null && Number.isFinite(Number(prevScore)) && prevScore !== null ? { previous: Math.round(Number(prevScore)), change: avg - Math.round(Number(prevScore)) } : null;
+  // Like-for-like: only people with 2+ assessments, average change first -> latest (lower is better). Hidden under minGroup.
+  const hist = (u) => (Array.isArray(u.scoreHistory) ? u.scoreHistory.map(Number).filter(Number.isFinite) : []);
+  const deltas = members.map(hist).filter((h) => h.length >= 2).map((h) => h[h.length - 1] - h[0]);
+  const trend = full && deltas.length >= minGroup
+    ? { retook: deltas.length, change: Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10 } : null;
   return {
     ...base, suppressed: false, enrolled,
     participation: hc > 0 ? Math.min(100, Math.round((enrolled / hc) * 100)) : null,
@@ -75,8 +79,8 @@ export function renderOrgReportHtml(r) {
   const top = r.topFactor ? `your top risk, ${esc(r.topFactor)}` : 'your top risk';
   const body = `<h2>Who has joined</h2><p class="stat">${r.enrolled} people</p>`
     + (r.participation !== null ? `<p>${r.participation}% of your team has taken the MindSpan assessment.</p>` : '')
-    + (r.averageScore !== null ? `<h2>Average MindSpan Score</h2><p class="stat">${r.averageScore} / 100</p><p class="muted">Lower is better. Group average only.</p>`
-      + (r.trend ? `<p class="muted">${r.trend.change === 0 ? 'No change' : `${r.trend.change < 0 ? 'Down' : 'Up'} ${Math.abs(r.trend.change)} point${Math.abs(r.trend.change) === 1 ? '' : 's'}`} since last month (${r.trend.previous}).</p>` : '') : '')
+    + (r.averageScore !== null ? `<h2>Current group average</h2><p class="stat">${r.averageScore} / 100</p><p class="muted">Lower is better. Group average only.</p>` : '')
+    + (r.trend ? `<h2>Change among people who retook MindSpan</h2><p class="stat">${r.trend.change === 0 ? 'No change' : `${r.trend.change < 0 ? 'Down' : 'Up'} ${Math.abs(r.trend.change)} point${Math.abs(r.trend.change) === 1 ? '' : 's'}`}</p><p class="muted">${r.trend.retook} people with two or more assessments, first to latest. Lower is better. New joiners do not move this number.</p>` : '')
     + (r.bands.length ? `<h2>How the group is doing</h2>${rows(r.bands)}` : '')
     + (r.factors.length ? `<h2>Where the group is most at risk</h2><p class="muted">Share of the group with each area in their personal top three.</p>${rows(r.factors)}` : '')
     + (r.dailyParticipation !== null ? `<h2>Daily-count participation</h2><p class="stat">${r.dailyParticipation}%</p><p class="muted">Share of registered people who kept their daily counts this month.</p>` : '')

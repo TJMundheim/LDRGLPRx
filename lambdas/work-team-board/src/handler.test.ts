@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../../work-challenge-board/src/data', () => ({
-  getUser: vi.fn(async (id: string) => (id === 'fam' ? { id } : { id, orgCode: 'test-co', peoId: 'test-peo' })),
+  getUser: vi.fn(async (id: string) => (id === 'fam' ? { id } : id === 'famorg' ? { id, orgCode: 'test-co', peoId: 'test-peo', familyTag: 'abc12345' } : { id, orgCode: 'test-co', peoId: 'test-peo' })),
   metricRows: vi.fn(async () => []),
 }));
 const mem = new Map<string, { teams: Record<string, { name: string; joinCode: string }>; members: Record<string, string> }>();
@@ -32,6 +32,10 @@ describe('handler', () => {
   it('family member gets 403 on POST and an empty board on GET', async () => {
     expect((await run(ev('fam', 'POST', { action: 'create', name: 'X' }))).statusCode).toBe(403);
     expect((await run(ev('fam', 'GET'))).json).toEqual({ teams: [], mine: null });
+  });
+  it('legacy family-tagged account that also carries an orgCode is still a family member (403)', async () => {
+    expect((await run(ev('famorg', 'POST', { action: 'create', name: 'X' }))).statusCode).toBe(403);
+    expect((await run(ev('famorg', 'GET'))).json).toEqual({ teams: [], mine: null });
   });
   it('create returns a join code; creator is one team only', async () => {
     const r = await run(ev('u1', 'POST', { action: 'create', name: 'Alpha', evil: 1 }));

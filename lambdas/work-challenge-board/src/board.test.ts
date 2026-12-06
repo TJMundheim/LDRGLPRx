@@ -14,6 +14,11 @@ const row = (userId: string, date: string, v: number, a = 'count-steps'): Row =>
 const rowsFor = (users: { id: string }[], v: number) => users.map(u => row(u.id, '2026-12-05', v));
 
 describe('rankCompanies', () => {
+  it('family-tagged accounts never count toward a company', () => {
+    const ua = [...mk(4, 'a'), ...mk(3, 'a', 'p1', 'fam').map(u => ({ ...u, familyTag: 'abc12345' }))];
+    const out = rankCompanies(rowsFor(ua, 9000), ua, reg, win, 'p1');
+    expect(out.find(c => c.company === 'Alpha')).toMatchObject({ rank: null, status: 'warming-up' });
+  });
   it('ranks by average steps per participant, highest first', () => {
     const ua = mk(5, 'a'), ub = mk(5, 'b');
     const out = rankCompanies([...rowsFor(ua, 8000), ...rowsFor(ub, 9000)], [...ua, ...ub], reg, win, 'p1');

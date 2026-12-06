@@ -97,4 +97,9 @@ describe('milestonesReached', () => {
     expect(milestonesReached({ points: 900, weeks: 9 }, ms, 1)).toEqual(['w4']);
     expect(milestonesReached({ points: 900, weeks: 9 }, ms, 2)).toEqual(['w4', 'p100']);
   });
+  it('rewards already written count against the cap and are never returned twice', () => {
+    expect(milestonesReached({ points: 900, weeks: 9 }, ms, 1, ['p500'])).toEqual([]);
+    expect(milestonesReached({ points: 900, weeks: 9 }, ms, 2, ['p100'])).toEqual(['w4']);
+    expect(milestonesReached({ points: 900, weeks: 9 }, ms, 3, ['p100'])).toEqual(['w4', 'p500']);
+  });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { run, type Deps, type OrgCfg } from './run';
 
 const users = (n: number) => Array.from({ length: n }, (_, i) => ({
-  id: `uid-${i}`, primaryEmail: `jane${i}@acme.test`, firstName: `Jane${i}`, orgCode: 'acme', mindspanScore: 20 + i,
+  id: `uid-${i}`, primaryEmail: `jane${i}@acme.test`, firstName: `Jane${i}`, orgCode: 'acme', mindspanScore: 20 + i, scoreHistory: [30 + i, 20 + i],
   auditTop3: JSON.stringify([{ id: 'sleep', label: 'Sleep' }]),
 }));
 const NOW = new Date('2026-12-01T14:00:00Z');
@@ -26,7 +26,7 @@ describe('monthly HR report', () => {
     const [to, subject, html] = send.mock.calls[0] as unknown as string[];
     expect(to).toBe('hr@acme.test');
     expect(subject).toContain('Acme Co');
-    for (const s of ['12 people', '50% of your team', 'Average MindSpan Score', 'since last month', 'Where the group is most at risk', 'Daily-count participation', '#3</strong> of 12', 'rewards earned: 14, delivered: 6', 'November 2026']) expect(html).toContain(s);
+    for (const s of ['12 people', '50% of your team', 'Current group average', 'Change among people who retook MindSpan', 'Down 10 points', '12 people with two or more', 'Where the group is most at risk', 'Daily-count participation', '#3</strong> of 12', 'rewards earned: 14, delivered: 6', 'November 2026']) expect(html).toContain(s);
     expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', expect.any(Number));
   });
   it("'participation' omits score, bands and factors but keeps enrolled, percent, challenge, rewards", async () => {
@@ -72,5 +72,13 @@ describe('monthly HR report', () => {
   it('writes nothing except the marker', async () => {
     const { deps } = mk();
     expect(Object.keys(deps).filter((k) => /^(put|write|update|delete)/.test(k)).sort()).toEqual(['putMarker', 'writeFile']);
+  });
+  it('trend is like-for-like: new joiners with one assessment never move it, and it hides under 10 retakers', async () => {
+    const few = users(12).map((u, i) => (i < 9 ? u : { ...u, scoreHistory: [90] }));
+    const { deps, send } = mk({ users: async () => few });
+    await run(deps, live, NOW);
+    const html = (send.mock.calls[0] as unknown as string[])[2];
+    expect(html).toContain('Current group average');
+    expect(html).not.toContain('Change among people who retook');
   });
 });

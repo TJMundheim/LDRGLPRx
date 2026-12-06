@@ -75,4 +75,14 @@ describe('family tag on the Users profile', () => {
     await handler(evt(body({ org: 'test-co' })));
     expect(JSON.stringify(users().at(-1))).not.toMatch(/family/);
   });
+  it('existing family-tagged account that opens a company link is NOT tagged to the company', async () => {
+    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression === 'familyTag' ? { Item: { familyTag: 'abcd1234' } } : {}));
+    await handler(evt(body({ org: 'test-co' })));
+    expect(JSON.stringify(users().at(-1))).not.toMatch(/orgCode|peoId|test-co/);
+  });
+  it('existing non-family account that opens a company link is still tagged', async () => {
+    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression === 'familyTag' ? { Item: {} } : {}));
+    await handler(evt(body({ org: 'test-co' })));
+    expect(users().at(-1).ExpressionAttributeValues[':orgCode']).toBe('test-co');
+  });
 });

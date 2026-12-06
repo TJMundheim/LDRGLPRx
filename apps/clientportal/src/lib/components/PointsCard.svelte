@@ -16,6 +16,7 @@
   onMount(async () => {
     if (!orgCode) return;
     try {
+      // NOTE: listMyWorkPoints has no nextToken (schema.graphql:740, plain list). 500 rows covers 100+ days of full participation; paginate if the API grows a cursor.
       const [p, r] = await Promise.all([listMyWorkPoints(500), listMyWorkRewards()]);
       const list = p.listMyWorkPoints ?? [];
       total = list.reduce((s, e) => s + e.points, 0);

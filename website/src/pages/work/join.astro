@@ -4,8 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 <BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav robots="noindex, follow">
   <main class="wrap">
     <h1>Welcome</h1>
-    <p>Your company is offering this free through My4MLife at Work.</p>
-    <p class="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
+    <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>
+    <p class="wj-priv" id="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
     <p><a class="btn btn-primary" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
   </main>
   <script is:inline>
@@ -37,6 +37,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         out.set('rel', 'partner');
       }
       if (src) out.set('src', src);
+      if (rel === 'partner' || FAM_RE.test(fam)) {
+        // Family: no company anywhere in the words or the tag.
+        try { if (!RE.test(v)) sessionStorage.removeItem('my4m_org'); } catch (e) {}
+        var d = typeof document === 'undefined' ? null : document;
+        var m = d && d.getElementById('wj-msg'); if (m) m.textContent = 'You were invited by family. This is free.';
+        var pv = d && d.getElementById('wj-priv'); if (pv) pv.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
+      }
       var qs = out.toString();
       setTimeout(function () { location.replace('/assessment' + (qs ? '?' + qs : '')); }, 1500);
     })();

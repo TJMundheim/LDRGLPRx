@@ -65,14 +65,7 @@ const watch = [
 </WorkLayout>
 <script is:inline>
   (function () {
-    var RE = /^[a-z0-9-]{2,32}$/;
-    var org = '';
-    try {
-      org = (new URLSearchParams(location.search).get('org') || '').toLowerCase();
-      if (!RE.test(org)) org = (sessionStorage.getItem('my4m_org') || '').toLowerCase();
-    } catch (e) {}
-    if (!RE.test(org)) org = '';
-    var partner = org ? '/work/join?org=' + org + '&rel=partner' : '/assessment?src=work-family';
+    var partner = '/work/join?rel=partner'; // no company code: family never carries a company
     var parent = '/assessment?src=work-parent';
     var link = document.getElementById('fam-link');
     if (link) link.setAttribute('href', partner);

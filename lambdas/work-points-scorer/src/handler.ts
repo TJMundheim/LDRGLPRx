@@ -1,7 +1,7 @@
 /** Nightly participation scorer. Writes WorkPoints and WorkRewards for orgs with an active reward only.
  * Never reads a measured value (rules ignore `value`); never logs names, emails or ids. */
 import { pointEvents, milestonesReached, weeksCompleted, type Milestone } from '@my4mlife/work-points';
-import { listActiveOrgs, listOrgMembers, loadActivity, putPoint, putReward } from './data';
+import { listActiveOrgs, listMemberRewardKeys, listOrgMembers, loadActivity, loadLedger, putPoint, putReward } from './data';
 
 interface Reward { active?: boolean; startsAt?: string; endsAt?: string; perMemberCap?: number; milestones?: (Milestone & { rewardLabel: string })[] }
 
@@ -23,8 +23,12 @@ export const handler = async (_event?: unknown, now: Date = new Date()) => {
         if (await putPoint({ userId: m.id, ...ev, earnedAt: now.toISOString(), orgCode: org.orgCode })) stats.pointsWritten++;
       }
       if (!open || !r.milestones?.length) continue;
-      const total = events.reduce((s, e) => s + e.points, 0);
-      const keys = milestonesReached({ points: total, weeks: weeksCompleted(counts, today) }, r.milestones, r.perMemberCap);
+      // Only points earned on or after the reward start count; the ledger carries when each was earned.
+      const from = r.startsAt ?? '';
+      const total = (await loadLedger(m.id)).filter(p => (p.earnedAt ?? '').slice(0, 10) >= from).reduce((s, p) => s + (p.points || 0), 0);
+      const weeks = weeksCompleted(counts.filter(e => e.dateActionId.slice(0, 10) >= from), today);
+      const already = await listMemberRewardKeys(m.id, org.orgCode);
+      const keys = milestonesReached({ points: total, weeks }, r.milestones, r.perMemberCap, already);
       for (const key of keys) {
         const ms = r.milestones.find(x => x.key === key)!;
         try {

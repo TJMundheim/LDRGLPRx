@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { parseArgs, buildItem, knownOrgs } from './work-reward-config.mjs';
+import { parseArgs, buildItem, knownOrgs, offSteps } from './work-reward-config.mjs';
 
 const ARGS = ['--org', 'loman', '--reward', 'Gift card', '--milestone', 'points:500', '--cap', '2', '--starts', '2027-01-01', '--ends', '2027-03-31', '--hr', 'hr@example.com', '--headcount', '120'];
 const orgs = ['test-co', 'loman'];
@@ -36,4 +36,11 @@ test('CLI dry run by default writes nothing and says so; no attorney wording', (
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /DRY RUN/); assert.doesNotMatch(r.stdout, /attorney/i);
   assert.match(r.stdout, /Dr\. TJ/);
+});
+test('--off first creates an empty reward map if missing, then sets active false (works with no reward map)', () => {
+  const [a, b] = offSteps('2026-12-05T00:00:00Z');
+  assert.match(a.UpdateExpression, /reward = if_not_exists\(reward, :empty\)/);
+  assert.deepEqual(a.ExpressionAttributeValues[':empty'], { active: false });
+  assert.match(b.UpdateExpression, /reward\.active = :f/);
+  assert.equal(b.ExpressionAttributeValues[':f'], false);
 });
