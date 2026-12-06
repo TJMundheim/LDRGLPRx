@@ -25,7 +25,8 @@ describe('work B2 pages', () => {
     const s = pages.reporting;
     expect(s).toContain('Sample');
     expect(s).toContain('never see');
-    expect(s).toContain('under 10');
+    expect(s).toContain('3 people');
+    expect(s).not.toMatch(/Hidden for any group under 10/);
     expect(s).not.toMatch(/login/i);
     expect(s).toContain('WorkLeadForm');
   });

@@ -3,7 +3,7 @@
 Written 2026-12-05. These pages let a hired team run the program end to end without the founder. Every step names a file or command that exists in this repo. Where something is not built yet, the page says so.
 
 ## The rule that never changes
-Employers see group totals only. Nothing is reported for any group under 10. Challenge numbers are hidden for teams under 5. Employees own their accounts and keep them if they change jobs. The employer never sees or deletes an employee account and never learns who took a physician step. Health data with AI runs inside AWS only. If any step in these pages seems to break one of these rules, stop and ask the program owner.
+Employers see group totals only. Small companies get the same full report; health averages appear once 3 people have results; inside a larger company any office or team under 10 is folded into the company total. Challenge numbers are hidden for teams under 5. Employees own their accounts and keep them if they change jobs. The employer never sees or deletes an employee account and never learns who took a physician step. Health data with AI runs inside AWS only. If any step in these pages seems to break one of these rules, stop and ask the program owner.
 
 ## Roles
 | Role | What they own | Main runbooks |

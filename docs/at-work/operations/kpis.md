@@ -10,14 +10,14 @@ Owner: account lead (collects), report owner (verifies). Status key: **Live** = 
 | 30-day and 90-day active rate | Share of enrolled members with a daily count on at least 10 days in the month; also at 90 days | The monthly Lambda already computes daily-count participation (10 or more days in the window); the 90-day version needs a longer window | 30-day: Live in the HR report. 90-day: Not instrumented |
 | Week-12 completion | Share of enrolled members who finish week 12 of the on-ramp (12 weeks of counts) | Adherence table, lessons and count records | Not instrumented (no completion flag) |
 | MindSpan trend | Change in the company's average MindSpan Score from baseline to week 18 and each quarter. Lower is better | AssessmentHistory rows (baseline backfill script: `infra/scripts/work-assessment-backfill.mjs`) and the HR report average | Partial: monthly average is live; retake-based change per company needs a report |
-| Physician-path follow-through rate | Of members who start the physician path, the share who complete the free care-coordinator call. Company-level only, and only for groups of 10 or more. The employer never sees this | Care-coordinator system; no link back to employer reports by design | Not instrumented (and must stay hidden from employers) |
+| Physician-path follow-through rate | Of members who start the physician path, the share who complete the free care-coordinator call. Company-level only. The employer never sees this | Care-coordinator system; no link back to employer reports by design | Not instrumented (and must stay hidden from employers) |
 | Pilot-to-paid conversion | Companies that continue past the free 90 days divided by companies that finished a pilot | Pipeline tracker stages `day-90 report` and `paid/expanded` | Partial: by hand from the tracker |
 | Renewal rate | Paying companies that renew divided by those up for renewal | Not applicable yet; no paying companies | Not instrumented |
 | Cost to launch a company | Hours of staff time plus direct costs (cards, printing, presenter travel) for one launch from signed pilot to day 1 | Time log kept by the launch partner against each company; print invoices | Not instrumented: start a simple time log now |
 
 ## How to keep the numbers honest
 1. Record each KPI monthly in one table, by company, using the HR report for the rates it already gives.
-2. Use only counts and rates. No names. Nothing for any group under 10.
+2. Use only counts and rates. No names. Health numbers only once 3 people have results.
 3. Where a KPI is Not instrumented, say so to anyone who asks. Do not estimate it.
 4. No dollar figure, ROI or "pays for itself" claims. Report what happened.
 5. Keep a one-line note of how each number was produced so a buyer's analyst can repeat it.

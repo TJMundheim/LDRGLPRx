@@ -8,8 +8,8 @@ const weeks = [
   { w: 'Week 0', h: 'Launch prep', p: 'Kickoff call, your named launch partner, your launch kit. You send one email.' },
   { w: 'Week 1', h: 'Launch', p: 'Your leader’s email goes out and registration opens. Everyone takes the MindSpan assessment and starts the first count.' },
   { w: 'Week 2', h: 'Registration', p: 'The two-week registration window stays open. Spouses and partners can join too.' },
-  { w: 'Week 3', h: 'First counts', p: 'Daily counts are underway. We tell you the registration total once 10 or more have joined.' },
-  { w: 'First full month', h: 'First group report', p: 'The monthly report runs on the 1st for the month before. Your first one covers your first full month, and shows once 10 or more have joined. Group totals only.' },
+  { w: 'Week 3', h: 'First counts', p: 'Daily counts are underway. We tell you the registration total from the first person who joins.' },
+  { w: 'First full month', h: 'First group report', p: 'The monthly report runs on the 1st for the month before. Your first one covers your first full month, and shows from your first person. Health averages appear once 3 people have taken the assessment. Group totals only.' },
   { w: 'Weeks 5 and 6', h: 'Keep it going', p: 'One new weekly focus, one reminder message from you if you like.' },
   { w: 'Week 7', h: 'Mid-point check-in', p: 'A short call with your launch partner: what is working, what to adjust.' },
   { w: 'Weeks 8 to 12', h: 'Steady weeks', p: 'Daily counts continue. A group report arrives each month.' },
@@ -176,8 +176,8 @@ const ask = [
     $('pl-dates').innerHTML = rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(formatLong(v))}</td></tr>`).join('');
 
     const notes: string[] = [];
-    if (head > 0 && head < 10) notes.push('With fewer than 10 people, no group report can be shown. Nothing is reported for any group under 10.');
-    if (head >= 10) notes.push('The first monthly group report shows once 10 or more people have joined.');
+    if (head > 0 && head < 10) notes.push('A small company gets the same full report. Health averages appear once 3 people have taken the assessment.');
+    if (head >= 10) notes.push('The first monthly group report covers your first full month. Health averages appear once 3 people have taken the assessment.');
     if (sites > 1) notes.push(`Plan one champion for each of your ${sites} sites, and put a poster in each break room.`);
     if (multi) notes.push('With more than one shift, hold the manager huddle once per shift and send the leader’s email at the start of each.');
     notes.push('Spouses and partners can join any time.');

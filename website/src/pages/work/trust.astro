@@ -13,7 +13,7 @@ const qa = [
   ['Where is the data stored?', 'In Amazon Web Services (AWS).'],
   ['Does AI touch health data?', 'Yes, inside AWS only. Health data is never sent to outside AI services.'],
   ['Is data encrypted?', 'Data moves over encrypted connections. Data is stored in AWS services that encrypt data at rest by default.'],
-  ['Who can see an employee’s data?', 'The employee. You get group totals only, and nothing is reported for any group under 10 people.'],
+  ['Who can see an employee’s data?', 'The employee. You get group totals only. Never a name, and never one person’s answers or scores. Health averages appear once 3 people have results.'],
   ['Can the employer see or delete an account?', 'No. Employees own their accounts. You can never see or delete one.'],
   ['What happens when someone leaves?', 'They keep their account. Leaving only removes them from your group totals.'],
   ['How long is data kept?', 'For as long as the employee keeps their account. An employee can ask us to delete theirs.'],
@@ -22,7 +22,7 @@ const qa = [
 ---
 <WorkLayout
   title="Trust Center | My4MLife at Work"
-  description="Exactly how My4MLife at Work protects employee data: group totals only, nothing under 10, data in AWS, and AI that stays inside AWS."
+  description="Exactly how My4MLife at Work protects employee data: group totals only, no names, data in AWS, and AI that stays inside AWS."
   canonical="https://www.my4mlife.com/work/trust"
   active="/work/trust"
   audience="employer"

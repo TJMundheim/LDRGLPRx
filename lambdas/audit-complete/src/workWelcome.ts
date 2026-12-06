@@ -20,7 +20,7 @@ export function buildWorkWelcomeHtml(a: Args): string {
     : `${safe(a.company)} is offering My4MLife at Work to you, free.`;
   const privacyCard = `<div style="margin:20px 0;padding:22px;border:2px solid #1a3656;border-radius:10px;background:#f0f5fb">
 <p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Private and yours</p>
-<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 12px">Your employer never sees your results. They see only group totals for 10 or more people. Your account is yours, and it goes with you if you change jobs.</p>
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 12px">Your employer never sees your results. They see only group totals, never a name and never your own results. Your account is yours, and it goes with you if you change jobs.</p>
 <p style="margin:0"><a href="https://www.my4mlife.com/work/privacy" style="color:#1a3656;font-weight:600;font-size:14px;text-decoration:underline">Read how your privacy works &rarr;</a></p>
 </div>`;
 

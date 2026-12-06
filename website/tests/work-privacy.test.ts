@@ -11,7 +11,8 @@ describe('/work/privacy', () => {
   it('has the key lines', () => {
     expect(priv).toContain('Your employer never sees your data.');
     expect(priv).toContain('What your company never sees');
-    expect(priv).toMatch(/fewer than 10 people/);
+    expect(priv).toMatch(/3 people/);
+    expect(priv).not.toMatch(/sees nothing at all/);
     expect(priv).toMatch(/hidden until 5 people join/);
     expect(priv).toContain('You own your account.');
     expect(priv).toContain("Don't lose your identity and your dignity while you still have a choice.");

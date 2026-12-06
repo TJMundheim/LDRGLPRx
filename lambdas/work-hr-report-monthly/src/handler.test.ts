@@ -36,8 +36,16 @@ describe('monthly HR report', () => {
     for (const s of ['12 people', '50% of your team', '#3</strong>', 'rewards earned: 14']) expect(html).toContain(s);
     for (const s of ['Average MindSpan', 'How the group is doing', 'most at risk']) expect(html).not.toContain(s);
   });
-  it('an org under 10 members sends nothing', async () => {
-    const { deps, send } = mk({}, {}, 9);
+  it('a small org still gets its report; health waits for 3 results', async () => {
+    const { deps, send } = mk({}, {}, 2);
+    expect(await run(deps, live, NOW)).toMatchObject({ sent: 1, skipped: 0 });
+    const html = (send.mock.calls[0] as unknown as string[])[2];
+    expect(html).toContain('2 people');
+    expect(html).toContain('Health averages appear once 3 people have taken the assessment.');
+    expect(html).not.toContain('Current group average');
+  });
+  it('an org with nobody joined sends nothing', async () => {
+    const { deps, send } = mk({}, {}, 0);
     expect(await run(deps, live, NOW)).toMatchObject({ sent: 0, skipped: 1 });
     expect(send).not.toHaveBeenCalled();
   });
@@ -73,8 +81,8 @@ describe('monthly HR report', () => {
     const { deps } = mk();
     expect(Object.keys(deps).filter((k) => /^(put|write|update|delete)/.test(k)).sort()).toEqual(['putMarker', 'writeFile']);
   });
-  it('trend is like-for-like: new joiners with one assessment never move it, and it hides under 10 retakers', async () => {
-    const few = users(12).map((u, i) => (i < 9 ? u : { ...u, scoreHistory: [90] }));
+  it('trend is like-for-like: new joiners with one assessment never move it, and it hides under 3 retakers', async () => {
+    const few = users(12).map((u, i) => (i < 2 ? u : { ...u, scoreHistory: [90] }));
     const { deps, send } = mk({ users: async () => few });
     await run(deps, live, NOW);
     const html = (send.mock.calls[0] as unknown as string[])[2];

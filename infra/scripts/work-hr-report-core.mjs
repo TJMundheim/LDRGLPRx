@@ -1,6 +1,9 @@
 // Pure logic for the My4MLife at Work HR aggregate report. No I/O, no PII in output.
 export const SUPPRESSED = 'Not enough participants yet';
-export const TOO_FEW = (min) => `Fewer than ${min} people have joined so far`;
+// A company's own report has no floor. Health numbers wait for HEALTH_MIN people with results; a breakdown row under HEALTH_MIN is hidden.
+export const HEALTH_MIN = 3;
+export const NO_ONE_YET = 'No one has joined yet';
+export const HEALTH_WAIT = `Health averages appear once ${HEALTH_MIN} people have taken the assessment.`;
 export const SUBGROUP_HIDDEN = (min) => `Fewer than ${min} people`;
 export const BANDS = [
   { max: 15, label: 'Sharp' }, { max: 35, label: 'Early drift' },
@@ -21,10 +24,11 @@ export function scoreOf(u) {
 const top3Of = (u) => (Array.isArray(parse(u.auditTop3, [])) ? parse(u.auditTop3, []) : []).slice(0, 3)
   .map((t) => ({ id: String(t?.id ?? ''), label: String(t?.label ?? pretty(t?.id ?? '')) })).filter((t) => t.id && t.id !== 'already-diagnosed');
 
-export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcount, challenge, rewards, daily, followThrough, detail = 'full', now = new Date() } = {}) {
+export function buildOrgReport(users, { orgCode, company, headcount, challenge, rewards, daily, followThrough, detail = 'full', now = new Date() } = {}) {
   const members = (users ?? []).filter((u) => u && u.orgCode === orgCode && !u.familyTag); // family accounts never count
-  const base = { orgCode, company: company || orgCode, generatedAt: now.toISOString(), minGroup };
-  if (members.length < minGroup) return { ...base, suppressed: true, message: TOO_FEW(minGroup) };
+  const base = { orgCode, company: company || orgCode, generatedAt: now.toISOString(), healthMin: HEALTH_MIN };
+  if (!members.length) return { ...base, suppressed: true, message: NO_ONE_YET };
+  const minGroup = HEALTH_MIN;
   const enrolled = members.length;
   const scores = members.map(scoreOf).filter((s) => s !== null);
   const avg = scores.length >= minGroup ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
@@ -39,17 +43,15 @@ export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcou
   members.forEach((u) => new Set(top3Of(u).map((t) => t.id)).forEach((id) => {
     const lab = top3Of(u).find((t) => t.id === id).label; const c = fc.get(id) ?? { label: lab, n: 0 }; c.n++; fc.set(id, c);
   }));
-  const factors = [...fc.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0])).map(([id, c]) => (
+  const factors = scores.length < minGroup ? [] : [...fc.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0])).map(([id, c]) => (
     c.n < minGroup ? { label: c.label, hidden: true, display: SUBGROUP_HIDDEN(minGroup) }
       : { label: c.label, hidden: false, share: Math.round((c.n / enrolled) * 100) }));
   const hc = Number(headcount);
   const full = detail !== 'participation'; // 'full' is the default; 'participation' is a per-org switch
   const pct = (v) => (Number.isFinite(Number(v)) && v !== null && v !== undefined && v !== '' ? Math.max(0, Math.min(100, Math.round(Number(v)))) : null);
   const earned = Number(rewards?.earned);
-  const rewardsOut = !rewards ? null : (earned >= minGroup && enrolled >= minGroup
-    ? { hidden: false, earned, delivered: Math.max(0, Number(rewards.delivered) || 0) }
-    : { hidden: true, display: SUBGROUP_HIDDEN(minGroup) });
-  // Like-for-like: only people with 2+ assessments, average change first -> latest (lower is better). Hidden under minGroup.
+  const rewardsOut = !rewards ? null : { hidden: false, earned: Math.max(0, earned || 0), delivered: Math.max(0, Number(rewards.delivered) || 0) };
+  // Like-for-like: only people with 2+ assessments, average change first -> latest (lower is better). Hidden until minGroup people retook.
   const hist = (u) => (Array.isArray(u.scoreHistory) ? u.scoreHistory.map(Number).filter(Number.isFinite) : []);
   const deltas = members.map(hist).filter((h) => h.length >= 2).map((h) => h[h.length - 1] - h[0]);
   const trend = full && deltas.length >= minGroup
@@ -57,7 +59,7 @@ export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcou
   return {
     ...base, suppressed: false, enrolled,
     participation: hc > 0 ? Math.min(100, Math.round((enrolled / hc) * 100)) : null,
-    detail: full ? 'full' : 'participation',
+    detail: full ? 'full' : 'participation', healthWaiting: full && scores.length < minGroup,
     averageScore: full ? avg : null, trend, bands: full ? bands : [], factors: full ? factors : [],
     topFactor: full ? (factors.find((f) => !f.hidden)?.label ?? null) : null,
     dailyParticipation: pct(daily), followThrough: pct(followThrough), rewards: rewardsOut,
@@ -79,6 +81,7 @@ export function renderOrgReportHtml(r) {
   const top = r.topFactor ? `your top risk, ${esc(r.topFactor)}` : 'your top risk';
   const body = `<h2>Who has joined</h2><p class="stat">${r.enrolled} people</p>`
     + (r.participation !== null ? `<p>${r.participation}% of your team has taken the MindSpan assessment.</p>` : '')
+    + (r.healthWaiting ? `<p class="muted">${HEALTH_WAIT}</p>` : '')
     + (r.averageScore !== null ? `<h2>Current group average</h2><p class="stat">${r.averageScore} / 100</p><p class="muted">Lower is better. Group average only.</p>` : '')
     + (r.trend ? `<h2>Change among people who retook MindSpan</h2><p class="stat">${r.trend.change === 0 ? 'No change' : `${r.trend.change < 0 ? 'Down' : 'Up'} ${Math.abs(r.trend.change)} point${Math.abs(r.trend.change) === 1 ? '' : 's'}`}</p><p class="muted">${r.trend.retook} people with two or more assessments, first to latest. Lower is better. New joiners do not move this number.</p>` : '')
     + (r.bands.length ? `<h2>How the group is doing</h2>${rows(r.bands)}` : '')
@@ -86,7 +89,7 @@ export function renderOrgReportHtml(r) {
     + (r.dailyParticipation !== null ? `<h2>Daily-count participation</h2><p class="stat">${r.dailyParticipation}%</p><p class="muted">Share of registered people who kept their daily counts this month.</p>` : '')
     + (r.followThrough !== null ? `<h2>Follow-through to a next step</h2><p class="stat">${r.followThrough}%</p><p class="muted">A rate only. You never learn who, and never which step.</p>` : '')
     + (r.challenge ? `<h2>Step challenge</h2><p>Your company is ranked <strong>#${r.challenge.rank}</strong> of ${r.challenge.of} companies.</p>` : '')
-    + (r.rewards ? `<h2>Participation rewards</h2>${r.rewards.hidden ? `<p class="muted">${esc(r.rewards.display)}</p>` : `<p class="stat">${r.rewards.earned} earned</p><p>Participation rewards earned: ${r.rewards.earned}, delivered: ${r.rewards.delivered}.</p><p class="muted">A count only. Never who.</p>`}` : '')
+    + (r.rewards ? `<h2>Participation rewards</h2><p class="stat">${r.rewards.earned} earned</p><p>Participation rewards earned: ${r.rewards.earned}, delivered: ${r.rewards.delivered}.</p><p class="muted">A count only. Never who.</p>` : '')
     + `<div class="card"><h2 style="margin-top:0">Next step</h2><p><strong>Lunch-and-learn on your top risk with the My4MLife team</strong></p><p>A live session for your team on ${top}.</p><p><a href="${NEXT_STEP_URL}">${NEXT_STEP_URL}</a></p></div>`
     + `<p class="muted">Group totals only. Nobody's name, contact details, or individual results appear in this report.</p><p class="muted">Employees own their accounts; the company sees group totals only.</p>`;
   return wrap(body);

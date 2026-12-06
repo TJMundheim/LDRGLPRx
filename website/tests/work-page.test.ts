@@ -16,7 +16,7 @@ describe('My4MLife at Work pages', () => {
       expect(src).toContain('You see group totals. Never a person.');
       expect(src).not.toContain('Your employer never sees your data.');
       expect(src).toMatch(/group totals only/i);
-      expect(src).toMatch(/under 10/);
+      expect(src).not.toMatch(/Nothing is reported for any group under 10|Nothing for groups under 10/);
       expect(src).toContain('Every employee owns their account and keeps it, even if they change jobs.');
     });
     it(`${name}: no price or banned strings`, () => {

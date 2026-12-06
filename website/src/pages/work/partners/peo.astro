@@ -8,7 +8,7 @@ const each = [
   { h: 'Its own link', p: 'Employees join through a link made for their company. They see their company name and the privacy promise first.' },
   { h: 'An insert card with a QR code', p: 'A printed card for paychecks, break rooms and onboarding packets. One scan starts the assessment.' },
   { h: 'A launch kit', p: 'Emails, posters, a manager huddle script and a day-by-day plan. Add the client logo and your own.' },
-  { h: 'A group report', p: 'Group totals and the MindSpan trend, never a person. Nothing is reported for any group under 10.' },
+  { h: 'A group report', p: 'Group totals and the MindSpan trend, never a person. Each client company gets the same full report as a large one.' },
 ];
 const renewal = [
   'Your clients get a benefit their people use every day.',
@@ -45,7 +45,7 @@ const need = [
     <div class="wk-cards">
       {each.map((e) => <div class="wk-card"><h3>{e.h}</h3><p>{e.p}</p></div>)}
     </div>
-    <p class="wk-note">The minimum for a group report is 10 people. Smaller groups see nothing reported.</p>
+    <p class="wk-note">Every client company gets its own full report, large or small. In your combined view, the smallest clients are grouped together.</p>
   </div>
 </section>
 

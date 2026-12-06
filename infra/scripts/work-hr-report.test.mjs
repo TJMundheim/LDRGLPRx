@@ -9,13 +9,23 @@ const mk = (n, over = {}) => Array.from({ length: n }, (_, i) => ({
 }));
 const opts = { orgCode: 'acme', company: 'Acme Co', now: new Date('2026-12-03T12:00:00Z') };
 
-test('under 10 enrolled shows only the fewer-than message', () => {
-  const r = buildOrgReport(mk(9), opts);
-  assert.equal(r.suppressed, true);
-  assert.equal(r.enrolled, undefined);
+test('a small company gets participation from the first person; health waits for 3 results', () => {
+  const r = buildOrgReport(mk(2), { ...opts, headcount: 8 });
+  assert.equal(r.suppressed, false);
+  assert.equal(r.enrolled, 2);
+  assert.equal(r.participation, 25);
+  assert.equal(r.averageScore, null); assert.deepEqual(r.bands, []); assert.deepEqual(r.factors, []); assert.equal(r.topFactor, null); assert.equal(r.trend, null);
   const html = renderOrgReportHtml(r);
-  assert.match(html, /Fewer than 10 people have joined so far/);
-  assert.doesNotMatch(html, /\b9 people\b/);
+  assert.match(html, /2 people/);
+  assert.match(html, /Health averages appear once 3 people have taken the assessment\./);
+  assert.doesNotMatch(html, /Current group average|most at risk/);
+  const one = buildOrgReport(mk(1), opts);
+  assert.equal(one.enrolled, 1); assert.equal(one.averageScore, null);
+  assert.equal(buildOrgReport(mk(3), opts).averageScore, 21);
+  assert.equal(buildOrgReport(mk(3), opts).topFactor, 'Gut health');
+});
+test('nobody joined yet: nothing to report', () => {
+  assert.equal(buildOrgReport([], opts).suppressed, true);
 });
 test('only the requested org is counted', () => {
   const r = buildOrgReport([...mk(10), ...mk(5, { orgCode: 'other' })], opts);
@@ -31,14 +41,14 @@ test('participation, average, bands and heat map', () => {
   assert.equal(r.topFactor, 'Gut health');
   assert.ok(r.bands.some((b) => !b.hidden));
 });
-test('sub-groups under the minimum are hidden, not counted', () => {
+test('a lone band is hidden, not counted', () => {
   const users = mk(12); users[0].mindspanScore = 90; // lone "Act now"
   const r = buildOrgReport(users, opts);
   const act = r.bands.find((b) => b.label === 'Act now');
   assert.equal(act.hidden, true);
   assert.equal(act.share, undefined);
   const html = renderOrgReportHtml(r);
-  assert.match(html, /Fewer than 10 people/);
+  assert.match(html, /Fewer than 3 people/);
 });
 test('challenge rank printed when present, absent otherwise', () => {
   const withC = renderOrgReportHtml(buildOrgReport(mk(10), { ...opts, challenge: { rank: 3, of: 12 } }));
@@ -77,15 +87,13 @@ test('footer states employees own their accounts', () => {
   assert.match(renderOrgReportHtml(buildOrgReport(mk(10), opts)), /Employees own their accounts; the company sees group totals only\./);
 });
 
-test('rewards section only when enrolled and earned are both 10+', () => {
+test('rewards counts show from the first person', () => {
   const shown = buildOrgReport(mk(12), { ...opts, rewards: { earned: 14, delivered: 6 } });
   assert.deepEqual(shown.rewards, { hidden: false, earned: 14, delivered: 6 });
   assert.match(renderOrgReportHtml(shown), /Participation rewards earned: 14, delivered: 6/);
-  const few = buildOrgReport(mk(12), { ...opts, rewards: { earned: 9, delivered: 9 } });
-  assert.equal(few.rewards.hidden, true);
-  const html = renderOrgReportHtml(few);
-  assert.match(html, /Fewer than 10 people/);
-  assert.doesNotMatch(html, /rewards earned: 9/);
+  const few = buildOrgReport(mk(4), { ...opts, rewards: { earned: 2, delivered: 1 } });
+  assert.deepEqual(few.rewards, { hidden: false, earned: 2, delivered: 1 });
+  assert.match(renderOrgReportHtml(few), /Participation rewards earned: 2, delivered: 1/);
   assert.equal(buildOrgReport(mk(12), opts).rewards, null);
   assert.doesNotMatch(renderOrgReportHtml(buildOrgReport(mk(12), opts)), /Participation rewards/);
 });
@@ -97,7 +105,7 @@ test('report and JSON carry no name, email, user id or per-person points', () =>
 test('spouse rows (familyTag, no orgCode) never change the enrolled count', () => {
   const spouses = mk(6, { orgCode: undefined, familyTag: 'fam-1', familyKind: 'spouse' });
   assert.equal(buildOrgReport([...mk(10), ...spouses], opts).enrolled, 10);
-  assert.equal(buildOrgReport([...mk(4), ...spouses], opts).suppressed, true);
+  assert.equal(buildOrgReport([...mk(4), ...spouses], opts).enrolled, 4);
 });
 test("detail 'full' is the default; 'participation' drops score, bands, factors and trend", () => {
   const f = buildOrgReport(mk(12, { scoreHistory: [30, 26] }), { ...opts, daily: 61, followThrough: 22 });
@@ -114,17 +122,17 @@ test("detail 'full' is the default; 'participation' drops score, bands, factors 
   for (const bad of [/Current group average/, /How the group is doing/, /most at risk/]) assert.doesNotMatch(ph, bad);
 });
 
-test('trend is like-for-like: single-assessment joiners never move it; hidden under 10 retakers', () => {
-  const nine = [...mk(9, { scoreHistory: [40, 30] }), ...mk(5, { scoreHistory: [90] })];
-  assert.equal(buildOrgReport(nine, opts).trend, null);
-  const ten = [...mk(10, { scoreHistory: [40, 30] }), ...mk(20, { scoreHistory: [90] })];
-  const r = buildOrgReport(ten, opts);
-  assert.deepEqual(r.trend, { retook: 10, change: -10 });
+test('trend is like-for-like: single-assessment joiners never move it; hidden under 3 retakers', () => {
+  const two = [...mk(2, { scoreHistory: [40, 30] }), ...mk(5, { scoreHistory: [90] })];
+  assert.equal(buildOrgReport(two, opts).trend, null);
+  const three = [...mk(3, { scoreHistory: [40, 30] }), ...mk(20, { scoreHistory: [90] })];
+  const r = buildOrgReport(three, opts);
+  assert.deepEqual(r.trend, { retook: 3, change: -10 });
   assert.match(renderOrgReportHtml(r), /Change among people who retook MindSpan/);
   assert.doesNotMatch(renderOrgReportHtml(r), /since last month/);
 });
 test('family-tagged accounts never count in the HR report', () => {
   const r = buildOrgReport([...mk(10), ...mk(5, { familyTag: 'abc12345' })], opts);
   assert.equal(r.enrolled, 10);
-  assert.equal(buildOrgReport([...mk(9), ...mk(5, { familyTag: 'abc12345' })], opts).suppressed, true);
+  assert.equal(buildOrgReport([...mk(2), ...mk(5, { familyTag: 'abc12345' })], opts).enrolled, 2);
 });

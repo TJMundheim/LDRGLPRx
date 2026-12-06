@@ -12,12 +12,12 @@ export function welcomeMail(s: Signup, l: { joinLink: string; kitLink: string; p
     ? [`Hi ${first},`, `${s.company} is set up on My4MLife at Work. Every client company you bring gets a free 90-day pilot, every employee can join, and spouses and partners join free.`,
       `Your PEO link (send this to every client company, they sign up in about a minute): ${l.peoLink}`,
       `Next steps:\n1. Send the link in your next client email.\n2. Each client gets its own company link, card and launch kit with your name beside ours.\n3. You can build your own kit now: ${l.kitLink}`,
-      `The program runs on its own. Employers see group totals only, and nothing is reported for any group under 10 people.`]
+      `The program runs on its own. Employers see group totals only, never a name.`]
     : [`Hi ${first},`, `${s.company} is set up on My4MLife at Work. Your free 90-day pilot starts now, every employee can join, and spouses and partners join free.`,
       `Your company link (share it with your people): ${l.joinLink}`,
       `Your launch kit (emails, posters, huddle cards, a QR code): ${l.kitLink}`,
-      `Next steps:\n1. Send the leader email from your kit.\n2. Post the poster or the Slack or Teams message.\n3. Watch the group totals arrive once 10 or more people have joined.`,
-      `You see group totals only. Nothing is reported for any group under 10 people, and you never see a person.`];
+      `Next steps:\n1. Send the leader email from your kit.\n2. Post the poster or the Slack or Teams message.\n3. Watch the group totals arrive as people join.`,
+      `You see group totals only. Small companies get the same full report as large ones, and you never see a person. Health averages appear once 3 people have results.`];
   paras.push(`Questions? Reply to this email.\n\nThe My4MLife at Work team\n${TAG}`);
   return { subject: `Your free pilot is ready: ${s.company}`, text: paras.join('\n\n'), html: html(paras) };
 }

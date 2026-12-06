@@ -19,7 +19,7 @@ describe('buildWorkWelcomeHtml', () => {
     const h = html();
     const order = [
       'Welcome, Pat.', 'Test Company is offering My4MLife at Work to you, free.',
-      'Your employer never sees your results. They see only group totals for 10 or more people. Your account is yours, and it goes with you if you change jobs.',
+      'Your employer never sees your results. They see only group totals, never a name and never your own results. Your account is yours, and it goes with you if you change jobs.',
       'https://www.my4mlife.com/work/privacy', 'Your Top 3 Priorities', 'Your Full Results',
       'Before you start: write one sentence. Who are you doing this for?',
       'Your first step this week: the 32.', 'Chew each bite 32 times, and put your fork down between bites.',

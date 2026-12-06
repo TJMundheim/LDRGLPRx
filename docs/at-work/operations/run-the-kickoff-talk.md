@@ -26,7 +26,7 @@ Say it in the first minute: **"No pitch from the stage."** The talk educates. No
 | 30-40 | Questions | Use the answers below. |
 
 ## The privacy promise (read it, do not paraphrase loosely)
-- Your company sees group totals only. Nothing is reported for any group under 10 people.
+- Your company sees group totals only. Small companies get the full report. Health averages appear once 3 people have results.
 - Challenge numbers are hidden for teams under 5.
 - Your account belongs to you. If you change jobs you keep it.
 - Your company can never see or delete your account.
@@ -34,7 +34,7 @@ Say it in the first minute: **"No pitch from the stage."** The talk educates. No
 - Health data that uses AI stays inside AWS and is never sent to outside AI services.
 
 ## Question and answer
-- **Can my boss see my score?** No. Your company sees averages for groups of 10 or more. Never a name.
+- **Can my boss see my score?** No. Your company sees group averages once 3 people have results. Never a name.
 - **Do I have to join?** No. It is your choice, and it is free.
 - **What happens to my data if I quit?** You keep your account. Your company cannot see it or delete it.
 - **Is this medical care?** No. It is health education and coaching. If a number looks off, you get a clear next step: a free call with a care coordinator and, if you choose, a licensed physician through our contracted telemedicine practice. Any treatment is your own private choice.

@@ -37,7 +37,8 @@ describe('At Work B1 pages', () => {
     expect(s).toContain('under 15 minutes');
     expect(s).toContain('/work/pilot');
     expect(s).toContain('defaultInterest="pilot"');
-    expect(s).toMatch(/10 or more/);
+    expect(s).toMatch(/3 people/);
+    expect(s).not.toMatch(/10 or more|under 10/);
   });
   it('program: weeks 1-12, 13-18 and every week', () => {
     const s = pages.program;

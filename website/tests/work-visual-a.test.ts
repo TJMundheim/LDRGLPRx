@@ -74,9 +74,10 @@ describe('Visual A: fonts mode', () => {
 
 describe('Visual A: proof strip and photos', () => {
   it('/work has the Rules you can read strip linking to privacy, no company name or price', () => {
-    for (const t of ['Rules you can read', 'Group totals only', 'Nothing for any group under 10', 'Every employee owns their account', 'Read the full privacy rules', '/work/privacy', 'PILOT.label'])
+    for (const t of ['Rules you can read', 'Group totals only', 'No names, ever', 'Every employee owns their account', 'Read the full privacy rules', '/work/privacy', 'PILOT.label'])
       expect(work).toContain(t);
     expect(work).not.toMatch(/Fidelity|\$\s?\d/);
+    expect(work).not.toContain('Nothing for any group under 10');
     expect(work.indexOf('Rules you can read')).toBeGreaterThan(work.indexOf('wk-hero'));
     expect(work.indexOf('Rules you can read')).toBeLessThan(work.indexOf('class="wk-band"'));
   });

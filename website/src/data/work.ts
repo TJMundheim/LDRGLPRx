@@ -7,10 +7,11 @@
 /** The mission line. Appears in the mission band on every At Work page. */
 export const MISSION = "Don't lose your identity and your dignity while you still have a choice.";
 
-/** What the employer sees. Exactly the four privacy lines approved on /work. */
+/** What the employer sees. Exactly the five privacy lines approved on /work. */
 export const PRIVACY_RULES: string[] = [
-  'You get group totals only.',
-  'Nothing is reported for any group under 10 people.',
+  'You get group totals only. Never a name, and never one person\'s answers or scores.',
+  'Small companies get the same full report as large ones. Health averages appear once 3 people have results.',
+  'Inside a larger company, any office or team under 10 people is folded into the company total.',
   'Every employee owns their account and keeps it, even if they change jobs.',
   "You can never see or delete an employee's account.",
 ];
@@ -74,7 +75,7 @@ export const DIFFERENTIATORS: Differentiator[] = [
   { h: 'A physician behind every number', p: "When a number is off, your employee gets one clear next step, ending at a free care coordinator call and physician-led care. It is the employee's own choice. You never see it." },
   { h: 'Bring your parent', p: 'Many of your midlife employees are caring for an aging parent. They can help that parent take the MindSpan assessment and join the free program.' },
   { h: 'A book in every hand', p: 'Every employee can get the book Still You, with your company card and a QR code. A physical thing to keep.' },
-  { h: 'Here is exactly what your company sees', p: 'We publish the rule: group totals, nothing under 10 people, challenge numbers hidden under 5, and employees keep their accounts if they leave.' },
+  { h: 'Here is exactly what your company sees', p: 'We publish the rule: group totals, never a name, health averages once 3 people have results, challenge numbers hidden under 5, and employees keep their accounts if they leave.' },
   { h: 'A kickoff talk, no pitch', p: 'A live or recorded kickoff lunch-and-learn, led by a trained My4MLife presenter. No pitch from the stage. Trust is the product.' },
   { h: 'Your company opened a door', p: 'Your employees see a gift from you, not a business case. They never see the sales side of this program.' },
 ];

@@ -22,8 +22,8 @@ describe('work.ts source of truth', () => {
     expect(PILOT.label).toBe('Free 90-day pilot');
     expect(PILOT.reach).toBe('Every employee can join. No cap.');
   });
-  it('has 4 privacy rules and 9 differentiators, no banned words', () => {
-    expect(PRIVACY_RULES).toHaveLength(4);
+  it('has 5 privacy rules and 9 differentiators, no banned words', () => {
+    expect(PRIVACY_RULES).toHaveLength(5);
     expect(DIFFERENTIATORS).toHaveLength(9);
     expect(data).not.toMatch(/FDA-approved|retatrutide|coming soon|, DC/i);
   });
@@ -60,5 +60,15 @@ describe('WorkLeadForm', () => {
     expect(form).toContain('attachHoneypot');
     expect(form).toContain('botFields');
     expect(form).toContain("'work_pilot_submitted', { interest }");
+  });
+});
+
+describe('privacy rules: small companies get the full report (TJ 2026-12-06)', () => {
+  it('states the 3-person health rule and the inside-a-company fold, with no company-level 10 floor', () => {
+    const t = PRIVACY_RULES.join(' ');
+    expect(t).toContain('Small companies get the same full report as large ones.');
+    expect(t).toContain('Health averages appear once 3 people have results.');
+    expect(t).toContain('Inside a larger company, any office or team under 10 people is folded into the company total.');
+    expect(t).not.toMatch(/Nothing is reported for any group under 10/);
   });
 });
