@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/work.css';
 ---
-<BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav robots="noindex, follow">
-  <main class="wrap">
+<BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav fonts="work" footer="work" robots="noindex, follow">
+  <div class="wk-root"><main class="wrap wk-section"><div class="container wk-narrow">
     <h1>Welcome</h1>
     <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>
     <p class="wj-priv" id="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
-    <p><a class="btn btn-primary" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
-  </main>
+    <p><a class="wk-btn" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
+  </div></main></div>
   <script is:inline>
     (function () {
       var RE = /^[a-z0-9-]{2,32}$/;

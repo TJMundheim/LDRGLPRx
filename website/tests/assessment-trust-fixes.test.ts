@@ -13,8 +13,8 @@ describe('assessment trust fixes', () => {
     expect(assess).toMatch(/<BaseLayout[^>]*\slogoOnlyNav/);
     expect(assess).not.toMatch(/<BaseLayout[^>]*\shideChrome/);
     expect(layout).toContain('{!hideChrome && (logoOnlyNav ? <LogoBar /> : <Navbar />)}');
-    expect(layout).toContain('{!hideChrome && <Footer />}');
-    expect(layout).toContain('{!hideChrome && <MedicalDisclaimer />}');
+    expect(layout).toContain("{!hideChrome && (footer === 'work' ? <WorkFooter /> : <Footer />)}");
+    expect(layout).toContain("{!hideChrome && footer !== 'work' && <MedicalDisclaimer />}");
     const bar = read('../src/components/LogoBar.astro');
     expect(bar.match(/<a /g)).toHaveLength(1);
     expect(bar).toContain('href="/"');

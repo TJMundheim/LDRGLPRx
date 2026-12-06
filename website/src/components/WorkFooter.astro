@@ -1,0 +1,55 @@
+---
+/** Slim footer for every My4MLife at Work page. No consumer product links. */
+---
+<footer class="wkf">
+  <div class="container">
+    <div class="wkf-grid">
+      <div class="wkf-brand">
+        <a href="/work" class="wkf-logo" aria-label="My4MLife at Work, home"><span class="wkf-wordmark">My4MLife</span> <span class="wkf-at">at Work</span></a>
+        <p class="wkf-part"><a href="/">Part of My4MLife</a></p>
+      </div>
+      <nav class="wkf-col" aria-label="At Work">
+        <h4>At Work</h4>
+        <ul>
+          <li><a href="/work/how-it-works">How it works</a></li>
+          <li><a href="/work/privacy">Privacy rules</a></li>
+          <li><a href="/work/trust">Trust</a></li>
+          <li><a href="/work/start">Start your free pilot</a></li>
+        </ul>
+      </nav>
+      <nav class="wkf-col" aria-label="Legal">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/consent">Consent</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wkf-fine">
+      <p>My4MLife provides health education, protocol design, and AI-driven coaching. Medical care, diagnosis, and prescriptions are provided by a contracted licensed telemedicine practice. Dr. Mundheim is a Doctor of Chiropractic, NBCE-certified since 1994, and does not provide medical care through this platform.</p>
+      <p>&copy; 2026 My4MLife. All rights reserved. &middot; We use cookies for site analytics. <a href="/privacy">Privacy policy</a></p>
+    </div>
+  </div>
+</footer>
+
+<style is:global>
+  .wkf { background: #0B1F3A; color: #FAF7F0; padding: 3rem 0 2rem; font-family: 'Inter', -apple-system, sans-serif; font-size: 1rem; line-height: 1.6; }
+  .wkf .container { padding-left: 20px; padding-right: 20px; }
+  .wkf-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; margin-bottom: 2rem; }
+  .wkf a { color: #FAF7F0; text-decoration: underline; text-underline-offset: 3px; }
+  .wkf a:hover { color: #D4AF5A; }
+  .wkf a:focus-visible { outline: 3px solid #D4AF5A; outline-offset: 2px; }
+  .wkf-logo { text-decoration: none !important; display: inline-flex; align-items: center; min-height: 44px; font-size: 1.25rem; font-weight: 800; gap: 0.4rem; }
+  .wkf-at { color: #D4AF5A; font-weight: 600; }
+  .wkf-part { margin: 0.25rem 0 0; }
+  .wkf-part a { display: inline-flex; align-items: center; min-height: 44px; }
+  .wkf-col h4 { color: #D4AF5A; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 0.5rem; }
+  .wkf-col ul { list-style: none; margin: 0; padding: 0; }
+  .wkf-col a { display: inline-flex; align-items: center; min-height: 44px; }
+  .wkf-fine { border-top: 1px solid rgba(250,247,240,0.25); padding-top: 1.25rem; }
+  .wkf-fine p { font-size: 1rem; max-width: 860px; margin: 0 0 0.75rem; color: rgba(250,247,240,0.92); }
+  @media (max-width: 768px) {
+    .wkf-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
+</style>
