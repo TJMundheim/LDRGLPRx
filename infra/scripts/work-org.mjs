@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Coordinator tool: add or manage a My4MLife at Work company with NO deploy. DRY RUN by default; --apply writes.
-//   node infra/scripts/work-org.mjs create --code acme --company "Acme Co" [--peo <peoId>] [--hr-email a@b.com] [--headcount 120]
+//   node infra/scripts/work-org.mjs create --code acme --company "Acme Co" [--peo <peoId>] [--hr-email a@b.com] [--peo-report-email ops@peo.com] [--headcount 120]
 //        [--card --leader-name "Jane Doe" --leader-title "CEO"] [--apply]
 //   node infra/scripts/work-org.mjs list
 //   node infra/scripts/work-org.mjs deactivate --code acme [--apply]
@@ -53,6 +53,10 @@ export function buildCreate(o, orgs, now) {
   if (!CODE_RE.test(peoId)) throw new Error('--peo must be 2-32 chars of a-z, 0-9, hyphen');
   const item = { orgCode, company: company(o.company), peoId, active: true, createdAt: now, updatedAt: now };
   if (o['hr-email'] !== undefined) { if (!EMAIL_RE.test(o['hr-email'])) throw new Error('--hr-email is not a valid email'); item.hrEmail = o['hr-email']; }
+  if (o['peo-report-email'] !== undefined) { // PEO-wide monthly rollup contact (sent once per PEO, to the first valid contact among its clients)
+    if (!EMAIL_RE.test(o['peo-report-email'])) throw new Error('--peo-report-email is not a valid email');
+    item.peoReportEmail = o['peo-report-email']; item.peoReportsEnabled = true;
+  }
   if (o.headcount !== undefined) { if (!/^[1-9]\d*$/.test(o.headcount)) throw new Error('--headcount must be a positive integer'); item.headcount = Number(o.headcount); }
   return item;
 }

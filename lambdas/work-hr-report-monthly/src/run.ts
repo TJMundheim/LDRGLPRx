@@ -1,12 +1,14 @@
 // Monthly HR report. Pure orchestration over injected deps; no AWS here. Group totals only, never a name.
 import { buildOrgReport, renderOrgReportHtml } from '../../../infra/scripts/work-hr-report-core.mjs';
+import { runPeoReports } from './peo';
 
-export interface OrgCfg { orgCode: string; hrEmail?: string; headcount?: number; reportsEnabled?: boolean; reportDetail?: string }
+export interface OrgCfg { orgCode: string; hrEmail?: string; headcount?: number; reportsEnabled?: boolean; reportDetail?: string; peoId?: string; peoReportEmail?: string; peoReportsEnabled?: boolean }
 export interface Deps {
   listOrgs(): Promise<OrgCfg[]>;
+  registry?(): Promise<Record<string, { company: string; peoId: string }>>; // orgCode -> company, peoId (WorkOrg over ORGS); enables PEO rollups
   company(orgCode: string): string;
   users(orgCode: string): Promise<unknown[]>;
-  extras(orgCode: string, month: string): Promise<{ rewards?: { earned: number; delivered: number }; daily?: number | null; challenge?: { rank: number; of: number } | null }>;
+  extras(orgCode: string, month: string): Promise<{ week12?: { done: number; of: number } | null; rewards?: { earned: number; delivered: number }; daily?: number | null; challenge?: { rank: number; of: number } | null }>;
   getMarker(orgCode: string, month: string): Promise<{ avg?: number | null; sentAt?: string } | null>;
   putMarker(orgCode: string, month: string, avg: number | null): Promise<void>;
   send(to: string, subject: string, html: string): Promise<void>;
@@ -14,12 +16,12 @@ export interface Deps {
 }
 const ym = (d: Date) => d.toISOString().slice(0, 7);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export async function run(deps: Deps, env: Record<string, string | undefined>, now = new Date()) {
   const live = env.SEND_ENABLED === 'true';
   const month = ym(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
-  const out = { sent: 0, skipped: 0, dryRun: 0, month };
-  for (const org of await deps.listOrgs()) {
+  const out = { sent: 0, skipped: 0, dryRun: 0, peoSent: 0, peoDryRun: 0, peoSkipped: 0, month };
+  const orgs = await deps.listOrgs();
+  for (const org of orgs) {
     const to = org.hrEmail ?? '';
     if (org.reportsEnabled !== true || !EMAIL.test(to)) { out.skipped++; continue; }
     try {
@@ -40,6 +42,7 @@ export async function run(deps: Deps, env: Record<string, string | undefined>, n
       out.sent++;
     } catch (e) { out.skipped++; console.error(`report failed for ${org.orgCode}:`, e instanceof Error ? e.message : 'error'); }
   }
+  await runPeoReports(deps, orgs, { live, month, out });
   console.log(JSON.stringify(out));
   return out;
 }

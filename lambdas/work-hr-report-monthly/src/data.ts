@@ -29,6 +29,7 @@ const window = (month: string) => ({ start: `${month}-01`, end: `${month}-${Stri
 let ORGS: Record<string, { company: string; peoId: string }> = FALLBACK; // refreshed by listOrgs
 export const deps: Deps = {
   listOrgs: async () => (ORGS = await loadOrgRegistry(), await scan(T('WORK_ORG_TABLE', 'WorkOrg'))) as unknown as OrgCfg[],
+  registry: async () => ORGS,
   company: (code) => ORGS[code]?.company ?? code,
   async users(code) { // no PII fetched; scoreHistory = this member's scores, oldest first (for like-for-like change)
     const rows = await scan(T('USERS_TABLE', 'Users'), ['orgCode = :o', { ':o': code }], 'id, orgCode, familyTag, mindspanScore, auditTop3, intakeAnswers');

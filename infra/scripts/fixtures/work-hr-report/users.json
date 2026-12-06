@@ -1,4 +1,8 @@
 {
+  "orgs": {
+    "test-co": { "company": "Test Company", "peoId": "test-peo" },
+    "other-co": { "company": "Other Company", "peoId": "test-peo" }
+  },
   "challenge": {
     "test-co": {
       "rank": 3,

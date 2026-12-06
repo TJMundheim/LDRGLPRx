@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseArgs, validateCode, run, knownOrgs } from './work-org.mjs';
+import { parseArgs, validateCode, run, knownOrgs, buildCreate } from './work-org.mjs';
 
 const mkdb = (items = []) => {
   const calls = [];
@@ -89,4 +89,11 @@ test('list merges WorkOrg with the ORGS fallback and prints no employee fields',
   const t = out.join('\n');
   assert.match(t, /acme.*Acme Co/); assert.match(t, /loman.*Loman Group.*inactive/); assert.match(t, /test-co/);
   assert.doesNotMatch(t, /hr@acme\.com/);
+});
+
+test('create --peo-report-email stores the PEO rollup contact and enables it; bad email is refused', () => {
+  const item = buildCreate({ code: 'acme', company: 'Acme Co', peo: 'pay-peo', 'peo-report-email': 'ops@pay.com' }, {}, 'now');
+  assert.equal(item.peoReportEmail, 'ops@pay.com');
+  assert.equal(item.peoReportsEnabled, true);
+  assert.throws(() => buildCreate({ code: 'acme', company: 'Acme Co', 'peo-report-email': 'nope' }, {}, 'now'), /peo-report-email/);
 });
