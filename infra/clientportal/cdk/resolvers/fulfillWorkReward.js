@@ -11,7 +11,7 @@ function isAdmin(ctx) {
 export function request(ctx) {
   if (!isAdmin(ctx)) util.unauthorized();
   const now = util.time.nowISO8601();
-  const note = ctx.args.note ? String(ctx.args.note).slice(0, 500) : '';
+  const note = ctx.args.note ? `${ctx.args.note}`.slice(0, 500) : '';
   return {
     operation: 'UpdateItem',
     key: util.dynamodb.toMapValues({ rewardId: ctx.args.rewardId }),
