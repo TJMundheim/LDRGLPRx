@@ -30,7 +30,7 @@ describe('shift-work data', async () => {
     for (const p of PRODUCTS) {
       expect(p.why.length).toBeGreaterThan(10);
       expect(p.lookFor.length).toBeGreaterThanOrEqual(2);
-      expect(p.asin).toBe('');
+      expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
     }
   });
   it('gives no link for an empty asin', () => {
