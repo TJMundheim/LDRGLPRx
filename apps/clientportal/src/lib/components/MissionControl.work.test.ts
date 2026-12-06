@@ -159,3 +159,14 @@ describe('MissionControl work track', () => {
     expect(container.textContent).toContain("This week's one thing");
   });
 });
+
+describe('MissionControl work extras scaffold', () => {
+  it('standard member: no work-extras wrapper', async () => {
+    const { container } = await mount('standard');
+    expect(container.querySelector('[data-testid="work-extras"]')).toBeNull();
+  });
+  it('work member: work-extras wrapper mounts', async () => {
+    const { container } = await mount('work');
+    expect(container.querySelector('[data-testid="work-extras"]')).toBeTruthy();
+  });
+});

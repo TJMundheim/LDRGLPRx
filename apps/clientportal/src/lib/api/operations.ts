@@ -133,8 +133,8 @@ export async function getMyProfile(opts?: ClientOptions) {
  * the card just does not render — profile loading is never affected.
  */
 export async function getMyOrgCode(opts?: ClientOptions) {
-  return client(opts)<{ getMyProfile: { orgCode?: string | null; programTrack?: string | null } }>({
-    query: `query GetMyOrgCode { getMyProfile { orgCode programTrack } }`,
+  return client(opts)<{ getMyProfile: { orgCode?: string | null; programTrack?: string | null; familyTag?: string | null; familyKind?: string | null } }>({
+    query: `query GetMyOrgCode { getMyProfile { orgCode programTrack familyTag familyKind } }`,
   });
 }
 
@@ -925,5 +925,77 @@ export async function rsvpEvent(
       }
     `,
     variables: { eventId, status },
+  });
+}
+
+// ─── My4MLife at Work (employee app additions) ───────────────────────────────
+// All new client calls live here (P9/P10). Each feature card fetches its own data.
+
+export async function listMyAssessments(limit?: number, opts?: ClientOptions) {
+  return client(opts)<{ listMyAssessments: import('./generated.js').AssessmentRecord[] }>({
+    query: `
+      query ListMyAssessments($limit: Int) {
+        listMyAssessments(limit: $limit) { userId takenAt score band top3 factorScores source }
+      }
+    `,
+    variables: { limit },
+  });
+}
+
+export async function listMyWorkPoints(limit?: number, opts?: ClientOptions) {
+  return client(opts)<{ listMyWorkPoints: import('./generated.js').WorkPointEvent[] }>({
+    query: `
+      query ListMyWorkPoints($limit: Int) {
+        listMyWorkPoints(limit: $limit) { userId eventKey kind points earnedAt orgCode }
+      }
+    `,
+    variables: { limit },
+  });
+}
+
+export async function listMyWorkRewards(opts?: ClientOptions) {
+  return client(opts)<{ listMyWorkRewards: import('./generated.js').WorkRewardMine[] }>({
+    query: `
+      query ListMyWorkRewards {
+        listMyWorkRewards { rewardId milestoneKey rewardLabel status earnedAt fulfilledAt }
+      }
+    `,
+  });
+}
+
+const WORK_REWARD_ADMIN_FIELDS = `rewardId userId orgCode milestoneKey rewardLabel status earnedAt deliverTo firstName fulfilledAt fulfilledBy note`;
+
+export async function listWorkRewardQueue(
+  args: { status?: string; limit?: number; nextToken?: string } = {},
+  opts?: ClientOptions,
+) {
+  return client(opts)<{ listWorkRewardQueue: import('./generated.js').WorkRewardAdminConnection }>({
+    query: `
+      query ListWorkRewardQueue($status: String, $limit: Int, $nextToken: String) {
+        listWorkRewardQueue(status: $status, limit: $limit, nextToken: $nextToken) {
+          items { ${WORK_REWARD_ADMIN_FIELDS} }
+          nextToken
+        }
+      }
+    `,
+    variables: args,
+  });
+}
+
+export async function fulfillWorkReward(rewardId: string, note?: string, opts?: ClientOptions) {
+  return client(opts)<{ fulfillWorkReward: import('./generated.js').WorkRewardAdmin | null }>({
+    query: `
+      mutation FulfillWorkReward($rewardId: ID!, $note: String) {
+        fulfillWorkReward(rewardId: $rewardId, note: $note) { ${WORK_REWARD_ADMIN_FIELDS} }
+      }
+    `,
+    variables: { rewardId, note },
+  });
+}
+
+/** Text-reminder prefs. Fetched alone (not in PROFILE_FIELDS) so a schema gap never breaks profile loading. */
+export async function getMySmsPrefs(opts?: ClientOptions) {
+  return client(opts)<{ getMyProfile: { phone?: string | null; prefs?: { smsOptIn?: boolean | null; smsOptInAt?: string | null; smsReminderHour?: number | null; smsConsentVersion?: string | null; timezone?: string | null } | null } }>({
+    query: `query GetMySmsPrefs { getMyProfile { phone prefs { smsOptIn smsOptInAt smsReminderHour smsConsentVersion timezone } } }`,
   });
 }

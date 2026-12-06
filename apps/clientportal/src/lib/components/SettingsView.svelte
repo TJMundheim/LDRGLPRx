@@ -8,6 +8,7 @@
    *   3. Bonus targets — toggle for profile.bonusTargetsEnabled.
    */
   import EatingWindowPicker from './EatingWindowPicker.svelte';
+  import SmsReminders from './SmsReminders.svelte';
   import { signOut } from '../auth/cognito.js';
   import { clearUser } from '../auth/store.svelte.js';
   import { upsertMyProfile } from '../api/operations';
@@ -104,6 +105,8 @@
       </button>
     </div>
   </section>
+
+  {#if track === 'work'}<SmsReminders />{/if}
 </div>
 
 <style>

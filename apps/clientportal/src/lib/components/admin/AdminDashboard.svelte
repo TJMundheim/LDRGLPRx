@@ -6,10 +6,11 @@
   import EventsAdmin from './EventsAdmin.svelte';
   import PatientsAdmin from './PatientsAdmin.svelte';
   import DrawingPanel from './DrawingPanel.svelte';
+  import WorkRewardsPanel from './WorkRewardsPanel.svelte';
 
   const isAdmin = $derived(currentUser.value?.groups.includes('Admins') ?? false);
 
-  let activeTab = $state<'proteges' | 'events' | 'patients' | 'drawing'>('proteges');
+  let activeTab = $state<'proteges' | 'events' | 'patients' | 'drawing' | 'rewards'>('proteges');
 </script>
 
 {#if !isAdmin}
@@ -37,6 +38,11 @@
       class:active={activeTab === 'drawing'}
       onclick={() => (activeTab = 'drawing')}
     >Drawing</button>
+    <button
+      class="tab"
+      class:active={activeTab === 'rewards'}
+      onclick={() => (activeTab = 'rewards')}
+    >Rewards</button>
   </div>
 
   {#if activeTab === 'proteges'}
@@ -47,6 +53,8 @@
     <PatientsAdmin />
   {:else if activeTab === 'drawing'}
     <DrawingPanel />
+  {:else if activeTab === 'rewards'}
+    <WorkRewardsPanel />
   {/if}
 </div>
 {/if}

@@ -34,11 +34,14 @@
   import CountsCard from './CountsCard.svelte';
   import BrainRiskMap from './BrainRiskMap.svelte';
   import CompanyChallengeCard from './CompanyChallengeCard.svelte';
+  import WorkExtras from './WorkExtras.svelte';
+  import LessonCard from './LessonCard.svelte';
+  import { isWorkMember } from '../workExtras.js';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
   import { weekSummary } from '../counts.js';
 
   // myOrg: App's single getMyOrgCode result (null = fetch failed). undefined = fetch it here.
-  type Props = { firstName?: string; myOrg?: { orgCode?: string | null; programTrack?: string | null } | null };
+  type Props = { firstName?: string; myOrg?: { orgCode?: string | null; programTrack?: string | null; familyTag?: string | null; familyKind?: string | null } | null };
   const { firstName = '', myOrg = undefined }: Props = $props();
 
   function ymd(d: Date): string {
@@ -322,6 +325,9 @@
     ? Math.min(daysHitInWeek(entries, yCard.step.actionId, liveWeekStart), yCard.step.target) : 0);
   // Employer tag: display-only for the step-challenge card; nothing else reads it.
   let orgCode = $state<string | null>(null);
+  let familyTag = $state<string | null>(null);
+  let familyKind = $state<string | null>(null);
+  const showWorkExtras = $derived(isWorkMember({ track: programTrack, familyTag }));
 
   // ── mutations ──
   async function logAction(actionId: string, dateStr: string): Promise<void> {
@@ -374,6 +380,8 @@
     if (myOrg !== undefined) {
       orgCode = myOrg?.orgCode ?? null;
       programTrack = myOrg?.programTrack ?? null;
+      familyTag = myOrg?.familyTag ?? null;
+      familyKind = myOrg?.familyKind ?? null;
     }
     const orgReady = myOrg !== undefined ? Promise.resolve() : Promise.race([
       getMyOrgCode()
@@ -381,8 +389,10 @@
           const p = (r as any)?.data?.getMyProfile ?? (r as any)?.getMyProfile;
           orgCode = p?.orgCode ?? null;
           programTrack = p?.programTrack ?? null;
+          familyTag = p?.familyTag ?? null;
+          familyKind = p?.familyKind ?? null;
         })
-        .catch(() => { orgCode = null; programTrack = null; }),
+        .catch(() => { orgCode = null; programTrack = null; familyTag = null; familyKind = null; }),
       new Promise<void>(res => setTimeout(res, 3000)),
     ]);
     try {
@@ -515,6 +525,7 @@
             <ul class="zm">{#each workCopy.how as h}<li>{h}</li>{/each}</ul>
             <div class="zm"><b>Tonight:</b> {workCopy.tonight}</div>
           </div>
+          {#if showWorkExtras}<LessonCard week={currentWeek} />{/if}
         {/if}
         {#if isCountMove}
           <div class="zoomcard" style="margin:0 0 12px">
@@ -696,6 +707,7 @@
       {/each}
     </div>
   {/if}
+  <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} />
 </div>
 
 <style>
