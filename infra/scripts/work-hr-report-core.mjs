@@ -21,7 +21,7 @@ export function scoreOf(u) {
 const top3Of = (u) => (Array.isArray(parse(u.auditTop3, [])) ? parse(u.auditTop3, []) : []).slice(0, 3)
   .map((t) => ({ id: String(t?.id ?? ''), label: String(t?.label ?? pretty(t?.id ?? '')) })).filter((t) => t.id && t.id !== 'already-diagnosed');
 
-export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcount, challenge, now = new Date() } = {}) {
+export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcount, challenge, rewards, daily, followThrough, prevScore, detail = 'full', now = new Date() } = {}) {
   const members = (users ?? []).filter((u) => u && u.orgCode === orgCode);
   const base = { orgCode, company: company || orgCode, generatedAt: now.toISOString(), minGroup };
   if (members.length < minGroup) return { ...base, suppressed: true, message: TOO_FEW(minGroup) };
@@ -43,11 +43,20 @@ export function buildOrgReport(users, { orgCode, company, minGroup = 10, headcou
     c.n < minGroup ? { label: c.label, hidden: true, display: SUBGROUP_HIDDEN(minGroup) }
       : { label: c.label, hidden: false, share: Math.round((c.n / enrolled) * 100) }));
   const hc = Number(headcount);
+  const full = detail !== 'participation'; // 'full' is the default; 'participation' is a per-org switch
+  const pct = (v) => (Number.isFinite(Number(v)) && v !== null && v !== undefined && v !== '' ? Math.max(0, Math.min(100, Math.round(Number(v)))) : null);
+  const earned = Number(rewards?.earned);
+  const rewardsOut = !rewards ? null : (earned >= minGroup && enrolled >= minGroup
+    ? { hidden: false, earned, delivered: Math.max(0, Number(rewards.delivered) || 0) }
+    : { hidden: true, display: SUBGROUP_HIDDEN(minGroup) });
+  const trend = full && avg !== null && Number.isFinite(Number(prevScore)) && prevScore !== null ? { previous: Math.round(Number(prevScore)), change: avg - Math.round(Number(prevScore)) } : null;
   return {
     ...base, suppressed: false, enrolled,
     participation: hc > 0 ? Math.min(100, Math.round((enrolled / hc) * 100)) : null,
-    averageScore: avg, bands, factors,
-    topFactor: factors.find((f) => !f.hidden)?.label ?? null,
+    detail: full ? 'full' : 'participation',
+    averageScore: full ? avg : null, trend, bands: full ? bands : [], factors: full ? factors : [],
+    topFactor: full ? (factors.find((f) => !f.hidden)?.label ?? null) : null,
+    dailyParticipation: pct(daily), followThrough: pct(followThrough), rewards: rewardsOut,
     challenge: challenge && challenge.rank && challenge.of ? { rank: challenge.rank, of: challenge.of } : null,
   };
 }
@@ -66,10 +75,14 @@ export function renderOrgReportHtml(r) {
   const top = r.topFactor ? `your top risk, ${esc(r.topFactor)}` : 'your top risk';
   const body = `<h2>Who has joined</h2><p class="stat">${r.enrolled} people</p>`
     + (r.participation !== null ? `<p>${r.participation}% of your team has taken the MindSpan assessment.</p>` : '')
-    + (r.averageScore !== null ? `<h2>Average MindSpan Score</h2><p class="stat">${r.averageScore} / 100</p><p class="muted">Lower is better. Group average only.</p>` : '')
+    + (r.averageScore !== null ? `<h2>Average MindSpan Score</h2><p class="stat">${r.averageScore} / 100</p><p class="muted">Lower is better. Group average only.</p>`
+      + (r.trend ? `<p class="muted">${r.trend.change === 0 ? 'No change' : `${r.trend.change < 0 ? 'Down' : 'Up'} ${Math.abs(r.trend.change)} point${Math.abs(r.trend.change) === 1 ? '' : 's'}`} since last month (${r.trend.previous}).</p>` : '') : '')
     + (r.bands.length ? `<h2>How the group is doing</h2>${rows(r.bands)}` : '')
     + (r.factors.length ? `<h2>Where the group is most at risk</h2><p class="muted">Share of the group with each area in their personal top three.</p>${rows(r.factors)}` : '')
+    + (r.dailyParticipation !== null ? `<h2>Daily-count participation</h2><p class="stat">${r.dailyParticipation}%</p><p class="muted">Share of registered people who kept their daily counts this month.</p>` : '')
+    + (r.followThrough !== null ? `<h2>Follow-through to a next step</h2><p class="stat">${r.followThrough}%</p><p class="muted">A rate only. You never learn who, and never which step.</p>` : '')
     + (r.challenge ? `<h2>Step challenge</h2><p>Your company is ranked <strong>#${r.challenge.rank}</strong> of ${r.challenge.of} companies.</p>` : '')
+    + (r.rewards ? `<h2>Participation rewards</h2>${r.rewards.hidden ? `<p class="muted">${esc(r.rewards.display)}</p>` : `<p class="stat">${r.rewards.earned} earned</p><p>Participation rewards earned: ${r.rewards.earned}, delivered: ${r.rewards.delivered}.</p><p class="muted">A count only. Never who.</p>`}` : '')
     + `<div class="card"><h2 style="margin-top:0">Next step</h2><p><strong>Lunch-and-learn on your top risk with Dr. TJ</strong></p><p>A live session for your team on ${top}.</p><p><a href="${NEXT_STEP_URL}">${NEXT_STEP_URL}</a></p></div>`
     + `<p class="muted">Group totals only. Nobody's name, contact details, or individual results appear in this report.</p><p class="muted">Employees own their accounts; the company sees group totals only.</p>`;
   return wrap(body);

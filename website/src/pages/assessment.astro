@@ -354,6 +354,26 @@ const robots = "index, follow";
       return s && RE.test(s) ? s : '';
     } catch (e) { return RE.test(v) ? v : ''; }
   }
+  // Partner link (My4MLife at Work): ?rel=partner, kept for the session. Exactly 'partner' or nothing.
+  function relCode() {
+    var v = '';
+    try {
+      v = new URLSearchParams(location.search).get('rel') || '';
+      if (v === 'partner') { sessionStorage.setItem('my4m_rel', v); return v; }
+      return sessionStorage.getItem('my4m_rel') === 'partner' ? 'partner' : '';
+    } catch (e) { return v === 'partner' ? v : ''; }
+  }
+  // Family invite code (app link via /work/join?fam=): mirrors src/lib/familyCode.ts.
+  function famCode() {
+    var FAM_RE = /^[a-z0-9-]{4,40}$/;
+    var v = '';
+    try {
+      v = (new URLSearchParams(location.search).get('fam') || '').toLowerCase();
+      if (FAM_RE.test(v)) { sessionStorage.setItem('my4m_fam', v); return v; }
+      var s = sessionStorage.getItem('my4m_fam');
+      return s && FAM_RE.test(s) ? s : '';
+    } catch (e) { return FAM_RE.test(v) ? v : ''; }
+  }
   function isEvent() { return /^talk(-|$)/i.test(eventSrc()); }
   if (isEvent()) document.documentElement.classList.add('event-mode');
 
@@ -843,6 +863,8 @@ const robots = "index, follow";
           consent: consentPayload,
           src: eventSrc() || undefined,
           org: orgCode() || undefined,
+          rel: relCode() || undefined,
+          fam: famCode() || undefined,
         }),
       }).then(function (r) {
         phCapture(r && r.ok ? 'assessment_submitted' : 'assessment_submit_failed');

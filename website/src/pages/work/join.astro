@@ -11,14 +11,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <script is:inline>
     (function () {
       var RE = /^[a-z0-9-]{2,32}$/;
-      var v = '', src = '', rel = '';
+      var FAM_RE = /^[a-z0-9-]{4,40}$/;
+      var v = '', src = '', rel = '', fam = '';
       try {
         var q = new URLSearchParams(location.search);
         v = (q.get('org') || '').toLowerCase();
         rel = q.get('rel') === 'partner' ? 'partner' : '';
+        fam = (q.get('fam') || '').toLowerCase();
         src = q.get('src') || ''; // e.g. talk-<code>: kept so talk attribution reaches the assessment POST
       } catch (e) {}
       var out = new URLSearchParams();
+      if (FAM_RE.test(fam)) {
+        // A family invite wins over a company code: the person is never tagged to a company.
+        try { sessionStorage.setItem('my4m_fam', fam); sessionStorage.removeItem('my4m_org'); sessionStorage.removeItem('my4m_rel'); } catch (e) {}
+        out.set('fam', fam);
+        v = ''; rel = '';
+      }
       if (RE.test(v)) {
         try { sessionStorage.setItem('my4m_org', v); } catch (e) {}
         out.set('org', v);

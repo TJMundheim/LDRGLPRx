@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // HR aggregate report for My4MLife at Work. Default: dry run on fixture data.
-// Usage: node infra/scripts/work-hr-report.mjs --org CODE [--company "Name"] [--headcount N] [--out DIR] [--live]
+// Usage: node infra/scripts/work-hr-report.mjs --org CODE [--company "Name"] [--headcount N] [--out DIR] [--detail full|participation] [--earned N --delivered N (fixture)] [--live]
 // --live: read-only Scan of the Users table (requires --out). Never writes to AWS.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,7 +14,7 @@ const out = opt('--out', live ? undefined : './work-hr-reports');
 if (!org) { console.error('usage: --org CODE [--company "Name"] [--headcount N] [--out DIR] [--live]'); process.exit(2); }
 if (live && !opt('--out')) { console.error('--live requires --out DIR'); process.exit(2); }
 
-let users, challengeMap = {};
+let users, challengeMap = {}, rewards;
 if (live) {
   let ddbMod, libMod;
   try {
@@ -31,11 +31,19 @@ if (live) {
     }));
     users.push(...(r.Items ?? [])); key = r.LastEvaluatedKey;
   } while (key);
+  // Counts only: Select COUNT on the byOrg GSI fetches no item fields at all.
+  const count = async (status) => (await ddb.send(new libMod.QueryCommand({
+    TableName: process.env.WORK_REWARDS_TABLE ?? 'WorkRewards', IndexName: 'byOrg', Select: 'COUNT',
+    KeyConditionExpression: 'orgCode = :o AND #s = :st', ExpressionAttributeNames: { '#s': 'status' }, ExpressionAttributeValues: { ':o': org, ':st': status },
+  }))).Count ?? 0;
+  const [open, done] = [await count('earned'), await count('fulfilled')];
+  rewards = { earned: open + done, delivered: done };
 } else {
   const fx = JSON.parse(readFileSync(new URL('./fixtures/work-hr-report/users.json', import.meta.url), 'utf8'));
   users = fx.users; challengeMap = fx.challenge ?? {};
+  if (opt('--earned')) rewards = { earned: Number(opt('--earned')), delivered: Number(opt('--delivered', 0)) };
 }
-const report = buildOrgReport(users, { orgCode: org, company: opt('--company', org), headcount: opt('--headcount'), challenge: challengeMap[org] });
+const report = buildOrgReport(users, { orgCode: org, company: opt('--company', org), headcount: opt('--headcount'), challenge: challengeMap[org], rewards, detail: opt('--detail', 'full') });
 mkdirSync(out, { recursive: true });
 const file = `${out.replace(/\/$/, '')}/${org}-${report.generatedAt.slice(0, 7)}.html`;
 writeFileSync(file, renderOrgReportHtml(report));

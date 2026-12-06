@@ -75,3 +75,40 @@ test('a user who moved to another company or cleared their tag is excluded; inpu
 test('footer states employees own their accounts', () => {
   assert.match(renderOrgReportHtml(buildOrgReport(mk(10), opts)), /Employees own their accounts; the company sees group totals only\./);
 });
+
+test('rewards section only when enrolled and earned are both 10+', () => {
+  const shown = buildOrgReport(mk(12), { ...opts, rewards: { earned: 14, delivered: 6 } });
+  assert.deepEqual(shown.rewards, { hidden: false, earned: 14, delivered: 6 });
+  assert.match(renderOrgReportHtml(shown), /Participation rewards earned: 14, delivered: 6/);
+  const few = buildOrgReport(mk(12), { ...opts, rewards: { earned: 9, delivered: 9 } });
+  assert.equal(few.rewards.hidden, true);
+  const html = renderOrgReportHtml(few);
+  assert.match(html, /Fewer than 10 people/);
+  assert.doesNotMatch(html, /rewards earned: 9/);
+  assert.equal(buildOrgReport(mk(12), opts).rewards, null);
+  assert.doesNotMatch(renderOrgReportHtml(buildOrgReport(mk(12), opts)), /Participation rewards/);
+});
+test('report and JSON carry no name, email, user id or per-person points', () => {
+  const r = buildOrgReport(mk(12), { ...opts, rewards: { earned: 14, delivered: 6 }, daily: 61, followThrough: 22 });
+  const blob = JSON.stringify(r) + renderOrgReportHtml(r).replace(/<style>.*<\/style>/, '');
+  for (const bad of [/Jane\d/, /@acme\.test/, /uid-secret/, /555-01/, /points/i, /userId/]) assert.doesNotMatch(blob, bad);
+});
+test('spouse rows (familyTag, no orgCode) never change the enrolled count', () => {
+  const spouses = mk(6, { orgCode: undefined, familyTag: 'fam-1', familyKind: 'spouse' });
+  assert.equal(buildOrgReport([...mk(10), ...spouses], opts).enrolled, 10);
+  assert.equal(buildOrgReport([...mk(4), ...spouses], opts).suppressed, true);
+});
+test("detail 'full' is the default; 'participation' drops score, bands, factors and trend", () => {
+  const f = buildOrgReport(mk(12), { ...opts, prevScore: 30, daily: 61, followThrough: 22 });
+  assert.equal(f.detail, 'full');
+  assert.equal(f.trend.change, -4);
+  const html = renderOrgReportHtml(f);
+  assert.match(html, /Down 4 points since last month/);
+  assert.match(html, /Daily-count participation/);
+  assert.match(html, /Follow-through to a next step/);
+  const p = buildOrgReport(mk(12), { ...opts, detail: 'participation', prevScore: 34, daily: 61, headcount: 24 });
+  assert.equal(p.averageScore, null); assert.deepEqual(p.bands, []); assert.deepEqual(p.factors, []); assert.equal(p.trend, null);
+  assert.equal(p.participation, 50);
+  const ph = renderOrgReportHtml(p);
+  for (const bad of [/Average MindSpan/, /How the group is doing/, /most at risk/]) assert.doesNotMatch(ph, bad);
+});

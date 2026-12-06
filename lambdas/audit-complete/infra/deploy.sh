@@ -73,6 +73,16 @@ INLINE_POLICY=$(cat <<EOF
     },
     {
       "Effect": "Allow",
+      "Action": ["dynamodb:PutItem"],
+      "Resource": "arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/AssessmentHistory"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem"],
+      "Resource": "arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/WorkFamily"
+    },
+    {
+      "Effect": "Allow",
       "Action": ["cognito-idp:AdminGetUser","cognito-idp:AdminCreateUser"],
       "Resource": "arn:aws:cognito-idp:$REGION:$AWS_ACCOUNT_ID:userpool/us-east-2_kIpKnr17R"
     },

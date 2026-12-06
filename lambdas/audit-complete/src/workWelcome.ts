@@ -7,11 +7,17 @@ export const WORK_WELCOME_SUBJECT = 'Welcome to My4MLife at Work: your results a
 type Args = {
   firstName: string; company: string; top3: any[]; breakdown: BreakdownItem[];
   totalScore: number | null; band: string; src: string; nextStep: boolean; bookUrl: string;
+  audience?: 'employee' | 'family' | 'partner';
 };
 
 const btn = 'background:#00b894;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block;font-size:14px';
 
+const INVITER: Record<string, string> = { family: 'Your family member', partner: 'Your partner' };
+
 export function buildWorkWelcomeHtml(a: Args): string {
+  const intro = a.audience && INVITER[a.audience]
+    ? `${INVITER[a.audience]} invited you to My4MLife at Work, free.`
+    : `${safe(a.company)} is offering My4MLife at Work to you, free.`;
   const privacyCard = `<div style="margin:20px 0;padding:22px;border:2px solid #1a3656;border-radius:10px;background:#f0f5fb">
 <p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Private and yours</p>
 <p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 12px">Your employer never sees your results. They see only group totals for 10 or more people. Your account is yours, and it goes with you if you change jobs.</p>
@@ -35,7 +41,7 @@ export function buildWorkWelcomeHtml(a: Args): string {
 
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a">
 <h1 style="font-size:24px;color:#0a1628;margin:0 0 10px">Welcome, ${safe(a.firstName)}.</h1>
-<p style="margin:0 0 20px;font-size:15px;line-height:1.55">${safe(a.company)} is offering My4MLife at Work to you, free.</p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55">${intro}</p>
 ${privacyCard}
 ${buildTop3Card(a.top3)}
 ${buildBreakdownCard(a.breakdown, a.totalScore, a.band)}

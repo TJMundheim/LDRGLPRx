@@ -1,0 +1,46 @@
+// Monthly HR report. Pure orchestration over injected deps; no AWS here. Group totals only, never a name.
+import { buildOrgReport, renderOrgReportHtml } from '../../../infra/scripts/work-hr-report-core.mjs';
+
+export interface OrgCfg { orgCode: string; hrEmail?: string; headcount?: number; reportsEnabled?: boolean; reportDetail?: string }
+export interface Deps {
+  listOrgs(): Promise<OrgCfg[]>;
+  company(orgCode: string): string;
+  users(orgCode: string): Promise<unknown[]>;
+  extras(orgCode: string, month: string): Promise<{ rewards?: { earned: number; delivered: number }; daily?: number | null; challenge?: { rank: number; of: number } | null }>;
+  getMarker(orgCode: string, month: string): Promise<{ avg?: number | null; sentAt?: string } | null>;
+  putMarker(orgCode: string, month: string, avg: number | null): Promise<void>;
+  send(to: string, subject: string, html: string): Promise<void>;
+  writeFile?(name: string, html: string): void;
+}
+const ym = (d: Date) => d.toISOString().slice(0, 7);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function run(deps: Deps, env: Record<string, string | undefined>, now = new Date()) {
+  const live = env.SEND_ENABLED === 'true';
+  const month = ym(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
+  const prev = ym(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
+  const out = { sent: 0, skipped: 0, dryRun: 0, month };
+  for (const org of await deps.listOrgs()) {
+    const to = org.hrEmail ?? '';
+    if (org.reportsEnabled !== true || !EMAIL.test(to)) { out.skipped++; continue; }
+    try {
+      if (live && (await deps.getMarker(org.orgCode, month))?.sentAt) { out.skipped++; continue; }
+      const [users, x, last] = await Promise.all([deps.users(org.orgCode), deps.extras(org.orgCode, month), deps.getMarker(org.orgCode, prev)]);
+      const report = buildOrgReport(users, {
+        orgCode: org.orgCode, company: deps.company(org.orgCode), headcount: org.headcount, challenge: x.challenge ?? undefined,
+        rewards: x.rewards, daily: x.daily, prevScore: last?.avg ?? undefined,
+        detail: org.reportDetail === 'participation' ? 'participation' : 'full',
+        now: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 15)),
+      });
+      if (report.suppressed) { out.skipped++; continue; }
+      const html = renderOrgReportHtml(report);
+      const subject = `My4MLife at Work: ${deps.company(org.orgCode)} monthly report`;
+      if (!live) { deps.writeFile?.(`${org.orgCode}-${month}.html`, html); out.dryRun++; console.log(`DRY RUN: ${org.orgCode} ${month} enrolled=${report.enrolled} bytes=${html.length}`); continue; }
+      await deps.send(to, subject, html);
+      await deps.putMarker(org.orgCode, month, report.averageScore);
+      out.sent++;
+    } catch (e) { out.skipped++; console.error(`report failed for ${org.orgCode}:`, e instanceof Error ? e.message : 'error'); }
+  }
+  console.log(JSON.stringify(out));
+  return out;
+}

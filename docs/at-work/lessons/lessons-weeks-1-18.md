@@ -53,7 +53,7 @@ If you take blood-sugar medicine, are pregnant, or have a history of disordered 
 
 *Why this matters for your mind: One fixed walk beats a daily fight with your own willpower.*
 
-You have a lot of counts now. Here is how to make them easy: stack them.
+You have a lot of counts now. Here is how to make them easy: bundle them.
 
 Take one walk in the morning, within an hour of waking. Ten to thirty minutes. Slow is fine. Now count what just happened.
 
@@ -61,7 +61,7 @@ Your steps are banked before the day can get in the way. Your ten minutes of mor
 
 That is five boxes from one act.
 
-This is why a stack beats a checklist. You are not keeping six habits. You are keeping one appointment with yourself, and the rest ride along for free.
+This is why a bundle beats a checklist. You are not keeping six habits. You are keeping one appointment with yourself, and the rest ride along for free.
 
 The walk also works on your mind in a simple way. Moving sends more blood to your brain. It is one of the most reliable things you can do for how you think and feel today.
 

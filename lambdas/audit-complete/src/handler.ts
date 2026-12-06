@@ -10,7 +10,7 @@ import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { recordAssessmentContact, cleanSource } from './contact';
 import { ORGS } from './orgs';
-import { resolveSignupTrack } from './signupTrack';
+import { resolveSignupTrack, type Audience } from './signupTrack';
 import { recordSignupExtras } from './signupExtras';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';
@@ -83,6 +83,7 @@ async function seedUserProfile(args: {
   consent?: unknown; consentedAt?: string | null; sex?: string;
   org?: { orgCode: string; peoId: string } | null;
   newAccount?: boolean; workTrack?: boolean;
+  family?: { tag: string; kind: string } | null;
   mindspanScore?: number | null; mindspanBand?: string;
 }): Promise<{ programTrack?: string; orgCode?: string }> {
   const now = new Date().toISOString();
@@ -102,6 +103,8 @@ async function seedUserProfile(args: {
     ...(args.sex ? ['#sex = :sex'] : []),
     // Plain SET: changing employers re-tags. Tag only, never an access gate.
     ...(args.org ? ['#orgCode = :orgCode', '#peoId = :peoId'] : []),
+    // Family/partner invite: tag new accounts only, so an existing org member keeps their company.
+    ...(args.family && args.newAccount ? ['#familyTag = :familyTag', '#familyKind = :familyKind'] : []),
     // Profile fact (overwrites on retake); never written to Contact.
     ...(args.mindspanScore != null ? ['#mindspanScore = :mindspanScore'] : []),
     ...(args.mindspanBand ? ['#mindspanBand = :mindspanBand'] : []),
@@ -118,6 +121,7 @@ async function seedUserProfile(args: {
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
       ...(args.org ? { '#orgCode': 'orgCode', '#peoId': 'peoId' } : {}),
+      ...(args.family && args.newAccount ? { '#familyTag': 'familyTag', '#familyKind': 'familyKind' } : {}),
       ...(args.mindspanScore != null ? { '#mindspanScore': 'mindspanScore' } : {}),
       ...(args.mindspanBand ? { '#mindspanBand': 'mindspanBand' } : {}),
     },
@@ -130,6 +134,7 @@ async function seedUserProfile(args: {
       ...(args.consent ? { ':consent': JSON.stringify(args.consent), ':consentedAt': args.consentedAt ?? now } : {}),
       ...(args.sex ? { ':sex': args.sex } : {}),
       ...(args.org ? { ':orgCode': args.org.orgCode, ':peoId': args.org.peoId } : {}),
+      ...(args.family && args.newAccount ? { ':familyTag': args.family.tag, ':familyKind': args.family.kind } : {}),
       ...(args.mindspanScore != null ? { ':mindspanScore': args.mindspanScore } : {}),
       ...(args.mindspanBand ? { ':mindspanBand': args.mindspanBand } : {}),
     },
@@ -342,7 +347,7 @@ ${buildStackCard()}
 </div>`;
 }
 
-async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null): Promise<void> {
+async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null, audience: Audience = 'employee'): Promise<void> {
   let bookUrl = '';
   let workbookUrl = '';
   try { bookUrl = getBookDownloadUrl(); } catch (e) { console.warn('book URL build failed', e); }
@@ -354,7 +359,7 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
   }
 
   if (company !== null) {
-    const html = buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep: getRecommendedRx(scores, top3) !== null, bookUrl });
+    const html = buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep: getRecommendedRx(scores, top3) !== null, bookUrl, audience });
     await lambda.send(new InvokeCommand({
       FunctionName: EMAIL_SENDER_FN,
       InvocationType: 'Event',
@@ -407,7 +412,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
   // Consent timestamp is stamped by the server, never trusted from the client.
   // Optional company tag; unknown/invalid is ignored silently (raw value never logged).
-  const { org, workTrack } = await resolveSignupTrack(parsed);
+  const { org, workTrack, family, audience } = await resolveSignupTrack(parsed);
 
   const ts = new Date().toISOString();
   const consentAtServer = ts;
@@ -451,7 +456,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
           auditTop3: Array.isArray(top3) ? top3 : [],
           auditCompletedAt: ts,
           intakeAnswers: (scores && typeof scores === 'object') ? scores : {},
-          consent, consentedAt: consentAtServer, sex, org, workTrack, newAccount: created, mindspanScore, mindspanBand,
+          consent, consentedAt: consentAtServer, sex, org, workTrack, family, newAccount: created, mindspanScore, mindspanBand,
         });
         try {
           await recordSignupExtras({ sub, takenAt: ts, score: mindspanScore, band: mindspanBand, top3: Array.isArray(top3) ? top3 : [], factorScores: (scores && typeof scores === 'object') ? scores : {} });
@@ -471,7 +476,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       const breakdown: BreakdownItem[] = Array.isArray(parsed.breakdown) ? parsed.breakdown.slice(0, 24) : [];
       const totalScore: number | null = Number.isFinite(Number(parsed.totalScore)) ? Number(parsed.totalScore) : null;
       const band: string = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
-      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null);
+      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null, seeded?.orgCode ? 'employee' : audience);
     } catch (e) {
       console.warn('results email invoke failed', e);
     }
