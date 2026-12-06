@@ -24,3 +24,37 @@ Dr. TJ, 2026-12-05: one exit option is a sale to private equity or an investor. 
 1. IP assignment of the content, the book and the MindSpan method to My4MLIFE LLC (attorney).
 2. The post-pilot paid plan, set before the beta's day 90.
 3. Who becomes the first trained presenter, and when we record the kickoff talk.
+
+## Value snapshot (2026-12-05, Claude's estimate for planning; not a formal appraisal)
+
+**What's built:** about 140,000 lines of code across:
+- a 151-page site;
+- the member app (PWA);
+- an iPhone app;
+- 49 Lambdas;
+- AppSync and infrastructure as code;
+- 247 test files;
+- 1,245 commits since 2026-04-15.
+
+**What it would cost to rebuild:** an agency would quote roughly $750K–$1.5M over 9–12 months. Dr. TJ's $500K figure is a fair floor.
+
+**Traction (from the Orders, Users and Contact tables):**
+- 21 order rows. About $3.7K is real revenue; the rest are tests.
+- 28 app users.
+- 63 contacts.
+
+**What it's worth today:**
+- **Sale today:** an asset sale (code, brand, books, IP) with little revenue. Buyers pay well under rebuild cost for software without traction: roughly $150K–$500K, to a strategic buyer who wants the platform.
+- **Raising money instead:** a pre-seed price could plausibly land around $1.5M–$4M on paper. That isn't cash to the founder.
+
+**What a buyer would pay for later:** recurring At Work revenue, covered lives and renewals. Small benefits and wellness platforms trade at roughly 2–5x annual recurring revenue (ARR). Strategic buyers pay more when the outcome data is unique.
+
+**Illustration only** (assumes a paid plan of about $3 per employee per month after the pilot):
+
+| Covered lives | ARR | Implied value |
+|---|---|---|
+| 10,000 | about $360K | about $1–2M |
+| 50,000 | about $1.8M | about $5–9M |
+| 150,000 | about $5.4M | about $15–27M |
+
+The physician-path revenue on top of this is real but valued lower, because it is transactional. Get an M&A advisor's opinion before any sale.
