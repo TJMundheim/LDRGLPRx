@@ -48,13 +48,14 @@ $AWS iam put-role-policy --role-name "$ROLE_NAME" --policy-name "${ROLE_NAME}-po
 ROLE_ARN="arn:aws:iam::$AWS_ACCOUNT_ID:role/$ROLE_NAME"
 
 log "Deploying Lambda $FUNCTION_NAME (SEND_ENABLED=false)..."
-ENV_VARS="Variables={USERS_TABLE=Users,SEND_ENABLED=false,ORIGINATION_NUMBER=${ORIGINATION_NUMBER:-}}"
+ORIG_KV=""; [ -n "${ORIGINATION_NUMBER:-}" ] && ORIG_KV=",ORIGINATION_NUMBER=${ORIGINATION_NUMBER}"
+ENV_VARS="Variables={USERS_TABLE=Users,SEND_ENABLED=false${ORIG_KV}}"
 if $AWS lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
   $AWS lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$SCRIPT_DIR/dist/handler.zip" >/dev/null
   $AWS lambda wait function-updated --function-name "$FUNCTION_NAME"
   # Keep an already-enabled SEND_ENABLED untouched on redeploy.
   CUR="$($AWS lambda get-function-configuration --function-name "$FUNCTION_NAME" --query 'Environment.Variables.SEND_ENABLED' --output text)"
-  [ "$CUR" = "true" ] && ENV_VARS="Variables={USERS_TABLE=Users,SEND_ENABLED=true,ORIGINATION_NUMBER=${ORIGINATION_NUMBER:-}}"
+  [ "$CUR" = "true" ] && ENV_VARS="Variables={USERS_TABLE=Users,SEND_ENABLED=true${ORIG_KV}}"
   $AWS lambda update-function-configuration --runtime nodejs24.x --function-name "$FUNCTION_NAME" --environment "$ENV_VARS" >/dev/null
 else
   sleep 8

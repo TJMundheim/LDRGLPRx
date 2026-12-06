@@ -28,7 +28,9 @@ Before print:
 - Dr. TJ's personal exit terms live in private notes only. Never write them into repo files.
 - Start gate for all outreach: TJ's OK on the employer-site deploy; target week of Jan 4, 2027 with the loman beta.
 
-**At Work: "BUILD IT ALL" (TJ 2026-12-05), BUILT + PUSHED, NOTHING DEPLOYED.**
+**At Work: "BUILD IT ALL" (TJ 2026-12-05), BUILT + PUSHED. DEPLOYED 2026-12-06 (TJ "Yes, deploy") EXCEPT THE WEBSITE.**
+- **Deployed 2026-12-06:** 6 work tables, clientportal AppSync stack (resolver fix applied), lambdas (email-sender, audit-complete, work-points-scorer, work-family-link, work-team-board, work-sms-reminders, work-hr-report-monthly, work-challenge-board, work-org-signup incl. POST /api/work/org-signup), and the clientportal app (app.my4mlife.com). All schedules remain DISABLED and SEND_ENABLED=false; no sending or schedule enabled. sms-reminders deploy.sh fixed to omit an empty ORIGINATION_NUMBER.
+- **Website deploy PENDING:** TJ is doing a visual update first and will deploy website/deploy.sh himself. /work pages are not live until then.
 - **TJ's decisions:**
   - B2B full out: PEOs plus direct employers.
   - Free 90-day pilot, unlimited employees. $0 per employee for the beta is NEVER published.
