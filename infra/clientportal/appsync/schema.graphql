@@ -493,6 +493,22 @@ type WorkRewardMine @aws_cognito_user_pools {
   fulfilledAt: AWSDateTime
 }
 
+# The caller's org reward plan (employer-funded; same for every member). Null for no org or a family member.
+type WorkRewardPlanMilestone @aws_cognito_user_pools {
+  key: String!
+  kind: String!
+  threshold: Int!
+  rewardLabel: String!
+}
+
+type WorkRewardPlan @aws_cognito_user_pools {
+  active: Boolean!
+  milestones: [WorkRewardPlanMilestone!]!
+  perMemberCap: Int
+  startsAt: String
+  endsAt: String
+}
+
 # Coordinator queue row (Admins only). Never shows points, scores or counts.
 type WorkRewardAdmin {
   rewardId: ID!
@@ -723,6 +739,7 @@ type Query {
   listMyAssessments(limit: Int): [AssessmentRecord!]! @aws_cognito_user_pools
   listMyWorkPoints(limit: Int): [WorkPointEvent!]! @aws_cognito_user_pools
   listMyWorkRewards: [WorkRewardMine!]! @aws_cognito_user_pools
+  getMyWorkRewardPlan: WorkRewardPlan @aws_cognito_user_pools
 
   # Admin-only.
   listWorkRewardQueue(status: String, limit: Int, nextToken: String): WorkRewardAdminConnection!

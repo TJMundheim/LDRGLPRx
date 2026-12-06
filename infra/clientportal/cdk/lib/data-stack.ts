@@ -20,6 +20,7 @@ export class DataStack extends cdk.Stack {
   public readonly assessmentHistoryTable: dynamodb.ITable;
   public readonly workPointsTable: dynamodb.ITable;
   public readonly workRewardsTable: dynamodb.ITable;
+  public readonly workOrgTable: dynamodb.ITable;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -47,6 +48,7 @@ export class DataStack extends cdk.Stack {
     this.assessmentHistoryTable = dynamodb.Table.fromTableName(this, "AssessmentHistory", "AssessmentHistory");
     this.workPointsTable = dynamodb.Table.fromTableName(this, "WorkPoints", "WorkPoints");
     this.workRewardsTable = dynamodb.Table.fromTableName(this, "WorkRewards", "WorkRewards");
+    this.workOrgTable = dynamodb.Table.fromTableName(this, "WorkOrg", "WorkOrg");
 
     // AppConfig: PK key
     this.appConfigTable = new dynamodb.Table(this, "AppConfig", {

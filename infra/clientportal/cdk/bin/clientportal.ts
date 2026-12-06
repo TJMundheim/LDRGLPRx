@@ -37,4 +37,5 @@ new ApiStack(app, 'ApiStack', {
   assessmentHistoryTable: dataStack.assessmentHistoryTable,
   workPointsTable: dataStack.workPointsTable,
   workRewardsTable: dataStack.workRewardsTable,
+  workOrgTable: dataStack.workOrgTable,
 });

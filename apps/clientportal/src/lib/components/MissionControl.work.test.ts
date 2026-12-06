@@ -8,6 +8,10 @@ vi.mock('../api/operations.js', () => ({
   listMyAdherence: vi.fn(async () => ({ listMyAdherence: [] })),
   upcomingEvents: vi.fn(async () => ({ upcomingEvents: [] })),
   recordAdherence: vi.fn(),
+  listMyAssessments: vi.fn(async () => ({ listMyAssessments: [] })),
+  listMyWorkPoints: vi.fn(async () => ({ listMyWorkPoints: [] })),
+  listMyWorkRewards: vi.fn(async () => ({ listMyWorkRewards: [] })),
+  getMyWorkRewardPlan: vi.fn(async () => ({ getMyWorkRewardPlan: null })),
   upsertMyProfile: vi.fn(),
   getMyOrgCode: vi.fn(async () => {
     if (h.delayMs) await new Promise(res => setTimeout(res, h.delayMs));

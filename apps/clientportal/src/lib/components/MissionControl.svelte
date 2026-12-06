@@ -525,7 +525,7 @@
             <ul class="zm">{#each workCopy.how as h}<li>{h}</li>{/each}</ul>
             <div class="zm"><b>Tonight:</b> {workCopy.tonight}</div>
           </div>
-          {#if showWorkExtras}<LessonCard week={currentWeek} />{/if}
+          {#if showWorkExtras}<LessonCard week={currentWeek} {entries} />{/if}
         {/if}
         {#if isCountMove}
           <div class="zoomcard" style="margin:0 0 12px">
@@ -707,7 +707,7 @@
       {/each}
     </div>
   {/if}
-  <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} />
+  <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
 </div>
 
 <style>

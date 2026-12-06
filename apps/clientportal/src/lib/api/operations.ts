@@ -963,6 +963,16 @@ export async function listMyWorkRewards(opts?: ClientOptions) {
   });
 }
 
+export async function getMyWorkRewardPlan(opts?: ClientOptions) {
+  return client(opts)<{ getMyWorkRewardPlan: import('./generated.js').WorkRewardPlan | null }>({
+    query: `
+      query GetMyWorkRewardPlan {
+        getMyWorkRewardPlan { active perMemberCap startsAt endsAt milestones { key kind threshold rewardLabel } }
+      }
+    `,
+  });
+}
+
 const WORK_REWARD_ADMIN_FIELDS = `rewardId userId orgCode milestoneKey rewardLabel status earnedAt deliverTo firstName fulfilledAt fulfilledBy note`;
 
 export async function listWorkRewardQueue(

@@ -613,6 +613,7 @@ export type Query = {
   getMyDiscoveryResponse?: Maybe<DiscoveryResponse>;
   getMyIntakeForm?: Maybe<IntakeForm>;
   getMyProfile: UserProfile;
+  getMyWorkRewardPlan?: Maybe<WorkRewardPlan>;
   getPatientRecordAdmin?: Maybe<PatientRecordAdmin>;
   getProgram?: Maybe<Program>;
   getTierCatalog?: Maybe<TierCatalog>;
@@ -1021,4 +1022,21 @@ export type WorkRewardMine = {
   rewardId: Scalars['ID']['output'];
   rewardLabel: Scalars['String']['output'];
   status: Scalars['String']['output'];
+};
+
+export type WorkRewardPlan = {
+  __typename?: 'WorkRewardPlan';
+  active: Scalars['Boolean']['output'];
+  endsAt?: Maybe<Scalars['String']['output']>;
+  milestones: Array<WorkRewardPlanMilestone>;
+  perMemberCap?: Maybe<Scalars['Int']['output']>;
+  startsAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type WorkRewardPlanMilestone = {
+  __typename?: 'WorkRewardPlanMilestone';
+  key: Scalars['String']['output'];
+  kind: Scalars['String']['output'];
+  rewardLabel: Scalars['String']['output'];
+  threshold: Scalars['Int']['output'];
 };

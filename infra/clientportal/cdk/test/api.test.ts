@@ -301,6 +301,72 @@ describe('At Work app additions: schema batch (P3)', () => {
     expect(src).toContain('util.time.nowISO8601()');
   });
 
+  describe('upsertMyProfile prefs merge', () => {
+    const load = async () => {
+      const src = read('../resolvers/upsertMyProfile.js')
+        .replace("import { util } from '@aws-appsync/utils';", 'const util = globalThis.__util;');
+      return (await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'))) as any;
+    };
+    const run = async (prefs: any, prev?: boolean) => {
+      (globalThis as any).__util = {
+        time: { nowISO8601: () => 'NOW' },
+        dynamodb: { toMapValues: (o: any) => o },
+      };
+      const m = await load();
+      return m.request({ identity: { sub: 's', claims: { email: 'e@x.co' } }, args: { input: { prefs } }, stash: { prevSmsOptIn: prev } }).update;
+    };
+
+    it('sets individual prefs.* paths instead of replacing the map', async () => {
+      const u = await run({ smsOptIn: true, smsReminderHour: 9 }, false);
+      expect(u.expression).toContain('#prefs.#p_smsOptIn = :p_smsOptIn');
+      expect(u.expression).toContain('#prefs.#p_smsReminderHour = :p_smsReminderHour');
+      expect(u.expression).not.toMatch(/SET [^,]*#prefs = /);
+      expect(u.expressionNames['#prefs']).toBe('prefs');
+    });
+
+    it('stamps smsOptInAt only when smsOptIn flips to true', async () => {
+      const flip = await run({ smsOptIn: true }, false);
+      expect(flip.expression).toContain('#prefs.#smsOptInAt = :smsOptInAt');
+      const already = await run({ smsOptIn: true }, true);
+      expect(already.expression).not.toContain(':smsOptInAt');
+    });
+
+    it('removes smsOptInAt when smsOptIn is false and never accepts a client stamp', async () => {
+      const off = await run({ smsOptIn: false, smsOptInAt: 'FORGED' }, true);
+      expect(off.expression).toContain('REMOVE #prefs.#smsOptInAt');
+      expect(JSON.stringify(off.expressionValues)).not.toContain('FORGED');
+    });
+
+    it('is wired as a pipeline that first ensures the prefs map exists', () => {
+      const stack = read('../lib/api-stack.ts');
+      expect(stack).toContain("code('upsertMyProfile.prefs.js')");
+      expect(read('../resolvers/upsertMyProfile.prefs.js')).toContain('if_not_exists(#prefs');
+    });
+  });
+
+  describe('getMyWorkRewardPlan', () => {
+    it('is a cognito Query returning WorkRewardPlan', () => {
+      const schema = read('../../appsync/schema.graphql');
+      expect(schema).toMatch(/getMyWorkRewardPlan: WorkRewardPlan @aws_cognito_user_pools/);
+    });
+    it('has a pipeline resolver and a WorkOrg data source', () => {
+      // Source check: the committed api-stack.js is a stale tsc artifact (see refundEncounterAdmin wiring).
+      const stack = read('../lib/api-stack.ts');
+      expect(stack).toMatch(/fieldName: 'getMyWorkRewardPlan'/);
+      expect(stack).toContain("pipelineConfig: [planUserFn, planOrgFn]");
+      expect(stack).toContain("addDynamoDbDataSource('WorkOrgDS'");
+      expect(read('../lib/data-stack.ts')).toContain('fromTableName(this, "WorkOrg", "WorkOrg")');
+    });
+    it('reads only the caller\'s org and exposes no per-member fields', () => {
+      const u = read('../resolvers/getMyWorkRewardPlan.user.js');
+      expect(u).toContain('ctx.identity.sub');
+      expect(u).toMatch(/familyTag/);
+      const o = read('../resolvers/getMyWorkRewardPlan.org.js');
+      expect(o).toContain('ctx.stash.orgCode');
+      expect(o).not.toMatch(/deliverTo|email|phone/);
+    });
+  });
+
   it('imports the new tables by name in data-stack.ts', () => {
     const src = read('../lib/data-stack.ts');
     for (const t of ['AssessmentHistory', 'WorkPoints', 'WorkRewards']) {

@@ -1,10 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, waitFor } from '@testing-library/svelte';
 
-const NEW_OPS = ['listMyAssessments', 'listMyWorkPoints', 'listMyWorkRewards', 'listWorkRewardQueue', 'fulfillWorkReward', 'getMySmsPrefs'] as const;
+const NEW_OPS = ['getMyWorkRewardPlan', 'listMyAssessments', 'listMyWorkPoints', 'listMyWorkRewards', 'listWorkRewardQueue', 'fulfillWorkReward', 'getMySmsPrefs'] as const;
+// Work cards fetch on mount; these resolve empty. Ordinary members must still call none of them.
 
 vi.mock('../api/operations.js', () => ({
-  listMyAssessments: vi.fn(), listMyWorkPoints: vi.fn(), listMyWorkRewards: vi.fn(),
+  listMyAssessments: vi.fn(async () => ({ listMyAssessments: [] })),
+  listMyWorkPoints: vi.fn(async () => ({ listMyWorkPoints: [] })),
+  listMyWorkRewards: vi.fn(async () => ({ listMyWorkRewards: [] })),
+  getMyWorkRewardPlan: vi.fn(async () => ({ getMyWorkRewardPlan: null })),
   listWorkRewardQueue: vi.fn(), fulfillWorkReward: vi.fn(), getMySmsPrefs: vi.fn(),
 }));
 
@@ -49,7 +53,20 @@ describe('WorkExtras', () => {
     const el = container.querySelector('[data-testid="work-extras"]')!;
     expect(el).toBeTruthy();
     expect(el.getAttribute('data-cards')).toContain('PointsCard');
-    noCalls();
+  });
+  it('company member fetches the reward plan once; family member never does', async () => {
+    render(WorkExtras, { props: { track: 'work', orgCode: 'ACME', familyTag: null } });
+    await waitFor(() => expect(ops.getMyWorkRewardPlan).toHaveBeenCalledTimes(1));
+    vi.clearAllMocks();
+    render(WorkExtras, { props: { track: 'work', orgCode: null, familyTag: 'abc' } });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(ops.getMyWorkRewardPlan).not.toHaveBeenCalled();
+  });
+  it('passes the loaded plan to PointsCard (next milestone shows)', async () => {
+    (ops.listMyWorkPoints as any).mockResolvedValueOnce({ listMyWorkPoints: [{ points: 30, eventKey: 'a', kind: 'k', userId: 'u', earnedAt: '2026-12-01T00:00:00Z' }] });
+    (ops.getMyWorkRewardPlan as any).mockResolvedValueOnce({ getMyWorkRewardPlan: { active: true, milestones: [{ key: 'p50', kind: 'points', threshold: 50, rewardLabel: 'Gift card' }] } });
+    const { container } = render(WorkExtras, { props: { track: 'work', orgCode: 'ACME', familyTag: null } });
+    await waitFor(() => expect(container.textContent).toContain('Gift card'));
   });
   it('family member mounts without company-only cards', () => {
     const { container } = render(WorkExtras, { props: { track: 'work', orgCode: null, familyTag: 'abc' } });

@@ -25,6 +25,7 @@ export interface ApiStackProps extends cdk.StackProps {
   assessmentHistoryTable?: dynamodb.ITable;
   workPointsTable?: dynamodb.ITable;
   workRewardsTable?: dynamodb.ITable;
+  workOrgTable?: dynamodb.ITable;
 }
 
 const RESOLVERS_DIR = path.join(__dirname, '..', 'resolvers');
@@ -115,6 +116,7 @@ export class ApiStack extends cdk.Stack {
       props.workPointsTable ?? stubWork('WorkPoints', 'WorkPoints', 'userId', 'eventKey');
     const workRewardsTable =
       props.workRewardsTable ?? stubWork('WorkRewards', 'WorkRewards', 'rewardId');
+    const workOrgTable = props.workOrgTable ?? stubWork('WorkOrg', 'WorkOrg', 'orgCode');
 
     this.api = new appsync.GraphqlApi(this, 'Api', {
       name: 'clientportal-api',
@@ -174,6 +176,7 @@ export class ApiStack extends cdk.Stack {
     const dsAssessmentHistory = this.api.addDynamoDbDataSource('AssessmentHistoryDS', assessmentHistoryTable);
     const dsWorkPoints = this.api.addDynamoDbDataSource('WorkPointsDS', workPointsTable);
     const dsWorkRewards = this.api.addDynamoDbDataSource('WorkRewardsDS', workRewardsTable);
+    const dsWorkOrg = this.api.addDynamoDbDataSource('WorkOrgDS', workOrgTable);
 
     const code = (file: string) =>
       appsync.Code.fromAsset(path.join(RESOLVERS_DIR, file));
@@ -218,7 +221,18 @@ export class ApiStack extends cdk.Stack {
         code: code(file),
       });
 
-    unitResolver('UpsertProfileResolver', 'Mutation', 'upsertMyProfile', dsUsers, 'upsertMyProfile.js');
+    // upsertMyProfile — pipeline: ensure the prefs map exists (and read the prior smsOptIn), then
+    // MERGE incoming prefs keys one by one so saving SMS settings never erases other prefs.
+    const upsertPrefsFn = new appsync.AppsyncFunction(this, 'UpsertProfilePrefsFn', {
+      api: this.api, dataSource: dsUsers, name: 'upsertProfilePrefsFn', runtime: JS_RUNTIME, code: code('upsertMyProfile.prefs.js'),
+    });
+    const upsertMergeFn = new appsync.AppsyncFunction(this, 'UpsertProfileMergeFn', {
+      api: this.api, dataSource: dsUsers, name: 'upsertProfileMergeFn', runtime: JS_RUNTIME, code: code('upsertMyProfile.js'),
+    });
+    new appsync.Resolver(this, 'UpsertProfileResolver', {
+      api: this.api, typeName: 'Mutation', fieldName: 'upsertMyProfile', runtime: JS_RUNTIME,
+      code: code('getMyProfile.pipeline.js'), pipelineConfig: [upsertPrefsFn, upsertMergeFn],
+    });
     unitResolver('UpdateSecondaryEmailResolver', 'Mutation', 'updateSecondaryEmail', dsUsers, 'updateSecondaryEmail.js');
     unitResolver('ListMyOutcomesResolver', 'Query', 'listMyOutcomes', dsOutcomes, 'listMyOutcomes.js');
     unitResolver('CreateOutcomeResolver', 'Mutation', 'createOutcome', dsOutcomes, 'createOutcome.js');
@@ -241,6 +255,17 @@ export class ApiStack extends cdk.Stack {
     unitResolver('ListMyAssessmentsResolver', 'Query', 'listMyAssessments', dsAssessmentHistory, 'listMyAssessments.js');
     unitResolver('ListMyWorkPointsResolver', 'Query', 'listMyWorkPoints', dsWorkPoints, 'listMyWorkPoints.js');
     unitResolver('ListMyWorkRewardsResolver', 'Query', 'listMyWorkRewards', dsWorkRewards, 'listMyWorkRewards.js');
+    // getMyWorkRewardPlan — pipeline: the caller's Users row (orgCode) then the WorkOrg reward plan.
+    const planUserFn = new appsync.AppsyncFunction(this, 'WorkPlanUserFn', {
+      api: this.api, dataSource: dsUsers, name: 'workPlanUserFn', runtime: JS_RUNTIME, code: code('getMyWorkRewardPlan.user.js'),
+    });
+    const planOrgFn = new appsync.AppsyncFunction(this, 'WorkPlanOrgFn', {
+      api: this.api, dataSource: dsWorkOrg, name: 'workPlanOrgFn', runtime: JS_RUNTIME, code: code('getMyWorkRewardPlan.org.js'),
+    });
+    new appsync.Resolver(this, 'GetMyWorkRewardPlanResolver', {
+      api: this.api, typeName: 'Query', fieldName: 'getMyWorkRewardPlan', runtime: JS_RUNTIME,
+      code: code('getMyWorkRewardPlan.pipeline.js'), pipelineConfig: [planUserFn, planOrgFn],
+    });
     unitResolver('ListWorkRewardQueueResolver', 'Query', 'listWorkRewardQueue', dsWorkRewards, 'listWorkRewardQueue.js');
     unitResolver('FulfillWorkRewardResolver', 'Mutation', 'fulfillWorkReward', dsWorkRewards, 'fulfillWorkReward.js');
     unitResolver('ListPatientRecordsAdminResolver', 'Query', 'listPatientRecordsAdmin', dsPatientRecords, 'listPatientRecordsAdmin.js');

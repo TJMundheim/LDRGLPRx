@@ -11,19 +11,39 @@ export function request(ctx) {
   const setExpr = ['#owner = :owner', '#updatedAt = :updatedAt'];
   const names = { '#owner': 'owner', '#updatedAt': 'updatedAt' };
   const values = { ':owner': sub, ':updatedAt': now };
+  let remove = '';
   for (const [k, v] of Object.entries(input)) {
-    if (!PRIVILEGED[k] && v !== undefined && v !== null) {
-      setExpr.push(`#${k} = :${k}`);
-      names[`#${k}`] = k;
-      // smsOptInAt is server time and only set while opted in (the input type has no such field).
-      values[`:${k}`] = k === 'prefs' && v.smsOptIn === true ? { ...v, smsOptInAt: util.time.nowISO8601() } : v;
+    if (PRIVILEGED[k] || v === undefined || v === null) continue;
+    if (k === 'prefs') {
+      // MERGE: one SET per incoming prefs key so unrelated prefs (units, timezone...) survive.
+      // The prefs map is guaranteed to exist by the previous pipeline function.
+      names['#prefs'] = 'prefs';
+      for (const [pk, pv] of Object.entries(v)) {
+        if (pk === 'smsOptInAt' || pv === undefined || pv === null) continue;
+        setExpr.push(`#prefs.#p_${pk} = :p_${pk}`);
+        names[`#p_${pk}`] = pk;
+        values[`:p_${pk}`] = pv;
+      }
+      // smsOptInAt is server time: stamped only when smsOptIn flips to true, removed on false.
+      if (v.smsOptIn === true && ctx.stash.prevSmsOptIn !== true) {
+        setExpr.push('#prefs.#smsOptInAt = :smsOptInAt');
+        names['#smsOptInAt'] = 'smsOptInAt';
+        values[':smsOptInAt'] = util.time.nowISO8601();
+      } else if (v.smsOptIn === false) {
+        remove = ' REMOVE #prefs.#smsOptInAt';
+        names['#smsOptInAt'] = 'smsOptInAt';
+      }
+      continue;
     }
+    setExpr.push(`#${k} = :${k}`);
+    names[`#${k}`] = k;
+    values[`:${k}`] = v;
   }
   return {
     operation: 'UpdateItem',
     key: util.dynamodb.toMapValues({ id: sub }),
     update: {
-      expression: `SET ${setExpr.join(', ')}, #primaryEmail = if_not_exists(#primaryEmail, :primaryEmail), #createdAt = if_not_exists(#createdAt, :createdAt)`,
+      expression: `SET ${setExpr.join(', ')}, #primaryEmail = if_not_exists(#primaryEmail, :primaryEmail), #createdAt = if_not_exists(#createdAt, :createdAt)${remove}`,
       expressionNames: { ...names, '#primaryEmail': 'primaryEmail', '#createdAt': 'createdAt' },
       expressionValues: util.dynamodb.toMapValues({ ...values, ':primaryEmail': email, ':createdAt': now }),
     },
