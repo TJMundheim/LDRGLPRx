@@ -265,6 +265,46 @@ All three also fix the four failing items above.
 
 ---
 
+## 7. Decision and the 18–65 adjustment (2026-12-06)
+
+**Dr. TJ's decision:** go with Direction A plus the seven "do first" fixes.
+
+**New input:** At Work reaches every employee, so the audience is now roughly 18 to 65, not 40 to 65. (The site still never prints an age range.)
+
+### Two readers, not one
+- **The buyer** (owner, HR, PEO) is still mostly midlife. /work, /work/start and the pilot pages are written for them. Direction A stays as it is.
+- **The employee** is any age. They arrive on a phone, through a QR code or link, on /work/launch, /work/join, /work/welcome and in the app.
+
+### What stays the same
+- **Large type and high contrast.** 18px text and 7:1 contrast cost a younger reader nothing, and they help everyone on a phone in bad light. Nothing argues for shrinking it.
+- **Navy and gold.** The buyer is the one choosing. A finance-grade look still fits that room.
+- **The midlife anchor.** Caregivers and midlife women are still the strongest reason an employer says yes. Keep them, but show them inside a mixed-age team, not alone.
+
+### What changes
+1. **Photos: a midlife man and woman lead, and the whole workforce stays in the frame.** Dr. TJ, 2026-12-06: keep the differentiation. No competitor leads with midlife people, so the hero stays a midlife man and woman in focus. Younger coworkers appear softer in the background, and the second photo is a mixed-age team. That gives the buyer someone who looks like them, and the employee of any age still sees themselves.
+2. **One program, a reason for every career stage.** Use career stages, never ages:
+   - **Early career:** energy, focus, sleep, stress, weight. The brain you'll have later is being built now.
+   - **Mid-career:** memory, hormones, weight, and caring for a parent.
+   - **Late career:** staying sharp, staying you, finishing strong.
+
+   This would be one short section on /work, plus one line in the employee welcome. It isn't built yet; it needs Dr. TJ's OK on the wording.
+3. **Employee pages are built phone-first.** Younger employees expect one tap from QR code to signup, with nothing to read first. The employee pages already work this way; keep it that way.
+4. **Community crosses generations.** The "First Mate" pairing can pair a younger and an older employee by choice. For the employer, that's mentoring and early-career retention, a problem every owner already has. It feeds the community brainstorm.
+5. **The HR report** could later show group totals by career stage, only when every group is 10 or more. This is an idea, not built.
+6. **Still You** follows the site, per "website first, book follows." Add early-career lines to Part 1 when the book is next revised.
+
+### Photo brief for Artlist (Imagen)
+Dr. TJ generates the photos; Claude places them. Save them as:
+- `website/public/images/work/hero-team.jpg`
+- `website/public/images/work/still-you-book.jpg`
+
+The site shows each photo automatically once its file exists. Until then, nothing shows.
+- **Hero (landscape, about 1600×1100):** *Candid documentary photo in a bright modern office. A man and a woman in their mid-40s are in sharp focus, mid-conversation and at ease. Two younger coworkers, in their late 20s and 30s, are softly out of focus behind them. Natural window light, warm tones, navy and neutral clothing. Real-looking people, not models. No one looks at the camera. No logos, no screens, no drinks.*
+- **Second photo (work floor, mixed ages):** *A mixed-age group on a warehouse or operations floor, wearing safety vests, talking at a workbench. Morning light. Candid.*
+- **Book:** *The paperback "Still You" on a desk beside a coffee mug and a lanyard badge, in soft daylight.* This needs a cover first; *Still You* doesn't have one yet.
+
+---
+
 ## Sources
 
 - Rello, Pielot & Marcos (2016), *Make It Big!*, CHI: https://researchr.org/publication/RelloPM16

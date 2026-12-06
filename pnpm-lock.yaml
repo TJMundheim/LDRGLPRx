@@ -1940,6 +1940,12 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
+      '@fontsource-variable/inter':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/playfair':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@my4mlife/legal-consents':
         specifier: workspace:*
         version: link:../lambdas/_shared/legal-consents
@@ -3541,6 +3547,12 @@ packages:
 
   '@fastify/busboy@3.2.4':
     resolution: {integrity: sha512-lQS8xcXT54rdJb+wlG/Q7SMSdtkZEpLPHooSDUZyyZm9LJD7X1kONPhVoPaHq+dsPtWUGGLIz9gBNhs9qKbylw==}
+
+  '@fontsource-variable/inter@5.3.1':
+    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
+
+  '@fontsource-variable/playfair@5.3.1':
+    resolution: {integrity: sha512-rqYbCRQvmuJJvPjchC5TxTngKorJmVfXYCzhPpmYeNSELOdjHNjY5brAPMHnO45CIchnE41jOEHBi/jBnQqhDg==}
 
   '@graphql-codegen/add@6.0.1':
     resolution: {integrity: sha512-MSylSekjpVWbOBw2A/2ssk1fPY54sYb6Qk2C4AX5u7s2R+2pMQ9ws7DTXo8VU9qwTgWwVp6vGfdQ0AMpAn4Iug==}
@@ -9641,6 +9653,10 @@ snapshots:
   '@exodus/bytes@1.16.0': {}
 
   '@fastify/busboy@3.2.4': {}
+
+  '@fontsource-variable/inter@5.3.1': {}
+
+  '@fontsource-variable/playfair@5.3.1': {}
 
   '@graphql-codegen/add@6.0.1(graphql@16.13.2)':
     dependencies:

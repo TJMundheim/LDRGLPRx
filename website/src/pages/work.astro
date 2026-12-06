@@ -2,7 +2,12 @@
 // /work: My4MLife at Work (uses WorkLayout, which wraps BaseLayout with logoOnlyNav) (working name). Copy approved by Dr. TJ 2026-12-05 ("A private mental-health screen" kept as a placeholder until the ConnectedMind link arrives). No price shown.
 import WorkLayout from '../layouts/WorkLayout.astro';
 import WorkLeadForm from '../components/WorkLeadForm.astro';
+import { publicImage } from '../lib/publicImage';
 import { MISSION, PRIVACY_RULES, PILOT, DIFFERENTIATORS, INCENTIVES, FAMILY, COBRAND } from '../data/work';
+
+const heroImg = publicImage('/images/work/hero-team.jpg');
+const bookImg = publicImage('/images/work/still-you-book.jpg');
+const proof = ['Group totals only', 'Nothing for any group under 10', 'Every employee owns their account', PILOT.label];
 
 const familiar = [
   'A health assessment (the MindSpan assessment)',
@@ -56,15 +61,30 @@ const hr = [
   missionBand={false}
 >
 <section class="wk-hero">
-  <div class="container wk-narrow">
-    <p class="wk-kicker">MY4MLIFE AT WORK</p>
-    <h1>Everyone else tracks activity. We track what it protects: your people&rsquo;s minds.</h1>
-    <p class="wk-line">Steps, blood pressure, blood sugar and sleep all feed one number, the MindSpan Score, with a physician-led path when a number is off.</p>
-    <div class="b6-actions">
-      <a href="/work/start" class="wk-btn">Start your free pilot now</a>
-      <a href="#pilot" class="wk-btn b6-alt">Talk to our team</a>
+  <div class={heroImg ? 'container wk-wide wk-hero-grid' : 'container wk-narrow'}>
+    <div class="wk-hero-text">
+      <p class="wk-kicker">MY4MLIFE AT WORK</p>
+      <h1>Everyone else tracks activity. We track what it protects: your people&rsquo;s minds.</h1>
+      <p class="wk-line">Steps, blood pressure, blood sugar and sleep all feed one number, the MindSpan Score, with a physician-led path when a number is off.</p>
+      <div class="b6-actions">
+        <a href="/work/start" class="wk-btn">Start your free pilot now</a>
+        <a href="#pilot" class="wk-btn wk-btn-alt b6-alt">Talk to our team</a>
+      </div>
+      <p class="wk-hero-sub">{PILOT.line}</p>
     </div>
-    <p class="wk-hero-sub">{PILOT.line}</p>
+    {heroImg && (
+      <figure class="wk-hero-photo">
+        <img src={heroImg} width="1200" height="900" alt="Coworkers of different ages talking at work" loading="eager" fetchpriority="high" decoding="async" />
+      </figure>
+    )}
+  </div>
+</section>
+
+<section class="wk-proof" aria-labelledby="wk-proof-title">
+  <div class="container wk-wide">
+    <h2 class="wk-proof-title" id="wk-proof-title">Rules you can read</h2>
+    <ul class="wk-proof-list">{proof.map((t) => <li>{t}</li>)}</ul>
+    <p class="wk-proof-more"><a href="/work/privacy">Read the full privacy rules</a></p>
   </div>
 </section>
 
@@ -158,7 +178,9 @@ const hr = [
 
 <section class="wk-section wk-soft">
   <div class="container wk-narrow b6-book">
-    <div class="b6-bookmock" aria-hidden="true"><span>Still You</span></div>
+    {bookImg
+      ? <img class="b6-bookphoto" src={bookImg} width="600" height="800" alt="The book Still You" loading="lazy" decoding="async" />
+      : <div class="b6-bookmock" aria-hidden="true"><span>Still You</span></div>}
     <div>
       <h2 class="wk-h2">A book for every employee</h2>
       <p>Every employee can get <em>Still You</em>, with your company insert card and a QR code. A physical thing to keep.</p>
@@ -201,18 +223,19 @@ const hr = [
 
 <style>
   .b6-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0 0.5rem; }
-  .b6-alt { background: transparent; border: 2px solid #d4af5a; color: #d4af5a; }
-  .b6-tile { text-decoration: none; display: block; color: inherit; }
-  .b6-tile:focus-visible, .b6-alt:focus-visible { outline: 2px solid #d4af5a; outline-offset: 2px; }
-  .b6-more { font-weight: 700; display: inline-block; min-height: 44px; line-height: 44px; }
+    .b6-tile { text-decoration: none; display: block; color: inherit; }
+  .b6-tile h3 { color: var(--wk-navy); }
+  .b6-bookphoto { display: block; width: 140px; height: auto; border-radius: 6px; box-shadow: 4px 4px 0 rgba(11,31,58,0.2); }
+  .b6-tile:focus-visible { outline: 3px solid #0B1F3A; outline-offset: 2px; }
+  .b6-more { font-weight: 700; display: inline-block; min-height: 44px; line-height: 44px; color: var(--wk-navy); text-decoration: underline; text-underline-offset: 3px; }
   .b6-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .b6-compare td, .b6-compare th[scope="col"] { text-align: center; }
   .b6-compare th[scope="row"] { text-align: left; }
-  .b6-us { background: rgba(212,175,90,0.16); font-weight: 700; }
+  .b6-us { background: rgba(212,175,90,0.22); font-weight: 700; }
   .b6-only { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: 1fr; }
-  .b6-only li { border-left: 3px solid #d4af5a; padding: 0.4rem 0 0.4rem 0.9rem; line-height: 1.5; }
+  .b6-only li { border-left: 3px solid #7A5C13; padding: 0.4rem 0 0.4rem 0.9rem; line-height: 1.5; }
   .b6-val { font-size: 1.8rem; font-weight: 700; margin: 0.2rem 0; }
   .b6-book { display: grid; gap: 1.5rem; align-items: center; }
-  .b6-bookmock { width: 120px; height: 168px; background: #0a1628; border: 2px solid #d4af5a; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; color: #d4af5a; font-family: 'Playfair Display', serif; font-weight: 700; text-align: center; box-shadow: 4px 4px 0 rgba(10,22,40,0.25); }
+  .b6-bookmock { width: 120px; height: 168px; background: #0B1F3A; border: 2px solid #D4AF5A; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; color: #D4AF5A; font-family: 'Playfair', serif; font-weight: 700; text-align: center; box-shadow: 4px 4px 0 rgba(10,22,40,0.25); }
   @media (min-width: 768px) { .b6-only { grid-template-columns: repeat(2, 1fr); } .b6-book { grid-template-columns: 140px 1fr; } }
 </style>

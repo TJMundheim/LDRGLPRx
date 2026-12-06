@@ -23,6 +23,8 @@ interface Props {
   logoOnlyNav?: boolean;
   /** Force the AI front-door dock on/off. Default: the discovery-surface list below. */
   showChat?: boolean;
+  /** 'work' = At Work pages: fonts are self-hosted (work.css); skip Google Fonts and Font Awesome. */
+  fonts?: 'default' | 'work';
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   hideChrome = false,
   logoOnlyNav = false,
   showChat,
+  fonts = 'default',
 } = Astro.props;
 
 // Exclude paid-traffic landing pages from the Pagefind search index.
@@ -72,8 +75,12 @@ const mountChat = showChat ?? (!hideChrome && chatSurfaces);
   />
   {schema && <JsonLd schema={schema} />}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  {fonts !== 'work' && (
+    <>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+      <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    </>
+  )}
   <slot name="head" />
 
   <!-- PostHog product analytics — public key is safe client-side -->

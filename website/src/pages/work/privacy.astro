@@ -1,6 +1,7 @@
 ---
 // /work/privacy: plain-language privacy page for employees who got a company link. Copy approved by Dr. TJ 2026-12-05. No price.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/work.css';
 
 const mission = "Don't lose your identity and your dignity while you still have a choice.";
 const sees = [
@@ -30,7 +31,9 @@ const yours = [
   title="Your Employer Never Sees Your Data | My4MLife at Work"
   description="Exactly what your company sees through My4MLife at Work: group totals only. Your answers, scores, labs and purchases stay yours."
   canonical="https://www.my4mlife.com/work/privacy"
+  fonts="work"
 >
+<div class="wk-root">
 <section class="wp-hero">
   <div class="container wp-narrow">
     <p class="wp-kicker">MY4MLIFE AT WORK</p>
@@ -77,26 +80,27 @@ const yours = [
     <p class="wp-fine">My4MLife provides health education and coaching. Medical care is provided by a contracted licensed telemedicine practice. Dr. TJ speaks as a health-span educator and does not provide medical care through this platform.</p>
   </div>
 </section>
+</div>
 </BaseLayout>
 
 <style>
-.wp-hero { background: linear-gradient(160deg, #102842 0%, #0a1628 55%, #050b16 100%); padding: 7rem 0 3rem; }
+.wp-hero { background: linear-gradient(160deg, #12294A 0%, #0B1F3A 55%, #07152A 100%); padding: 7rem 0 3rem; }
 .wp-narrow { max-width: 720px; }
-.wp-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; color: #d4af5a; margin: 0 0 0.9rem; }
-.wp-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.15; color: #fff; margin: 0 0 1rem; text-wrap: balance; }
-.wp-line { font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.6; color: rgba(255,255,255,0.85); margin: 0; }
-.wp-section { padding: 3rem 0; background: #fff; }
-.wp-soft { background: var(--bg-soft); }
-.wp-h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--dark); margin: 0 0 1.2rem; padding-bottom: 0.5rem; border-bottom: 2px solid #d4af5a; display: inline-block; }
-.wp-intro { color: var(--text-light); margin: 0 0 1.2rem; line-height: 1.6; }
+.wp-kicker { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.18em; color: var(--wk-gold); margin: 0 0 0.9rem; }
+.wp-hero h1 { font-family: 'Playfair', serif; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.15; color: #fff; margin: 0 0 1rem; text-wrap: balance; }
+.wp-line { font-size: clamp(1.125rem, 2.4vw, 1.15rem); line-height: 1.6; color: rgba(255,255,255,0.85); margin: 0; }
+.wp-section { padding: 3rem 0; background: var(--wk-ivory); }
+.wp-soft { background: #fff; }
+.wp-h2 { font-family: 'Playfair', serif; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--wk-navy); margin: 0 0 1.2rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--wk-gold-ink); display: inline-block; }
+.wp-intro { color: var(--wk-muted); margin: 0 0 1.2rem; line-height: 1.6; }
 .wp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .wp-list li { position: relative; padding-left: 1.5rem; line-height: 1.6; color: var(--text); }
-.wp-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.wp-rule { margin: 1.4rem 0 0; padding: 1rem 1.1rem; border-left: 3px solid var(--accent); background: var(--bg-soft); line-height: 1.6; }
-.wp-band { background: #0a1628; border-top: 1px solid rgba(212,175,90,0.4); border-bottom: 1px solid rgba(212,175,90,0.4); padding: 2.2rem 0; text-align: center; }
-.wp-band p { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.2rem, 3.8vw, 1.7rem); line-height: 1.4; color: #d4af5a; margin: 0; text-wrap: balance; }
-.wp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 1rem 2.2rem; border-radius: 40px; font-weight: 700; text-decoration: none; background: var(--accent); color: #fff; border: 2px solid var(--accent); }
-.wp-btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-.wp-fine { margin: 1.5rem 0 0; font-size: 0.85rem; color: var(--text-light); line-height: 1.7; }
+.wp-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--wk-navy); }
+.wp-rule { margin: 1.4rem 0 0; padding: 1rem 1.1rem; border-left: 3px solid var(--wk-gold-ink); background: #fff; line-height: 1.6; }
+.wp-band { background: var(--wk-navy); border-top: 1px solid rgba(212,175,90,0.4); border-bottom: 1px solid rgba(212,175,90,0.4); padding: 2.2rem 0; text-align: center; }
+.wp-band p { font-family: 'Playfair', serif; font-style: italic; font-size: clamp(1.2rem, 3.8vw, 1.7rem); line-height: 1.4; color: var(--wk-gold); margin: 0; text-wrap: balance; }
+.wp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 1rem 2.2rem; border-radius: 40px; font-weight: 700; text-decoration: none; background: var(--wk-navy); color: #fff; border: 2px solid var(--wk-navy); }
+.wp-btn:hover { background: #16335C; border-color: #16335C; }
+.wp-fine { margin: 1.5rem 0 0; font-size: 1rem; color: var(--wk-muted); line-height: 1.7; }
 @media (min-width: 900px) { .wp-hero { padding: 9rem 0 4.5rem; } .wp-section { padding: 4.5rem 0; } }
 </style>
