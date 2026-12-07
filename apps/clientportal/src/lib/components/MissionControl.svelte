@@ -246,7 +246,7 @@
         await logMeasurement(`measure-${id}`, v);
       }
       measureInputs = {};
-      pushToast({ message: "Today's measurements saved." });
+      pushToast({ message: "Today's measurements saved.", kind: 'success' });
     } finally {
       measuring = false;
     }
@@ -286,7 +286,7 @@
     try {
       for (const [id, v] of todo) await logMeasurement(id, v);
       labInputs = {};
-      if (todo.length) pushToast({ message: 'Lab results saved.' });
+      if (todo.length) pushToast({ message: 'Lab results saved.', kind: 'success' });
     } finally { labSaving = false; }
   }
   const labSaved = (id: LabId, phase: LabPhase) => latestLab(entries, id, phase);
@@ -496,7 +496,7 @@
           <div class="klabel">Focus areas</div>
           <div class="pills">
             {#each riskPills as p}
-              <div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>
+              <div class="pill" class:hot={p.hot} class:ranked={p.ranked}><b>{p.label}</b><span class="pill-s">{p.status}</span></div>
             {/each}
           </div>
           <div class="drivers-note">Your top risk areas, from your assessment. {pastOnRamp ? 'Retake your assessment every quarter.' : isWork ? 'You retest in week 18.' : 'You retest in Week 12.'}</div>
@@ -787,8 +787,10 @@
 
     {#if simple}
       <section class="simple-block" data-testid="simple-today">
-        <h2 class="sec simple-h">Today</h2>
-        {#if !workday}<WorkdayPicker mode="card" onPick={setWorkday} />{/if}
+        {#if !workday}
+          <h2 class="sec simple-h">Today</h2>
+          <WorkdayPicker mode="card" onPick={setWorkday} />
+        {/if}
         {@render countsCard()}
       </section>
       <section class="simple-block" data-testid="simple-week">
@@ -804,7 +806,7 @@
           <div class="zt">Protocol Score: {msScore} of 100</div>
           <div class="zm">Higher is better.</div>
           {#if riskPills.length}
-            <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>{/each}</div>
+            <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot} class:ranked={p.ranked}><b>{p.label}</b><span class="pill-s">{p.status}</span></div>{/each}</div>
           {/if}
           {#if !retakeDue}<div class="zm">{retestLine}</div>{/if}
           {#if chair.latest !== null}
@@ -894,8 +896,9 @@
   .drv .dv.g { color: var(--mc-good-bright); }
   .drivers-note { font-size: 10px; color: var(--mc-faint); margin-top: 9px; }
   .pills { display: flex; gap: 7px; margin-top: 12px; }
-  .pill { flex: 1; background: var(--mc-panel-2); border: 1px solid var(--mc-line); border-radius: 9px; padding: 7px 4px; font-size: 10px; color: var(--mc-muted); }
+  .pill { flex: 1; min-width: 0; overflow-wrap: anywhere; background: var(--mc-panel-2); border: 1px solid var(--mc-line); border-radius: 9px; padding: 7px 4px; font-size: 10px; color: var(--mc-muted); }
   .pill b { display: block; font-size: 12.5px; color: var(--mc-ink); font-weight: 600; }
+  .pill-s { display: block; margin-top: 2px; font-size: 10px; }
   .pill.hot { background: var(--mc-crit-tint); border-color: var(--mc-crit); }
   .pill.hot b { color: var(--mc-crit); }
 

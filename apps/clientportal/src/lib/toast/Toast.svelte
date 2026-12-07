@@ -67,6 +67,10 @@
     border-left-color: var(--mc-crit-bright);
   }
 
+  .toast-success {
+    border-left-color: var(--mc-good-bright);
+  }
+
   .toast-info {
     border-left-color: var(--mc-info);
   }

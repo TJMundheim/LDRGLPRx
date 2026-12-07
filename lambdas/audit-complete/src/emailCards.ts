@@ -14,7 +14,7 @@ const PILLAR_NAMES: Record<string, string> = {
 };
 
 /** Pillar-grouped table of all 20 item scores (0-5 each, /100 total). */
-export function buildBreakdownCard(breakdown: BreakdownItem[], totalScore: number | null, band: string, retestWhen = 'at the end of the 12-week program'): string {
+export function buildBreakdownCard(breakdown: BreakdownItem[], totalScore: number | null, band: string, retestWhen = 'at the end of the 12-week program', lead?: string): string {
   if (!Array.isArray(breakdown) || breakdown.length === 0) return '';
   const scoreColor = (n: number) => (n <= 1 ? '#276749' : n <= 3 ? '#a37a14' : '#c0451c');
   const sections = ['mind', 'muscle', 'mitigate', 'motivate'].map((p) => {
@@ -34,7 +34,7 @@ export function buildBreakdownCard(breakdown: BreakdownItem[], totalScore: numbe
   return `<div style="margin:20px 0;padding:22px;border:1px solid #d7dee8;border-radius:10px;background:#fff">
 <p style="font-size:12px;font-weight:700;letter-spacing:0.16em;color:#1a3656;text-transform:uppercase;margin:0 0 8px">Your Full Results</p>
 <h2 style="font-family:Georgia,serif;font-size:20px;color:#0a1628;margin:0 0 6px;line-height:1.2">${skippedCount > 0 ? 'Your Answers, By Pillar' : 'All 20 Questions, By Pillar'}</h2>
-<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 8px">This is your complete baseline — the number you'll retest against ${retestWhen}.${skippedCount > 0 ? ` You chose &ldquo;Prefer not to say&rdquo; on ${skippedCount} ${skippedCount === 1 ? 'question' : 'questions'}; ${skippedCount === 1 ? 'it is' : 'they are'} left out, and your total is scaled to the 100-point range.` : ''}</p>
+<p style="color:#222;font-size:14px;line-height:1.55;margin:0 0 8px">${lead ?? `This is your complete baseline — the number you'll retest against ${retestWhen}.`}${skippedCount > 0 ? ` You chose &ldquo;Prefer not to say&rdquo; on ${skippedCount} ${skippedCount === 1 ? 'question' : 'questions'}; ${skippedCount === 1 ? 'it is' : 'they are'} left out, and your total is scaled to the 100-point range.` : ''}</p>
 <table style="width:100%;border-collapse:collapse">${sections}</table>
 ${totalRow}
 </div>`;

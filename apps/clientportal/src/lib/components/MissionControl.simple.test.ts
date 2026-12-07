@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, waitFor, fireEvent } from '@testing-library/svelte';
 
-const h = vi.hoisted(() => ({ profile: {} as Record<string, unknown>, track: null as string | null | 'fail', delayMs: 0 }));
+const h = vi.hoisted(() => ({ profile: {} as Record<string, unknown>, track: null as string | null | 'fail', delayMs: 0, profileExtra: {} as Record<string, unknown> }));
 
 vi.mock('../api/operations.js', () => ({
   getMyProfile: vi.fn(async () => ({ getMyProfile: h.profile })),
@@ -34,7 +34,7 @@ const MORE = /^More: your labs/;
 
 async function mount(track: string | null, createdDaysAgo = 0, extra: Record<string, unknown> = {}) {
   h.track = track;
-  h.profile = { createdAt: daysAgo(createdDaysAgo), sex: 'female' };
+  h.profile = { createdAt: daysAgo(createdDaysAgo), sex: 'female', ...h.profileExtra };
   const r = render(MissionControl, { props: { firstName: 'Pat', ...extra } });
   await waitFor(() => expect(r.container.querySelector('.head')).toBeTruthy());
   await new Promise(res => setTimeout(res, 30));
@@ -56,6 +56,29 @@ describe('MissionControl simple home (work employee)', () => {
     expect(moreBody(container)!.hasAttribute('hidden')).toBe(true);
     expect(container.querySelector('[data-testid="lesson-card"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="work-extras"]')).toBeTruthy();
+  });
+
+  it('hides the Today header once the workday question is answered (nothing left to head)', async () => {
+    const ops: any = await import('../api/operations.js');
+    ops.listMyAdherence.mockResolvedValueOnce({ listMyAdherence: [{ userId: 'u', dateActionId: '2020-01-01#pref-workday', value: 1 }] });
+    const { container } = await mount('work');
+    const heads = Array.from(container.querySelectorAll('h2.simple-h')).map(e => e.textContent!.trim());
+    expect(heads).toEqual(['This week', 'Your number']);
+    expect(container.querySelector('#counts-h')).toBeTruthy();
+  });
+
+  it('your-number pills stack name over priority and share one style when ranked', async () => {
+    h.profileExtra = { auditTop3: JSON.stringify(['weight', 'gut', 'hearing-vision-dental']) };
+    const { container } = await mount('work');
+    h.profileExtra = {};
+    const pills = Array.from(container.querySelectorAll('[data-testid="your-number"] .pill')) as HTMLElement[];
+    expect(pills.length).toBe(3);
+    for (const p of pills) {
+      expect(p.classList.contains('hot')).toBe(false);
+      expect(p.classList.contains('ranked')).toBe(true);
+      expect(p.querySelector('b')).toBeTruthy();
+      expect(p.querySelector('.pill-s')!.textContent).toMatch(/^#\d priority$/);
+    }
   });
 
   it('keeps counts, lesson and focus outside More; heavy blocks live inside More', async () => {

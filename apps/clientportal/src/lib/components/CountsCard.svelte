@@ -115,7 +115,7 @@
         ? [{ userId: '', dateActionId: `${date}#${TEN_K_ACTION}`, completedAt: new Date().toISOString() }] : [];
       onEntries([...keep, ...added, ...tenK]);
       saved = true;
-      pushToast({ message: 'Counts saved.' });
+      pushToast({ message: 'Counts saved.', kind: 'success' });
     } catch (err) {
       // No values in logs — these are health numbers.
       console.error('[CountsCard] save failed', (err as Error)?.message ?? 'error');
@@ -142,7 +142,7 @@
       {#each fields as f}
         <label class="cc-field">
           <span>{f.label} <em>{f.unit}</em></span>
-          <input type="text" inputmode={f.inputMode} autocomplete="off" placeholder="—"
+          <input type="text" inputmode={f.inputMode} autocomplete="off" placeholder="—" aria-label="{f.label} {f.unit}"
             aria-invalid={errors[f.key] ? 'true' : 'false'} bind:value={inputs[f.key]} />
           {#if errors[f.key]}<small class="err" role="alert">{errors[f.key]}</small>{/if}
           {#if isWork && !errors[f.key]}
@@ -161,7 +161,7 @@
     {#if hasSaved}
       <p class="cc-saved" aria-live="polite">
         Saved:
-        {#each fields as f}{#if (savedValues[f.key] ?? null) !== null}<b>{f.label} {fmt(savedValues[f.key] ?? null)}</b>{' '}{/if}{/each}
+        {#each fields as f}{#if (savedValues[f.key] ?? null) !== null}<b>{f.label} {fmt(savedValues[f.key] ?? null)}{f.unit === 'hours' ? ' hours' : ''}</b>{' '}{/if}{/each}
       </p>
     {:else}
       <p class="cc-hint">Fill in what you have. Leave the rest blank, and come back to edit anytime this week.</p>
@@ -182,7 +182,7 @@
     {/if}
 
     <div class="wk" role="group" aria-label="This week's counts">
-      <div class="wk-h">This week</div>
+      <div class="wk-h">Your week so far</div>
       <div class="wk-stats">
         <div><b>{sum.daysLogged}</b><span>of 7 days logged</span></div>
         <div><b>{fmt(sum.avgSteps)}</b><span>avg steps{stepsDelta !== null ? ` (${stepsDelta >= 0 ? '+' : ''}${stepsDelta.toLocaleString()} vs last week)` : ''}</span></div>
@@ -209,9 +209,9 @@
   .day { flex: 1 1 0; max-width: 52px; min-width: 0; min-height: 44px; border-radius: 9px; border: 1px solid var(--mc-line); background: var(--mc-panel-raised); color: var(--mc-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
   .day.on { border-color: var(--mc-gold); color: var(--mc-ink); background: var(--mc-gold-tint); }
   .cc-title { font-size: 12px; font-weight: 600; color: var(--mc-ink); margin-bottom: 10px; }
-  .cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+  .cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end; }
   .cc-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .cc-field span { flex: 1; font-size: 11px; letter-spacing: .04em; color: var(--mc-muted); }
+  .cc-field span { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 2.6em; font-size: 11px; letter-spacing: .04em; color: var(--mc-muted); }
   .cc-field span em { font-style: normal; color: var(--mc-faint); }
   .cc-field input { background: var(--mc-panel-raised); border: 1px solid var(--mc-line); border-radius: 8px; padding: 10px 10px; font-size: 16px; color: var(--mc-ink); width: 100%; min-width: 0; min-height: 44px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
   .cc-field input:focus { outline: none; border-color: var(--mc-gold-line); }

@@ -11,10 +11,11 @@
   });
   const cmp = $derived(compareAssessments(rows));
   const words = $derived(thenVsNowWords(cmp, 'week18'));
+  const sameDay = $derived(!!cmp.first && !!cmp.latest && day(cmp.first) === day(cmp.latest));
   const day = (r?: HistoryRow) => (r ? new Date(r.takenAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 </script>
 
-{#if cmp.enough}
+{#if cmp.enough && !sameDay}
   <div class="tvn" data-testid="then-vs-now">
     <div class="tvn-cols">
       <div><div class="tvn-k">Then</div><div class="tvn-d">{day(cmp.first)}</div><div class="tvn-v">{cmp.first?.score == null ? '—' : Math.round(cmp.first.score)}</div></div>
@@ -24,10 +25,10 @@
     <p class="tvn-h">{words.headline}</p>
     {#if words.lines.length}<ul>{#each words.lines as l}<li>{l}</li>{/each}</ul>{/if}
   </div>
-{:else if rows.length === 1}
+{:else if rows.length >= 1}
   <div class="tvn" data-testid="then-vs-now-baseline">
     <div class="tvn-k">Your starting point</div>
-    <div class="tvn-d">{day(rows[0])}</div>
+    <div class="tvn-d">{day(cmp.first ?? rows[0])}</div>
     <p class="tvn-h">Your baseline is saved. Retake in week 18 to see what moved.</p>
   </div>
 {/if}

@@ -30,6 +30,12 @@ describe('focusPills', () => {
       expect(p.map(x => x.status)).toEqual(['#1 priority', '#2 priority', '#3 priority']);
     }
   });
+  it('ranked pills are all marked ranked and none are hot; fallback keeps hot and is not ranked', () => {
+    const p = focusPills(scores, JSON.stringify(top3));
+    expect(p.every(x => x.ranked && !x.hot)).toBe(true);
+    const f = focusPills(scores, null);
+    expect(f.every(x => !x.ranked)).toBe(true);
+  });
   it('falls back to the score sort when no top 3 is stored', () => {
     const p = focusPills(scores, null);
     expect(p).toHaveLength(3);

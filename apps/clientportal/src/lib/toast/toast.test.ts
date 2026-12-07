@@ -27,6 +27,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('toast kinds', () => {
+  it('accepts a success kind and keeps error as the default', () => {
+    pushToast({ message: 'ok', kind: 'success' });
+    pushToast({ message: 'bad' });
+    expect(toasts.map(t => t.kind)).toEqual(['success', 'error']);
+  });
+});
+
 describe('pushToast', () => {
   it('appends a toast and returns its id', () => {
     const id = pushToast({ message: 'Something broke' });

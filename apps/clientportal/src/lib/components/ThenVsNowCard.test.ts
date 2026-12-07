@@ -37,6 +37,14 @@ describe('ThenVsNowCard', () => {
     expect(screen.getByTestId('then-vs-now-baseline').textContent).toMatch(/retake in week 18/i);
     expect(screen.getByTestId('then-vs-now-baseline').textContent).not.toMatch(/90 days/);
   });
+  it('two results on the same calendar day show the starting point, not Then/Now', async () => {
+    mock([row('2026-12-07T09:00:00', 30, { gut: 2 }), row('2026-12-07T17:30:00', 30, { gut: 2 })]);
+    render(ThenVsNowCard);
+    await waitFor(() => expect(screen.getByTestId('then-vs-now-baseline')).toBeTruthy());
+    expect(screen.queryByTestId('then-vs-now')).toBeNull();
+    expect(screen.getByTestId('then-vs-now-baseline').textContent).toMatch(/retake in week 18/i);
+    expect(screen.queryByText('held steady', { exact: false })).toBeNull();
+  });
   it('no rows or an API error: nothing', async () => {
     mock([]);
     const a = render(ThenVsNowCard);

@@ -6,6 +6,7 @@ vi.mock('../api/operations.js', () => ({ recordAdherence: (...a: unknown[]) => r
 vi.mock('../toast/toast.svelte.js', () => ({ pushToast: vi.fn() }));
 
 import CountsCard from './CountsCard.svelte';
+import { pushToast } from '../toast/toast.svelte.js';
 
 const weekDates = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'];
 const base = { today: '2026-11-18', weekDates, weekStart: new Date(2026, 10, 16) };
@@ -69,6 +70,44 @@ describe('CountsCard', () => {
     render(CountsCard, { props: { ...base, entries: [{ dateActionId: '2026-11-18#count-chews', value: 25 }], onEntries: vi.fn() } });
     expect(screen.getByLabelText(/Chews per bite/)).toHaveValue('25');
     expect(screen.getByRole('button', { name: 'Update counts' })).toBeInTheDocument();
+  });
+});
+
+describe('CountsCard polish (2026-12-07 walk)', () => {
+  beforeEach(() => { recordAdherence.mockReset(); recordAdherence.mockResolvedValue({}); (pushToast as any).mockClear(); });
+  const work = { ...base, entries: [] as any[], onEntries: vi.fn(), track: 'work', week: 1 };
+
+  it('success toast uses the success kind, not the error default', async () => {
+    render(CountsCard, { props: { ...base, entries: [], onEntries: vi.fn() } });
+    await fireEvent.input(screen.getByLabelText(/Steps/), { target: { value: '5000' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Save counts' }));
+    await waitFor(() => expect(pushToast).toHaveBeenCalled());
+    expect((pushToast as any).mock.calls[0][0]).toMatchObject({ message: 'Counts saved.', kind: 'success' });
+  });
+  it('every input has an accessible name of label plus unit', () => {
+    render(CountsCard, { props: work });
+    for (const n of ['Steps total', 'Chews per bite average', 'Last bite to first hours', 'Water before noon glasses', 'Sleep last night hours', 'Alcohol today drinks']) {
+      expect(screen.getByRole('textbox', { name: n })).toBeInTheDocument();
+    }
+  });
+  it('week summary heading is "Your week so far", not a second "This week"', () => {
+    render(CountsCard, { props: work });
+    expect(screen.getByText('Your week so far')).toBeInTheDocument();
+    expect(screen.queryByText('This week')).toBeNull();
+  });
+  it('saved line adds units to hour fields', () => {
+    const entries = [
+      { dateActionId: '2026-11-18#count-overnight', value: 13 },
+      { dateActionId: '2026-11-18#count-sleep', value: 7 },
+      { dateActionId: '2026-11-18#count-steps', value: 8250 },
+      { dateActionId: '2026-11-18#count-water', value: 3 },
+    ];
+    render(CountsCard, { props: { ...work, entries } });
+    const t = document.querySelector('.cc-saved')!.textContent!.replace(/\s+/g, ' ');
+    expect(t).toContain('Last bite to first 13 hours');
+    expect(t).toContain('Sleep last night 7 hours');
+    expect(t).toContain('Steps 8,250');
+    expect(t).not.toMatch(/Steps 8,250 \w*hours/);
   });
 });
 

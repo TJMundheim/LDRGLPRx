@@ -1,6 +1,6 @@
 import { factorLabel } from './factorLabels.js';
 
-export interface FocusPill { label: string; hot: boolean; status: string }
+export interface FocusPill { label: string; hot: boolean; status: string; ranked?: boolean }
 
 /** Parse an AWSJSON value that may be a string, a double-encoded string, or already parsed. */
 export function parseAwsJson(raw: unknown): unknown {
@@ -24,7 +24,7 @@ export function focusPills(scores: Record<string, number> | null, top3Raw: unkno
   if (rows.length) {
     return rows.map((r, i) => {
       const v = Number(scores?.[r.id] ?? r.score ?? 0);
-      return { label: factorLabel(r.id) !== r.id.replace(/-/g, ' ') ? factorLabel(r.id) : (r.label || factorLabel(r.id)), hot: v >= 3, status: `#${i + 1} priority` };
+      return { label: factorLabel(r.id) !== r.id.replace(/-/g, ' ') ? factorLabel(r.id) : (r.label || factorLabel(r.id)), hot: false, ranked: true, status: `#${i + 1} priority` };
     });
   }
   if (!scores) return [];

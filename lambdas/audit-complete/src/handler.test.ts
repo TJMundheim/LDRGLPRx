@@ -771,6 +771,20 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     expect(sqsSendMock).not.toHaveBeenCalled();
   });
 
+  it('retake: work member 30 days in gets the retest email; same-day gets the welcome', async () => {
+    withProfile({ programTrack: 'work', orgCode: 'test-co', workStartedAt: new Date(Date.now() - 30 * 86400e3).toISOString() });
+    await handler(evt({ email: 'rt1@example.com', firstName: 'Pat', scores: {}, top3 }));
+    let p = emailCall();
+    expect(p.subject).toBe('Your MindSpan retest: your new results');
+    expect(p.html).toContain('Your new results, Pat.');
+    expect(p.html).not.toContain('first step this week');
+    lambdaSendMock.mockClear();
+    withProfile({ programTrack: 'work', orgCode: 'test-co', workStartedAt: new Date(Date.now() - 3600e3).toISOString() });
+    await handler(evt({ email: 'rt2@example.com', firstName: 'Pat', scores: {}, top3 }));
+    p = emailCall();
+    expect(p.subject).toBe('Welcome to My4MLife at Work: your results and your first step');
+  });
+
   it('track-driven: an existing standard member joining via a company gets the standard email and SQS', async () => {
     process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q';
     withProfile({ programTrack: 'standard', orgCode: 'test-co' });

@@ -12,7 +12,7 @@
  *   - Max 3 toasts at a time; pushing a 4th drops the oldest.
  */
 
-export type ToastKind = 'error' | 'info';
+export type ToastKind = 'error' | 'info' | 'success';
 
 export interface Toast {
   id: string;

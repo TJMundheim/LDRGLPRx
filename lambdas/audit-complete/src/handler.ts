@@ -8,6 +8,7 @@ import { v5 as uuidv5 } from 'uuid';
 import { buildStackCard } from './stackCard';
 import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
+import { buildWorkRetakeHtml, WORK_RETAKE_SUBJECT, isWorkRetake } from './workRetake';
 import { recordAssessmentContact, cleanSource } from './contact';
 import { resolveOrgDynamic } from './orgLookup';
 import { decideSeed } from './seedTrack';
@@ -86,7 +87,7 @@ async function seedUserProfile(args: {
   newAccount?: boolean; workTrack?: boolean;
   family?: { tag: string; kind: string } | null;
   mindspanScore?: number | null; mindspanBand?: string;
-}): Promise<{ programTrack?: string; orgCode?: string }> {
+}): Promise<{ programTrack?: string; orgCode?: string; workStartedAt?: string }> {
   const now = new Date().toISOString();
   let cur: any;
   if ((args.org || args.family) && !args.newAccount) {
@@ -150,7 +151,7 @@ async function seedUserProfile(args: {
     },
   }));
   const a = res?.Attributes;
-  return { programTrack: a?.programTrack, orgCode: a?.orgCode };
+  return { programTrack: a?.programTrack, orgCode: a?.orgCode, workStartedAt: a?.workStartedAt };
 }
 
 // COORDINATOR_MODE: has this contact already given us a care-coordinator
@@ -357,7 +358,7 @@ ${buildStackCard()}
 </div>`;
 }
 
-async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null, audience: Audience = 'employee'): Promise<void> {
+async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null, audience: Audience = 'employee', retake = false): Promise<void> {
   let bookUrl = '';
   let workbookUrl = '';
   try { bookUrl = getBookDownloadUrl(); } catch (e) { console.warn('book URL build failed', e); }
@@ -369,11 +370,14 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
   }
 
   if (company !== null) {
-    const html = buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep: getRecommendedRx(scores, top3) !== null, bookUrl, audience });
+    const nextStep = getRecommendedRx(scores, top3) !== null;
+    const html = retake
+      ? buildWorkRetakeHtml({ firstName, top3, breakdown, totalScore, band, nextStep, audience })
+      : buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep, bookUrl, audience });
     await lambda.send(new InvokeCommand({
       FunctionName: EMAIL_SENDER_FN,
       InvocationType: 'Event',
-      Payload: Buffer.from(JSON.stringify({ kind: 'info', to: email, subject: WORK_WELCOME_SUBJECT, html })),
+      Payload: Buffer.from(JSON.stringify({ kind: 'info', to: email, subject: retake ? WORK_RETAKE_SUBJECT : WORK_WELCOME_SUBJECT, html })),
     }));
     return;
   }
@@ -448,7 +452,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   }
 
   // Resulting profile track drives email + nurture; null = seeding failed (fall back to org-based).
-  let seeded: { programTrack?: string; orgCode?: string } | null = null;
+  let seeded: { programTrack?: string; orgCode?: string; workStartedAt?: string } | null = null;
   let isWork = !!org || workTrack;
   let workCompany = org?.company ?? '';
   if (email) {
@@ -486,7 +490,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       const breakdown: BreakdownItem[] = Array.isArray(parsed.breakdown) ? parsed.breakdown.slice(0, 24) : [];
       const totalScore: number | null = Number.isFinite(Number(parsed.totalScore)) ? Number(parsed.totalScore) : null;
       const band: string = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
-      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null, seeded?.orgCode ? 'employee' : audience);
+      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null, seeded?.orgCode ? 'employee' : audience, isWork && isWorkRetake(seeded, ts));
     } catch (e) {
       console.warn('results email invoke failed', e);
     }
