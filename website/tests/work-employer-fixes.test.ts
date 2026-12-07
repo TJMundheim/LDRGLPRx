@@ -20,6 +20,15 @@ describe('launch kit emails', () => {
   });
 });
 
+describe('family line in emails and Slack', () => {
+  it('points spouses at the partner join link, not /work/family', () => {
+    for (const t of [...kit.emails.map((e) => e.body), kit.slack]) {
+      expect(t).toContain('my4mlife.com/work/join?rel=partner');
+      expect(t).not.toContain('/work/family');
+    }
+  });
+});
+
 describe('launch page', () => {
   const l = src('../src/pages/work/launch.astro');
   it('day-14 line is consistent', () => {

@@ -7,7 +7,7 @@ import { addDays, formatLong } from './work-pilot-dates';
 
 export const JOIN_BASE = 'https://www.my4mlife.com/work/join';
 export const LINK_PLACEHOLDER = '[your company link]';
-export const FAMILY_URL = 'my4mlife.com/work/family';
+export const FAMILY_URL = 'my4mlife.com/work/join?rel=partner';
 export const FAMILY_LINE = `This link is for employees. Spouses and partners join free with their own link, from your app or at ${FAMILY_URL}.`;
 export const PRIVACY_LINE = 'Your company sees group totals only. Never you.';
 export const OPT_OUT_LINE = 'Not for you? Ignore this. Nobody tracks who joins.';
