@@ -15,10 +15,10 @@ describe('B3: the company link is for employees; family has its own way in', () 
     }
     expect(kit.emails.some((e) => /spouse/i.test(e.body))).toBe(true);
   });
-  it('poster says for employees of the company and gives the family address', () => {
+  it('poster says for employees of the company and gives the partner join link', () => {
     const l = src('../src/pages/work/launch.astro');
     expect(l).toContain('For employees of ${esc(company)}');
-    expect(l).toContain('Spouses and partners: my4mlife.com/work/family');
+    expect(l).toContain('Spouses and partners: my4mlife.com/work/join?rel=partner');
   });
   it('kickoff guide tells spouses to use /work/family', () => {
     expect(src('../../docs/at-work/operations/run-the-kickoff-talk.md')).toMatch(/my4mlife\.com\/work\/family/);

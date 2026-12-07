@@ -1,6 +1,7 @@
 // Monthly HR report. Pure orchestration over injected deps; no AWS here. Group totals only, never a name.
 import { buildOrgReport, renderOrgReportHtml } from '../../../infra/scripts/work-hr-report-core.mjs';
 import { runPeoReports } from './peo';
+import { gateAverage } from './avgGate';
 
 export interface OrgCfg { orgCode: string; hrEmail?: string; headcount?: number; reportsEnabled?: boolean; reportDetail?: string; peoId?: string; peoReportEmail?: string; peoReportsEnabled?: boolean }
 export interface Deps {
@@ -9,8 +10,8 @@ export interface Deps {
   company(orgCode: string): string;
   users(orgCode: string): Promise<unknown[]>;
   extras(orgCode: string, month: string): Promise<{ week12?: { done: number; of: number } | null; rewards?: { earned: number; delivered: number }; daily?: number | null; challenge?: { rank: number; of: number } | null }>;
-  getMarker(orgCode: string, month: string): Promise<{ avg?: number | null; sentAt?: string } | null>;
-  putMarker(orgCode: string, month: string, avg: number | null): Promise<void>;
+  getMarker(orgCode: string, month: string): Promise<{ avg?: number | null; n?: number; sentAt?: string } | null>;
+  putMarker(orgCode: string, month: string, avg: number | null, n?: number): Promise<void>;
   send(to: string, subject: string, html: string): Promise<void>;
   writeFile?(name: string, html: string): void;
 }
@@ -34,11 +35,12 @@ export async function run(deps: Deps, env: Record<string, string | undefined>, n
         now: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 15)),
       });
       if (report.suppressed) { out.skipped++; continue; }
-      const html = renderOrgReportHtml(report);
+      const g = await gateAverage(deps, org.orgCode, month, report.averageScore, Number(report.resultCount) || 0);
+      const html = renderOrgReportHtml({ ...report, averageScore: g.avg });
       const subject = `My4MLife at Work: ${deps.company(org.orgCode)} monthly report`;
       if (!live) { deps.writeFile?.(`${org.orgCode}-${month}.html`, html); out.dryRun++; console.log(`DRY RUN: ${org.orgCode} ${month} enrolled=${report.enrolled} bytes=${html.length}`); continue; }
       await deps.send(to, subject, html);
-      await deps.putMarker(org.orgCode, month, report.averageScore);
+      await deps.putMarker(org.orgCode, month, g.avg, g.n);
       out.sent++;
     } catch (e) { out.skipped++; console.error(`report failed for ${org.orgCode}:`, e instanceof Error ? e.message : 'error'); }
   }

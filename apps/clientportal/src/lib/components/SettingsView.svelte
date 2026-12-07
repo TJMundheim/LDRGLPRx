@@ -5,7 +5,6 @@
    * Sections:
    *   1. Account — email (read-only) + Sign Out.
    *   2. Eating window — picker with current value preselected.
-   *   3. Bonus targets — toggle for profile.bonusTargetsEnabled.
    */
   import EatingWindowPicker from './EatingWindowPicker.svelte';
   import SmsReminders from './SmsReminders.svelte';
@@ -17,19 +16,16 @@
     email: string | null;
     eatingWindowStart: string | null;
     eatingWindowEnd: string | null;
-    bonusTargetsEnabled: boolean;
+    bonusTargetsEnabled?: boolean; // unused; kept so App.svelte's prop still type-checks
     track?: 'work' | 'standard' | null;
     onUpdated: (patch: {
       eatingWindowStart?: string;
       eatingWindowEnd?: string;
-      bonusTargetsEnabled?: boolean;
     }) => void;
   }
 
-  let { email, eatingWindowStart, eatingWindowEnd, bonusTargetsEnabled, track = null, onUpdated }: Props = $props();
+  let { email, eatingWindowStart, eatingWindowEnd, track = null, onUpdated }: Props = $props();
 
-  let bonusOn = $state(bonusTargetsEnabled);
-  let bonusSaving = $state(false);
   let savedMsg = $state('');
 
   function handleSignOut(): void {
@@ -42,20 +38,6 @@
     onUpdated({ eatingWindowStart: start, eatingWindowEnd: end });
     savedMsg = 'Eating window saved.';
     setTimeout(() => { savedMsg = ''; }, 2200);
-  }
-
-  async function toggleBonus(): Promise<void> {
-    const next = !bonusOn;
-    bonusSaving = true;
-    try {
-      await upsertMyProfile({ bonusTargetsEnabled: next });
-      bonusOn = next;
-      onUpdated({ bonusTargetsEnabled: next });
-    } catch (e) {
-      console.warn('[settings] bonus toggle failed', e);
-    } finally {
-      bonusSaving = false;
-    }
   }
 </script>
 
@@ -85,26 +67,6 @@
   </section>
   {/if}
 
-  <section class="card">
-    <h2>Bonus targets</h2>
-    <div class="toggle-row">
-      <div>
-        <div class="toggle-label">Show me bonus daily targets</div>
-        <div class="toggle-sub">Adds cold shower and 10,000 steps to your daily list. Off by default.</div>
-      </div>
-      <button
-        class="toggle"
-        class:on={bonusOn}
-        onclick={toggleBonus}
-        disabled={bonusSaving}
-        role="switch"
-        aria-checked={bonusOn}
-        aria-label="Show bonus daily targets"
-      >
-        <span class="knob"></span>
-      </button>
-    </div>
-  </section>
 
   {#if track === 'work'}<SmsReminders />{/if}
 </div>

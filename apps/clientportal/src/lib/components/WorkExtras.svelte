@@ -41,7 +41,7 @@
 {#if cards.length}
   <div data-testid="work-extras" data-cards={cards.join(',')}>
     {#if cards.includes('ThenVsNowCard')}<ThenVsNowCard />{/if}
-    {#if cards.includes('RetakeReminderCard')}<RetakeReminderCard {track} />{/if}
+    {#if cards.includes('RetakeReminderCard')}<RetakeReminderCard {track} {orgCode} {familyTag} />{/if}
     {#if cards.includes('BadgeShelf')}<BadgeShelf {entries} createdAt={createdAt ?? ''} {now} />{/if}
     {#if cards.includes('PointsCard')}<PointsCard {orgCode} {plan} />{/if}
     {#if cards.includes('HelpParentCard')}<HelpParentCard {familyKind} />{/if}

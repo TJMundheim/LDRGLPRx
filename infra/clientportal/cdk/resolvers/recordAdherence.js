@@ -34,6 +34,8 @@ const ALLOWED_ACTIONS = {
   'lesson-07': true, 'lesson-08': true, 'lesson-09': true, 'lesson-10': true, 'lesson-11': true, 'lesson-12': true,
   'lesson-13': true, 'lesson-14': true, 'lesson-15': true, 'lesson-16': true, 'lesson-17': true, 'lesson-18': true,
   // At Work strength snacks (weekly tap), 30-second chair-stand count (`value`), and the private workday-start answer (`value` 1-5).
+  // Symptom vitals (women) and the "I did it today" tap on a Move that has no count.
+  'measure-hot-flashes': true, 'measure-night-wakes': true, 'work-move-done': true,
   'strength-day': true, 'chair-stand-30s': true, 'pref-workday': true,
 };
 

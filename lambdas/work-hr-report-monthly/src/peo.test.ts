@@ -71,4 +71,13 @@ describe('PEO rollup in the monthly run', () => {
     const html = peoCalls(send)[0][2].replace(/<style>.*<\/style>/, '');
     for (const bad of [/Jane\d/, /@a\.test/, /uid-/]) expect(html).not.toMatch(bad);
   });
+  it('the subject uses the PEO name, and falls back to the code only with no name', async () => {
+    const named = mk({ company: (c) => (c === 'pp' ? 'Pacific PEO' : (REG as Record<string, { company: string }>)[c]?.company ?? c) });
+    await run(named.deps, live, NOW);
+    expect(peoCalls(named.send)[0][1]).toBe('My4MLife at Work: Pacific PEO monthly report, all clients');
+    expect(peoCalls(named.send)[0][2]).toContain('Pacific PEO');
+    const bare = mk();
+    await run(bare.deps, live, NOW);
+    expect(peoCalls(bare.send)[0][1]).toContain(': pp monthly');
+  });
 });

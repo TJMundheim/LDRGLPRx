@@ -1,12 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/work.css';
+
+const gets = [
+  { h: 'Your MindSpan Score and Brain Risk Map', p: 'Two clear pictures of where your mind health stands today, and what you can do about it.' },
+  { h: 'Two minutes a day', p: 'Small daily counts, like chews, steps, sleep and water. Easy to start. Easy to keep.' },
+  { h: 'Rewards for taking part', p: 'If your company offers them. Your company never sees who earned what.' },
+  { h: 'A physician when you want one', p: 'A licensed physician is there if you choose. It is private. Your company never sees it.' },
+  { h: 'Your spouse or partner, free', p: 'They can join free, any time. Their results are theirs alone.' },
+  { h: 'Your parent, free', p: 'Your parent can join the free program too.' },
+  { h: 'You keep it all', p: 'If you change jobs, your account, results and history go with you.' },
+];
 ---
 <BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav fonts="work" footer="work" robots="noindex, follow">
-  <div class="wk-root"><main class="wrap wk-section"><div class="container wk-narrow">
+  <div class="wk-root"><main class="wrap wk-section wj-top"><div class="container wk-narrow">
     <h1>Welcome</h1>
     <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>
     <p class="wj-priv" id="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
+    <div id="wj-gets">
+      <h2>What you get</h2>
+      <ul class="wk-list">
+        {gets.map((g) => <li><strong>{g.h}.</strong> {g.p}</li>)}
+      </ul>
+    </div>
+    <p class="wj-time">The assessment takes about 7 minutes. Do it on your phone, whenever you have a quiet moment.</p>
     <p><a class="wk-btn" id="work-join-go" href="/assessment">Continue to the assessment &rarr;</a></p>
   </div></main></div>
   <script is:inline>
@@ -43,6 +60,7 @@ import '../../styles/work.css';
         // Family: no company anywhere in the words or the tag.
         try { if (!RE.test(v)) sessionStorage.removeItem('my4m_org'); } catch (e) {}
         var m = d && d.getElementById('wj-msg'); if (m) m.textContent = 'You were invited by family. This is free.';
+        var gt = d && d.getElementById('wj-gets'); if (gt) gt.hidden = true;
         var pv = d && d.getElementById('wj-priv'); if (pv) pv.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
       }
       var qs = out.toString();
@@ -52,5 +70,6 @@ import '../../styles/work.css';
   </script>
 </BaseLayout>
 <style>
+.wj-top { padding-top: 96px; }
 .wj-priv a { display: inline-block; padding: 0.7rem 0; font-size: 1rem; }
 </style>

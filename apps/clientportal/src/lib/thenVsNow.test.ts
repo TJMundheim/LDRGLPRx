@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compareAssessments, retakeDue, isDismissed, dismissFor, thenVsNowWords, RETAKE_DAYS, DISMISS_DAYS } from './thenVsNow.js';
+import { retakeUrl, WORK_RETAKE_DAYS, compareAssessments, retakeDue, isDismissed, dismissFor, thenVsNowWords, RETAKE_DAYS, DISMISS_DAYS } from './thenVsNow.js';
 
 const row = (takenAt: string, score: number, factors: Record<string, number>, band = 'Time for a plan') =>
   ({ userId: 'u', takenAt, score, band, top3: JSON.stringify(Object.keys(factors).slice(0, 3)), factorScores: JSON.stringify(factors), source: 'assessment' });
@@ -75,5 +75,26 @@ describe('copy rules', () => {
   it('says plainly what moved', () => {
     const w = thenVsNowWords(compareAssessments([A, C]));
     expect(w.headline).toMatch(/lower|better|moved|improved/i);
+  });
+});
+
+describe('work retest in week 18', () => {
+  it('one date: week 18 starts on day 119', () => {
+    expect(WORK_RETAKE_DAYS).toBe(119);
+    const taken = new Date(B.takenAt).getTime();
+    expect(retakeDue([B], new Date(taken + 118 * 864e5), null, WORK_RETAKE_DAYS)).toBe(false);
+    expect(retakeDue([B], new Date(taken + 119 * 864e5), null, WORK_RETAKE_DAYS)).toBe(true);
+  });
+  it('baseline words say week 18, not 90 days', () => {
+    const w = thenVsNowWords({ enough: false } as any, 'week18');
+    expect(w.lines.join(' ')).toContain('week 18');
+    expect(w.lines.join(' ')).not.toContain('90');
+  });
+  it('retakeUrl carries the company code, else the family code, else nothing', () => {
+    expect(retakeUrl({ orgCode: 'ACME1' })).toBe('https://my4mlife.com/assessment?org=ACME1');
+    expect(retakeUrl({ familyTag: 'F 9' })).toBe('https://my4mlife.com/assessment?fam=F%209');
+    expect(retakeUrl({ orgCode: 'A', familyTag: 'F' })).toBe('https://my4mlife.com/assessment?fam=F');
+    expect(retakeUrl({ familyTag: 'partner' })).toBe('https://my4mlife.com/assessment?rel=partner');
+    expect(retakeUrl({})).toBe('https://my4mlife.com/assessment');
   });
 });

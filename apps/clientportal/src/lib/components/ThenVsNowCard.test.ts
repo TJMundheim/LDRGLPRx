@@ -30,11 +30,12 @@ describe('ThenVsNowCard', () => {
     expect(screen.getByTestId('then-vs-now').textContent).toContain('—');
     expect(screen.getByTestId('then-vs-now').textContent).not.toMatch(/Then\s*[A-Za-z]{3} \d+, \d+\s*0\b/);
   });
-  it('one row: baseline and "retake in 90 days"', async () => {
+  it('one row: baseline and "retake in week 18"', async () => {
     mock([A]);
     render(ThenVsNowCard);
     await waitFor(() => expect(screen.getByTestId('then-vs-now-baseline')).toBeTruthy());
-    expect(screen.getByTestId('then-vs-now-baseline').textContent).toMatch(/retake in 90 days/i);
+    expect(screen.getByTestId('then-vs-now-baseline').textContent).toMatch(/retake in week 18/i);
+    expect(screen.getByTestId('then-vs-now-baseline').textContent).not.toMatch(/90 days/);
   });
   it('no rows or an API error: nothing', async () => {
     mock([]);
@@ -50,7 +51,7 @@ describe('ThenVsNowCard', () => {
 });
 
 describe('RetakeReminderCard', () => {
-  const now = new Date('2027-03-15T00:00:00Z');
+  const now = new Date('2027-04-15T00:00:00Z');
   it('shows when due, links to the retake, shows no score, any track', async () => {
     mock([A, B]);
     for (const track of ['work', 'standard']) {
@@ -61,6 +62,32 @@ describe('RetakeReminderCard', () => {
       expect(el.textContent).not.toMatch(/\b38\b|\b50\b/);
       r.unmount();
     }
+  });
+  it('work members: due at week 18 (119 days), links carry the company code, says week 18', async () => {
+    mock([A]);
+    const early = render(RetakeReminderCard, { props: { track: 'work', now: new Date('2026-12-15T00:00:00Z') } });
+    await new Promise(x => setTimeout(x, 20));
+    expect(early.container.querySelector('[data-testid="retake-reminder"]')).toBeNull();
+    early.unmount();
+    render(RetakeReminderCard, { props: { track: 'work', orgCode: 'ACME1', now } });
+    await waitFor(() => screen.getByTestId('retake-reminder'));
+    const el = screen.getByTestId('retake-reminder');
+    expect(el.querySelector('a')!.getAttribute('href')).toBe('https://my4mlife.com/assessment?org=ACME1');
+    expect(el.textContent).toMatch(/week 18/);
+    expect(el.textContent).not.toMatch(/quarter/i);
+  });
+  it('after a retest exists the next reminder is not called week 18', async () => {
+    mock([A, B]);
+    render(RetakeReminderCard, { props: { track: 'work', now: new Date('2027-04-15T00:00:00Z') } });
+    await waitFor(() => screen.getByTestId('retake-reminder'));
+    expect(screen.getByTestId('retake-reminder').textContent).toMatch(/next MindSpan retake/);
+    expect(screen.getByTestId('retake-reminder').textContent).not.toMatch(/week 18/);
+  });
+  it('family members: link carries the family code', async () => {
+    mock([A, B]);
+    render(RetakeReminderCard, { props: { track: 'standard', familyTag: 'FAM9', now } });
+    await waitFor(() => screen.getByTestId('retake-reminder'));
+    expect(screen.getByTestId('retake-reminder').querySelector('a')!.getAttribute('href')).toBe('https://my4mlife.com/assessment?fam=FAM9');
   });
   it('hidden when not due', async () => {
     mock([A, B]);

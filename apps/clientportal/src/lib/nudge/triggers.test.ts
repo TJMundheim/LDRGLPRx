@@ -192,6 +192,19 @@ describe('substance-use LDN trigger', () => {
   });
 });
 
+describe('work members', () => {
+  it('get no nudge pop-ups at all', async () => {
+    localStorage.setItem('intake-complete-v1', '1');
+    localStorage.setItem('last-seen-v1', daysAgo(5));
+    localStorage.setItem('audit-v1', JSON.stringify({ scores: { 'substance-use': 9 } }));
+    const { runNudgeTriggers } = await importTriggers();
+    runNudgeTriggers({ work: true });
+    expect(captured).toHaveLength(0);
+    runNudgeTriggers();
+    expect(captured.length).toBeGreaterThan(0);
+  });
+});
+
 // ── Tests: Upgrade nudge ─────────────────────────────────────────────────────
 
 describe('upgrade nudge trigger', () => {

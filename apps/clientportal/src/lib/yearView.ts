@@ -22,11 +22,11 @@ export function yearViewModel(createdAt: string | Date | null | undefined, now: 
   const rawWeek = programWeekRaw(createdAt, now);
   if (track === 'work') {
     if (rawWeek <= PROGRAM_WEEKS) {
-      return { pastOnRamp: false, rawWeek, headerLine: `Week ${rawWeek} of ${PROGRAM_WEEKS} · Count Yourself Skinny`, card: null, bridge: false };
+      return { pastOnRamp: false, rawWeek, headerLine: `Week ${rawWeek}`, card: null, bridge: false };
     }
     if (rawWeek <= WORK_ON_RAMP_WEEKS) {
       const bw = rawWeek - PROGRAM_WEEKS;
-      return { pastOnRamp: true, rawWeek, headerLine: `Bridge week ${bw} of ${WORK_ON_RAMP_WEEKS - PROGRAM_WEEKS} · Begin with the End in Mind`, card: null, bridge: true };
+      return { pastOnRamp: true, rawWeek, headerLine: `Week ${rawWeek}`, card: null, bridge: true };
     }
   }
   if (rawWeek <= PROGRAM_WEEKS) return { pastOnRamp: false, rawWeek, headerLine: `Week ${rawWeek} of ${PROGRAM_WEEKS}`, card: null, bridge: false };

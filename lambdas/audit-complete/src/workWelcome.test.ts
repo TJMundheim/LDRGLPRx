@@ -21,10 +21,9 @@ describe('buildWorkWelcomeHtml', () => {
       'Welcome, Pat.', 'Test Company is offering My4MLife at Work to you, free.',
       'Your employer never sees your results. They see only group totals, never a name and never your own results. Your account is yours, and it goes with you if you change jobs.',
       'https://www.my4mlife.com/work/privacy', 'Your Top 3 Priorities', 'Your Full Results',
-      'Before you start: write one sentence. Who are you doing this for?',
       'Your first step this week: the 32.', 'Chew each bite 32 times, and put your fork down between bites.',
       'Every day, also take your morning walk and log your steps in the app.',
-      'https://app.my4mlife.com', 'Begin with the End in Mind', 'https://b.example/book.pdf',
+      'https://app.my4mlife.com/?from=work', 'Begin with the End in Mind', 'https://b.example/book.pdf',
       "The weekly group session: optional, always open. You'll find the time in your app.",
       '&mdash; The My4MLife at Work team',
     ];
@@ -37,7 +36,7 @@ describe('buildWorkWelcomeHtml', () => {
 
   it('has exactly one app button and the book cover images', () => {
     const h = html();
-    expect(h.match(/href="https:\/\/app\.my4mlife\.com"/g)).toHaveLength(1);
+    expect(h.match(/href="https:\/\/app\.my4mlife\.com\/\?from=work"/g)).toHaveLength(1);
     expect(h).toContain('https://my4mlife.com/images/book/cover-front-email.png');
     expect(h).toContain('https://my4mlife.com/images/book/cover-back-email.png');
   });
@@ -74,5 +73,25 @@ describe('buildWorkWelcomeHtml', () => {
         expect(h, bad).not.toContain(bad);
       }
     }
+  });
+
+  it('drops the write-one-sentence prompt', () => {
+    expect(html()).not.toContain('Before you start');
+    expect(html()).not.toContain('Who are you doing this for');
+  });
+
+  it('retest line says week 18, not the 12-week program', () => {
+    expect(html()).toContain('retest against in week 18');
+    expect(html()).not.toContain('12-week');
+  });
+
+  it('family and partner audiences get the "yours alone" privacy line; employees keep the employer line', () => {
+    for (const audience of ['family', 'partner'] as const) {
+      const h = buildWorkWelcomeHtml({ ...base, audience });
+      expect(h).toContain('Your results are yours alone. No company ever sees them.');
+      expect(h).not.toContain('Your employer never sees');
+    }
+    expect(html()).toContain('Your employer never sees your results.');
+    expect(html()).not.toContain('yours alone');
   });
 });

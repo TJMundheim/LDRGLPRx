@@ -1,0 +1,67 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { buildKit } from '../src/scripts/work-launch-kit';
+
+const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const kit = buildKit({ company: 'Acme', leader: 'Sam', title: 'CEO', code: 'acme', launch: '2027-01-04' });
+
+describe('launch kit emails', () => {
+  const warm = kit.emails.find((e) => e.id === 'warm')!.body;
+  it('warm email counts the hours between last bite and first, not sleep', () => {
+    expect(warm).toContain('how many hours you go between your last bite and your first');
+    expect(warm).not.toContain('rest overnight');
+  });
+  it('warm email does not say "only for you"', () => {
+    expect(warm).not.toContain('only for you');
+    expect(warm).toContain('something that is for you');
+  });
+  it('every email has the easy opt-out line', () => {
+    for (const e of kit.emails) expect(e.body).toContain('Not for you? Ignore this. Nobody tracks who joins.');
+  });
+});
+
+describe('launch page', () => {
+  const l = src('../src/pages/work/launch.astro');
+  it('day-14 line is consistent', () => {
+    expect(l).not.toContain('Registration window closes. Anyone can still join');
+    expect(l).toContain('Launch window closes. Late joiners are still welcome');
+  });
+  it('poster sends spouses to the partner join link', () => {
+    expect(l).toContain('Spouses and partners: my4mlife.com/work/join?rel=partner');
+    expect(l).not.toContain('Spouses and partners: my4mlife.com/work/family');
+  });
+});
+
+describe('pilot page window label', () => {
+  it('uses launch window wording', () => {
+    expect(src('../src/pages/work/pilot.astro')).toContain("'Launch window closes (late joiners still welcome)'");
+  });
+});
+
+describe('PEO signup result', () => {
+  const s = src('../src/scripts/work-signup.ts');
+  it('only says the logo is saved when one was given', () => {
+    expect(s).not.toContain('<p class="wk-note">Your co-brand logo is saved. We emailed');
+    expect(s).toMatch(/v\('logo'\)\s*\?\s*'Your co-brand logo is saved\. '/);
+  });
+});
+
+describe('At Work sub-menu scroll cue on phones', () => {
+  const css = src('../src/styles/work.css');
+  it('has a right-edge fade and chevron at 768px and below', () => {
+    expect(css).toMatch(/@media \(max-width: 768px\)\s*\{[^@]*\.wk-subnav::after/);
+    expect(css).toContain('›');
+    expect(css).toMatch(/\.wk-subnav::after\s*\{[^}]*pointer-events:\s*none/);
+  });
+  it('layout hides the cue at the end of the strip', () => {
+    expect(src('../src/layouts/WorkLayout.astro')).toContain('wk-subnav-end');
+  });
+});
+
+describe('one disclaimer at the bottom of each At Work page', () => {
+  it('layout no longer renders the short fine print; the footer keeps the full wording', () => {
+    expect(src('../src/layouts/WorkLayout.astro')).not.toContain('<p>{FINE_PRINT}</p>');
+    const f = src('../src/components/WorkFooter.astro');
+    expect(f).toContain('Medical care, diagnosis, and prescriptions are provided by a contracted licensed telemedicine practice');
+  });
+});

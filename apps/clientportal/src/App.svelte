@@ -19,6 +19,7 @@
   import { purchaseState, loadPurchaseFlag } from './lib/auth/purchase.svelte';
   import { consumeAuditParam } from './lib/auth/auditRecap';
   import NudgeStack from './lib/components/nudge/NudgeStack.svelte';
+  import { isWorkMember } from './lib/workExtras';
   import { runNudgeTriggers, updateLastSeen, trackScreenVisit, triggerWeekMilestone } from './lib/nudge/triggers';
 
   // ── Schema sentinel + clean-slate wipe ──────────────────────────────────────
@@ -167,7 +168,7 @@
 
   // UserProfile.programTrack via the fail-alone query; anything but 'work' = standard.
   // myOrg: the ONE getMyOrgCode result (undefined = still loading, null = failed).
-  let myOrg = $state<{ orgCode?: string | null; programTrack?: string | null } | null | undefined>(undefined);
+  let myOrg = $state<{ orgCode?: string | null; programTrack?: string | null; familyTag?: string | null } | null | undefined>(undefined);
   const userTrack = $derived<'work' | 'standard'>(myOrg?.programTrack === 'work' ? 'work' : 'standard');
 
   let renderTick = $state(0);
@@ -278,7 +279,7 @@
     if (weekMatch) {
       const wn = Number(weekMatch[1]) as 1 | 2 | 3 | 4;
       // Small delay so the stack is visible before the nudge fires
-      setTimeout(() => triggerWeekMilestone(wn), 800);
+      if (!isWorkUser) setTimeout(() => triggerWeekMilestone(wn), 800);
     }
   }
 
@@ -804,7 +805,17 @@
 
     // ── AI Concierge Phase 1 — Nudge triggers ───────────────────────────────
     updateLastSeen();
-    runNudgeTriggers();
+    nudgesReady = true;
+  });
+
+  // Nudges wait for the track answer: At Work members get none.
+  let nudgesFired = false;
+  let nudgesReady = $state(false);
+  const isWorkUser = $derived(isWorkMember({ track: myOrg?.programTrack, familyTag: myOrg?.familyTag }));
+  $effect(() => {
+    if (!nudgesReady || myOrg === undefined || nudgesFired) return;
+    nudgesFired = true;
+    runNudgeTriggers({ work: isWorkUser });
   });
 
   // Eating-window modal handler kept for direct invocations from Settings.
@@ -835,7 +846,7 @@
 <AuthGate>
 <!-- Per 2026-05-25 spec: any signed-in user is a Protégé and gets full app access. -->
 <div class="shell">
-  <Sidebar {navHtml} name={workbook.name} {stats} {userRole} adminActive={currentView === 'admin'} settingsActive={currentView === 'settings'} {intakeComplete} {hasActiveSubscription} {stripeCustomerId} />
+  <Sidebar {navHtml} name={workbook.name} {stats} {userRole} adminActive={currentView === 'admin'} settingsActive={currentView === 'settings'} {intakeComplete} {hasActiveSubscription} {stripeCustomerId} track={userTrack} />
   <div class="main" id="main-content">
     {#if currentView === 'admin'}
       <AdminDashboard />
@@ -858,7 +869,7 @@
           <MissionControl firstName={(workbook.name || '').trim().split(' ')[0]} {myOrg} />
         {/if}
       {/if}
-      {@html pageHtml}
+      {#if userTrack !== 'work'}{@html pageHtml}{/if}
     {/if}
   </div>
 </div>

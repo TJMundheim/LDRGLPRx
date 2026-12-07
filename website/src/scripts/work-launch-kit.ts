@@ -10,6 +10,7 @@ export const LINK_PLACEHOLDER = '[your company link]';
 export const FAMILY_URL = 'my4mlife.com/work/family';
 export const FAMILY_LINE = `This link is for employees. Spouses and partners join free with their own link, from your app or at ${FAMILY_URL}.`;
 export const PRIVACY_LINE = 'Your company sees group totals only. Never you.';
+export const OPT_OUT_LINE = 'Not for you? Ignore this. Nobody tracks who joins.';
 
 export interface KitInput {
   company: string;
@@ -51,15 +52,15 @@ export function buildKit(input: KitInput): Kit {
 
   const short: Version = {
     id: 'short', label: 'Short', subject: 'A free door, open to you and your family',
-    body: `Hi everyone,\n\n${company} opened a door for you. It is a free, private brain-health program for you and your family. ${when}\n\nJoin here (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}\n\n${sign}`.replace(/\n\n\n/g, '\n\n'),
+    body: `Hi everyone,\n\n${company} opened a door for you. It is a free, private brain-health program for you and your family. ${when}\n\nJoin here (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}\n\n${OPT_OUT_LINE}\n\n${sign}`.replace(/\n\n\n/g, '\n\n'),
   };
   const warm: Version = {
     id: 'warm', label: 'Warm', subject: `${company} opened a door for you`,
-    body: `Hi everyone,\n\nMany of us are carrying a lot: work, family, and sometimes a parent who needs us. I want you to have something that is only for you.\n\n${company} opened a door. It is a free program of small daily counts, like how many times you chew, how many hours you rest overnight, and how far you walk. Two minutes a day. It is private, and your spouse or partner is welcome too, with their own link. ${when}\n\nWhen you are ready, start here (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}${closes}\n\n${sign}`.replace(/\n\n\n/g, '\n\n'),
+    body: `Hi everyone,\n\nMany of us are carrying a lot: work, family, and sometimes a parent who needs us. I want you to have something that is for you.\n\n${company} opened a door. It is a free program of small daily counts, like how many times you chew, how many hours you go between your last bite and your first, and how far you walk. Two minutes a day. It is private, and your spouse or partner is welcome too, with their own link. ${when}\n\nWhen you are ready, start here (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}${closes}\n\n${OPT_OUT_LINE}\n\n${sign}`.replace(/\n\n\n/g, '\n\n'),
   };
   const direct: Version = {
     id: 'direct', label: 'Direct', subject: 'Free for you and your family: join in two minutes',
-    body: `Team,\n\nHere is what is new: a free, private brain-health program, open to every one of us and to our spouses and partners.\n\nWhat it is: a short assessment, then small daily counts.\nWhat it takes: about two minutes a day.\nWhat to do now (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}\n\n${sign}`,
+    body: `Team,\n\nHere is what is new: a free, private brain-health program, open to every one of us and to our spouses and partners.\n\nWhat it is: a short assessment, then small daily counts.\nWhat it takes: about two minutes a day.\nWhat to do now (employees): ${link}\n\n${FAMILY_LINE}\n\n${PRIVACY_LINE}\n\n${OPT_OUT_LINE}\n\n${sign}`,
   };
 
   const huddles = [

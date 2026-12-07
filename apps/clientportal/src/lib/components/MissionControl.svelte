@@ -42,6 +42,8 @@
   import { workdayFromRows, workdayCopy, WORKDAY_ACTION, WORKDAY_OPTIONS, type WorkdayKey } from '../workday.js';
   import { strengthVisible, chairStandSummary } from '../strength.js';
   import { isWorkMember } from '../workExtras.js';
+  import { greeting } from '../greeting.js';
+  import { retakeUrl } from '../thenVsNow.js';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
   import { weekSummary } from '../counts.js';
 
@@ -346,6 +348,12 @@
   const retestLine = $derived(pastOnRamp ? 'Retake your assessment every quarter.' : isWork ? 'You retest in week 18.' : 'You retest in Week 12.');
 
   // ── mutations ──
+  // Work Moves that aren't a count (walk, 3-hour rule, invite, keepers): one tap logs the Move's
+  // own action (so the week's progress counts it) plus 'work-move-done', the plain "I did it" record.
+  async function doneMoveToday(): Promise<void> {
+    await logAction(move.actionId, today);
+    await logAction('work-move-done', today);
+  }
   async function logAction(actionId: string, dateStr: string): Promise<void> {
     const saveKey = `${dateStr}#${actionId}`;
     if (saving[saveKey] || hasOn(actionId, dateStr)) return;
@@ -474,7 +482,7 @@
           <text class="ring-num" x="84" y="95" text-anchor="middle">{msScore}</text>
           <text class="ring-unit" x="84" y="114" text-anchor="middle">of 100</text>
         </svg>
-        <div class="caption">{pastOnRamp ? 'Your first 12 weeks are in the ring. Keep it full one week at a time.' : 'The ring fills as you complete the 12-week program. 100 means you finished — and lowered your risk.'}</div>
+        <div class="caption">{pastOnRamp ? 'Your first 12 weeks are in the ring. Keep it full one week at a time.' : showWorkExtras ? 'The ring fills as you keep going. 100 means you finished — and lowered your risk.' : 'The ring fills as you complete the 12-week program. 100 means you finished — and lowered your risk.'}</div>
         <div class="drivers">
           <div class="drv"><div class="dl">Program completed</div><div class="dv">{cumulativePct}%</div></div>
           <div class="drv"><div class="dl">Moves done</div><div class="dv" class:g={movesDone >= currentWeek - 1}>{movesDone} of {PROGRAM_WEEKS}</div></div>
@@ -539,7 +547,12 @@
           <div>
             <div class="mtag">Week {currentWeek} · The Move</div>
             <div class="mtitle2">{move.title}</div>
-            <div class="mco">Your whole cohort is on this Move this week — it comes up on this week's Zoom.</div>
+            <div class="mco">{isWork ? 'Your step this week.' : "Your whole cohort is on this Move this week — it comes up on this week's Zoom."}</div>
+            {#if isWork && !isCountMove}
+              <button class="zbtn" style="border:none;cursor:pointer;margin-top:8px"
+                disabled={hasOn(move.actionId, today) || !!saving[`${today}#${move.actionId}`]}
+                onclick={() => doneMoveToday()}>{hasOn(move.actionId, today) ? '✓ Done today' : 'I did it today'}</button>
+            {/if}
           </div>
         </div>
         {/if}
@@ -632,15 +645,15 @@
           <button class="me-save" onclick={saveMeasurements} disabled={measuring}>
             {measuring ? 'Saving…' : "Save today's measurements"}
           </button>
-          <p class="me-hint">Measure blood pressure, pulse, and SpO₂ whenever you like — the dashboard averages each week's readings and charts week 1 through 12.</p>
+          <p class="me-hint">Measure blood pressure, pulse, and SpO₂ whenever you like — the dashboard averages each week's readings and {showWorkExtras ? 'shows how each week compares.' : 'charts week 1 through 12.'}</p>
         </div>
         <div class="measure-entry labs">
-          <div class="me-title">From your lab results <span class="secnote">enter once at the start, once at week 12</span></div>
+          <div class="me-title">From your lab results <span class="secnote">{showWorkExtras ? 'enter once at the start, once at your retest' : 'enter once at the start, once at week 12'}</span></div>
           <div class="me-grid">
             {#each LAB_FIELDS as f}
               {#each LAB_PHASES as [phase, plabel]}
                 <label class="me-field">
-                  <span>{f.label} · {plabel} <em>{f.unit}</em></span>
+                  <span>{f.label} · {showWorkExtras && phase === 'week12' ? 'Recheck at your retest' : plabel} <em>{f.unit}</em></span>
                   <input type="number" inputmode="decimal" min={f.min} max={f.max} step="any"
                     placeholder={labSaved(f.id as LabId, phase as LabPhase)?.toString() ?? '—'}
                     bind:value={labInputs[`${f.id}-${phase}`]} />
@@ -702,7 +715,7 @@
         {#if pastOnRamp}<h2 class="sec">Your first 12 weeks</h2>{/if}
         <h2 class="sec">Program arc <span class="secnote">each bar = one week's adherence</span></h2>
         <div class="strip">
-          <div class="shead"><b>Weekly adherence</b><span>{pastOnRamp ? 'your first 12 weeks' : `week ${currentWeek} of ${PROGRAM_WEEKS}`}</span></div>
+          <div class="shead"><b>Weekly adherence</b><span>{pastOnRamp ? 'your first 12 weeks' : showWorkExtras ? `week ${currentWeek}` : `week ${currentWeek} of ${PROGRAM_WEEKS}`}</span></div>
           <div class="bars">
             {#each weekBars as pct, i}
               <div class="bar" class:f={pastOnRamp || i < currentWeek - 1} class:now={!pastOnRamp && i === currentWeek - 1}
@@ -716,11 +729,12 @@
       <div class="zoomcard">
         <div class="zt">Close the loop</div>
         <div class="zm">{bridgeMove ? 'Retake the assessment, then tap I did it today. Your new score against your first one is the whole point.' : 'Retake the assessment, then tap the Move — your new score against Week 1 is the whole point.'}</div>
-        <a class="zbtn" href="https://my4mlife.com/assessment" target="_blank" rel="noreferrer">Retake the assessment</a>
+        <a class="zbtn" href={showWorkExtras ? retakeUrl({ orgCode, familyTag }) : 'https://my4mlife.com/assessment'} target="_blank" rel="noreferrer">Retake the assessment</a>
       </div>
   {/snippet}
 
   {#snippet zoomCard()}
+    {#if !showWorkExtras}
     <div class="zoomcard">
       <div class="zt">{weeklyEvent ? weeklyEvent.title : "This week's cohort call"}</div>
       {#if weeklyEvent}
@@ -741,10 +755,11 @@
         </label>
       {/if}
     </div>
+    {/if}
   {/snippet}
 
   {#snippet movesList()}
-    <h2 class="sec">{pastOnRamp ? 'Your 12 Moves' : 'The 12 Moves'} <span class="secnote">one per week, whole cohort together</span></h2>
+    <h2 class="sec">{showWorkExtras ? 'Your weekly steps' : pastOnRamp ? 'Your 12 Moves' : 'The 12 Moves'} <span class="secnote">{showWorkExtras ? 'one per week' : 'one per week, whole cohort together'}</span></h2>
     <div class="wkcards">
       {#each movesFor(track) as m}
         <div class="wkcard" class:locked={m.week > currentWeek} class:current={!pastOnRamp && m.week === currentWeek}>
@@ -765,7 +780,7 @@
   {#if loading}
     <p class="meta">Loading…</p>
   {:else}
-    <h1 class="head">Good morning{firstName ? `, ${firstName}` : ''}.</h1>
+    <h1 class="head">{greeting(now)}{firstName ? `, ${firstName}` : ''}.</h1>
     <p class="sub">{headerDate} · {isWork || pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
 
     {#if simple}
@@ -785,6 +800,7 @@
         <h2 class="sec simple-h">Your number</h2>
         <div class="zoomcard" style="margin:0">
           <div class="zt">Protocol Score: {msScore} of 100</div>
+          <div class="zm">Higher is better.</div>
           {#if riskPills.length}
             <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot}><b>{p.label}</b>{p.status}</div>{/each}</div>
           {/if}
@@ -797,7 +813,7 @@
       </section>
       {@render companyCard()}
       <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
-      <HomeMore>
+      <HomeMore work={showWorkExtras}>
         <WorkdayPicker mode="change" value={workday} onPick={setWorkday} />
         {@render hero()}
         {@render gridCard()}

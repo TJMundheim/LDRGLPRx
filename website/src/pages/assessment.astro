@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { AUDIT_QUESTIONS, AUDIT_PILLARS, DIAGNOSED_QUESTION } from '../data/audit-questions';
 import NextStepCard from '../components/NextStepCard.astro';
+import WorkFooter from '../components/WorkFooter.astro';
 import { COORDINATOR_MODE, ZOOM_TIME } from '../lib/siteMode';
 
 // Intimate items that get a "Prefer not to say" option in every mode.
@@ -16,6 +17,26 @@ const robots = "index, follow";
 ---
 <BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} robots={robots} logoOnlyNav>
 
+<!-- Work/family visit flag, set while the page is parsed so no consumer footer or wording flashes. -->
+<script is:inline>
+  (function () { // work-visit
+    try {
+      var q = new URLSearchParams(location.search);
+      var org = (q.get('org') || '').toLowerCase();
+      var m = location.pathname.match(/^\/work\/([^/]+)\/?$/);
+      if (!org && m) org = m[1].toLowerCase();
+      var fam = (q.get('fam') || '').toLowerCase();
+      var hit = /^[a-z0-9-]{2,32}$/.test(org) || /^[a-z0-9-]{4,40}$/.test(fam) || q.get('rel') === 'partner';
+      if (!hit) {
+        hit = /^[a-z0-9-]{2,32}$/.test(sessionStorage.getItem('my4m_org') || '') ||
+          /^[a-z0-9-]{4,40}$/.test(sessionStorage.getItem('my4m_fam') || '') ||
+          sessionStorage.getItem('my4m_rel') === 'partner';
+      }
+      if (hit) document.documentElement.classList.add('work-visit');
+    } catch (e) {}
+  })();
+</script>
+
 <!-- ===== HERO ===== -->
 <section class="assess-hero" id="assess-hero">
   <div class="container assess-hero-inner">
@@ -28,7 +49,7 @@ const robots = "index, follow";
     <div class="assess-meta">
       <span class="assess-chip">20 questions</span>
       <span class="assess-chip">~7 min</span>
-      <span class="assess-chip">Results + book + logbook + app</span>
+      <span class="assess-chip"><span class="for-consumer">Results + book + logbook + app</span><span class="for-work">Results + app</span></span>
       <span class="assess-chip">Private — no data sold</span>
     </div>
   </div>
@@ -167,7 +188,7 @@ const robots = "index, follow";
       <div class="form-check">
         <label class="check-label">
           <input type="checkbox" id="field-protege-consent" name="protegeConsent" required />
-          <span>I agree to the Prot&eacute;g&eacute; terms (free account; no purchase required).</span>
+          <span><span class="for-consumer">I agree to the Prot&eacute;g&eacute; terms (free account; no purchase required).</span><span class="for-work">I agree to the terms (free account)</span></span>
         </label>
       </div>
       <div class="form-check">
@@ -239,7 +260,21 @@ const robots = "index, follow";
       <p class="event-thanks-quiet">Want to talk it through? A free 15-minute call with a care coordinator. We never call unless you ask. <a id="event-call-link" href="/consult">Request the call &rarr;</a></p>
     </div>
 
-    <div class="results-email-block">
+    <div class="results-email-block results-work-only" id="results-work-email">
+      <h3>What&rsquo;s in your email</h3>
+      <ul class="results-email-list">
+        <li><strong>Your results</strong> &mdash; your MindSpan baseline and your top 3 priorities.</li>
+        <li><strong>Your app sign-in</strong> &mdash; the link to open your free app.</li>
+        <li><strong>Your first step</strong> &mdash; The 32: chewing each bite, week 1.</li>
+      </ul>
+      <p class="results-email-help">Don&rsquo;t see it within a few minutes? Check spam, then email <a href="mailto:support@my4mlife.com">support@my4mlife.com</a> and we&rsquo;ll resend.</p>
+    </div>
+    <div class="results-work-only results-work-app">
+      <p><a class="btn btn-primary btn-large" id="results-work-app" href="https://app.my4mlife.com/?from=work">Open your app &rarr;</a></p>
+      <p class="results-coordinator-note" id="results-work-call"><a href="/consult">Want to talk to a person? Request a care coordinator call.</a></p>
+    </div>
+
+    <div class="results-email-block results-consumer-only">
       <h3>What&rsquo;s in your email</h3>
       <ul class="results-email-list">
         <li><strong>Your MindSpan baseline and top 3 mitigating factors</strong> &mdash; the areas where addressing the root cause will create the biggest ripple effect across your health.</li>
@@ -251,14 +286,14 @@ const robots = "index, follow";
     </div>
 
     {COORDINATOR_MODE ? (
-      <div class="results-coordinator-block" id="results-coordinator-block" data-rx-lane>
+      <div class="results-coordinator-block results-consumer-only" id="results-coordinator-block" data-rx-lane>
         <h3 id="results-coordinator-heading">Book your free care coordinator call</h3>
         <p id="results-coordinator-copy">Schedule a call with one of our care coordinators. They&rsquo;ll listen to your situation, take this baseline into the call, and connect you with the appropriate medical provider in our network.</p>
         <a href="/consult" id="results-coordinator-cta" class="btn btn-primary btn-large">Book your free care coordinator call &rarr;</a>
         <p id="results-coordinator-note" class="results-coordinator-note" hidden><a href="/consult">Add a note &rarr;</a></p>
       </div>
     ) : (
-      <div class="results-coordinator-block" data-rx-lane>
+      <div class="results-coordinator-block results-consumer-only" data-rx-lane>
         <h3>Want to talk to a person?</h3>
         <p>Schedule a call with one of our care coordinators. They&rsquo;ll listen to your situation and connect you with the appropriate medical provider in our network for your chief complaint.</p>
         <a href="/consult" class="btn btn-primary btn-large">Schedule with a Care Coordinator &rarr;</a>
@@ -374,6 +409,7 @@ const robots = "index, follow";
       return s && FAM_RE.test(s) ? s : '';
     } catch (e) { return FAM_RE.test(v) ? v : ''; }
   }
+  function isWork() { return !!(orgCode() || famCode() || relCode() === 'partner'); }
   function isEvent() { return /^talk(-|$)/i.test(eventSrc()); }
   if (isEvent()) document.documentElement.classList.add('event-mode');
 
@@ -771,7 +807,7 @@ const robots = "index, follow";
         return;
       }
       if (!protegeConsentEl.checked) {
-        errorEl.textContent = 'Please agree to the Protégé terms to continue.';
+        errorEl.textContent = isWork() ? 'Please agree to the terms to create your free account.' : 'Please agree to the Protégé terms to continue.';
         errorEl.hidden = false;
         protegeConsentEl.focus();
         return;
@@ -913,6 +949,10 @@ const robots = "index, follow";
           ? 'Read about your #' + (i + 1) + ' priority &rarr;'
           : 'See the solution path &rarr;';
         var goClass = COORDINATOR_MODE ? 'top3-go top3-go--secondary' : 'top3-go';
+        if (isWork()) {
+          return '<li><div class="top3-plain"><span class="top3-label">' + escHtml(t.label) + '</span>' +
+            '<span class="top3-score">' + t.score + ' / 5</span></div></li>';
+        }
         if (isEvent()) {
           return '<li><div class="top3-plain"><span class="top3-label">' + escHtml(t.label) + '</span>' +
             '<span class="top3-score">' + t.score + ' / 5</span></div></li>';
@@ -990,6 +1030,7 @@ const robots = "index, follow";
 })();
 </script>
 
+<WorkFooter />
 <style>
 /* ── Tokens ── */
 :root {
@@ -1009,6 +1050,17 @@ const robots = "index, follow";
 :global(.event-mode .sticky-cta),
 :global(.event-mode .navbar),
 :global(.event-mode .footer-col:has(a[href^="/rx/"])) { display: none !important; }
+:global(.work-visit .footer),
+:global(.work-visit .medical-disclaimer) { display: none !important; }
+:global(.wkf) { display: none; }
+:global(.work-visit .wkf) { display: block; }
+:global(.work-visit) [data-next-step-card],
+:global(.work-visit) .results-diag-banner { display: none !important; }
+.for-work, .results-work-only { display: none; }
+:global(.work-visit) .for-consumer, :global(.work-visit) .results-consumer-only,
+:global(.work-visit) .results-email-block.results-consumer-only { display: none !important; }
+:global(.work-visit) .for-work { display: inline; }
+:global(.work-visit) .results-work-only { display: block; }
 .skip-btn {
   align-self: flex-start;
   margin-top: 8px;
@@ -1917,5 +1969,4 @@ const robots = "index, follow";
   .result-card { gap: 12px; }
 }
 </style>
-
 </BaseLayout>

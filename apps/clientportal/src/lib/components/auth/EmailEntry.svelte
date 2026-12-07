@@ -35,6 +35,19 @@
 
   const { onsuccess }: Props = $props();
 
+  // At Work members arrive from the welcome email at /?from=work. Remember it
+  // for the session so it survives the code step and any reload.
+  function detectFromWork(): boolean {
+    try {
+      if (new URLSearchParams(window.location.search).get('from') === 'work') {
+        sessionStorage.setItem('my4m-from-work', '1');
+        return true;
+      }
+      return sessionStorage.getItem('my4m-from-work') === '1';
+    } catch { return false; }
+  }
+  const fromWork = detectFromWork();
+
   // Pre-fill from URL params (e.g. when arriving from /become-protege).
   // ?email=foo@bar.com pre-fills the email input.
   // ?new=1 indicates a fresh signup — hide the firstName field AND auto-send
@@ -125,11 +138,15 @@
 </script>
 
 <div class="auth-card">
-  <h2>{isFreshSignup && loading ? "You're in. Sending your code…" : isFreshSignup ? "You're in. Let's sign you in." : 'Protégé Sign In'}</h2>
+  <h2>{isFreshSignup && loading ? "You're in. Sending your code…" : isFreshSignup ? "You're in. Let's sign you in." : fromWork ? 'Sign in' : 'Protégé Sign In'}</h2>
   <p class="tagline">Don't lose your identity and your dignity while you still have a choice.</p>
-  <p class="subtitle">{isFreshSignup && loading ? "We're emailing you a 6-digit code. The next screen will ask for it — no need to click anything." : isFreshSignup ? "Tap below to send your 6-digit sign-in code." : "Existing Protégé? Enter the email you used for the assessment and we'll send you a 6-digit sign-in code. New here? Start with the free 4M Assessment — that's how Protégé access is created."}</p>
+  <p class="subtitle">{isFreshSignup && loading ? "We're emailing you a 6-digit code. The next screen will ask for it — no need to click anything." : isFreshSignup ? "Tap below to send your 6-digit sign-in code." : fromWork ? "Enter the email you used for your assessment." : "Existing Protégé? Enter the email you used for the assessment and we'll send you a 6-digit sign-in code. New here? Start with the free 4M Assessment — that's how Protégé access is created."}</p>
   {#if !isFreshSignup}
-    <p class="subtitle-cta"><a href="https://my4mlife.com/assessment">Take the free 4M Assessment →</a></p>
+    {#if fromWork}
+      <p class="subtitle-cta">Haven't taken it yet? Use the invite link you were sent.</p>
+    {:else}
+      <p class="subtitle-cta"><a href="https://my4mlife.com/assessment">Take the free 4M Assessment →</a></p>
+    {/if}
   {/if}
   {#if isFreshSignup && loading}
     <!-- Auto-send in flight: no form. The next screen appears on success. -->

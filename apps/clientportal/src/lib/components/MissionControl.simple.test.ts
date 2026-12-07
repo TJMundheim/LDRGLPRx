@@ -28,7 +28,7 @@ vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
 
 import MissionControl from './MissionControl.svelte';
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
 const MORE = /^More: your labs/;
 
 async function mount(track: string | null, createdDaysAgo = 0, extra: Record<string, unknown> = {}) {
@@ -62,8 +62,8 @@ describe('MissionControl simple home (work employee)', () => {
     const body = moreBody(container)!;
     expect(body.textContent).toContain('Morning walk'); // week table
     expect(body.textContent).toContain("Today's readings"); // vitals
-    expect(body.textContent).toContain('The 12 Moves');
-    expect(body.textContent).toContain("This week's cohort call");
+    expect(body.textContent).toContain('Your weekly steps');
+    expect(body.textContent).not.toContain("This week's cohort call");
     expect(body.textContent).toContain('Brain Risk Map');
     expect(body.querySelector('#counts-h')).toBeNull();
     expect(container.querySelector('#counts-h')).toBeTruthy();

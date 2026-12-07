@@ -13,8 +13,9 @@
     intakeComplete?: boolean;
     hasActiveSubscription?: boolean;
     stripeCustomerId?: string | null;
+    track?: 'work' | 'standard' | null;
   }
-  let { navHtml, name, stats, userRole, adminActive = false, settingsActive = false, intakeComplete = true, hasActiveSubscription = false, stripeCustomerId = null }: Props = $props();
+  let { navHtml, name, stats, userRole, adminActive = false, settingsActive = false, intakeComplete = true, hasActiveSubscription = false, stripeCustomerId = null, track = null }: Props = $props();
 
   function handleSignOut() {
     signOut();
@@ -56,11 +57,13 @@
   <div id="nav-items">
     {@html navHtml}
   </div>
+  {#if track !== 'work'}
   <div class="sb-stats" style="margin-top:8px">
     <div class="sb-stats-title">LOGBOOK PROGRESS</div>
     <div class="sb-stat">{stats.audit}</div>
     <div class="sb-stat">{stats.score}</div>
   </div>
+  {/if}
   <ManageSubscriptionButton {hasActiveSubscription} {stripeCustomerId} />
   <div class="discovery-nav settings-nav">
     <button

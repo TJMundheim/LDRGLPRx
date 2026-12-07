@@ -58,10 +58,10 @@ export const deps: Deps = {
     return { rewards: { earned: open + done, delivered: done }, daily, challenge };
   },
   async getMarker(orgCode, month) {
-    return ((await db.send(new GetCommand({ TableName: T('SENT_TABLE', 'SentLog'), Key: { key: `work-hr-report#${orgCode}#${month}` } }))).Item as { avg?: number | null; sentAt?: string }) ?? null;
+    return ((await db.send(new GetCommand({ TableName: T('SENT_TABLE', 'SentLog'), Key: { key: `work-hr-report#${orgCode}#${month}` } }))).Item as { avg?: number | null; n?: number; sentAt?: string }) ?? null;
   },
-  async putMarker(orgCode, month, avg) {
-    await db.send(new PutCommand({ TableName: T('SENT_TABLE', 'SentLog'), Item: { key: `work-hr-report#${orgCode}#${month}`, orgCode, month, avg, sentAt: new Date().toISOString() } }));
+  async putMarker(orgCode, month, avg, n) {
+    await db.send(new PutCommand({ TableName: T('SENT_TABLE', 'SentLog'), Item: { key: `work-hr-report#${orgCode}#${month}`, orgCode, month, avg, ...(n !== undefined ? { n } : {}), sentAt: new Date().toISOString() } }));
   },
   async send(to, subject, html) { // same internal sender as other operational email; default info@ identity, never a personal address
     await lambda.send(new InvokeCommand({ FunctionName: 'my4mlife-email-sender', InvocationType: 'Event', Payload: Buffer.from(JSON.stringify({ kind: 'info', to, subject, html })) }));

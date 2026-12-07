@@ -93,6 +93,14 @@ describe('signup', () => {
     expect(items['heritage-peo']).toMatchObject({ peoId: 'heritage-peo', orgKind: 'peo', logoUrl: 'https://x.com/l.png' });
     expect(r.peoLink).toBe('https://www.my4mlife.com/work/start?peo=heritage-peo');
   });
+  it('peo kit link prefills no code or company, only the PEO co-brand', async () => {
+    const { deps } = mem();
+    const r: any = await signup(validate({ ...base, kind: 'peo', company: 'Heritage PEO', logoUrl: 'https://x.com/l.png' }) as any, deps);
+    expect(r.kitLink).toBe('https://www.my4mlife.com/work/launch?peo=Heritage%20PEO&logo=https%3A%2F%2Fx.com%2Fl.png#generator');
+    expect(r.kitLink).not.toMatch(/code=|company=/);
+    const again: any = await signup(validate({ ...base, kind: 'peo', company: 'Heritage PEO' }) as any, deps);
+    expect(again.existing).toBe(true); expect(again.kitLink).not.toMatch(/code=|company=/);
+  });
   it('peo item opts into its own monthly rollup with the signer email', async () => {
     const { items, deps } = mem();
     await signup(validate({ ...base, kind: 'peo', company: 'Heritage PEO' }) as any, deps);

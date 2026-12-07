@@ -42,6 +42,11 @@
     pointer-events: none;
   }
 
+  /* Phones: sit above the bottom nav (~64px) plus the iPhone home-bar safe area. */
+  @media (max-width: 768px) {
+    .toast-stack { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  }
+
   .toast {
     width: 100%;
     display: flex;

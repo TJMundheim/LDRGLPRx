@@ -284,7 +284,8 @@ export function updateLastSeen(): void {
  * Evaluate all Phase 1 trigger conditions and push qualifying Nudges.
  * Call this from App.svelte onMount after NudgeStack is mounted.
  */
-export function runNudgeTriggers(): void {
+export function runNudgeTriggers(opts: { work?: boolean } = {}): void {
+  if (opts.work) return; // At Work members never see pop-ups (owner decision 2026-12-06)
   triggerIntakeCelebration();
   triggerWelcomeBack();
   triggerUpgradeNudge();

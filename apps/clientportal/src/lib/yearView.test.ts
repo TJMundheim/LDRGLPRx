@@ -19,19 +19,19 @@ describe('yearViewModel', () => {
     expect(v.card).toBeNull();
     expect(v.headerLine).toBe('Week 3 of 12');
   });
-  it('work: weeks 1-12 are Count Yourself Skinny', () => {
+  it('work: weeks 1-12: header is just the week', () => {
     const v = yearViewModel(weeksAgo(2), now, [], undefined, 'work');
-    expect(v.headerLine).toBe('Week 3 of 12 · Count Yourself Skinny');
+    expect(v.headerLine).toBe('Week 3');
     expect(v.pastOnRamp).toBe(false);
     expect(v.card).toBeNull();
   });
   it('work: weeks 13-18 are the bridge, no calendar card', () => {
     const v = yearViewModel(weeksAgo(12), now, [], undefined, 'work');
     expect(v.rawWeek).toBe(13);
-    expect(v.headerLine).toBe('Bridge week 1 of 6 · Begin with the End in Mind');
+    expect(v.headerLine).toBe('Week 13');
     expect(v.bridge).toBe(true);
     expect(v.card).toBeNull();
-    expect(yearViewModel(weeksAgo(17), now, [], undefined, 'work').headerLine).toBe('Bridge week 6 of 6 · Begin with the End in Mind');
+    expect(yearViewModel(weeksAgo(17), now, [], undefined, 'work').headerLine).toBe('Week 18');
   });
   it('work: week 19 on is the year-round card', () => {
     const v = yearViewModel(weeksAgo(18), now, [], new Set(), 'work');

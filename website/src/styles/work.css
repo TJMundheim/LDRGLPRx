@@ -134,6 +134,11 @@
 .wk-root .wk-subnav a.wk-subnav-btn { background: var(--wk-navy); color: #fff; border-radius: 40px; min-height: 40px; margin-left: 0.5rem; border-bottom: 0; }
 .wk-root .wk-subnav a.wk-subnav-btn:hover { background: #16335C; color: #fff; }
 .wk-root .wk-subnav a.wk-subnav-btn[aria-current="page"] { outline: 2px solid var(--wk-gold-ink); outline-offset: 2px; }
+@media (max-width: 768px) {
+  /* Scroll cue: right-edge fade and a chevron; hidden once the strip is at its end. */
+  .wk-subnav::after { content: '›'; position: absolute; top: 0; right: 0; bottom: 0; width: 44px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 1.75rem; font-weight: 700; color: var(--wk-navy); background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%); pointer-events: none; transition: opacity 0.2s; }
+  .wk-subnav.wk-subnav-end::after { opacity: 0; }
+}
 @media (min-width: 900px) {
   .wk-grid-3 { grid-template-columns: repeat(3, 1fr); }
 }

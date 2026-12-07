@@ -400,6 +400,11 @@ describe('At Work app additions: schema batch (P3)', () => {
     expect(policies).toMatch(/table\/WorkRewards\/index\/\*/);
   });
 
+  it('recordAdherence allows the symptom vitals and the work Move tap', () => {
+    const src = read('../resolvers/recordAdherence.js');
+    for (const id of ['measure-hot-flashes', 'measure-night-wakes', 'work-move-done']) expect(src).toContain(`'${id}': true`);
+  });
+
   it('recordAdherence allows lesson-01 to lesson-18 and nothing past it', () => {
     const src = read('../resolvers/recordAdherence.js');
     for (let i = 1; i <= 18; i++) {

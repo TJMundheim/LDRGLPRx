@@ -29,6 +29,7 @@ export function buildOrgReport(users, { orgCode, company, headcount, challenge, 
   const base = { orgCode, company: company || orgCode, generatedAt: now.toISOString(), healthMin: HEALTH_MIN };
   if (!members.length) return { ...base, suppressed: true, message: NO_ONE_YET };
   const minGroup = HEALTH_MIN;
+  const hist = (u) => (Array.isArray(u.scoreHistory) ? u.scoreHistory.map(Number).filter(Number.isFinite) : []);
   const enrolled = members.length;
   const scores = members.map(scoreOf).filter((s) => s !== null);
   const avg = scores.length >= minGroup ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
@@ -52,12 +53,11 @@ export function buildOrgReport(users, { orgCode, company, headcount, challenge, 
   const earned = Number(rewards?.earned);
   const rewardsOut = !rewards ? null : { hidden: false, earned: Math.max(0, earned || 0), delivered: Math.max(0, Number(rewards.delivered) || 0) };
   // Like-for-like: only people with 2+ assessments, average change first -> latest (lower is better). Hidden until minGroup people retook.
-  const hist = (u) => (Array.isArray(u.scoreHistory) ? u.scoreHistory.map(Number).filter(Number.isFinite) : []);
   const deltas = members.map(hist).filter((h) => h.length >= 2).map((h) => h[h.length - 1] - h[0]);
   const trend = full && deltas.length >= minGroup
     ? { retook: deltas.length, change: Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10 } : null;
   return {
-    ...base, suppressed: false, enrolled,
+    ...base, suppressed: false, enrolled, scoredCount: scores.length, resultCount: members.filter((u) => scoreOf(u) !== null).reduce((n, u) => n + Math.max(1, hist(u).length), 0),
     participation: hc > 0 ? Math.min(100, Math.round((enrolled / hc) * 100)) : null,
     detail: full ? 'full' : 'participation', healthWaiting: full && scores.length < minGroup,
     averageScore: full ? avg : null, trend, bands: full ? bands : [], factors: full ? factors : [],

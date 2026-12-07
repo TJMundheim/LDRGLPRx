@@ -27,7 +27,7 @@ describe('monthly HR report', () => {
     expect(to).toBe('hr@acme.test');
     expect(subject).toContain('Acme Co');
     for (const s of ['12 people', '50% of your team', 'Current group average', 'Change among people who retook MindSpan', 'Down 10 points', '12 people with two or more', 'Where the group is most at risk', 'Daily-count participation', '#3</strong> of 12', 'rewards earned: 14, delivered: 6', 'November 2026']) expect(html).toContain(s);
-    expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', expect.any(Number));
+    expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', expect.any(Number), 24);
   });
   it("'participation' omits score, bands and factors but keeps enrolled, percent, challenge, rewards", async () => {
     const { deps, send } = mk({}, { reportDetail: 'participation' });
@@ -88,5 +88,40 @@ describe('monthly HR report', () => {
     const html = (send.mock.calls[0] as unknown as string[])[2];
     expect(html).toContain('Current group average');
     expect(html).not.toContain('Change among people who retook');
+  });
+
+  describe('average only moves after 3 new results', () => {
+    const avgOf = (html: string) => /Current group average<\/h2><p class="stat">(\d+) \/ 100/.exec(html)?.[1];
+    const one = (n: number, hist = [30]) => Array.from({ length: n }, (_, i) => ({ id: `u${i}`, orgCode: 'acme', mindspanScore: 20 + i, scoreHistory: hist }));
+    const prev = (n: number) => ({ getMarker: async (_o: string, m: string) => (m === '2026-10' ? { avg: 77, n } : null) });
+    const run1 = async (over: Partial<Deps>) => { const r = mk(over); await run(r.deps, live, NOW); return r; };
+    it('1 or 2 new results: shows the previous average, and keeps the old baseline', async () => {
+      for (const now of [13, 14]) {
+        const { send, putMarker } = await run1({ ...prev(12), users: async () => one(now) });
+        expect(avgOf((send.mock.calls[0] as unknown as string[])[2])).toBe('77');
+        expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', 77, 12);
+      }
+    });
+    it('3 or more new results: publishes the new average and a new baseline', async () => {
+      const { send, putMarker } = await run1({ ...prev(12), users: async () => one(15) });
+      expect(avgOf((send.mock.calls[0] as unknown as string[])[2])).not.toBe('77');
+      expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', expect.any(Number), 15);
+    });
+    it('everyone retaking (same people, new results) republishes instead of freezing', async () => {
+      const { send, putMarker } = await run1({ ...prev(12), users: async () => one(12, [30, 20]) });
+      expect(avgOf((send.mock.calls[0] as unknown as string[])[2])).not.toBe('77');
+      expect(putMarker).toHaveBeenCalledWith('acme', '2026-11', expect.any(Number), 24);
+    });
+    it('two retakes alone keep the previous average', async () => {
+      const u = [...one(10), ...one(2, [30, 20])];
+      const { send } = await run1({ ...prev(12), users: async () => u });
+      expect(avgOf((send.mock.calls[0] as unknown as string[])[2])).toBe('77');
+    });
+    it('looks back past months with no average; legacy marker with no count republishes', async () => {
+      const a = await run1({ getMarker: async (_o, m) => (m === '2026-08' ? { avg: 55, n: 12 } : null), users: async () => one(13) });
+      expect(avgOf((a.send.mock.calls[0] as unknown as string[])[2])).toBe('55');
+      const f = await run1({ getMarker: async () => null, users: async () => one(3) });
+      expect(avgOf((f.send.mock.calls[0] as unknown as string[])[2])).toBeDefined();
+    });
   });
 });

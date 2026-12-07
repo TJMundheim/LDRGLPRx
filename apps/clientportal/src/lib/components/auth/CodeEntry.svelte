@@ -96,7 +96,7 @@
 
 <div class="auth-card">
   <h2>Enter Code</h2>
-  <p class="subtitle">A 6-digit code was sent to <strong>{email}</strong>.</p>
+  <p class="subtitle">A 6-digit code was sent to <strong class="email-addr">{email}</strong>.</p>
   <form onsubmit={handleSubmit}>
     <label for="code-input">One-time code</label>
     <input
@@ -136,7 +136,8 @@
     box-shadow: var(--mc-shadow);
   }
   h2 { margin: 0 0 6px; font-size: 1.4rem; color: var(--mc-ink);; font-family: var(--mc-font-display); }
-  .subtitle { margin: 0 0 24px; color: var(--mc-muted); font-size: 0.9rem; }
+  .email-addr { overflow-wrap: anywhere; word-break: break-word; }
+  .subtitle { overflow-wrap: anywhere; margin: 0 0 24px; color: var(--mc-muted); font-size: 0.9rem; }
   label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--mc-ink); }
   input {
     width: 100%;

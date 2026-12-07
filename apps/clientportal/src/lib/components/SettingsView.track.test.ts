@@ -13,7 +13,7 @@ describe('SettingsView eating window by track', () => {
   it('hidden for the work track', () => {
     const { container } = render(SettingsView, { props: { ...base, track: 'work' } });
     expect(container.textContent).not.toContain('Eating window');
-    expect(container.textContent).toContain('Bonus targets');
+    expect(container.textContent).not.toContain('Bonus targets');
   });
   it.each([[undefined], ['standard']])('shown for standard (%s)', (t) => {
     const { container } = render(SettingsView, { props: { ...base, ...(t ? { track: t as 'standard' } : {}) } });

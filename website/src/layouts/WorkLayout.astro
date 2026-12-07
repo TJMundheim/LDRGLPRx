@@ -9,12 +9,12 @@
  *
  * audience="employer" (default): logo bar + sticky employer sub-nav (from WORK_NAV).
  * audience="employee": logo bar only. Employees must never see the business pages' nav.
- * Both: slot, then the mission band, then the fine print. Uses BaseLayout logoOnlyNav.
+ * Both: slot, then the mission band. The one disclaimer lives in the At Work footer. Uses BaseLayout logoOnlyNav.
  */
 import BaseLayout from './BaseLayout.astro';
 import '../styles/work.css';
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import { MISSION, FINE_PRINT, WORK_NAV } from '../data/work';
+import { MISSION, WORK_NAV } from '../data/work';
 
 interface Props {
   title: string;
@@ -48,6 +48,16 @@ const nav = WORK_NAV.filter((n) => n.live);
   )}
   <slot />
   {missionBand && <section class="wk-band"><div class="container wk-narrow"><p>{MISSION}</p></div></section>}
-  <section class="wk-fine"><div class="container wk-narrow"><p>{FINE_PRINT}</p></div></section>
   </div>
 </BaseLayout>
+<script>
+  // Hide the sub-menu scroll cue once the strip is scrolled to its end.
+  const nav = document.querySelector('.wk-subnav');
+  const strip = nav?.querySelector('ul');
+  if (nav && strip) {
+    const sync = () => nav.classList.toggle('wk-subnav-end', strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+    strip.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+</script>

@@ -19,7 +19,8 @@ const SITE = 'https://www.my4mlife.com';
 type Peo = { id: string; company: string; logoUrl?: string };
 export const links = (code: string, company: string, kind: string, peo?: Peo) => ({
   joinLink: `${SITE}/work/join?org=${code}`,
-  kitLink: `${SITE}/work/launch?code=${code}&company=${encodeURIComponent(company)}${peo ? `&peo=${encodeURIComponent(peo.company)}${peo.logoUrl ? `&logo=${encodeURIComponent(peo.logoUrl)}` : ''}` : ''}#generator`,
+  // A PEO kit never prefills code/company: the PEO enters each client's own code, so joiners tag to the client.
+  kitLink: `${SITE}/work/launch?${kind === 'peo' ? '' : `code=${code}&company=${encodeURIComponent(company)}`}${peo ? `${kind === 'peo' ? '' : '&'}peo=${encodeURIComponent(peo.company)}${peo.logoUrl ? `&logo=${encodeURIComponent(peo.logoUrl)}` : ''}` : ''}#generator`,
   ...(kind === 'peo' ? { peoLink: `${SITE}/work/start?peo=${code}` } : {}),
 });
 
@@ -45,16 +46,18 @@ function build(s: Signup, code: string, key: string, deps: Deps, peo?: Peo) {
 
 export async function signup(s: Signup, deps: Deps): Promise<Result> {
   const key = createHash('sha256').update(`${s.email}|${s.company.toLowerCase()}`).digest('hex').slice(0, 32);
-  const peo = await findPeo(s, deps);
+  const found = await findPeo(s, deps);
+  const self = (code: string, logoUrl?: string): Peo | undefined => (s.kind === 'peo' ? { id: code, company: s.company, ...(logoUrl ? { logoUrl } : {}) } : found);
+  const peo = found;
   for (const code of candidates(s.company, 25)) {
     const item = build(s, code, key, deps, peo);
     const r = await deps.store.put(item);
     if (r === 'exists') {
       const have = await deps.store.get(code);
-      if (have?.signupKey === key) return { orgCode: code, kind: have.orgKind === 'peo' ? 'peo' : 'employer', existing: true, ...links(code, have.company ?? s.company, have.orgKind === 'peo' ? 'peo' : 'employer', peo), ...(peo ? { peoCompany: peo.company, ...(peo.logoUrl ? { peoLogoUrl: peo.logoUrl } : {}) } : {}) };
+      if (have?.signupKey === key) return { orgCode: code, kind: have.orgKind === 'peo' ? 'peo' : 'employer', existing: true, ...links(code, have.company ?? s.company, have.orgKind === 'peo' ? 'peo' : 'employer', have.orgKind === 'peo' ? self(code, have.logoUrl) : peo), ...(peo ? { peoCompany: peo.company, ...(peo.logoUrl ? { peoLogoUrl: peo.logoUrl } : {}) } : {}) };
       continue;
     }
-    const l = links(code, s.company, s.kind, peo);
+    const l = links(code, s.company, s.kind, self(code, s.logoUrl));
     const best = async (f: () => Promise<void>) => { try { await f(); } catch { console.error('[work-org-signup] side-effect-failed'); } };
     await best(() => deps.contact(s));
     const w = welcomeMail(s, l); await best(() => deps.mail(s.email, w.subject, w.text, w.html));

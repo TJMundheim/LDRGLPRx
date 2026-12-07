@@ -24,7 +24,7 @@ vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
 import MissionControl from './MissionControl.svelte';
 
 const BANNED = /gut protocol|eating window|9–6|biome|seed oils|pantry|fasted/i;
-const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
 
 async function mount(track: string | null | 'fail', createdDaysAgo = 0) {
   h.track = track;
@@ -62,9 +62,9 @@ describe('MissionControl work track', () => {
     expect(container.querySelector('button[aria-label^="Log 3 hours before bed"]')).toBeTruthy();
   });
 
-  it('work subheader names Count Yourself Skinny; standard keeps "<theme> month"', async () => {
+  it('work subheader is just the week; standard keeps "<theme> month"', async () => {
     let { container } = await mount('work');
-    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 1 of 12 · Count Yourself Skinny$/);
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 1$/);
     container.remove();
     ({ container } = await mount('standard'));
     expect(container.querySelector('p.sub')!.textContent).toMatch(/MITIGATE month$/);
@@ -97,7 +97,7 @@ describe('MissionControl work track', () => {
 
   it('weeks 13-18: bridge header + bridge step, intro on week 13, counts still there', async () => {
     const { container } = await mount('work', 84);
-    expect(container.querySelector('p.sub')!.textContent).toMatch(/Bridge week 1 of 6 · Begin with the End in Mind$/);
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 13$/);
     expect(container.textContent).toContain("This week's one thing");
     expect(container.textContent).toContain('Now the next voyage: Begin with the End in Mind.');
     expect(container.textContent).toContain('Name the face');

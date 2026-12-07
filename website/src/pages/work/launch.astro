@@ -15,7 +15,7 @@ const plan = [
   { day: 'Day 0', what: 'Launch day. The leader’s email goes out, the Slack or Teams post goes up, registration opens.', who: 'You' },
   { day: 'Day 3', what: 'The kickoff talk, live or recorded. No pitch from the stage.', who: 'My4MLife presenter' },
   { day: 'Day 7', what: 'One reminder message with one ask: join.', who: 'You' },
-  { day: 'Day 14', what: 'The two-week registration window closes. Anyone can still join, and spouses and partners join any time.', who: 'Us' },
+  { day: 'Day 14', what: 'Launch window closes. Late joiners are still welcome, and spouses and partners join any time.', who: 'Us' },
   { day: 'The 1st after your first full month', what: 'Your first monthly group report, from your first full month.', who: 'Us' },
 ];
 
@@ -213,7 +213,7 @@ const rules = [
     const body = qr
       ? `<div class="kit-qr">${qr}</div>`
       : `<p><strong>Your QR code appears here once you add a company code.</strong></p>`;
-    return `${logos}<h4>${esc(head)}</h4><p>A free, private brain-health program for you and your family.</p>${body}<p><strong>For employees of ${esc(company)}.</strong> Scan to join. It takes about two minutes.</p><p>Spouses and partners: my4mlife.com/work/family</p><p class="kit-linktext">${esc(link)}</p><p>${esc(PRIVACY_LINE)}</p>`;
+    return `${logos}<h4>${esc(head)}</h4><p>A free, private brain-health program for you and your family.</p>${body}<p><strong>For employees of ${esc(company)}.</strong> Scan to join. It takes about two minutes.</p><p>Spouses and partners: my4mlife.com/work/join?rel=partner</p><p class="kit-linktext">${esc(link)}</p><p>${esc(PRIVACY_LINE)}</p>`;
   }
 
   function render() {

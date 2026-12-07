@@ -38,7 +38,7 @@ describe('WorkLayout', () => {
   it('uses the logo-only bar and the mission + fine print', () => {
     expect(layout).toContain('logoOnlyNav');
     expect(layout).toContain('{MISSION}');
-    expect(layout).toContain('FINE_PRINT');
+    expect(layout).not.toContain('<p>{FINE_PRINT}</p>'); // the footer carries the one disclaimer
   });
   it("renders the sub-nav only for audience === 'employer'", () => {
     expect(layout).toMatch(/audience === 'employer' && \(\s*<nav/);

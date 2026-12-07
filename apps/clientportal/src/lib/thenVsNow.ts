@@ -2,6 +2,17 @@
 import { factorLabel } from './factorLabels.js';
 
 export const RETAKE_DAYS = 90;
+/** At Work: the one retest date is week 18, which starts on day 119. */
+export const WORK_RETAKE_DAYS = 18 * 7 - 7;
+
+/** Assessment link on the marketing site; carries the company (org) or family code so the retake stays attached. */
+export function retakeUrl(c: { orgCode?: string | null; familyTag?: string | null }): string {
+  const base = 'https://my4mlife.com/assessment';
+  if (c.familyTag === 'partner') return `${base}?rel=partner`;
+  if (c.familyTag) return `${base}?fam=${encodeURIComponent(c.familyTag)}`;
+  if (c.orgCode) return `${base}?org=${encodeURIComponent(c.orgCode)}`;
+  return base;
+}
 export const DISMISS_DAYS = 7;
 const DAY = 864e5;
 const DISMISS_KEY = 'work-retake-dismissed-until';
@@ -40,12 +51,12 @@ export function compareAssessments(history: HistoryRow[]): Comparison {
 }
 
 /** True 90 days after the latest row (or after signup when there are none). */
-export function retakeDue(history: HistoryRow[], now: Date, signupAt?: string | null): boolean {
+export function retakeDue(history: HistoryRow[], now: Date, signupAt?: string | null, days: number = RETAKE_DAYS): boolean {
   const h = sorted(history ?? []);
   const base = h.length ? h[h.length - 1].takenAt : signupAt;
   if (!base) return false;
   const t = new Date(base).getTime();
-  return Number.isFinite(t) && now.getTime() - t >= RETAKE_DAYS * DAY;
+  return Number.isFinite(t) && now.getTime() - t >= days * DAY;
 }
 
 export function isDismissed(store: KeyValueStore, now: Date): boolean {
@@ -56,8 +67,8 @@ export function dismissFor(store: KeyValueStore, now: Date): void {
 }
 
 /** Plain-words summary for the card. Never names a diagnosis or product. */
-export function thenVsNowWords(c: Comparison): { headline: string; lines: string[] } {
-  if (!c.enough) return { headline: 'Your starting point is saved.', lines: ['Retake in 90 days to see what moved.'] };
+export function thenVsNowWords(c: Comparison, retest: 'days' | 'week18' = 'days'): { headline: string; lines: string[] } {
+  if (!c.enough) return { headline: 'Your starting point is saved.', lines: [`Retake in ${retest === 'week18' ? 'week 18' : '90 days'} to see what moved.`] };
   const d = c.scoreChange;
   const headline = d === null ? 'Here is how your answers moved.'
     : d < 0 ? `Your score moved ${Math.abs(Math.round(d))} points lower, which is better.`

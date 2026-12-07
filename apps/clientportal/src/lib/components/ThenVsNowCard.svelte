@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Then vs now: first and latest dated MindSpan, in plain words. Renders nothing on no data or any error. */
   import { listMyAssessments } from '../api/operations.js';
-  import { compareAssessments, thenVsNowWords, RETAKE_DAYS, type HistoryRow } from '../thenVsNow.js';
+  import { compareAssessments, thenVsNowWords, type HistoryRow } from '../thenVsNow.js';
 
   let rows = $state<HistoryRow[]>([]);
   $effect(() => {
@@ -10,7 +10,7 @@
     return () => { live = false; };
   });
   const cmp = $derived(compareAssessments(rows));
-  const words = $derived(thenVsNowWords(cmp));
+  const words = $derived(thenVsNowWords(cmp, 'week18'));
   const day = (r?: HistoryRow) => (r ? new Date(r.takenAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 </script>
 
@@ -28,7 +28,7 @@
   <div class="tvn" data-testid="then-vs-now-baseline">
     <div class="tvn-k">Your starting point</div>
     <div class="tvn-d">{day(rows[0])}</div>
-    <p class="tvn-h">Your baseline is saved. Retake in {RETAKE_DAYS} days to see what moved.</p>
+    <p class="tvn-h">Your baseline is saved. Retake in week 18 to see what moved.</p>
   </div>
 {/if}
 

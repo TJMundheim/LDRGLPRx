@@ -47,7 +47,7 @@ export function initSignup(kind: 'employer' | 'peo'): void {
       ? `<h2 class="wk-h2">Your PEO link is ready</h2><p class="wk-intro">Send this one link to every client company. Each client signs up in about a minute and gets its own free pilot, link and kit with your name beside ours.</p>
          <p class="su-link"><code>${esc(link)}</code></p><div class="su-qr">${qr}</div>
          <div class="su-actions"><button type="button" class="wk-btn" id="su-copy" data-link="${esc(link)}">Copy the PEO link</button></div>
-         <p class="wk-note">Your co-brand logo is saved. We emailed you this link and the next steps.</p>`
+         <p class="wk-note">${v('logo') ? 'Your co-brand logo is saved. ' : ''}We emailed you this link and the next steps.</p>`
       : `<h2 class="wk-h2">Your free pilot is ready</h2><p class="wk-intro">Share this link with your people. Spouses and partners join free.</p>
          <p class="su-link"><code>${esc(link)}</code></p><div class="su-qr">${qr}</div>
          <div class="su-actions"><button type="button" class="wk-btn" id="su-copy" data-link="${esc(link)}">Copy the join link</button>

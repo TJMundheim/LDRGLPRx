@@ -59,6 +59,8 @@ body{font-family:var(--mc-font-ui);background:var(--mc-bg);color:var(--mc-ink);l
 /* ── FORMS ── */
 input,textarea,select{background:var(--mc-panel);border:1px solid var(--mc-line);border-radius:8px;padding:10px 12px;color:var(--mc-ink);font-size:13px;font-family:var(--mc-font-ui);width:100%;outline:none;transition:border-color .15s}
 input:focus,textarea:focus,select:focus{border-color:var(--mc-info);box-shadow:var(--mc-focus);background:var(--mc-panel)}
+/* Phones: iOS Safari zooms the page when a form field under 16px is focused. Force 16px on phones so tapping a box never zooms. */
+@media (max-width:768px){input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),select,textarea{font-size:16px !important}}
 textarea{resize:vertical;min-height:58px;line-height:1.6}
 label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mc-muted);margin-bottom:5px}
 

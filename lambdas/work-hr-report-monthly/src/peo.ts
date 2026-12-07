@@ -28,9 +28,10 @@ export async function runPeoReports(deps: Deps, orgs: OrgCfg[], { live, month, o
       }));
       const rollup = buildPeoRollup(rows, { peoId, now });
       if (rollup.suppressed) { out.peoSkipped++; continue; }
-      const html = renderPeoRollupHtml(rollup);
+      const name = deps.company(peoId);
+      const html = renderPeoRollupHtml(rollup, { name });
       if (!live) { deps.writeFile?.(`peo-${peoId}-${month}.html`, html); out.peoDryRun++; console.log(`DRY RUN: peo ${peoId} ${month} enrolled=${rollup.enrolled} bytes=${html.length}`); continue; }
-      await deps.send(to, `My4MLife at Work: ${peoId} monthly report, all clients`, html);
+      await deps.send(to, `My4MLife at Work: ${name} monthly report, all clients`, html);
       await deps.putMarker(key, month, null);
       out.peoSent++;
     } catch (e) { out.peoSkipped++; console.error(`peo report failed for ${peoId}:`, e instanceof Error ? e.message : 'error'); }
