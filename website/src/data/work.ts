@@ -71,7 +71,7 @@ export interface Differentiator { h: string; p: string }
 export const DIFFERENTIATORS: Differentiator[] = [
   { h: 'We measure the mind, not the logins', p: 'The MindSpan Score at the start, at week 18 and every quarter after. You see the group trend. Other programs report participation.' },
   { h: 'Two minutes a day, every day', p: 'Small daily counts: chews, steps, overnight hours, sleep, water and drinks. Your people build a daily habit, not a one-time challenge.' },
-  { h: "It doesn't end at week 8", p: '12 weeks of daily counts, a 6-week bridge, then one new step every week, year-round.' },
+  { h: "Most programs stop at week 8. This one keeps going", p: '12 weeks of daily counts, a 6-week bridge, then one new step every week, year-round.' },
   { h: 'A physician behind every number', p: "When a number is off, your employee gets one clear next step, ending at a free care coordinator call and physician-led care. It is the employee's own choice. You never see it." },
   { h: 'Bring your parent', p: 'Many of your midlife employees are caring for an aging parent. They can help that parent take the MindSpan assessment and join the free program.' },
   { h: 'A book in every hand', p: 'Every employee can get the book Still You, with your company card and a QR code. A physical thing to keep.' },

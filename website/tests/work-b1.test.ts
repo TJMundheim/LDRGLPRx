@@ -46,7 +46,7 @@ describe('At Work B1 pages', () => {
     expect(s).toMatch(/Weeks 13 to 18/);
     expect(s).toMatch(/every week/i);
     expect(s).toContain('Still You');
-    expect(s).toContain('Hit');
+    expect(s).toContain('Days hit');
     expect(s).toContain('Goal');
   });
   it('mindspan-score: not a diagnosis and buyer link', () => {

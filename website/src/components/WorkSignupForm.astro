@@ -6,7 +6,7 @@ const peo = kind === 'peo';
 ---
 <div class="wk-form-wrap" data-wk-signup={kind}>
   <form id="su-form" novalidate aria-label={peo ? 'Get your PEO link' : 'Start your free pilot'}>
-    <p class="wk-intro">It takes about a minute. <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>
+    <p class="wk-intro">It takes about a minute. <span class="wk-req">*</span> marks a required question.</p>
     <p class="wk-note" id="su-peo-note" hidden>You are signing up through your PEO&rsquo;s link. Your company will sit beside theirs.</p>
     <div class="wk-field"><label for="su-company">{peo ? 'PEO name' : 'Company name'} <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="su-company" name="company" autocomplete="organization" maxlength="80" required aria-required="true" /></div>
     <div class="wk-field"><label for="su-name">Your name <span class="wk-req" aria-hidden="true">*</span></label><input type="text" id="su-name" name="name" autocomplete="name" maxlength="80" required aria-required="true" /></div>

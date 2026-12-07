@@ -37,7 +37,7 @@ const consentOther = 'I agree to be contacted by My4MLife about this request.';
 ---
 <div class="wk-form-wrap wk-lead" data-wk-lead={id}>
   <h2 class="wk-h2">{heading}</h2>
-  {intro && <p class="wk-intro">{intro} <span class="wk-req" aria-hidden="true">*</span> marks a required question.</p>}
+  {intro && <p class="wk-intro">{intro} <span class="wk-req">*</span> marks a required question.</p>}
   <form id={`${id}-form`} novalidate aria-label={heading}>
     <div class="wk-field"><label for={`${id}-interest`}>What are you interested in? <span class="wk-req" aria-hidden="true">*</span></label>
       <select id={`${id}-interest`} name="interest" required aria-required="true">

@@ -30,14 +30,14 @@ const bridge: Array<{ w: number; t: string; l: string }> = [
 ];
 // Real examples from docs/at-work/year-steps/2027-01-january.md
 const yearSteps = [
-  { w: 'Week 1', t: 'Name the face you’re doing this for' },
-  { w: 'Week 2', t: 'Write your four-sentence why' },
-  { w: 'Week 3', t: 'Pick your daily slot and show up for it' },
+  { w: 'January, week 1', t: 'Name the face you’re doing this for' },
+  { w: 'January, week 2', t: 'Write your four-sentence why' },
+  { w: 'January, week 3', t: 'Pick your daily slot and show up for it' },
 ];
 const sampleWeek = [
   { c: '32 chews', hit: 5, goal: 5 },
-  { c: 'Steps', hit: '2,800', goal: '2,500' },
-  { c: 'Overnight hours', hit: 4, goal: 5 },
+  { c: 'Steps', hit: 4, goal: 5 },
+  { c: 'Overnight hours', hit: 3, goal: 5 },
 ];
 ---
 <WorkLayout
@@ -83,7 +83,7 @@ const sampleWeek = [
 <section class="wk-section">
   <div class="container wk-wide">
     <h2 class="wk-h2">Then every week, all year</h2>
-    <p class="wk-intro">From week 19, one new step every week. Keep last week&rsquo;s step, add one tiny thing. Here are three real examples from the first month.</p>
+    <p class="wk-intro">From week 19, one new step every week. Keep last week&rsquo;s step, add one tiny thing. Here are three real examples from January.</p>
     <div class="wk-cards">{yearSteps.map((s) => <div class="wk-card"><p class="wk-tag">{s.w}</p><h3>{s.t}</h3></div>)}</div>
     <p class="wk-note">{PROGRAM.retakes}</p>
   </div>
@@ -92,12 +92,12 @@ const sampleWeek = [
 <section class="wk-section wk-soft">
   <div class="container wk-narrow">
     <h2 class="wk-h2">A sample week</h2>
-    <div class="pg-card" role="img" aria-label="Sample week card with made-up counts showing Hit and Goal for each daily count">
+    <div class="pg-card" role="img" aria-label="Sample week card with made-up counts showing days hit and the goal for each daily count">
       <span class="wk-tag">Sample. Made-up data.</span>
       <p class="pg-card-h">Week 1: The 32</p>
       <table class="pg-grid">
-        <thead><tr><th scope="col">Daily count</th><th scope="col">Hit</th><th scope="col">Goal</th></tr></thead>
-        <tbody>{sampleWeek.map((r) => <tr><th scope="row">{r.c}</th><td>{r.hit}</td><td>{r.goal}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">Daily count</th><th scope="col">Days hit</th><th scope="col">Goal</th></tr></thead>
+        <tbody>{sampleWeek.map((r) => <tr><th scope="row">{r.c}</th><td>{r.hit}</td><td>{r.goal} days</td></tr>)}</tbody>
       </table>
     </div>
   </div>
@@ -113,7 +113,7 @@ const sampleWeek = [
       <div class="wk-card"><h3>Family on board</h3><p>{FAMILY} They are counted separately from your totals.</p></div>
       <div class="wk-card"><h3>Participation rewards</h3><p>{INCENTIVES.summary} {INCENTIVES.rule}</p></div>
     </div>
-    <p class="wk-note">Rewards are earned for: {INCENTIVES.earnedFor.join(', ').toLowerCase()}.</p>
+    <p class="wk-note">Rewards are earned for: {INCENTIVES.earnedFor.map((s) => s.charAt(0).toLowerCase() + s.slice(1)).join(', ')}.</p>
   </div>
 </section>
 

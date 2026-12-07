@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { MISSION } from '../data/work';
 import { AFFILIATE_DISCLOSURE } from '../lib/affiliates';
 import { PRODUCTS, amazonLink } from '../data/shiftWork';
 
@@ -25,7 +26,7 @@ const GROUPS = [
 ];
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} logoOnlyNav hideStickyCta>
+<BaseLayout title={title} description={description} canonical={canonical} logoOnlyNav hideStickyCta footer="work" footerAudience="employee">
   <main class="sw-page">
     <header class="sw-hero">
       <h1>Shift-work gear</h1>
@@ -66,6 +67,8 @@ const GROUPS = [
 
     <p class="sw-talk">Want to talk it through? <a href="/consult">Book a free call with a care coordinator.</a></p>
 
+    <p class="sw-mission">{MISSION}</p>
+
     <footer class="sw-foot">
       <p class="sw-disclosure">
         As an Amazon Associate, My4MLife earns from qualifying purchases. {AFFILIATE_DISCLOSURE}
@@ -92,6 +95,9 @@ const GROUPS = [
   .sw-cta { margin-top: auto; display: inline-block; background: #0a1f44; color: #fff; padding: 0.55rem 1.05rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; text-align: center; }
   .sw-cta:hover { background: #14306b; }
   .sw-talk { text-align: center; margin: 2rem 0 0; }
+  .sw-talk a { color: #0a1f44; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .sw-talk a:hover { color: #7a5c12; }
+  .sw-mission { text-align: center; margin: 2rem 0 0; color: #0a1f44; font-weight: 600; }
   .sw-foot { border-top: 1px solid #e2e8f0; padding-top: 1.75rem; margin-top: 2.5rem; text-align: center; }
   .sw-disclosure { font-size: 0.78rem; color: #8b96a8; line-height: 1.6; max-width: 620px; margin: 0 auto; }
 </style>
