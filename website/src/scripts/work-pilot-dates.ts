@@ -5,7 +5,7 @@
  */
 
 export const PILOT_DAYS = 90;
-export const MIN_LEAD_DAYS = 14;
+export const MIN_LEAD_DAYS = 7;
 
 const DAY = 86400000;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;

@@ -41,7 +41,7 @@ describe('B3 pages: common rules', () => {
     expect(s).toContain('/work/join?org=');
     expect(s).toContain('Your company opened a door');
     expect(s).not.toContain('invested in you');
-    expect(s).toContain('someone from our team will reply within one business day');
+    expect(s).toContain('someone from our team will reply within two business days');
     expect(s).toContain('Launch it yourself, in a week.');
     expect(s).toContain('defaultInterest="kit"');
     expect(s).toContain('FileReader');
@@ -69,14 +69,14 @@ describe('work-pilot-dates', () => {
     expect(pilotDates('2027-01-04').day90).toBe('2027-04-03');
     expect(pilotDates('2027-01-04').registrationCloses).toBe('2027-01-17');
   });
-  it('default start is a Monday at least 14 days out', () => {
+  it('default start is a Monday at least 7 days out', () => {
     for (const today of ['2026-12-05', '2026-12-07', '2026-12-08', '2027-02-28', '2027-03-01', '2028-02-27']) {
       const s = defaultStart(today);
       expect(isMonday(s)).toBe(true);
-      expect(parseISO(s)!.getTime()).toBeGreaterThanOrEqual(parseISO(addDays(today, 14))!.getTime());
-      expect(parseISO(s)!.getTime()).toBeLessThan(parseISO(addDays(today, 21))!.getTime());
+      expect(parseISO(s)!.getTime()).toBeGreaterThanOrEqual(parseISO(addDays(today, 7))!.getTime());
+      expect(parseISO(s)!.getTime()).toBeLessThan(parseISO(addDays(today, 14))!.getTime());
     }
-    expect(defaultStart('2026-12-05')).toBe('2026-12-21');
+    expect(defaultStart('2026-12-05')).toBe('2026-12-14');
   });
   it('math is not moved by daylight-saving changes', () => {
     expect(addDays('2027-03-13', 1)).toBe('2027-03-14');

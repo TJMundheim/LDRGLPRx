@@ -31,7 +31,7 @@ const gets = [
   <div class="container wk-narrow">
     <h2 class="wk-h2">What changes for the employee</h2>
     <p class="wk-big">They can help their parent take the MindSpan assessment and join the free program.</p>
-    <p class="wk-intro">The same education helps the employee understand what their parent is facing. {FAMILY} Spouses and partners are counted separately from your company totals.</p>
+    <p class="wk-intro">The same education helps the employee understand what their parent is facing. {FAMILY} They are counted separately from your company totals.</p>
   </div>
 </section>
 
@@ -41,6 +41,7 @@ const gets = [
     <div class="wk-cards">
       {gets.map((g) => <div class="wk-card"><h3>{g.h}</h3><p>{g.p}</p></div>)}
     </div>
+    <p class="wk-more">All three are on one page in the employee's program: <a href="/work/family">Bring your family</a>.</p>
     <p class="wk-note">Education only. The watch-for list is not a diagnosis, and nothing here replaces a physician.</p>
   </div>
 </section>

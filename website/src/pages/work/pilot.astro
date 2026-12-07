@@ -79,7 +79,7 @@ const ask = [
     <p class="wk-intro">Four answers give you a dated plan and the program calendar for your start date. It runs in your browser. Nothing is sent.</p>
     <form class="pl-form" id="pl-form" novalidate aria-label="Pilot planner" onsubmit="return false;">
       <div class="wk-field"><label for="pl-head">Number of employees</label><input type="number" id="pl-head" min="1" inputmode="numeric" placeholder="For example, 120" /></div>
-      <div class="wk-field"><label for="pl-start">Launch day (start date)</label><input type="date" id="pl-start" aria-describedby="pl-start-hint" /><span class="pl-hint" id="pl-start-hint">We suggest a Monday at least 14 days out.</span></div>
+      <div class="wk-field"><label for="pl-start">Launch day (start date)</label><input type="date" id="pl-start" aria-describedby="pl-start-hint" /><span class="pl-hint" id="pl-start-hint">We suggest a Monday at least a week out.</span></div>
       <div class="wk-field"><label for="pl-sites">Number of sites</label><input type="number" id="pl-sites" min="1" value="1" inputmode="numeric" /></div>
       <div class="wk-field"><label for="pl-shifts">Shifts</label>
         <select id="pl-shifts"><option value="day">Day shift only</option><option value="multi">More than one shift</option></select></div>
@@ -162,8 +162,8 @@ const ask = [
     const d = pilotDates(start);
 
     $('pl-start-hint').textContent = isMonday(start)
-      ? 'A Monday. Good. We suggest at least 14 days out.'
-      : 'Mondays work best, and we suggest at least 14 days out.';
+      ? 'A Monday. Good. We suggest at least a week out.'
+      : 'Mondays work best, and we suggest at least a week out.';
 
     const rows: [string, string][] = [
       ['Launch prep begins (you get your kit)', d.prepStart],

@@ -5,15 +5,15 @@ import WorkLeadForm from '../../../components/WorkLeadForm.astro';
 import { PILOT, PRIVACY_RULES, COBRAND } from '../../../data/work';
 
 const steps = [
-  { h: 'You say yes', p: 'Tell us your company name and a start date. That is your whole job.' },
-  { h: 'We build the launch kit', p: `Posters, table tents, an insert card and a short announcement. ${COBRAND}` },
+  { h: 'You sign up', p: 'Your company name, your name and your work email. About a minute.' },
+  { h: 'Your launch kit is ready at once', p: `Posters, table tents, an insert card and a short announcement. ${COBRAND}` },
   { h: 'You hand it out', p: 'Put the kit where your people will see it. We handle the sign-ups and the program.' },
   { h: 'You read one report', p: 'A short monthly report of group totals. Nothing to log into every week.' },
 ];
 ---
 <WorkLayout
   title="Small Teams and No HR Department | My4MLife at Work"
-  description="No HR team? We run the program. A ready launch kit, 14 days to launch, and nothing for you to manage."
+  description="No HR team? It runs itself. Your link and launch kit are ready at sign-up, you launch in a week, and we run the program."
   canonical="https://www.my4mlife.com/work/for/small-teams"
   active="/work/for/small-teams"
   audience="employer"
@@ -21,8 +21,8 @@ const steps = [
 <section class="wk-hero">
   <div class="container wk-narrow">
     <p class="wk-kicker">FOR SMALL TEAMS</p>
-    <h1>No HR team? We run it.</h1>
-    <p class="wk-line">You do not need a wellness manager. We build the launch kit, set up the program and run it. You launch in 14 days and have nothing to manage.</p>
+    <h1>No HR team? It runs itself.</h1>
+    <p class="wk-line">You do not need a wellness manager. Sign up in a minute and your link, QR code and launch kit are ready at once. We run the program, the reminders and the monthly report. You launch in a week.</p>
     <a href="#pilot" class="wk-btn">Ask about a pilot</a>
     <p class="wk-hero-sub">{PILOT.line}</p>
   </div>
@@ -30,10 +30,11 @@ const steps = [
 
 <section class="wk-section">
   <div class="container wk-wide">
-    <h2 class="wk-h2">Four steps. Fourteen days.</h2>
+    <h2 class="wk-h2">Four steps. One week.</h2>
     <div class="wk-steps">
       {steps.map((s, i) => <div class="wk-step"><h3>{i + 1}. {s.h}</h3><p>{s.p}</p></div>)}
     </div>
+    <p class="wk-more"><a href="/work/start">Start your free pilot &rarr;</a></p>
   </div>
 </section>
 

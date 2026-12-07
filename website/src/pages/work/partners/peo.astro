@@ -2,7 +2,7 @@
 // /work/partners/peo: one program for every client company of a PEO.
 import WorkLayout from '../../../layouts/WorkLayout.astro';
 import WorkLeadForm from '../../../components/WorkLeadForm.astro';
-import { PILOT, PRIVACY_RULES, COBRAND, FAMILY, CHALLENGE_RULE } from '../../../data/work';
+import { PILOT, PRIVACY_RULES, COBRAND, FAMILY } from '../../../data/work';
 
 const each = [
   { h: 'Its own link', p: 'Employees join through a link made for their company. They see their company name and the privacy promise first.' },
@@ -12,7 +12,7 @@ const each = [
 ];
 const renewal = [
   'Your clients get a benefit their people use every day.',
-  'It shows up on the renewal conversation as a group trend, not a login count.',
+  'It shows up in the renewal conversation as a group trend, not a login count.',
   'Spouses and partners can join, so the benefit reaches the whole household.',
   'Your name sits beside ours on the link, the card and the kit.',
   'The pilot is free, so you add a benefit without adding a cost to any client.',
@@ -55,7 +55,7 @@ const need = [
     <p class="wk-intro">Your client companies can compete with each other on one board inside your PEO. It is friendly, and it keeps people coming back.</p>
     <ul class="wk-list">
       <li>The board shows company averages and ranks only. It never shows a person.</li>
-      <li>Any team under 5 people is hidden from the board. {CHALLENGE_RULE.text}</li>
+      <li>Any team under 5 people is hidden from the board.</li>
       <li>Companies take part. Nobody is pushed to take part.</li>
     </ul>
   </div>

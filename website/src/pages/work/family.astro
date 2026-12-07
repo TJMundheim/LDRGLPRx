@@ -59,6 +59,7 @@ const watch = [
         <button type="button" class="wk-btn" id="par-copy">Copy link for your parent</button>
         <button type="button" class="wk-btn" id="par-share" hidden>Share</button>
       </p>
+      <p id="par-status" role="status" aria-live="polite"></p>
       <p class="wk-fine"><a href="/assessment?src=work-parent">Your parent's link</a></p>
     </div>
   </section>
@@ -69,9 +70,9 @@ const watch = [
     var parent = '/assessment?src=work-parent';
     var link = document.getElementById('fam-link');
     if (link) link.setAttribute('href', partner);
-    var status = document.getElementById('fam-status');
     function abs(p) { return location.origin + p; }
-    function wire(copyId, shareId, path, text) {
+    function wire(copyId, shareId, statusId, path, text) {
+      var status = document.getElementById(statusId);
       var c = document.getElementById(copyId), s = document.getElementById(shareId);
       if (c) c.addEventListener('click', function () {
         var done = function () { if (status) status.textContent = 'Link copied.'; };
@@ -83,11 +84,12 @@ const watch = [
         s.addEventListener('click', function () { navigator.share({ title: 'My4MLife', text: text, url: abs(path) }).catch(function () {}); });
       }
     }
-    wire('fam-copy', 'fam-share', partner, 'Join me. It is free and your results stay yours.');
-    wire('par-copy', 'par-share', parent, 'A free brain-health program I thought of you for.');
+    wire('fam-copy', 'fam-share', 'fam-status', partner, 'Join me. It is free and your results stay yours.');
+    wire('par-copy', 'par-share', 'par-status', parent, 'A free brain-health program I thought of you for.');
   })();
 </script>
 <style>
   .wk-btn { min-height: 44px; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+  .wk-narrow p:has(> .wk-btn) { margin-top: 1rem; }
   .wk-narrow h3 { margin-top: 1.5rem; }
 </style>

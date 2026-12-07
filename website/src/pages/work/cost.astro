@@ -23,7 +23,7 @@ import WorkLayout from '../../layouts/WorkLayout.astro';
     <p class="wk-intro">We do not supply a default where we have no solid public source. Those fields are marked &ldquo;your estimate&rdquo; and are required.</p>
     <form id="cost-form" class="wk-form-wrap" novalidate>
       <div class="wk-field"><label for="c-head">Employees</label><input id="c-head" type="number" min="0" step="1" inputmode="numeric" required /></div>
-      <div class="wk-field"><label for="c-40">Share aged 40 or older: <output id="c-40-out">50%</output></label><input id="c-40" type="range" min="0" max="100" step="1" value="50" /><p class="wk-note">Your estimate. Starts at half; change it.</p></div>
+      <div class="wk-field"><label for="c-40">Share of employees in midlife: <output id="c-40-out">50%</output></label><input id="c-40" type="range" min="0" max="100" step="1" value="50" /><p class="wk-note">Your estimate. Starts at half; change it.</p></div>
       <div class="wk-field"><label for="c-care">Share of those employees caring for an aging parent (percent)</label><input id="c-care" type="number" min="0" max="100" step="1" inputmode="numeric" required /><p class="wk-note">Your estimate. Required.</p></div>
       <div class="wk-field"><label for="c-pay">Average annual pay per employee</label><input id="c-pay" type="number" min="0" step="1" inputmode="numeric" required /><p class="wk-note">Your number. Required.</p></div>
       <div class="wk-field"><label for="c-lo">Hours lost per caregiver per week, low</label><input id="c-lo" type="number" min="0" step="0.5" inputmode="decimal" required /><p class="wk-note">Your estimate. Required.</p></div>

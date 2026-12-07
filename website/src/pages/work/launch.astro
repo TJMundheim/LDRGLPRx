@@ -6,10 +6,9 @@ import WorkLeadForm from '../../components/WorkLeadForm.astro';
 import { PILOT, FAMILY, COBRAND, PRIVACY_RULES } from '../../data/work';
 
 const plan = [
-  { day: 'Day -14', what: 'You sign up and get your link, QR code and kit. You pick a champion.', who: 'You' },
-  { day: 'Day -12', what: 'You send your logo and the short name for your company link.', who: 'You' },
-  { day: 'Day -10', what: 'Your kit is ready at once: emails, posters, huddle cards and the Slack or Teams post. Adjust what you like.', who: 'You' },
-  { day: 'Day -7', what: 'You approve the kit. If you want a kickoff talk, you pick a date.', who: 'You' },
+  { day: 'Day -7', what: 'You sign up and get your link, QR code and kit at once. You pick a champion.', who: 'You' },
+  { day: 'Day -6', what: 'Add your logo in the kit generator below and adjust anything you like.', who: 'You' },
+  { day: 'Day -5', what: 'If you want a kickoff talk, ask for a date.', who: 'You' },
   { day: 'Day -3', what: 'One manager huddle, ten minutes, using the huddle cards.', who: 'Managers' },
   { day: 'Day -1', what: 'Posters go up. You try your company link yourself.', who: 'Champion' },
   { day: 'Day 0', what: 'Launch day. The leader’s email goes out, the Slack or Teams post goes up, registration opens.', who: 'You' },
@@ -55,7 +54,7 @@ const rules = [
 <section class="wk-section">
   <div class="container wk-narrow">
     <h2 class="wk-h2">Want a hand?</h2>
-    <p class="wk-big">Ask through the form below and someone from our team will reply within one business day.</p>
+    <p class="wk-big">Ask through the form below and someone from our team will reply within two business days.</p>
     <p class="wk-intro">A real person from the My4MLife team can help with your launch, any day of the pilot. {COBRAND} {FAMILY}</p>
   </div>
 </section>
@@ -63,7 +62,7 @@ const rules = [
 <section class="wk-section wk-soft" id="plan">
   <div class="container wk-wide">
     <h2 class="wk-h2">The day-by-day plan</h2>
-    <p class="wk-intro">Fourteen days to launch, then a two-week registration window.</p>
+    <p class="wk-intro">One week to launch, then a two-week registration window.</p>
     <div class="wk-table-wrap" tabindex="0" role="region" aria-label="Launch plan table, scrolls sideways on small screens">
       <table class="wk-table">
         <caption class="lk-sr">Launch plan, day by day</caption>
@@ -143,7 +142,7 @@ const rules = [
       intro="Tell us about your company and what you need help with."
       defaultInterest="kit"
       submitLabel="Ask for a hand"
-      successMessage="Thank you. Someone from our team will reply within one business day."
+      successMessage="Thank you. Someone from our team will reply within two business days."
     />
   </div>
 </section>

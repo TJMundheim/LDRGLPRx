@@ -51,8 +51,8 @@ describe('work b4b pages', () => {
     expect(pages['frontline-and-shift']).not.toMatch(/\bSMS\b|text reminder|text message/i);
     expect(pages['frontline-and-shift']).toContain('QR');
   });
-  it('small teams says 14 days', () => {
-    expect(pages['small-teams']).toContain('14 days');
+  it('small teams says one week', () => {
+    expect(pages['small-teams']).toContain('in a week');
   });
   it('for index links to three pages', () => {
     for (const s of ['small-teams', 'frontline-and-shift', 'midlife-workforce']) expect(pages.index).toContain(`/work/for/${s}`);
