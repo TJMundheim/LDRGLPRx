@@ -24,7 +24,8 @@ vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
 import MissionControl from './MissionControl.svelte';
 
 const BANNED = /gut protocol|eating window|9–6|biome|seed oils|pantry|fasted/i;
-const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
+// Anchored at Wednesday noon of this week so week counts never depend on today's weekday or a DST change.
+const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2 - n); return d.toISOString(); };
 
 async function mount(track: string | null | 'fail', createdDaysAgo = 0) {
   h.track = track;

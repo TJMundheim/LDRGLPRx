@@ -680,7 +680,7 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
         cognito: cognitoSendMock.mock.calls.length,
         email: lambdaSendMock.mock.calls.filter((c: any) => c[0].input.FunctionName !== 'coordinator-brief').length,
         sqs: sqsSendMock.mock.calls.length,
-        usersAttrs: Object.values(users.ExpressionAttributeNames).filter((n) => n !== 'orgCode' && n !== 'peoId'),
+        usersAttrs: Object.values(users.ExpressionAttributeNames).filter((n) => n !== 'orgCode' && n !== 'peoId' && n !== 'workStartedAt'),
         tags: (upsertContact as any).mock.calls.at(-1)[1].tags.filter((t: string) => !t.startsWith('org:')),
         strip,
       };
@@ -706,7 +706,7 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     asNewAccount();
     await handler(evt({ email: 'pt-work@example.com', scores: {}, top3, org: 'test-co' }));
     let u = usersCalls().at(-1);
-    expect(u.UpdateExpression).toContain('#programTrack = if_not_exists(#programTrack, :programTrack)');
+    expect(u.UpdateExpression).toContain('#programTrack = :programTrack');
     expect(u.ExpressionAttributeNames['#programTrack']).toBe('programTrack');
     expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
     sendMock.mockClear();
@@ -719,13 +719,10 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     }
   });
 
-  it('programTrack: an existing account joining through a company stays standard (even with no programTrack yet)', async () => {
-    // Default mock = AdminGetUser finds the user (existing member, e.g. signed up before programTrack existed).
+  it('programTrack: an existing account joining through a company switches to work and the tag is written', async () => {
     await handler(evt({ email: 'pt-existing@example.com', scores: {}, top3, org: 'test-co' }));
     const u = usersCalls().at(-1);
-    expect(u.UpdateExpression).toContain('#programTrack = if_not_exists(#programTrack, :programTrack)');
-    expect(u.ExpressionAttributeValues[':programTrack']).toBe('standard');
-    // The company tag is still written; the track just does not flip.
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
     expect(u.ExpressionAttributeValues[':orgCode']).toBe('test-co');
   });
 
@@ -874,8 +871,90 @@ describe('audit-complete handler — P7/P8 seams and family/partner signups (ame
     expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
   });
 
-  it('rel:partner on an existing account does not flip the track', async () => {
+  it('rel:partner on an existing account switches it to work', async () => {
     await handler(evt({ email: 'seam-rel-old@example.com', scores: {}, top3, rel: 'partner' }));
-    expect(usersCalls().at(-1).ExpressionAttributeValues[':programTrack']).toBe('standard');
+    expect(usersCalls().at(-1).ExpressionAttributeValues[':programTrack']).toBe('work');
+  });
+});
+
+describe('audit-complete handler — existing accounts switch to At Work via company or spouse/partner links', () => {
+  const top3 = [{ id: 'gut-microbiome', label: 'Gut', slug: 'gut', score: 5 }];
+  const updates = () => sendMock.mock.calls.filter((c: any) => c[0].input.UpdateExpression).map((c: any) => c[0].input);
+  const emailCall = () => lambdaSendMock.mock.calls.map((c: any) => JSON.parse(Buffer.from(c[0].input.Payload).toString())).find((p: any) => p.kind === 'info');
+  // Existing account (Cognito default = found). `cur` = its stored tags; Update returns the resulting profile.
+  const existing = (cur: any) => sendMock.mockImplementation(async (cmd: any) => {
+    const i = cmd.input;
+    if (i.TableName !== 'Users') return {};
+    if (!i.UpdateExpression) return { Item: cur };
+    const v = i.ExpressionAttributeValues;
+    const plain = i.UpdateExpression.includes('#programTrack = :programTrack');
+    return { Attributes: { programTrack: plain ? v[':programTrack'] : (cur.programTrack ?? 'standard'), orgCode: v[':orgCode'] ?? cur.orgCode } };
+  });
+  beforeEach(() => { resolveFamilyMock.mockReset(); resolveFamilyMock.mockResolvedValue(null); process.env.NURTURE_QUEUE_URL = 'https://sqs.example/q'; });
+
+  it('existing standard member + company link: track work, orgCode set, At Work email, no SQS', async () => {
+    existing({ programTrack: 'standard' });
+    await handler(evt({ email: 'sw-org@example.com', firstName: 'Pat', scores: {}, top3, org: 'test-co' }));
+    const u = updates().at(-1);
+    expect(u.UpdateExpression).toContain('#programTrack = :programTrack');
+    expect(u.UpdateExpression).not.toContain('if_not_exists(#programTrack');
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+    expect(u.ExpressionAttributeValues[':orgCode']).toBe('test-co');
+    expect(u.UpdateExpression).toContain('#workStartedAt = if_not_exists(#workStartedAt, :now)');
+    expect(emailCall().subject).toContain('at Work');
+    expect(sqsSendMock).not.toHaveBeenCalled();
+  });
+
+  it('existing standard member + rel=partner: work, familyTag partner, family privacy line, no SQS', async () => {
+    existing({ programTrack: 'standard' });
+    await handler(evt({ email: 'sw-rel@example.com', firstName: 'Pat', scores: {}, top3, rel: 'partner' }));
+    const u = updates().at(-1);
+    expect(u.ExpressionAttributeValues[':programTrack']).toBe('work');
+    expect(u.ExpressionAttributeValues[':familyTag']).toBe('partner');
+    expect(emailCall().html).toContain('Your results are yours alone. No company ever sees them.');
+    expect(sqsSendMock).not.toHaveBeenCalled();
+  });
+
+  it('existing company member + rel=partner: keeps the company, no familyTag', async () => {
+    existing({ programTrack: 'work', orgCode: 'old-co' });
+    await handler(evt({ email: 'sw-keep@example.com', scores: {}, top3, rel: 'partner' }));
+    expect(updates().at(-1).ExpressionAttributeValues[':familyTag']).toBeUndefined();
+    expect(JSON.stringify(updates().at(-1))).not.toContain('"#orgCode"');
+  });
+
+  it('existing family-tagged member + company link: no company tag', async () => {
+    existing({ programTrack: 'work', familyTag: 'partner' });
+    await handler(evt({ email: 'sw-fam@example.com', scores: {}, top3, org: 'test-co' }));
+    expect(updates().at(-1).ExpressionAttributeValues[':orgCode']).toBeUndefined();
+    expect(updates().at(-1).ExpressionAttributeValues[':familyTag']).toBeUndefined();
+  });
+
+  it('existing standard member + parent invite: stays standard (family tag only), consumer nurture', async () => {
+    existing({ programTrack: 'standard' });
+    resolveFamilyMock.mockResolvedValue({ code: 'parent-1234', kind: 'parent' });
+    await handler(evt({ email: 'sw-parent@example.com', scores: {}, top3, fam: 'parent-1234' }));
+    const u = updates().at(-1);
+    expect(u.UpdateExpression).toContain('if_not_exists(#programTrack');
+    expect(u.ExpressionAttributeValues[':familyKind']).toBe('parent');
+    expect(u.UpdateExpression).not.toContain('workStartedAt');
+    expect(sqsSendMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('existing standard member with no code: unchanged (if_not_exists, no GetItem)', async () => {
+    existing({ programTrack: 'standard' });
+    await handler(evt({ email: 'sw-none@example.com', scores: {}, top3 }));
+    expect(updates().at(-1).UpdateExpression).toContain('if_not_exists(#programTrack');
+    expect(sendMock.mock.calls.some((c: any) => c[0].input.ProjectionExpression)).toBe(false);
+  });
+
+  it('brand-new account + company link: work, no GetItem', async () => {
+    cognitoSendMock.mockImplementation(async (cmd: any) => {
+      if ('TemporaryPassword' in (cmd?.input ?? {})) return { User: { Attributes: [{ Name: 'sub', Value: 'sub-new' }] } };
+      throw Object.assign(new Error('nope'), { name: 'UserNotFoundException' });
+    });
+    await handler(evt({ email: 'sw-new@example.com', scores: {}, top3, org: 'test-co' }));
+    expect(updates().at(-1).ExpressionAttributeValues[':programTrack']).toBe('work');
+    expect(updates().at(-1).UpdateExpression).toContain('workStartedAt');
+    expect(sendMock.mock.calls.some((c: any) => c[0].input.ProjectionExpression)).toBe(false);
   });
 });

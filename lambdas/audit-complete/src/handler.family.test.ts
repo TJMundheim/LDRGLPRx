@@ -65,7 +65,14 @@ describe('family tag on the Users profile', () => {
     expect(JSON.stringify(u)).not.toMatch(/orgCode|peoId/);
     expect(welcomeHtml()).toContain('Your partner invited you');
   });
-  it('existing member who follows a family link is not tagged', async () => {
+  it('existing untagged member who follows a family link is tagged and switched to work', async () => {
+    resolveFamilyMock.mockResolvedValue({ code: 'abcd1234', kind: 'spouse' });
+    await handler(evt(body({ fam: 'abcd1234' })));
+    expect(users().at(-1).ExpressionAttributeValues[':familyTag']).toBe('abcd1234');
+    expect(users().at(-1).ExpressionAttributeValues[':programTrack']).toBe('work');
+  });
+  it('existing company member who follows a family link keeps the company and is not family-tagged', async () => {
+    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression ? { Item: { orgCode: 'old-co' } } : {}));
     resolveFamilyMock.mockResolvedValue({ code: 'abcd1234', kind: 'spouse' });
     await handler(evt(body({ fam: 'abcd1234' })));
     expect(JSON.stringify(users().at(-1))).not.toMatch(/familyTag|familyKind/);
@@ -76,12 +83,12 @@ describe('family tag on the Users profile', () => {
     expect(JSON.stringify(users().at(-1))).not.toMatch(/family/);
   });
   it('existing family-tagged account that opens a company link is NOT tagged to the company', async () => {
-    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression === 'familyTag' ? { Item: { familyTag: 'abcd1234' } } : {}));
+    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression ? { Item: { familyTag: 'abcd1234' } } : {}));
     await handler(evt(body({ org: 'test-co' })));
     expect(JSON.stringify(users().at(-1))).not.toMatch(/orgCode|peoId|test-co/);
   });
   it('existing non-family account that opens a company link is still tagged', async () => {
-    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression === 'familyTag' ? { Item: {} } : {}));
+    sendMock.mockImplementation(async (cmd: any) => (cmd.input.ProjectionExpression ? { Item: {} } : {}));
     await handler(evt(body({ org: 'test-co' })));
     expect(users().at(-1).ExpressionAttributeValues[':orgCode']).toBe('test-co');
   });

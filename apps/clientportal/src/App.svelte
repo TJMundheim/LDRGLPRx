@@ -8,14 +8,14 @@
   import Sidebar from './lib/components/Sidebar.svelte';
   import AdminDashboard from './lib/components/admin/AdminDashboard.svelte';
   import { currentUser as currentUserLegacy } from './lib/integrations/auth';
-  import { getMyProfile, getMyOrgCode, upsertMyProfile, recordAdherence } from './lib/api/operations';
+  import { getMyProfile, getMyOrgCode, upsertMyProfile, recordAdherence, getMyWorkStart } from './lib/api/operations';
   import { cacheSex, readCachedSex, type Sex } from './lib/sex';
   import AuthGate from './lib/components/auth/AuthGate.svelte';
   import SettingsView from './lib/components/SettingsView.svelte';
   import Toast from './lib/toast/Toast.svelte';
   import MissionControl from './lib/components/MissionControl.svelte';
   import VoiceLog from './lib/components/VoiceLog.svelte';
-  import { memberWeek, programWeekRaw } from './lib/program';
+  import { memberWeek, programWeekRaw, memberStartAt } from './lib/program';
   import { purchaseState, loadPurchaseFlag } from './lib/auth/purchase.svelte';
   import { consumeAuditParam } from './lib/auth/auditRecap';
   import NudgeStack from './lib/components/nudge/NudgeStack.svelte';
@@ -130,9 +130,9 @@
   let toastShow = $state(false);
   // Program week + today's date for VoiceLog. Week mirrors MissionControl's
   // derivation (signup-anchored calendar week; the calendar alone paces it).
-  let programWeek = $state(1);
+  let profileCreatedAt = $state<string | null>(null);
+  let workStartedAt = $state<string | null>(null);
   // Unclamped week: work members' bridge steps run weeks 13-18.
-  let programWeekUnclamped = $state(1);
   const todayStr = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -170,6 +170,10 @@
   // myOrg: the ONE getMyOrgCode result (undefined = still loading, null = failed).
   let myOrg = $state<{ orgCode?: string | null; programTrack?: string | null; familyTag?: string | null } | null | undefined>(undefined);
   const userTrack = $derived<'work' | 'standard'>(myOrg?.programTrack === 'work' ? 'work' : 'standard');
+  // Work members count weeks from workStartedAt (the day they switched), else createdAt.
+  const programStartAt = $derived(memberStartAt(userTrack, profileCreatedAt, workStartedAt));
+  const programWeek = $derived(memberWeek(programStartAt, new Date()));
+  const programWeekUnclamped = $derived(programWeekRaw(programStartAt, new Date()));
 
   let renderTick = $state(0);
   let pageHtml = $state('');
@@ -682,9 +686,11 @@
         if (profile) {
           hasActiveSubscription = !!profile.hasActiveSubscription;
           try {
-            programWeek = memberWeek((profile as any).createdAt ?? null, new Date());
-            programWeekUnclamped = programWeekRaw((profile as any).createdAt ?? null, new Date());
-          } catch { programWeek = 1; programWeekUnclamped = 1; }
+            profileCreatedAt = (profile as any).createdAt ?? null;
+          } catch { profileCreatedAt = null; }
+          Promise.resolve().then(() => getMyWorkStart()).then((r: any) => {
+            workStartedAt = (r?.data?.getMyProfile ?? r?.getMyProfile)?.workStartedAt ?? null;
+          }).catch(() => { workStartedAt = null; });
           stripeCustomerId = profile.stripeCustomerId ?? null;
           // Surface eating-window + bonus toggle for modal + settings.
           userEmail = (profile as any).primaryEmail ?? user?.email ?? null;

@@ -10,6 +10,7 @@ import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { recordAssessmentContact, cleanSource } from './contact';
 import { resolveOrgDynamic } from './orgLookup';
+import { decideSeed } from './seedTrack';
 import { resolveSignupTrack, type Audience } from './signupTrack';
 import { recordSignupExtras } from './signupExtras';
 
@@ -87,12 +88,11 @@ async function seedUserProfile(args: {
   mindspanScore?: number | null; mindspanBand?: string;
 }): Promise<{ programTrack?: string; orgCode?: string }> {
   const now = new Date().toISOString();
-  // Family wins: an existing family-tagged account is never also tagged to a company.
-  let org = args.org ?? null;
-  if (org && !args.newAccount) {
-    const cur: any = await ddb.send(new GetCommand({ TableName: USER_PROFILE_TABLE, Key: { id: args.sub }, ProjectionExpression: 'familyTag' }));
-    if (cur?.Item?.familyTag) org = null;
+  let cur: any;
+  if ((args.org || args.family) && !args.newAccount) {
+    cur = (await ddb.send(new GetCommand({ TableName: USER_PROFILE_TABLE, Key: { id: args.sub }, ProjectionExpression: 'familyTag, orgCode' })) as any)?.Item;
   }
+  const { org, family, work } = decideSeed({ org: args.org ?? null, family: args.family ?? null, workTrack: args.workTrack, newAccount: args.newAccount, cur });
   // Audit fields OVERWRITE on retake so the app always reflects the latest assessment.
   const sets: string[] = [
     '#owner = if_not_exists(#owner, :owner)',
@@ -100,7 +100,8 @@ async function seedUserProfile(args: {
     '#firstName = if_not_exists(#firstName, :firstName)',
     '#phone = if_not_exists(#phone, :phone)',
     '#createdAt = if_not_exists(#createdAt, :createdAt)',
-    '#programTrack = if_not_exists(#programTrack, :programTrack)',
+    work ? '#programTrack = :programTrack' : '#programTrack = if_not_exists(#programTrack, :programTrack)',
+    ...(work ? ['#workStartedAt = if_not_exists(#workStartedAt, :now)'] : []),
     '#updatedAt = :updatedAt',
     '#auditTop3 = :auditTop3',
     '#auditCompletedAt = :auditCompletedAt',
@@ -110,7 +111,7 @@ async function seedUserProfile(args: {
     // Plain SET: changing employers re-tags. Tag only, never an access gate.
     ...(org ? ['#orgCode = :orgCode', '#peoId = :peoId'] : []),
     // Family/partner invite: tag new accounts only, so an existing org member keeps their company.
-    ...(args.family && args.newAccount ? ['#familyTag = :familyTag', '#familyKind = :familyKind'] : []),
+    ...(family ? ['#familyTag = :familyTag', '#familyKind = :familyKind'] : []),
     // Profile fact (overwrites on retake); never written to Contact.
     ...(args.mindspanScore != null ? ['#mindspanScore = :mindspanScore'] : []),
     ...(args.mindspanBand ? ['#mindspanBand = :mindspanBand'] : []),
@@ -127,20 +128,22 @@ async function seedUserProfile(args: {
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
       ...(org ? { '#orgCode': 'orgCode', '#peoId': 'peoId' } : {}),
-      ...(args.family && args.newAccount ? { '#familyTag': 'familyTag', '#familyKind': 'familyKind' } : {}),
+      ...(work ? { '#workStartedAt': 'workStartedAt' } : {}),
+      ...(family ? { '#familyTag': 'familyTag', '#familyKind': 'familyKind' } : {}),
       ...(args.mindspanScore != null ? { '#mindspanScore': 'mindspanScore' } : {}),
       ...(args.mindspanBand ? { '#mindspanBand': 'mindspanBand' } : {}),
     },
     ExpressionAttributeValues: {
       ':owner': args.sub, ':primaryEmail': args.email, ':firstName': args.firstName,
-      ':phone': args.phone, ':createdAt': now, ':programTrack': (args.org || args.workTrack) && args.newAccount ? 'work' : 'standard', ':updatedAt': now,
+      ':phone': args.phone, ':createdAt': now, ':programTrack': work ? 'work' : 'standard', ':updatedAt': now,
+      ...(work ? { ':now': now } : {}),
       ':auditTop3': JSON.stringify(args.auditTop3 ?? []),
       ':auditCompletedAt': args.auditCompletedAt,
       ':intakeAnswers': JSON.stringify(args.intakeAnswers ?? {}),
       ...(args.consent ? { ':consent': JSON.stringify(args.consent), ':consentedAt': args.consentedAt ?? now } : {}),
       ...(args.sex ? { ':sex': args.sex } : {}),
       ...(org ? { ':orgCode': org.orgCode, ':peoId': org.peoId } : {}),
-      ...(args.family && args.newAccount ? { ':familyTag': args.family.tag, ':familyKind': args.family.kind } : {}),
+      ...(family ? { ':familyTag': (family as any).tag, ':familyKind': (family as any).kind } : {}),
       ...(args.mindspanScore != null ? { ':mindspanScore': args.mindspanScore } : {}),
       ...(args.mindspanBand ? { ':mindspanBand': args.mindspanBand } : {}),
     },

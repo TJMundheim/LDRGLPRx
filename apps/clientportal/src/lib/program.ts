@@ -101,6 +101,12 @@ export function workDailyTargets(week: number): { stepsMin: number; overnightMin
   };
 }
 
+/** When the program clock starts: work members count from the day they switched to work. */
+export function memberStartAt(track: string | null | undefined, createdAt: string | null | undefined, workStartedAt: string | null | undefined): string | null {
+  if (track === 'work' && workStartedAt) return workStartedAt;
+  return createdAt ?? null;
+}
+
 export function movesFor(track?: ProgramTrack | null): ProgramMove[] {
   return track === 'work' ? WORK_MOVES : MOVES;
 }

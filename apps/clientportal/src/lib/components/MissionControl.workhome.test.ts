@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, waitFor, fireEvent } from '@testing-library/svelte';
 
-const h = vi.hoisted(() => ({ profile: {} as Record<string, unknown>, track: null as string | null, org: null as string | null, fam: null as string | null }));
+const h = vi.hoisted(() => ({ profile: {} as Record<string, unknown>, track: null as string | null, org: null as string | null, fam: null as string | null, ws: null as string | null }));
 
 vi.mock('../api/operations.js', () => ({
   getMyProfile: vi.fn(async () => ({ getMyProfile: h.profile })),
@@ -13,6 +13,7 @@ vi.mock('../api/operations.js', () => ({
   listMyWorkRewards: vi.fn(async () => ({ listMyWorkRewards: [] })),
   getMyWorkRewardPlan: vi.fn(async () => ({ getMyWorkRewardPlan: null })),
   upsertMyProfile: vi.fn(),
+  getMyWorkStart: vi.fn(async () => ({ getMyProfile: { workStartedAt: h.ws } })),
   getMyOrgCode: vi.fn(async () => ({ getMyProfile: { orgCode: h.org, programTrack: h.track, familyTag: h.fam } })),
 }));
 vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
@@ -20,7 +21,8 @@ vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
 import MissionControl from './MissionControl.svelte';
 import * as ops from '../api/operations.js';
 
-const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
+// Anchored at Wednesday noon of this week so week counts never depend on today's weekday or a DST change.
+const daysAgo = (n: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2 - n); return d.toISOString(); };
 
 async function mount(track: string, createdDaysAgo = 0, extra: { org?: string | null; fam?: string | null } = {}) {
   h.track = track; h.org = extra.org ?? null; h.fam = extra.fam ?? null;
@@ -104,6 +106,16 @@ describe('MissionControl work home (A.7)', () => {
   it('More label does not promise live sessions for work members', async () => {
     const { container } = await mount('work');
     expect(container.querySelector('.more-btn')!.textContent).not.toMatch(/live sessions/);
+  });
+
+  it('a June account switched to work today opens at Week 1 (workStartedAt), standard ignores it', async () => {
+    h.ws = daysAgo(0);
+    let { container } = await mount('work', 200);
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 1$/);
+    container.remove();
+    ({ container } = await mount('standard', 200));
+    expect(container.querySelector('p.sub')!.textContent).toMatch(/Week 2\d|Week 3\d/);
+    h.ws = null;
   });
 
   it('greeting follows the local time of day for everyone', async () => {

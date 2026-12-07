@@ -145,6 +145,9 @@ type UserProfile {
   # A family member never has orgCode or peoId.
   familyTag: String
   familyKind: String
+  # First time the account went 'work' (written by my4mlife-audit-complete). The At Work
+  # program clock starts here; createdAt stays the account's real creation date.
+  workStartedAt: AWSDateTime
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }

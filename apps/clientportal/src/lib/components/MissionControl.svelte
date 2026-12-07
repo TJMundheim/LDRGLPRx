@@ -17,6 +17,7 @@
     upsertMyProfile,
     getMyProfile,
     getMyOrgCode,
+    getMyWorkStart,
   } from '../api/operations.js';
   import type { AdherenceEntry, Event, UserProfile } from '../api/generated.js';
   import { factorLabel } from '../factorLabels.js';
@@ -42,6 +43,7 @@
   import { workdayFromRows, workdayCopy, WORKDAY_ACTION, WORKDAY_OPTIONS, type WorkdayKey } from '../workday.js';
   import { strengthVisible, chairStandSummary } from '../strength.js';
   import { isWorkMember } from '../workExtras.js';
+  import { memberStartAt } from '../program.js';
   import { greeting } from '../greeting.js';
   import { retakeUrl } from '../thenVsNow.js';
   import { LAB_FIELDS, LAB_PHASES, labActionId, parseLab, latestLab, currentLab, type LabId, type LabPhase } from '../labs.js';
@@ -73,21 +75,24 @@
 
   // Program clock anchors to the SIGNUP week; the calendar alone paces it
   // (TJ 2026-10-30). The cohort-call tick is recorded but no longer gates.
-  const anchor = $derived(programAnchor(profile?.createdAt ?? null, now));
-  const signupDate = $derived(profile?.createdAt ? new Date(profile.createdAt as string) : undefined);
-  const currentWeek = $derived(memberWeek(profile?.createdAt ?? null, now));
   // 'work' only when the profile says so; missing/failed/anything else = standard.
   let programTrack = $state<string | null>(null);
+  // Work members count from the day they switched to work (workStartedAt), else createdAt.
+  let workStartedAt = $state<string | null>(null);
+  const startAt = $derived(memberStartAt(programTrack, (profile?.createdAt as string | undefined) ?? null, workStartedAt));
+  const anchor = $derived(programAnchor(startAt, now));
+  const signupDate = $derived(startAt ? new Date(startAt as string) : undefined);
+  const currentWeek = $derived(memberWeek(startAt, now));
   const track = $derived<ProgramTrack>(programTrack === 'work' ? 'work' : 'standard');
   const isWork = $derived(track === 'work');
   // Private workday-start answer (Adherence row `pref-workday`); adapts light/walk labels only.
   const workday = $derived(workdayFromRows(entries));
   const wc = $derived(workdayCopy(workday));
-  const showStrength = $derived(isWork && strengthVisible(programWeekRaw(profile?.createdAt ?? null, now)));
+  const showStrength = $derived(isWork && strengthVisible(programWeekRaw(startAt, now)));
   const chair = $derived(chairStandSummary(entries));
   const move = $derived(moveForWeek(currentWeek, track));
   const isCountMove = $derived(move.actionId.startsWith('count-'));
-  const workTargets = $derived(workDailyTargets(programWeekRaw(profile?.createdAt ?? null, now)));
+  const workTargets = $derived(workDailyTargets(programWeekRaw(startAt, now)));
 
   function weekStartOf(w: number): Date { return addDays(anchor, (w - 1) * 7); }
   // The member always works on THEIR current program week — grid, Move, and
@@ -96,7 +101,7 @@
   // Past the 12-week on-ramp the program week stays clamped at 12 (Moves, ring),
   // but every "this week" surface (grid, counts, cohort tick, one thing) follows
   // the calendar. Weeks 1-12: liveWeekStart === currentWeekStart.
-  const pastOnRamp = $derived(programWeekRaw(profile?.createdAt ?? null, now) > PROGRAM_WEEKS);
+  const pastOnRamp = $derived(programWeekRaw(startAt, now) > PROGRAM_WEEKS);
   const liveWeekStart = $derived(pastOnRamp ? startOfWeekMon(now) : currentWeekStart);
 
   function entryDate(e: AdherenceEntry): string { return e.dateActionId.slice(0, 10); }
@@ -324,10 +329,10 @@
       return Array.isArray(arr) ? arr.map((x: any) => String(typeof x === 'string' ? x : x?.id ?? '')).filter(Boolean) : [];
     } catch { return []; }
   });
-  const yv = $derived(yearViewModel(profile?.createdAt ?? null, now, auditIds, isWork ? completedOnRampIds(entries, profile?.createdAt ?? null, now, track) : undefined, track));
+  const yv = $derived(yearViewModel(startAt, now, auditIds, isWork ? completedOnRampIds(entries, startAt, now, track) : undefined, track));
   const yCard = $derived(yv.card);
   // Work members: weeks 13-18 show the bridge step instead of the calendar year step.
-  const rawWeek = $derived(programWeekRaw(profile?.createdAt ?? null, now));
+  const rawWeek = $derived(programWeekRaw(startAt, now));
   const inBridge = $derived(isWork && yv.bridge);
   const bridgeMove = $derived(inBridge ? bridgeMoveForWeek(rawWeek) : null);
   const bridgeCopy = $derived(inBridge ? workWeekCopy(rawWeek) : null);
@@ -434,9 +439,16 @@
       new Promise<void>(res => setTimeout(res, 3000)),
     ]);
     try {
+      const wsReady = Promise.race([
+        Promise.resolve().then(() => getMyWorkStart()).then(r => {
+          workStartedAt = ((r as any)?.data?.getMyProfile ?? (r as any)?.getMyProfile)?.workStartedAt ?? null;
+        }).catch(() => { workStartedAt = null; }),
+        new Promise<void>(res => setTimeout(res, 3000)),
+      ]);
       const prof = await getMyProfile();
       profile = ((prof as any)?.data?.getMyProfile ?? (prof as any)?.getMyProfile ?? null) as UserProfile | null;
-      const anchorMon = programAnchor((profile as any)?.createdAt ?? null, new Date());
+      await orgReady; await wsReady;
+      const anchorMon = programAnchor(startAt, new Date());
       const rangeEnd = addDays(startOfWeekMon(new Date()), 6);
       const [adh, evs] = await Promise.all([
         listMyAdherence(ymd(anchorMon), ymd(rangeEnd)),
@@ -444,7 +456,7 @@
       ]);
       entries = ((adh as any)?.data?.listMyAdherence ?? (adh as any)?.listMyAdherence ?? []) as AdherenceEntry[];
       const evList = ((evs as any)?.data?.upcomingEvents ?? (evs as any)?.upcomingEvents ?? []) as Event[];
-      const wkStart = programWeekRaw((profile as any)?.createdAt ?? null, new Date()) > PROGRAM_WEEKS
+      const wkStart = programWeekRaw(startAt, new Date()) > PROGRAM_WEEKS
         ? startOfWeekMon(new Date()) : weekStartOf(calendarWeek(anchorMon, new Date()));
       weeklyEvent = evList.find(e => {
         if (e.type !== 'zoom-weekly') return false;
@@ -812,7 +824,7 @@
         {#if retakeDue}{@render retakeCard()}{/if}
       </section>
       {@render companyCard()}
-      <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
+      <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={startAt} {now} />
       <HomeMore work={showWorkExtras}>
         <WorkdayPicker mode="change" value={workday} onPick={setWorkday} />
         {@render hero()}
@@ -863,7 +875,7 @@
     {/if}
   {/if}
   {#if !simple}
-  <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={profile?.createdAt ?? null} {now} />
+  <WorkExtras track={programTrack} {orgCode} {familyTag} {familyKind} {entries} createdAt={startAt} {now} />
   {/if}
 </div>
 

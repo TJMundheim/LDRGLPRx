@@ -138,6 +138,13 @@ export async function getMyOrgCode(opts?: ClientOptions) {
   });
 }
 
+/** At Work program clock start. Separate fail-alone query so a schema without it never hurts profile or track loading. */
+export async function getMyWorkStart(opts?: ClientOptions) {
+  return client(opts)<{ getMyProfile: { workStartedAt?: string | null } }>({
+    query: `query GetMyWorkStart { getMyProfile { workStartedAt } }`,
+  });
+}
+
 export async function upsertMyProfile(
   input: import('./generated.js').UpsertMyProfileInput,
   opts?: ClientOptions,
