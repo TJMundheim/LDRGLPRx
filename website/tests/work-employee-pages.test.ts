@@ -106,4 +106,7 @@ describe('assessment: work and family visitors', () => {
     expect(asm).toMatch(/\.assess-capture\s*\{[^}]*padding:\s*calc\(72px \+ 2rem\) 0 64px/);
     expect(asm).toMatch(/\.assess-results\s*\{[^}]*padding:\s*calc\(72px \+ 2rem\) 0 64px/);
   });
+  it('join: "What you get" has space above it', () => {
+    expect(join).toMatch(/#wj-gets\s*\{[^}]*margin-top:\s*2\.5rem/);
+  });
 });
