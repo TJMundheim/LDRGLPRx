@@ -23,6 +23,13 @@ describe('focusPills', () => {
     expect(p.map(x => x.label)).toEqual(['Weight', 'Gut health', 'Hearing, vision & dental']);
     expect(p.map(x => x.status)).toEqual(['#1 priority', '#2 priority', '#3 priority']);
   });
+  it('handles a double-encoded AWSJSON string and a plain array', () => {
+    for (const raw of [JSON.stringify(JSON.stringify(top3)), top3]) {
+      const p = focusPills(scores, raw);
+      expect(p.map(x => x.label)).toEqual(['Weight', 'Gut health', 'Hearing, vision & dental']);
+      expect(p.map(x => x.status)).toEqual(['#1 priority', '#2 priority', '#3 priority']);
+    }
+  });
   it('falls back to the score sort when no top 3 is stored', () => {
     const p = focusPills(scores, null);
     expect(p).toHaveLength(3);

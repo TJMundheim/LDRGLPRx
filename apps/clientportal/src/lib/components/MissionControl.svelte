@@ -20,7 +20,7 @@
     getMyWorkStart,
   } from '../api/operations.js';
   import type { AdherenceEntry, Event, UserProfile } from '../api/generated.js';
-  import { focusPills } from '../focusPills.js';
+  import { focusPills, parseAwsJson } from '../focusPills.js';
   import { who, normalizeSex } from '../sex.js';
   import { riskLoadFromScores, adherencePctForWindow } from '../mindspan.js';
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
@@ -298,7 +298,7 @@
     let top3: string[] = [];
     try {
       const raw = profile?.auditTop3;
-      const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const arr = parseAwsJson(raw);
       // auditTop3 rows are {id, label, slug, score}; the next-step picker speaks solution slugs.
       if (Array.isArray(arr)) top3 = arr.map((x: any) => String(typeof x === 'string' ? x : x?.slug ?? x?.id ?? '')).filter(Boolean);
     } catch { /* ignore */ }
@@ -315,7 +315,7 @@
   const auditIds = $derived.by(() => {
     try {
       const raw = profile?.auditTop3;
-      const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const arr = parseAwsJson(raw);
       return Array.isArray(arr) ? arr.map((x: any) => String(typeof x === 'string' ? x : x?.id ?? '')).filter(Boolean) : [];
     } catch { return []; }
   });
