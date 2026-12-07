@@ -209,7 +209,7 @@
   .day { flex: 1 1 0; max-width: 52px; min-width: 0; min-height: 44px; border-radius: 9px; border: 1px solid var(--mc-line); background: var(--mc-panel-raised); color: var(--mc-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
   .day.on { border-color: var(--mc-gold); color: var(--mc-ink); background: var(--mc-gold-tint); }
   .cc-title { font-size: 12px; font-weight: 600; color: var(--mc-ink); margin-bottom: 10px; }
-  .cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end; }
+  .cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: start; }
   .cc-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .cc-field span { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 2.6em; font-size: 11px; letter-spacing: .04em; color: var(--mc-muted); }
   .cc-field span em { font-style: normal; color: var(--mc-faint); }

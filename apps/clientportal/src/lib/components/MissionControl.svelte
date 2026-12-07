@@ -896,9 +896,9 @@
   .drv .dv.g { color: var(--mc-good-bright); }
   .drivers-note { font-size: 10px; color: var(--mc-faint); margin-top: 9px; }
   .pills { display: flex; gap: 7px; margin-top: 12px; }
-  .pill { flex: 1; min-width: 0; overflow-wrap: anywhere; background: var(--mc-panel-2); border: 1px solid var(--mc-line); border-radius: 9px; padding: 7px 4px; font-size: 10px; color: var(--mc-muted); }
+  .pill { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; overflow-wrap: anywhere; background: var(--mc-panel-2); border: 1px solid var(--mc-line); border-radius: 9px; padding: 8px 10px; font-size: 10px; color: var(--mc-muted); }
   .pill b { display: block; font-size: 12.5px; color: var(--mc-ink); font-weight: 600; }
-  .pill-s { display: block; margin-top: 2px; font-size: 10px; }
+  .pill-s { display: block; margin-top: 2px; white-space: nowrap; font-size: 10px; }
   .pill.hot { background: var(--mc-crit-tint); border-color: var(--mc-crit); }
   .pill.hot b { color: var(--mc-crit); }
 
