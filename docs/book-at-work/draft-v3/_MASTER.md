@@ -82,7 +82,7 @@ Here's what's behind the door, in plain words.
 - **Your parent, free.** Your parent can join the free program too.
 - **You keep it all.** If you change jobs, your account, your results and your history go with you.
 
-**To start:** scan the code on your company's card in the front of this book, or go to **my4mlife.com/work/welcome**. The first step is the MindSpan assessment. It takes about 7 minutes, and there's no needle. Do it on your phone, whenever you have a quiet moment. Your phone number is optional.
+**To start:** scan the code on your company's card in the front of this book, or type the web address printed under it. That link ties you to your company's group totals and challenge. The first step is the MindSpan assessment. It takes about 7 minutes, and there's no needle. Do it on your phone, whenever you have a quiet moment. Your phone number is optional.
 
 <div style="page-break-before: always;"></div>
 
@@ -111,7 +111,7 @@ Small companies get the same full report as large ones. Health averages appear o
 - Whether you talked to a physician.
 - Anything you bought.
 
-Your employer never sees your name next to any of it.
+Your employer never sees your data. It sees group totals only.
 
 ## Your account is yours
 
@@ -137,7 +137,7 @@ So go ahead and be honest with the program. It can only help with what you tell 
 
 I've spent more than thirty years in practice. I don't provide medical care, and I'm not your doctor. I'm an educator. My job in this book is to tell you what I've learned and to point you toward people and tools that can help.
 
-You won't need me in the room for any of it. The program your company made available is run every day by the My4MLife team: the lessons, the daily counts, the weekly live group session, the help when a number needs more. Medical care, if you ever want it, comes from independent, licensed physicians. I wrote this book so you'd have the whole story in your hands, in one voice, to keep.
+You won't need me in the room for any of it. The program your company made available is run every day by the My4MLife team: the lessons, the daily counts, the weekly group session, which is optional and always open, the help when a number needs more. Medical care, if you ever want it, comes from independent, licensed physicians. I wrote this book so you'd have the whole story in your hands, in one voice, to keep.
 
 Here's why I do it.
 
@@ -468,7 +468,7 @@ Just say it to yourself: *I noticed.*
 
 Then do one thing about it tonight.
 
-> **Tonight's count:** take the MindSpan assessment. Scan the code on your company's card in the front of this book, or go to my4mlife.com/work/welcome. It takes about 7 minutes.
+> **Tonight's count:** take the MindSpan assessment. Scan the code on your company's card in the front of this book, or type the web address printed under it. It takes about 7 minutes.
 >
 > **In the program:** the MindSpan assessment is free, about 7 minutes, no needle. You get a MindSpan Score from 0 to 100 (lower is better), a band that says where you are, a Brain Risk Map of the 14 factors, your top three priorities and one next step. The bands: Sharp is 15 or lower, Early drift is up to 35, Time for a plan is up to 60, and Act now is above that. It's a risk picture, not a diagnosis. Your results go to you, never to your employer.
 
@@ -1164,7 +1164,7 @@ The face can be anyone who matters enough. Here are some I've heard.
 
 **A child.** Tasha picked Maya. Single parents almost always pick their kid, and they pick fast, because they've already done the math nobody likes to say out loud: if something happens to me, who's left?
 
-**A spouse or partner.** Ray is a maintenance supervisor whose kids are grown and gone. When I asked him the question, he didn't hesitate. "Linda." His father spent his last years in a chair, and his mother spent those same years taking care of him. Ray watched what that did to her. He is not handing Linda that job.
+**A spouse or partner.** Ray is a maintenance supervisor whose kids are grown and gone. When his coach asked him the question, he didn't hesitate. "Linda." His father spent his last years in a chair, and his mother spent those same years taking care of him. Ray watched what that did to her. He is not handing Linda that job.
 
 **A grandchild.** A bus mechanic I'll call Hector picked his grandson, who is three. "I want to teach him to drive," he said. "That's thirteen years out. I want to be the one in the passenger seat, not the one he visits."
 
@@ -1377,7 +1377,7 @@ Here's how the program your company made available turns the 4M into a calendar.
 
 **Weeks 1 to 12: the daily counts.** Two minutes a day. Each week adds one focus and keeps the last one. You start at the table with the 32, then the overnight space, then the morning walk, then the rule that protects your streak. By week 12 you'll have counted chews, steps, overnight hours, sleep, water, morning light, the 3 hours before bed, your walk, and an honest number of drinks. You won't keep every one forever. You'll find out which ones are yours.
 
-The app keeps six daily counts: steps; chews per bite; "Last bite to first" (hours); water before noon (glasses); sleep last night (hours); and "Alcohol today" (drinks). Two tap rows ride beside them: your morning walk and 10 minutes of morning light. You enter them under "My counts," or you tell the app in a sentence ("morning walk 30 minutes, got my morning light, slept 7 hours"), check what it heard, and confirm. The box is called "Tell the app."
+The app keeps six daily counts: steps; chews per bite; "Last bite to first" (hours); water before noon (glasses); sleep last night (hours); and "Alcohol today" (drinks). Two tap rows ride beside them, your morning walk and 10 minutes of morning light, and from week 6 a third: "3 hours before bed." You enter them under "My counts," or you tell the app in a sentence ("morning walk 30 minutes, got my morning light, slept 7 hours"), check what it heard, and confirm. The box is called "Tell the app."
 
 **Weeks 13 to 18: the bridge.** Six weeks that carry the habits into the rest of your life, and into the book *Begin with the End in Mind*. Name the face. Find your numbers. Retest your chair stand. Protein first. Stop one thing. Then, at week 18, retake MindSpan and see where you stand now.
 
@@ -1411,7 +1411,7 @@ The way you keep it running is a short check, once a week. It takes about two mi
 
 ## The 4M Weekly Check
 
-- **Motivate:** Did I read my why this week?
+- **Motivate:** Did I read my why?
 - **Mitigate:** What one thing did I stop?
 - **Muscle:** Did I walk daily and lift twice?
 - **Mind:** What do I notice? When is my next MindSpan retake?
@@ -1508,7 +1508,7 @@ When you slow down to chew, something odd happens. Taste comes back. Some foods 
 
 That's information, not punishment. You don't have to give anything up. You just get to notice. Noticing without judging is a mind skill, and it works on food and on every other count in this book.
 
-The same week adds one more count, and it's the most honest one in the program: drinks. Each day you write down how many alcoholic drinks you had. Not water, coffee or tea. There's no target. There's no scolding. Zero is a fine number. So is any other number. You just write it down.
+The same week turns to one more count, and it's the most honest one in the program: drinks. It has been in My counts under "Alcohol today" since day one. Week 7 is when you start using it. Not water, coffee or tea. There's no target. There's no scolding. Zero is a fine number. So is any other number. You just write it down.
 
 Here's why it sits next to taste. Both are about seeing clearly what you've been doing on autopilot. Most of us round our drinking down in our heads, the same way Tasha thought she wasn't hungry at lunch. The number you write down is the one you can change. Seeing it is the first step. Chapter 11 has more on what to do once you've seen it, if you want to do anything at all.
 
@@ -1757,9 +1757,9 @@ If that's you, you're not behind. You're standing in front of the biggest bargai
 
 So here's the ladder. Climb at your own pace and stop wherever your life allows.
 
-- **2,500: the floor.** Right around where the heart benefit starts to show. A short walk plus the ordinary moving around of a day gets you there.
-- **5,000: the habit.** Roughly where "sedentary" officially ends, and the program's goal in week 8.
-- **8,000 to 10,000: the goal.** The benefits keep coming here, just more slowly.
+- **2,500: the floor.** Right around where the heart benefit starts to show. It's the app's daily goal in weeks 1 to 4.
+- **5,000: the habit.** Roughly where "sedentary" officially ends. It's the goal from week 5, and the focus of week 8.
+- **8,000 to 10,000: the goal.** The app's goal from week 10 is 8,000. The benefits keep coming here, just more slowly.
 
 Notice there's no "or else" on that ladder. The floor counts. The floor is where a lot of the benefit lives.
 
@@ -1828,7 +1828,7 @@ If you take medicine for blood sugar, are pregnant, or have any history of disor
 
 ## The real world: your schedule, your walk
 
-"Within an hour of waking, twenty minutes outside" sounds lovely if you work nine to five and live near a park. A lot of people reading this don't.
+"Within an hour of waking, ten to thirty minutes outside" sounds lovely if you work nine to five and live near a park. A lot of people reading this don't.
 
 So let's talk about real schedules. The walk can move. It just doesn't disappear.
 
@@ -2019,7 +2019,7 @@ These numbers belong to you. When you put them into the program, they stay yours
 
 Walk into any clinician's office with this list and you change the appointment. You stop being a person with vague complaints and become a person with a baseline.
 
-Fill in the first column now, even if half of it says "don't know." Fill in the second at week 18, when you retake MindSpan.
+Fill in the Starting line column now, even if half of it says "don't know." Fill in the Week 18 column at week 18, when you retake MindSpan.
 
 | Number | What it means for your brain | Dr. TJ's target | Starting line | Week 18 |
 |---|---|---|---|---|
@@ -2087,9 +2087,9 @@ After Ray saw that line of A1C numbers in Chapter 10, he decided to get serious 
 
 New walking shoes. A water jug the size of a fire extinguisher. A step counter on his wrist. A meal app on his phone that pinged him three times a day. A stack of vitamins on the kitchen counter that Linda started calling "the pharmacy."
 
-Two months later he felt exactly the same. Tired at 2 p.m. Foggy by Thursday. Short with Linda. He told me, "I'm doing everything right and nothing's working."
+Two months later he felt exactly the same. Tired at 2 p.m. Foggy by Thursday. Short with Linda. He told his coach, "I'm doing everything right and nothing's working."
 
-So I asked him about his nights. He gets home after midnight, eats dinner on the couch, scrolls until two, and falls asleep with the phone on his chest. Most nights there are a few drinks in there to help him "wind down." Weekends he sleeps until noon to catch up.
+His coach asked him about his nights. He gets home after midnight, eats dinner on the couch, scrolls until two, and falls asleep with the phone on his chest. Most nights there are a few drinks in there to help him "wind down." Weekends he sleeps until noon to catch up.
 
 Ray wasn't doing everything right. He was doing a lot of good things on top of a few things that were quietly hurting him every single night. And the hurting was winning.
 
@@ -2099,7 +2099,7 @@ You can't mop the floor with the faucet running. Turn off the faucet first.
 
 Here is the order I use with everyone, including myself: stop first, then add.
 
-That's the whole rule. It's also the third pillar of the 4M from Chapter 6: **Mitigate**. Mitigate is the defense. It means taking away what is damaging you before you pile anything new on top.
+That's the whole rule. It's also one of the four words from Chapter 6: **Mitigate**. Mitigate is the defense. It means taking away what is damaging you before you pile anything new on top.
 
 In that chapter I gave you the phrase I use for this: *eliminate the insulting behavior.*
 
@@ -2146,7 +2146,7 @@ The MindSpan assessment asks one question about drinking. It's a simple scale fr
 - **4:** I drink daily, 1 to 2 a day.
 - **5:** I drink daily, 3 or more a day.
 
-Where are you? Not where you'd like to be. Where are you this month? If you've been keeping the daily drinks count since week 7, you already know.
+Where are you? Not where you'd like to be. Where are you this month? If you've been logging "Alcohol today," you already know.
 
 Whatever number you land on, that's your starting line, not your verdict. You don't have to go to zero to win. The goal is to know the real number and then drop one step. Moving from a 3 to a 2, or from a 4 to a 3, is real progress, and you'll feel it in your sleep before you see it anywhere else.
 
@@ -2204,7 +2204,7 @@ Stop hurting yourself first. Then add what works. In the next chapter, we add.
 
 > **Tonight's count:** write the one thing you'll skip on a sticky note. Put it where you'll see it. Then skip it tomorrow.
 >
-> **In the program:** week 17 is Stop one thing: name it, skip it, five days out of seven. The daily drinks count from week 7 is there whenever you want an honest number, and the weekly live group session is a good place to bring what you notice.
+> **In the program:** week 17 is Stop one thing: name it, skip it, five days out of seven. The drinks count is in My counts whenever you want an honest number, and the weekly group session, optional and always open, is a good place to bring what you notice.
 
 <!-- SOURCES:
 - "Stop hurting yourself first. Then add what works." and "eliminate the insulting behavior": BWEM Ch 1 "The pivot" and Ch 2 "Mitigate"; lesson week 17.
@@ -2334,7 +2334,7 @@ Strength is how you keep showing up.
 
 ## Protein first
 
-The second kitchen rule is just as simple. At your first meal of the day, eat the protein first.
+One kitchen rule goes with the strength snacks, and it's just as simple. At your first meal of the day, eat the protein first.
 
 Protein is the building material for muscle. You can do every strength snack in this chapter, but if your body doesn't have the raw material, it can't build much with the message you sent. And many of us start the day with almost none: toast, a muffin, cereal, coffee and nothing else until lunch.
 
@@ -2779,7 +2779,7 @@ Elena's company was ninth when she joined. By week eight it was fourth. One of h
 
 Her teammates can see that she showed up. They will never see her sleep, her weight, her score or her labs. Nobody at her company will. That's not a courtesy. It's how the program is built.
 
-### The weekly live group session
+### The weekly group session
 
 That week she joins the weekly group session from the kitchen table. It's optional, always open, and run by the My4MLife team. She almost skipped it the first time. Rob is across from her, grading papers with his headphones in. Her son comes through twice for food and doesn't ask what she's watching, which is its own kind of teenage mercy.
 
@@ -2815,7 +2815,7 @@ Saturday is a tournament two hours away. Her son drives, which is its own kind o
 
 She eats whatever the gas station has that counts as protein. She misses the walk. She gets the light anyway, because the sideline is outdoors and the sun is up, and she figured out in week two that this counts.
 
-They get home at seven. She does twenty minutes of bodyweight work in the living room while her daughter narrates her form from the couch, badly. It isn't the Tuesday session. It isn't nothing.
+They get home at seven. She does a strength snack in the living room, eight minutes on her push rung, while her daughter narrates her form from the couch, badly. It isn't the full week she planned. It isn't nothing.
 
 Remember the last chapter. A protocol that only runs on ideal weeks is not a protocol; it is a hobby.
 
@@ -2845,7 +2845,7 @@ You met James in the last chapter, with the birthday cake.
 
 James's week looked different from Elena's. Different job, different family, different worries. His top three weren't hers. But the loop was the same.
 
-His version of the group session went like this. At the end of his eighth week, his own record showed he'd missed one strength session, because he traveled on Saturday and couldn't find a gym, and one protein breakfast, because his wife made pancakes for the grandkids and he had two. He'd logged both. He wasn't embarrassed by either.
+His version of the group session went like this. At the end of his eighth week, his own record showed he'd missed one strength snack, because he traveled on Saturday and let it slide, and one protein breakfast, because his wife made pancakes for the grandkids and he had two. He'd logged both. He wasn't embarrassed by either.
 
 The coach leading the session told him what the My4MLife team tells everyone in that spot: *That's a real week. Don't fix what doesn't need fixing.*
 
@@ -2899,7 +2899,7 @@ There's a second reason to do it, beyond finishing. Teaching is the fastest way 
 
 **A spouse or partner.** That's a good choice. You share a kitchen, a schedule, and probably some of the same habits, good and bad. If one of you is walking at six, the other one usually notices. Spouses and partners join free, any time. Their results are theirs alone, and they're never counted in your company's totals or challenges. The link is at my4mlife.com/work/family. Tap Copy link there, and send it.
 
-**A coworker.** That's a good choice too, because your steps already count for the same team. They can scan the company card or start at my4mlife.com/work/welcome.
+**A coworker.** That's a good choice too, because your steps already count for the same team. They can use the code on the company card.
 
 **A parent.** If you read Chapter 3, you know why. Your parent joins the regular free program, separate from your company's. The link is on the same family page.
 
@@ -2915,7 +2915,7 @@ The research says the people who do this together are the ones who finish. I've 
 
 Be that person for someone else tonight. And let someone be that person for you.
 
-> **Tonight's count:** send one person a short text: "Want to try something with me? It starts with chewing." Add the link: my4mlife.com/work/family for a spouse, partner or parent; my4mlife.com/work/welcome for a coworker; my4mlife.com/assessment for anyone else.
+> **Tonight's count:** send one person a short text: "Want to try something with me? It starts with chewing." Add the link: my4mlife.com/work/family for a spouse, partner or parent; the code on the company card for a coworker; my4mlife.com/assessment for anyone else.
 >
 > **In the program:** week 10 is Someone Else (tap Invite one person). Join your company challenge; your steps count for your team.
 
@@ -2941,7 +2941,7 @@ She works dispatch for a regional trucking company. For fifteen weeks she had do
 
 Her blood sugar number had barely moved. Her weight was down four pounds in almost four months.
 
-"I did everything," she told me later. "Everything. And my body acted like I hadn't done anything at all."
+"I did everything," she told her coach later. "Everything. And my body acted like I hadn't done anything at all."
 
 Then she said the part that worried me more than the lab number. "I guess I'm just one of those people it doesn't work for."
 
@@ -3242,7 +3242,7 @@ That's all I'm asking of you. Not a new life. A next step.
 
 Week 12 of the program has a name I love: Finish loud. Seven for seven.
 
-Twelve weeks earlier you started with one sentence: who you're doing this for. Now you finish. Walk all seven days. Hit every count you can. Let this be your best week, not because you have to prove anything, but because you can.
+When you started, you wrote one sentence: who you're doing this for. Now you finish. Walk all seven days. Hit every count you can. Let this be your best week, not because you have to prove anything, but because you can.
 
 Finishing well does something quiet and powerful. It teaches your brain that you do what you say. That's a kind of identity change. You're no longer someone trying to build habits. You're someone who has them.
 
@@ -3342,7 +3342,7 @@ Don't lose your identity and your dignity while you still have a choice.
 - Five signs of a sharp mind: BWEM Ch 16, adapted.
 - Randall Beasley, "Your story is not over.": Running From Excuses proof pp. 3 and 166 [VERIFY].
 - Finish loud, seven for seven; read your starting sentence; tell one person: lesson week 12.
-- v3: bands Sharp <=15, Early drift <=35, Time for a plan <=60, Act now above (apps/clientportal/src/lib/mindspan.ts mindspanBand); assessment about 7 minutes (website/src/pages/assessment.astro); retest email subject (lambdas/audit-complete/src/workRetake.ts); app shows new results next to first ones (workRetake.ts). Lesson 18 itself says "Block ten minutes"; the book says seven (see CHANGES.md).
+- v3: bands Sharp <=15, Early drift <=35, Time for a plan <=60, Act now above (apps/clientportal/src/lib/mindspan.ts mindspanBand); assessment about 7 minutes (website/src/pages/assessment.astro); retest email subject (lambdas/audit-complete/src/workRetake.ts); app shows new results next to first ones (workRetake.ts). Lesson 18 now says "Block seven minutes" (resolved 2026-12-07).
 - Week 18 retake (answer fresh; honest, not hopeful; top three become the year's focus; US POINTER protection-not-prevention): lesson week 18; Baker LD, et al., JAMA 2025.
 - MindSpan Score 0–100, lower is better, low = fewer active risk factors, risk picture not a diagnosis; bands Sharp / Early drift / Time for a plan / Act now: website/src/pages/work/mindspan-score.astro; website/src/data/audit-questions.ts AUDIT_BANDS.
 - Year ahead (week 19 on, one new step every week; keep last week's step, add one; examples from the first month; retakes every quarter): website/src/data/work.ts PROGRAM; website/src/pages/work/program.astro.
@@ -3356,7 +3356,7 @@ Don't lose your identity and your dignity while you still have a choice.
 
 ## Start Monday. Read the rest as you go.
 
-1. Scan the code on your company's card, or go to my4mlife.com/work/welcome. Take the MindSpan assessment. It's free, it takes about 7 minutes, and there's no needle.
+1. Scan the code on your company's card, or type the web address printed under it. Take the MindSpan assessment. It's free, it takes about 7 minutes, and there's no needle.
 2. Name the face you're doing this for: ______________________________
 3. Put your shoes by the door tonight. Tomorrow, walk ten to thirty minutes within an hour of waking, ideally before breakfast.
 4. Thirty-two chews, fork down, every bite.
@@ -3376,15 +3376,15 @@ Each week's 2-minute lesson ends with "Read more in your book, *Still You*." Her
 |---|---|---|
 | 1 | The 32: chew each bite 32 times, fork down between bites | Chapter 7 |
 | 2 | The space: 12 overnight hours, same last bite, same first bite | Chapter 8 |
-| 3 | The walk: make the morning walk your anchor (strength snacks and your 30-second chair stand start this week) | Chapter 9 |
+| 3 | The walk: make the morning walk your anchor (strength snacks and your 30-second chair stand start this week) | Chapters 9 and 12 |
 | 4 | Protect the streak: never miss twice | Chapter 13 |
-| 5 | Stretch to 14 overnight hours | Chapter 8 |
+| 5 | Stretch to 14 overnight hours | Chapters 8 and 12 |
 | 6 | The 3-hour rule: last bite three hours before lights out | Chapter 8 |
-| 7 | Taste: notice which foods stop being worth 32 chews | Chapter 7 |
+| 7 | Taste: notice which foods stop being worth 32 chews | Chapters 7 and 12 |
 | 8 | Two months strong: 5,000 steps a day | Chapter 9 |
-| 9 | The 16 experiment: two or three days, see how your body votes | Chapter 8 |
+| 9 | The 16 experiment: two or three days, see how your body votes | Chapters 8 and 12 |
 | 10 | Someone else: invite one person to start Week 1 | Chapter 14 |
-| 11 | The maintenance question: pick the counts you'll keep forever | Chapter 13 |
+| 11 | The maintenance question: pick the counts you'll keep forever | Chapters 13 and 12 |
 | 12 | Finish loud: seven for seven | Chapter 16 |
 | 13 | Name the face: write down who you're doing this for | Chapter 5 |
 | 14 | Find your numbers: last BP and A1C, or check BP at a pharmacy | Chapter 10 |
@@ -3513,7 +3513,7 @@ He founded My4MLife. The program in your hands was built with an assembled team 
 
 Outside this book, he is the author of *Begin with the End in Mind*, *The Uninsured Decade* and *Count Yourself Skinny*. The program's daily counts come from *Count Yourself Skinny*. *Begin with the End in Mind* is the deep version of the 4M; this book is the starter.
 
-my4mlife.com/work/welcome
+Scan the code on your company's card to begin.
 
 ---
 

@@ -60,7 +60,7 @@ Features you may name (all verified against the live site and app, 2026-12-07):
 - **Physician-led support** when your numbers call for more than habits: one next step, a free care coordinator call, then an independent licensed physician if wanted. The physicians are independent and licensed; Dr. TJ is never called a physician.
 - The book has no "Logbook" for employees (the consumer Logbook is left out of the At Work emails). Use "your notebook" or "the pages at the back of this book."
 
-How to join: "Use the code on the card in the front of this book," or my4mlife.com/work/welcome. Name
+How to join: "Use the code on the company card in the front of this book." Never tell readers to type my4mlife.com/work/welcome bare (untagged signup, phone required). Name
 nothing that doesn't exist today, and never say "coming soon." The company launch is self-serve; never mention a
 "named launch partner." A kickoff talk is optional.
 

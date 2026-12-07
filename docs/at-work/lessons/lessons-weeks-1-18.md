@@ -272,7 +272,7 @@ This week, add balance. Stand on one foot while the coffee brews or while you br
 
 *Why this matters for your mind: Finishing what you said you would do teaches your brain that you keep your word.*
 
-Twelve weeks ago you started with one sentence: who you are doing this for. This week, you finish.
+Twelve weeks ago you started with one slow bite. This week, you finish.
 
 Finishing well does something quiet and powerful. It teaches your brain that you do what you say. That is a kind of identity change. You are no longer someone trying to build habits. You are someone who has them.
 

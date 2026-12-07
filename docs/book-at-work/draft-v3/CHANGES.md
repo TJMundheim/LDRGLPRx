@@ -55,10 +55,28 @@ Week numbers and titles for all 18 weeks (program.ts, program.astro); nine-count
 
 ## Still open for Dr. TJ
 1. **Personal note** ("with help from a physician I trusted"), **Fort Worth** on the About page, **Randall's permission** and the 16 [VERIFY] page checks, **ISBN**: unchanged, still open.
-2. **Week 15 name mismatch on the site.** /work/program lists week 15 as "10 Sit-to-Stands" (lesson and move). The app's lesson, the week-15 card and lessons.json say "The Chair-Stand Retest". The book follows the app. One of the two should change.
-3. **Lesson 18 says "Block ten minutes tomorrow to retake MindSpan"** (lessons.ts, and workOnRamp.ts week 18). The assessment takes about 7 minutes. The book says seven. Fix the lesson copy.
+2. **RESOLVED 2026-12-07. Week 15 name mismatch on the site.** The site now says "The 30-second chair-stand retest". (Original note:) /work/program lists week 15 as "10 Sit-to-Stands" (lesson and move). The app's lesson, the week-15 card and lessons.json say "The Chair-Stand Retest". The book follows the app. One of the two should change.
+3. **RESOLVED 2026-12-07. Lesson 18 now says "Block seven minutes".** (Original note: lesson 18 said "Block ten minutes tomorrow to retake MindSpan"** (lessons.ts, and workOnRamp.ts week 18). The assessment takes about 7 minutes. The book says seven. Fix the lesson copy.
 4. **Logbook.** The At Work welcome email leaves the consumer Logbook out on purpose, so v3 replaced "Logbook" with "your notebook" and the back pages. Say if you want the Logbook back.
 5. **Three Sunday questions.** v2 said the app asks them. It does not. v3 makes them the reader's own habit. Build the prompt, or leave it.
 6. **Ch 12 now follows the strength-snack ladders**, so the five moves are squat, push, pull, carry, balance (no hinge). Read that chapter once.
 7. **Amazon page.** The shift-work page carries gear products. The book points to it but names none. Confirm that is fine.
 8. **Copyright page** still says "Doctor of Chiropractic" (the one disclaimer exception). Unchanged from v2.
+
+## Review fixes 2026-12-07
+1. Fallback address: no reader instruction sends anyone to type my4mlife.com/work/welcome bare. "What you get", Tonight's count (Ch 1), Start Monday and the back-matter line now say scan the card code or "type the web address printed under it"; Ch 14 coworker lines say "the code on the company card". STYLE.md updated.
+2. Drinks count: "Alcohol today" has been in My counts since day one; week 7 is when you start using it (Ch 7, Ch 11 box, Year Ahead lines).
+3. Step ladder: 2,500 = app goal weeks 1-4; 5,000 = goal from week 5, focus of week 8; 8,000 = goal from week 10.
+4. Group session: "optional and always open" in What you get; Ch 11 box; heading "The weekly group session" (no "live").
+5. Light anchor: "ten to thirty minutes outside".
+6. Elena: strength snack, eight minutes on her push rung.
+7. James: missed one strength snack (traveled, let it slide).
+8. Ch 12: "One kitchen rule goes with the strength snacks".
+9. Numbers table instruction uses the real column names (Starting line, Week 18).
+10. Privacy line: "Your employer never sees your data. It sees group totals only."
+11. Your 18 weeks table: weeks 3, 5, 7, 9, 11 now "Chapters N and 12"; all rows checked against lesson-chapter-map.md and they agree.
+12. Mitigate: "one of the four words from Chapter 6".
+13. Counts: from week 6 a third tap row, "3 hours before bed".
+14. Dr. TJ is not a coach: Ray (Ch 5 question, Ch 11 story) and Renee now go to "his coach" / "her coach". Left as is: Teresa (~2232) and Tasha (~1445) and ~3085 "told me", not in scope.
+15. Week 18 line: "When you started, you wrote one sentence..."
+16. Motivate check: "Did I read my why?"
