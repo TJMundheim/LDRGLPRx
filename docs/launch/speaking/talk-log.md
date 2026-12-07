@@ -58,8 +58,22 @@ QR tag per talk: `talk-<slug>` (run `python3 docs/talk/qr.py talk-<slug>` before
 | B3-23 | — | Good Morning, Benbrook! (BACC breakfast) | chair inbox | drafted | — |
 | B3-24 | — | FW Chamber South Area Small Business group | Netty Matthews | drafted | — |
 | B3-25 | — | Tarrant County Pct 1 Healthy Lives Matter seminar | commissioner's office (2027 presenter list) | drafted | — |
+| B4-1 | — | Rotary Club of Southlake | club inbox (program chair) | drafted | — |
+| B4-2 | — | Southlake Chamber of Commerce | programs (Tracy Matlock's address) | drafted | — |
+| B4-3 | — | Southlake Women's Club | club inbox | drafted | — |
+| B4-4 | — | Southlake Newcomers Club | club gmail | drafted | — |
+| B4-5 | — | Grapevine Chamber of Commerce (+ Women's Division) | chamber inbox | drafted | — |
+| B4-6 | — | Grapevine Lions Club | club contact (yahoo) | drafted | — |
+| B4-7 | — | Colleyville Woman's Club | club inbox | drafted | — |
+| B4-8 | — | Fort Worth HR Association (FWHRMA) | association inbox | drafted | — |
+| B4-9 | — | Haltom City Public Library | library inbox | drafted | — |
+| B4-10 | — | Grapevine Public Library | Jennifer Pettit (probable address) | drafted | — |
+| B4-11 | — | First United Methodist Church Hurst, senior adults | Rev. Sarah Boyette | drafted | — |
+| B4-12 | — | FPA of Dallas/Fort Worth | executive director | drafted | — |
+| B4-13 | — | TSCPA Fort Worth chapter | chapter inbox | drafted | — |
+| B4-14 | — | Tarrant County Empowering Seniors Expo (2027) | expo inbox | drafted | — |
 
-Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). batch-3-2026-11-30.md (rows B3-1 to B3-25, drafted 2026-11-30: B3-1 to B3-10 are batch 1 follow-ups for Wed Dec 2; B3-11 to B3-25 new asks to send with batch 2). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
+Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). batch-3-2026-11-30.md (rows B3-1 to B3-25, drafted 2026-11-30: B3-1 to B3-10 are batch 1 follow-ups for Wed Dec 2; B3-11 to B3-25 new asks to send with batch 2). batch-4-2026-12-07.md (rows B4-1 to B4-14, drafted 2026-12-07: 14 new asks; batch-1 follow-ups are still B3-1 to B3-10, not repeated). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
 
 ## Warm leads (side burner; check every Monday)
 
