@@ -73,6 +73,11 @@ INLINE_POLICY=$(cat <<EOF
     },
     {
       "Effect": "Allow",
+      "Action": ["dynamodb:GetItem"],
+      "Resource": "arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/Users"
+    },
+    {
+      "Effect": "Allow",
       "Action": ["dynamodb:PutItem"],
       "Resource": "arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/AssessmentHistory"
     },
@@ -83,7 +88,7 @@ INLINE_POLICY=$(cat <<EOF
     },
     {
       "Effect": "Allow",
-      "Action": ["dynamodb:GetItem"],
+      "Action": ["dynamodb:GetItem","dynamodb:Scan"],
       "Resource": "arn:aws:dynamodb:$REGION:$AWS_ACCOUNT_ID:table/WorkOrg"
     },
     {
