@@ -10,6 +10,7 @@ import {
   streakDays,
   mindspanSeries,
   weeklyDelta,
+  mindspanBand,
 } from './mindspan.js';
 
 // ── Fixed reference date so tests are deterministic ──────────────────────────
@@ -224,5 +225,19 @@ describe('riskLoadFromScores — matches the assessment total', () => {
       'erectile-dysfunction': 2, environment: 1, 'purpose-accountability': 0, 'already-diagnosed': 0,
     };
     expect(riskLoadFromScores(scores, 5, 20)).toBe(30);
+  });
+});
+
+describe('mindspanBand — matches the assessment bands', () => {
+  it('has four bands with exact boundaries', () => {
+    expect(mindspanBand(0)).toBe('Sharp');
+    expect(mindspanBand(15)).toBe('Sharp');
+    expect(mindspanBand(16)).toBe('Early drift');
+    expect(mindspanBand(30)).toBe('Early drift');
+    expect(mindspanBand(35)).toBe('Early drift');
+    expect(mindspanBand(36)).toBe('Time for a plan');
+    expect(mindspanBand(60)).toBe('Time for a plan');
+    expect(mindspanBand(61)).toBe('Act now');
+    expect(mindspanBand(100)).toBe('Act now');
   });
 });

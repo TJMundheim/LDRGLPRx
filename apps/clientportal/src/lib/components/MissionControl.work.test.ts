@@ -81,7 +81,7 @@ describe('MissionControl work track', () => {
     expect(hint).toContain('Tap each day you did these.');
   });
 
-  it('work copy: daily numbers heading, true score explainer, ranked focus pills', async () => {
+  it('work copy: daily numbers heading, MindSpan Score explainer, ranked focus pills', async () => {
     localStorage.setItem('audit-v1', JSON.stringify({ scores: { 'hearing-vision-dental': 3, 'weight-body-fat': 3, alcohol: 3, 'gut-microbiome': 2, 'already-diagnosed': 0 } }));
     const { container } = await mount('work');
     h.profile = {};
@@ -89,7 +89,8 @@ describe('MissionControl work track', () => {
     expect(t).toContain('your daily numbers');
     expect(t).not.toContain('Count Yourself Skinny');
     expect(t).not.toContain('resets each week');
-    expect(t).toContain('Made from four numbers');
+    expect(t).toContain('Lower is better.');
+    expect(t).not.toContain('Made from four numbers');
     localStorage.removeItem('audit-v1');
   });
 

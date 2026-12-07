@@ -22,12 +22,12 @@
   import type { AdherenceEntry, Event, UserProfile } from '../api/generated.js';
   import { focusPills, parseAwsJson } from '../focusPills.js';
   import { who, normalizeSex } from '../sex.js';
-  import { riskLoadFromScores, adherencePctForWindow } from '../mindspan.js';
+  import { riskLoadFromScores, adherencePctForWindow, mindspanBand } from '../mindspan.js';
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
   import {
     movesFor, PROGRAM_WEEKS, moveForWeek, completedOnRampIds, bridgeMoveForWeek, workDailyTargets, type ProgramTrack, programAnchor, calendarWeek, memberWeek, startOfWeekMon,
     moveProgress, movesCompleted, programCumulativePct, programWeekRaw, daysHitInWeek,
-    programMindspanScore, weeklyPctSeries, weeklyAggregate,
+    weeklyPctSeries, weeklyAggregate,
   } from '../program.js';
   import { pushToast } from '../toast/toast.svelte.js';
   import { yearViewModel } from '../yearView.js';
@@ -132,11 +132,9 @@
   const cumulativePct = $derived(programCumulativePct(entries, now, currentWeek, anchor, signupDate, track));
   const rollingPct = $derived(adherencePctForWindow(entries, now, 7, ROLLING_IDS, track));
   const movesDone = $derived(movesCompleted(entries, now, currentWeek, anchor, signupDate, track));
-  const msScore = $derived(programMindspanScore({ cumulativePct, rollingPct, riskLoad, movesDone }));
-
-  const RING_R = 72;
-  const RING_C = 2 * Math.PI * RING_R;
-  const ringDash = $derived(`${(RING_C * msScore / 100).toFixed(1)} ${(RING_C * (1 - msScore / 100)).toFixed(1)}`);
+  // No assessment on file → no number (never show the 50 fallback as a score).
+  const mindspan = $derived(auditScores ? String(Math.round(riskLoad)) : '—');
+  const mindspanLabel = $derived(auditScores ? mindspanBand(Math.round(riskLoad)) : 'Take the assessment to see yours');
 
   // ── week grid (tappable for the whole current week — backfill allowed) ──
   const GRID_ROWS = $derived.by(() => {
@@ -472,26 +470,17 @@
 
   {#snippet hero()}
       <div class="hero">
-        <div class="klabel">Protocol Score — this week</div>
-        <div class="drivers-note">Made from four numbers: how far through the program you are, moves done, your last 7 days, and your risk load. Higher is better.</div>
-        <svg class="ring" width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Protocol score {msScore} of 100">
-          <defs><linearGradient id="msg2" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="var(--mc-gold-soft)"/><stop offset="1" stop-color="var(--mc-gold)"/>
-          </linearGradient></defs>
-          <circle cx="84" cy="84" r={RING_R} fill="none" stroke="var(--mc-line-soft)" stroke-width="9"/>
-          <circle cx="84" cy="84" r={RING_R} fill="none" stroke="url(#msg2)" stroke-width="9" stroke-linecap="round"
-            stroke-dasharray={ringDash} transform="rotate(-90 84 84)"/>
-          <text class="ring-num" x="84" y="95" text-anchor="middle">{msScore}</text>
-          <text class="ring-unit" x="84" y="114" text-anchor="middle">of 100</text>
-        </svg>
-        <div class="caption">{pastOnRamp ? 'Your first 12 weeks are in the ring. Keep it full one week at a time.' : showWorkExtras ? 'The ring fills as you keep going. 100 means you finished — and lowered your risk.' : 'The ring fills as you complete the 12-week program. 100 means you finished — and lowered your risk.'}</div>
+        <div class="klabel">MindSpan Score</div>
+        <div class="ms-num" data-testid="mindspan-hero">{mindspan}</div>
+        <div class="ms-unit">of 100</div>
+        <div class="ms-band">{mindspanLabel}</div>
+        <div class="caption">Lower is better.</div>
+        <div class="klabel" style="margin-top:16px">Your progress</div>
         <div class="drivers">
           <div class="drv"><div class="dl">Program completed</div><div class="dv">{cumulativePct}%</div></div>
           <div class="drv"><div class="dl">Moves done</div><div class="dv" class:g={movesDone >= currentWeek - 1}>{movesDone} of {PROGRAM_WEEKS}</div></div>
           <div class="drv"><div class="dl">Last 7 days</div><div class="dv" class:g={rollingPct >= 70}>{rollingPct}%</div></div>
-          <div class="drv"><div class="dl">Risk load</div><div class="dv">{Math.round(riskLoad)} of 100</div></div>
         </div>
-        <div class="drivers-note">These four numbers make up your score.</div>
         {#if riskPills.length}
           <div class="klabel">Focus areas</div>
           <div class="pills">
@@ -803,8 +792,8 @@
       <section class="simple-block" data-testid="your-number">
         <h2 class="sec simple-h">Your number</h2>
         <div class="zoomcard" style="margin:0">
-          <div class="zt">Protocol Score: {msScore} of 100</div>
-          <div class="zm">Higher is better.</div>
+          <div class="zt">MindSpan Score: {mindspan} of 100 · {mindspanLabel}</div>
+          <div class="zm">Lower is better. It changes when you retake the assessment.</div>
           {#if riskPills.length}
             <div class="pills">{#each riskPills as p}<div class="pill" class:hot={p.hot} class:ranked={p.ranked}><b>{p.label}</b><span class="pill-s">{p.status}</span></div>{/each}</div>
           {/if}
@@ -886,9 +875,9 @@
 
   .hero { background: radial-gradient(130% 130% at 50% 0%, var(--mc-panel-raised) 0%, var(--mc-panel) 58%); border: 1px solid var(--mc-line); border-radius: var(--mc-r-lg); padding: 24px 20px; text-align: center; }
   .klabel { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--mc-gold); }
-  .ring { display: block; margin: 14px auto 4px; }
-  .ring-num { font-family: var(--mc-font-display); font-weight: 700; font-size: 46px; fill: var(--mc-ink); }
-  .ring-unit { font-size: 10px; letter-spacing: .14em; fill: var(--mc-muted); text-transform: uppercase; }
+  .ms-num { font-family: var(--mc-font-display); font-weight: 700; font-size: 64px; line-height: 1; color: var(--mc-ink); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .ms-unit { font-size: 10px; letter-spacing: .14em; color: var(--mc-muted); text-transform: uppercase; margin-top: 4px; }
+  .ms-band { font-size: 14px; font-weight: 600; color: var(--mc-gold); margin-top: 8px; }
   .caption { font-size: 11px; color: var(--mc-muted); margin-top: 8px; max-width: 32ch; margin-inline: auto; line-height: 1.5; }
   .drivers { margin-top: 16px; border-top: 1px solid var(--mc-line); padding-top: 13px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 6px; }
   .drv .dl { font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--mc-faint); }

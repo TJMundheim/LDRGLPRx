@@ -140,7 +140,7 @@ describe('MissionControl standard track is unchanged', () => {
     expect(moreBody(container)).toBeNull();
     expect(container.querySelector('h2.simple-h')).toBeNull();
     const t = container.textContent!;
-    for (const s of ['Protocol Score', 'Gut protocol', 'My counts', "Today's readings", 'From your lab results', 'Brain Risk Map',
+    for (const s of ['MindSpan Score', 'Gut protocol', 'My counts', "Today's readings", 'From your lab results', 'Brain Risk Map',
       'This month', 'Program arc', "This week's cohort call", 'The 12 Moves', 'Close the loop']) expect(t).toContain(s);
   });
   it('past 12 weeks still shows "Your first 12 weeks"', async () => {

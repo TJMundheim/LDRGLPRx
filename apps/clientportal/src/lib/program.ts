@@ -355,23 +355,6 @@ export function weeklyAggregate(
   return out;
 }
 
-export interface ProgramScoreInputs {
-  cumulativePct: number; // 0-100
-  rollingPct: number;    // 0-100 trailing 7-day adherence
-  riskLoad: number;      // 0-100, higher worse
-  movesDone: number;     // 0-12 (work track: 0-12 as well)
-}
-
-/** MindSpan Score v2 — program-paced. See module header for weights. */
-export function programMindspanScore({ cumulativePct, rollingPct, riskLoad, movesDone }: ProgramScoreInputs): number {
-  const raw =
-    0.40 * cumulativePct +
-    0.20 * (Math.min(movesDone, PROGRAM_WEEKS) / PROGRAM_WEEKS) * 100 +
-    0.15 * rollingPct +
-    0.25 * (100 - riskLoad);
-  return Math.min(100, Math.max(0, Math.round(raw)));
-}
-
 /** Per-week adherence % (standard: 26 slots; work: 7 dailies + 1 Move) for the 12-week bars. */
 export function weeklyPctSeries(entries: EntryLike[], now: Date, currentWeek: number, startDate?: Date, signupDate?: Date, track?: ProgramTrack | null): number[] {
   const start = startDate ?? programStart(now, currentWeek);

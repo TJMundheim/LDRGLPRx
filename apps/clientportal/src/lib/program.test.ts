@@ -13,7 +13,6 @@ import {
   moveProgress,
   movesCompleted,
   programCumulativePct,
-  programMindspanScore,
   weeklyPctSeries,
   memberWeek,
   programWeekRaw,
@@ -79,31 +78,6 @@ describe('week math', () => {
 });
 
 describe('program-paced scoring (v2)', () => {
-  it('a perfect first days-of-week-1 lands low — the ring must be earned', () => {
-    // perfect Mon-Wed of week 1: dailies + window × 3 days, move (biome) not yet at 7 days
-    const entries: { dateActionId: string }[] = [];
-    for (const d of ['06', '07', '08']) {
-      for (const a of ['biome-ns-ultra', 'eating-window', 'protein-breakfast']) {
-        entries.push(e(`2026-07-${d}`, a));
-      }
-    }
-    const cum = programCumulativePct(entries, NOW, 1);
-    expect(cum).toBeLessThanOrEqual(5); // 9 of 300
-    const score = programMindspanScore({
-      cumulativePct: cum,
-      rollingPct: 43, // 9 of 21 rolling slots
-      riskLoad: 40,
-      movesDone: 0,
-    });
-    expect(score).toBeGreaterThanOrEqual(20);
-    expect(score).toBeLessThanOrEqual(40);
-  });
-
-  it('a completed program with lowered risk approaches 100', () => {
-    const score = programMindspanScore({ cumulativePct: 100, rollingPct: 100, riskLoad: 10, movesDone: 12 });
-    expect(score).toBeGreaterThanOrEqual(95);
-  });
-
   it('movesCompleted honors each move inside its own week', () => {
     // week 1 (biome ×7) fully hit, currently week 2
     const entries: { dateActionId: string }[] = [];
@@ -302,8 +276,5 @@ describe('work track', () => {
     expect(workDailyTargets(9).stepsMin).toBe(5000);
     expect(workDailyTargets(10).stepsMin).toBe(8000);
     expect(workDailyTargets(12)).toEqual({ stepsMin: 8000, overnightMin: 14, threeHours: true });
-  });
-  it('score weights still clamp for work', () => {
-    expect(programMindspanScore({ cumulativePct: 100, rollingPct: 100, riskLoad: 0, movesDone: 12 })).toBe(100);
   });
 });

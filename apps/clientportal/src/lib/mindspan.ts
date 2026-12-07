@@ -196,3 +196,11 @@ export function weeklyDelta(series: number[]): number {
   const delta = series[series.length - 1] - series[0];
   return Math.round(delta * 10) / 10;
 }
+
+/** Assessment band for a MindSpan Score (lower is better). Mirrors website assessment.astro. */
+export function mindspanBand(score: number): string {
+  if (score <= 15) return 'Sharp';
+  if (score <= 35) return 'Early drift';
+  if (score <= 60) return 'Time for a plan';
+  return 'Act now';
+}

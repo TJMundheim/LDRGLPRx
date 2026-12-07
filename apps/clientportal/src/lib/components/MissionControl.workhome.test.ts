@@ -66,9 +66,20 @@ describe('MissionControl work home (A.7)', () => {
     expect(container.textContent).toContain("This week's cohort call");
   });
 
-  it('Protocol Score says which way is good', async () => {
-    const { container } = await mount('work');
-    expect(container.querySelector('[data-testid="your-number"]')!.textContent).toMatch(/higher is better/i);
+  it('Your number shows the assessment total as the MindSpan Score, lower is better', async () => {
+    localStorage.setItem('audit-v1', JSON.stringify({ scores: {
+      cognitive: 2, sleep: 1, 'hearing-vision-dental': 3, mood: 2, 'social-connection': 1, 'mental-challenge': 0,
+      'movement-strength': 2, 'weight-body-fat': 3, nutrition: 1, 'pain-injury': 2, 'blood-pressure': 1, 'blood-sugar': 2,
+      'ldl-cholesterol': 0, 'smoking-nicotine': 1, alcohol: 3, 'gut-microbiome': 2, 'hormone-balance': 1,
+      'erectile-dysfunction': 2, environment: 1, 'purpose-accountability': 0, 'already-diagnosed': 0,
+    } }));
+    try {
+      const { container } = await mount('work');
+      const t = container.querySelector('[data-testid="your-number"]')!.textContent!;
+      expect(t).toContain('MindSpan Score: 30 of 100 · Early drift');
+      expect(t).toMatch(/lower is better/i);
+      expect(container.textContent).not.toMatch(/protocol score|higher is better/i);
+    } finally { localStorage.removeItem('audit-v1'); }
   });
 
   for (const [days, label] of [[15, 'week 3 walk'], [36, 'week 6 three hours'], [64, 'week 10 invite'], [71, 'week 11 keepers'], [77, 'week 12 finish']] as const) {
