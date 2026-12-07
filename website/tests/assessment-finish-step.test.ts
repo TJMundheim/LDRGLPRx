@@ -46,3 +46,11 @@ describe('assessment finish step', () => {
     expect(h).not.toContain('innerHTML');
   });
 });
+
+describe('finish step hides the sticky progress bar', () => {
+  it('hides #assess-sticky when the contact step shows', async () => {
+    const { readFileSync } = await import('node:fs');
+    const s = readFileSync(new URL('../src/pages/assessment.astro', import.meta.url), 'utf8');
+    expect(s).toContain("var stickyEl = document.getElementById('assess-sticky'); if (stickyEl) stickyEl.hidden = true;");
+  });
+});

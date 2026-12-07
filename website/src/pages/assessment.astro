@@ -723,6 +723,7 @@ const robots = "index, follow";
       if (!_phContactFired) { _phContactFired = true; phCapture('assessment_contact_reached'); }
       document.getElementById('questions-section').hidden = true;
       document.getElementById('assess-hero').hidden = true;
+      var stickyEl = document.getElementById('assess-sticky'); if (stickyEl) stickyEl.hidden = true;
       var capEl = document.getElementById('capture-section');
       capEl.hidden = false;
       var capFam = famCode() || relCode() === 'partner';
