@@ -67,3 +67,13 @@ describe('two-business-day promise and no age bracket on cost', () => {
     expect(s).toContain('id="c-40"');
   });
 });
+
+describe('caregivers page promises only what exists', () => {
+  it('no separate caregiver guide; one family page instead', () => {
+    const c = pg('caregivers.astro');
+    expect(c).not.toMatch(/caregiver guide/i);
+    expect(c).not.toContain('gives them a guide');
+    expect(c).toContain("h: 'One page for the whole family'");
+    expect(c).toContain('<a href="/work/family">Bring your family</a>');
+  });
+});

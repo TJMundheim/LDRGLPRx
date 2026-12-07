@@ -5,14 +5,14 @@ import WorkLeadForm from '../../components/WorkLeadForm.astro';
 import { PILOT, FAMILY } from '../../data/work';
 
 const gets = [
-  { h: 'A caregiver guide', p: 'A plain-language guide for the employee who is helping a parent. What the program is, how the parent joins, and how to keep it small and steady.' },
+  { h: 'One page for the whole family', p: 'A page in the employee\'s program with a free link for their parent, a link for their spouse or partner, the conversation outline and the watch-for list.' },
   { h: 'A "how to bring it up with your parent" outline', p: 'A short conversation outline. It helps the employee start a kind, calm talk about brain health without it feeling like a lecture.' },
   { h: 'A "what to watch for" list', p: 'Education about changes worth noticing and writing down. It is not a diagnosis. If something worries the employee, the list points them to a physician.' },
 ];
 ---
 <WorkLayout
   title="The Caregiver Advantage | My4MLife at Work"
-  description="Many midlife employees care for an aging parent. My4MLife at Work lets them bring that parent into the free program and gives them a guide, a conversation outline and a watch-for list."
+  description="Many midlife employees care for an aging parent. My4MLife at Work lets them bring that parent into the free program and gives them one family page with a conversation outline and a watch-for list."
   canonical="https://www.my4mlife.com/work/caregivers"
   active="/work/caregivers"
   audience="employer"
@@ -41,7 +41,7 @@ const gets = [
     <div class="wk-cards">
       {gets.map((g) => <div class="wk-card"><h3>{g.h}</h3><p>{g.p}</p></div>)}
     </div>
-    <p class="wk-more">All three are on one page in the employee's program: <a href="/work/family">Bring your family</a>.</p>
+    <p class="wk-more">See the page your people get: <a href="/work/family">Bring your family</a>.</p>
     <p class="wk-note">Education only. The watch-for list is not a diagnosis, and nothing here replaces a physician.</p>
   </div>
 </section>
