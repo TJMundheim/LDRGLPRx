@@ -75,7 +75,8 @@ function addDays(d: Date, offsetDays: number): Date {
  */
 export function riskLoadFromScores(scores: RiskScores, maxPerFactor = 5, expectedFactors?: number): number {
   if (!scores) return 50;
-  const keys = Object.keys(scores);
+  // 'already-diagnosed' is a Yes/No flag, not one of the 20 scored items.
+  const keys = Object.keys(scores).filter(k => k !== 'already-diagnosed');
   if (keys.length === 0) return 50;
 
   let sum = 0;

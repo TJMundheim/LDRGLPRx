@@ -55,7 +55,7 @@ describe('MissionControl work track', () => {
   it('week 1 counts card: six boxes including overnight hours and drinks', async () => {
     const { container } = await mount('work');
     const t = container.textContent!;
-    for (const l of ['Steps', 'Chews per bite', 'Overnight hours', 'Water before noon', 'Sleep last night', 'Alcoholic drinks today']) expect(t).toContain(l);
+    for (const l of ['Steps', 'Chews per bite', 'Last bite to first', 'Water before noon', 'Sleep last night', 'Alcohol today']) expect(t).toContain(l);
   });
 
   it('week 6 adds the 3 hours before bed row', async () => {
@@ -78,7 +78,33 @@ describe('MissionControl work track', () => {
     ({ container } = await mount('work', 43));
     const hint = container.querySelector('.gridhint')!.textContent!;
     expect(hint).not.toContain('walked');
-    expect(hint).toContain("Tap each day you did this week's step.");
+    expect(hint).toContain('Tap each day you did these.');
+  });
+
+  it('work copy: daily numbers heading, true score explainer, ranked focus pills', async () => {
+    localStorage.setItem('audit-v1', JSON.stringify({ scores: { 'hearing-vision-dental': 3, 'weight-body-fat': 3, alcohol: 3, 'gut-microbiome': 2, 'already-diagnosed': 0 } }));
+    const { container } = await mount('work');
+    h.profile = {};
+    const t = container.textContent!;
+    expect(t).toContain('your daily numbers');
+    expect(t).not.toContain('Count Yourself Skinny');
+    expect(t).not.toContain('resets each week');
+    expect(t).toContain('Made from four numbers');
+    localStorage.removeItem('audit-v1');
+  });
+
+  it('focus pills follow the stored top 3 and say #1 priority', async () => {
+    localStorage.setItem('audit-v1', JSON.stringify({ scores: { 'hearing-vision-dental': 3, 'weight-body-fat': 3, alcohol: 3, 'gut-microbiome': 2 } }));
+    h.track = 'work';
+    h.profile = { createdAt: daysAgo(0), auditTop3: JSON.stringify([{ id: 'weight-body-fat', label: 'Weight', slug: 'weight', score: 3 }, { id: 'gut-microbiome', label: 'Gut health', slug: 'gut', score: 2 }, { id: 'hearing-vision-dental', label: 'Hearing, vision & dental', slug: 'x', score: 3 }]) };
+    const r = render(MissionControl, { props: { firstName: 'Pat' } });
+    await waitFor(() => expect(r.container.querySelector('.pill')).toBeTruthy());
+    const pills = [...r.container.querySelectorAll('.pill')].slice(0, 3).map(p => p.textContent);
+    expect(pills[0]).toContain('Weight');
+    expect(pills[0]).toContain('#1 priority');
+    expect(pills[1]).toContain('Gut health');
+    expect(pills[2]).toContain('Hearing, vision & dental');
+    localStorage.removeItem('audit-v1');
   });
 
   it('uses the myOrg prop and skips its own fetch when given', async () => {
@@ -102,7 +128,7 @@ describe('MissionControl work track', () => {
     expect(container.textContent).toContain("This week's one thing");
     expect(container.textContent).toContain('Now the next voyage: Begin with the End in Mind.');
     expect(container.textContent).toContain('Name the face');
-    expect(container.textContent).toContain('Overnight hours');
+    expect(container.textContent).toContain('Last bite to first');
     expect(container.textContent).toContain('Morning walk');
     expect(container.textContent).not.toMatch(BANNED);
   });

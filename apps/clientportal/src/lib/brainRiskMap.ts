@@ -19,6 +19,7 @@ export interface RiskFactor {
 export interface BrainRiskMember {
   sex?: 'male' | 'female' | null;
   top3?: string[];
+  track?: string | null;
   a1c?: number | null;
   ldl?: number | null;
   sys?: number | null;
@@ -76,6 +77,9 @@ function evaluate(key: string, m: BrainRiskMember): Verdict {
     case 'inactivity':
       if (!num(m.avgSteps)) return { status: 'unknown', sourceNote: 'Log your steps this week.' };
       return { status: m.avgSteps < 5000 ? 'flagged' : 'known', sourceNote: `From your step counts (${Math.round(m.avgSteps)} a day this week).` };
+    case 'alcohol':
+      if (m.track === 'work') return { status: 'unknown', sourceNote: 'Log your drinks in My counts.' };
+      return unknown;
     default:
       return unknown;
   }

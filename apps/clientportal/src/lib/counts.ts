@@ -32,8 +32,8 @@ export const COUNT_FIELDS: CountField[] = [
 
 /** Work-track-only fields; never part of COUNT_FIELDS (standard is unchanged). */
 const EXTRA_COUNT_FIELDS: CountField[] = [
-  { key: 'overnight', actionId: 'count-overnight', label: 'Overnight hours', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' },
-  { key: 'drinks', actionId: 'count-drinks', label: 'Alcoholic drinks today', unit: 'drinks', min: 0, max: 30, integer: true, inputMode: 'numeric' },
+  { key: 'overnight', actionId: 'count-overnight', label: 'Last bite to first', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' },
+  { key: 'drinks', actionId: 'count-drinks', label: 'Alcohol today', unit: 'drinks', min: 0, max: 30, integer: true, inputMode: 'numeric' },
 ];
 
 const ALL_COUNT_FIELDS: CountField[] = [...COUNT_FIELDS, ...EXTRA_COUNT_FIELDS];

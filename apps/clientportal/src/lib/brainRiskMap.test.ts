@@ -64,3 +64,10 @@ describe('siteHref', () => {
     expect(siteHref('https://example.com/x')).toBe('https://example.com/x');
   });
 });
+
+describe('alcohol line by track', () => {
+  it('work members are told to log drinks; standard keeps the doctor line', () => {
+    expect(byKey(brainRiskMap({ track: 'work' }), 'alcohol').sourceNote).toBe('Log your drinks in My counts.');
+    expect(byKey(brainRiskMap({}), 'alcohol').sourceNote).toBe('Not something the app tracks. Ask your doctor.');
+  });
+});

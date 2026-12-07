@@ -47,30 +47,58 @@
   }
 </script>
 
-<section class="sms" aria-label="Text reminders">
-  <h3>Text reminders</h3>
+<section class="sms card" aria-label="Text reminders">
+  <h2>Text reminders</h2>
   <label class="consent">
     <input type="checkbox" bind:checked={optIn} onchange={() => (touched = true)} />
     <span>{SMS_CONSENT_TEXT}</span>
   </label>
   {#if optIn}
     {#if !hasPhone}
-      <label>Mobile number
+      <label class="field">Your mobile number, with country code
         <input type="tel" inputmode="tel" placeholder="+15125550123" bind:value={phone} />
       </label>
     {/if}
-    <label>Send around
+    <label class="field">Send around
       <select bind:value={hour}>
         {#each hours as h (h)}<option value={h}>{label(h)}</option>{/each}
       </select>
     </label>
   {/if}
-  <button type="button" onclick={save} disabled={saving}>Save text settings</button>
-  {#if msg}<p role="status">{msg}</p>{/if}
+  <button type="button" class="save" onclick={save} disabled={saving}>{saving ? 'Saving…' : 'Save text settings'}</button>
+  {#if msg}<p class="msg" role="status">{msg}</p>{/if}
 </section>
 
 <style>
-  .sms { margin-top: 1.5rem; display: grid; gap: 0.75rem; }
-  .consent { display: flex; gap: 0.5rem; align-items: flex-start; }
-  select, input[type='tel'] { margin-left: 0.5rem; }
+  .card {
+    background: var(--mc-panel);
+    border: 1px solid var(--mc-line);
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  h2 { margin: 0; color: var(--mc-ink); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; }
+  .consent {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin: 0; text-transform: none; letter-spacing: 0; font-size: 0.9rem; font-weight: 400;
+    color: var(--mc-ink); line-height: 1.5; cursor: pointer;
+  }
+  .consent input { margin-top: 4px; flex-shrink: 0; width: 18px; height: 18px; }
+  .field {
+    display: flex; flex-direction: column; gap: 6px; margin: 0;
+    text-transform: none; letter-spacing: 0; font-size: 0.88rem; font-weight: 600; color: var(--mc-ink);
+  }
+  .field input, .field select {
+    font: inherit; font-weight: 400; padding: 10px 12px; min-height: 44px;
+    border: 1px solid var(--mc-line); border-radius: 8px; background: var(--mc-panel); color: var(--mc-ink);
+  }
+  .save {
+    align-self: flex-start; min-height: 44px;
+    background: var(--mc-gold); color: var(--mc-on-gold);
+    border: 1px solid var(--mc-gold); border-radius: 8px;
+    padding: 10px 18px; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer;
+  }
+  .save:hover:not(:disabled) { background: var(--mc-gold-dim); border-color: var(--mc-gold-dim); }
+  .save:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { margin: 0; font-size: 0.85rem; color: var(--mc-good-bright); }
 </style>

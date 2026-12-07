@@ -20,7 +20,7 @@
     getMyWorkStart,
   } from '../api/operations.js';
   import type { AdherenceEntry, Event, UserProfile } from '../api/generated.js';
-  import { factorLabel } from '../factorLabels.js';
+  import { focusPills } from '../focusPills.js';
   import { who, normalizeSex } from '../sex.js';
   import { riskLoadFromScores, adherencePctForWindow } from '../mindspan.js';
   import { SCORED_CATEGORY_COUNT } from '../data/audit.js';
@@ -125,17 +125,7 @@
   // Normalize against the canonical 20-category assessment basis so risk here
   // matches the /100 assessment total even when fewer keys were stored.
   const riskLoad = riskLoadFromScores(auditScores, 5, SCORED_CATEGORY_COUNT);
-  const riskPills = (() => {
-    if (!auditScores) return [];
-    return Object.entries(auditScores)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
-      .map(([k, v]) => ({
-        label: factorLabel(k),
-        hot: v >= 3,
-        status: v >= 3 ? 'highest priority' : v >= 2 ? 'working on it' : 'on track',
-      }));
-  })();
+  const riskPills = $derived(focusPills(auditScores, profile?.auditTop3));
 
   // ── MindSpan v2 ──
   const ROLLING_IDS = $derived(isWork ? ['morning-routine'] : ['biome-ns-ultra', 'eating-window', 'protein-breakfast']);
@@ -313,7 +303,7 @@
       if (Array.isArray(arr)) top3 = arr.map((x: any) => String(typeof x === 'string' ? x : x?.slug ?? x?.id ?? '')).filter(Boolean);
     } catch { /* ignore */ }
     return {
-      sex: normalizeSex(profile?.sex), top3,
+      sex: normalizeSex(profile?.sex), top3, track,
       a1c: currentLab(entries, 'a1c'), ldl: currentLab(entries, 'ldl'),
       sys: avg('sys'), dia: avg('dia'), waistIn: avg('waist'),
       avgSteps: sum.avgSteps, sleepAvgH: sum.avgSleep,
@@ -483,7 +473,7 @@
   {#snippet hero()}
       <div class="hero">
         <div class="klabel">Protocol Score — this week</div>
-        <div class="drivers-note">Your protocol actions logged this week — counts up as you check boxes, resets each week.</div>
+        <div class="drivers-note">Made from four numbers: how far through the program you are, moves done, your last 7 days, and your risk load. Higher is better.</div>
         <svg class="ring" width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Protocol score {msScore} of 100">
           <defs><linearGradient id="msg2" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="var(--mc-gold-soft)"/><stop offset="1" stop-color="var(--mc-gold)"/>
@@ -630,7 +620,7 @@
             </tbody>
           </table>
           {#if isWork}
-            <p class="gridhint">{move.actionId === 'morning-routine' ? 'Tap any day this week you walked.' : "Tap each day you did this week's step."}</p>
+            <p class="gridhint">{move.actionId === 'morning-routine' ? 'Tap any day this week you walked.' : 'Tap each day you did these.'}</p>
           {:else}
             <p class="gridhint">Tap any day this week you completed it. Window goal is 5 of 7 (up to two off-days: breakfast with the kids or grandkids, then walk 30 minutes after).</p>
           {/if}

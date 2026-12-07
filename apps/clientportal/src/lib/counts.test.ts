@@ -139,8 +139,8 @@ describe('work count fields', () => {
   it('work: steps, chews, overnight, water, sleep, drinks', () => {
     const f = countFieldsFor('work');
     expect(f.map(x => x.key)).toEqual(['steps', 'chews', 'overnight', 'water', 'sleep', 'drinks']);
-    expect(f.find(x => x.key === 'overnight')).toMatchObject({ actionId: 'count-overnight', label: 'Overnight hours', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' });
-    expect(f.find(x => x.key === 'drinks')).toMatchObject({ actionId: 'count-drinks', label: 'Alcoholic drinks today', unit: 'drinks', min: 0, max: 30, integer: true });
+    expect(f.find(x => x.key === 'overnight')).toMatchObject({ actionId: 'count-overnight', label: 'Last bite to first', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' });
+    expect(f.find(x => x.key === 'drinks')).toMatchObject({ actionId: 'count-drinks', label: 'Alcohol today', unit: 'drinks', min: 0, max: 30, integer: true });
   });
   it('parses overnight decimals and integer drinks', () => {
     expect(parseCountInput('overnight', '13.5')).toEqual({ ok: true, value: 13.5 });
@@ -161,5 +161,11 @@ describe('work count fields', () => {
     const v = countRowsToValues([e('2026-11-16', 'count-overnight', 13), e('2026-11-16', 'count-drinks', 0)], '2026-11-16');
     expect(v.overnight).toBe(13);
     expect(v.drinks).toBe(0);
+  });
+});
+
+describe('count labels do not repeat their unit', () => {
+  it('label + unit reads cleanly', () => {
+    for (const f of countFieldsFor('work')) expect(f.label.toLowerCase()).not.toContain(f.unit.toLowerCase());
   });
 });

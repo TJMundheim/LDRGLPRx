@@ -95,7 +95,7 @@
     text-align: left;
     background: transparent;
     border: none;
-    color: var(--mc-muted);
+    color: var(--mc-navy-muted);
     padding: 8px 12px;
     min-height: 44px;
     border-radius: 6px;

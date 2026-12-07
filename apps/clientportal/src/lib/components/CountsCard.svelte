@@ -127,7 +127,7 @@
 </script>
 
 <section class="counts" aria-labelledby="counts-h">
-  <h2 id="counts-h" class="sec">My counts <span class="secnote">your Count Yourself Skinny numbers</span></h2>
+  <h2 id="counts-h" class="sec">My counts <span class="secnote">{isWork ? 'your daily numbers' : 'your Count Yourself Skinny numbers'}</span></h2>
   <div class="cc">
     <div class="days" role="group" aria-label="Choose a day this week">
       {#each weekDates as d, i}

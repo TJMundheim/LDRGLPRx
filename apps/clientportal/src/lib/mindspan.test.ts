@@ -214,3 +214,15 @@ describe('work track', () => {
     expect(mindspanSeries(entries, 50, end, 7, 'work')[6]).toBeGreaterThan(mindspanSeries(entries, 50, end, 7)[6]);
   });
 });
+
+describe('riskLoadFromScores — matches the assessment total', () => {
+  it('20 answers plus the diagnosed flag at 0 give exactly 30', () => {
+    const scores = {
+      cognitive: 2, sleep: 1, 'hearing-vision-dental': 3, mood: 2, 'social-connection': 1, 'mental-challenge': 0,
+      'movement-strength': 2, 'weight-body-fat': 3, nutrition: 1, 'pain-injury': 2, 'blood-pressure': 1, 'blood-sugar': 2,
+      'ldl-cholesterol': 0, 'smoking-nicotine': 1, alcohol: 3, 'gut-microbiome': 2, 'hormone-balance': 1,
+      'erectile-dysfunction': 2, environment: 1, 'purpose-accountability': 0, 'already-diagnosed': 0,
+    };
+    expect(riskLoadFromScores(scores, 5, 20)).toBe(30);
+  });
+});
