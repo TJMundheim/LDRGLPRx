@@ -60,4 +60,15 @@ const nav = WORK_NAV.filter((n) => n.live);
     window.addEventListener('resize', sync);
     sync();
   }
+  // Same cue for wide tables: wrap each scroller, hide the cue at the end.
+  document.querySelectorAll<HTMLElement>('.wk-table-wrap').forEach((w) => {
+    const box = document.createElement('div');
+    box.className = 'wk-tw-cue';
+    w.parentNode?.insertBefore(box, w);
+    box.appendChild(w);
+    const upd = () => box.classList.toggle('wk-tw-end', w.scrollLeft + w.clientWidth >= w.scrollWidth - 4);
+    w.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+  });
 </script>

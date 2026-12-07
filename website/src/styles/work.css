@@ -139,6 +139,11 @@
   .wk-subnav::after { content: '›'; position: absolute; top: 0; right: 0; bottom: 0; width: 44px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 1.75rem; font-weight: 700; color: var(--wk-navy); background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%); pointer-events: none; transition: opacity 0.2s; }
   .wk-subnav.wk-subnav-end::after { opacity: 0; }
 }
+@media (max-width: 768px) {
+  .wk-tw-cue { position: relative; }
+  .wk-tw-cue::after { content: '›'; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 44px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 1.75rem; font-weight: 700; color: var(--wk-navy); background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%); border-radius: 0 12px 12px 0; pointer-events: none; transition: opacity 0.2s; }
+  .wk-tw-cue.wk-tw-end::after { opacity: 0; }
+}
 @media (min-width: 900px) {
   .wk-grid-3 { grid-template-columns: repeat(3, 1fr); }
 }

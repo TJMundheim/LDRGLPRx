@@ -74,3 +74,42 @@ describe('one disclaimer at the bottom of each At Work page', () => {
     expect(f).toContain('Medical care, diagnosis, and prescriptions are provided by a contracted licensed telemedicine practice');
   });
 });
+
+describe('shift-work page for employees', () => {
+  const sw = src('../src/pages/shift-work.astro');
+  it('uses the logo-only bar and clears the fixed header', () => {
+    expect(sw).toContain('logoOnlyNav');
+    expect(sw).toMatch(/\.sw-page\s*\{[^}]*padding:\s*calc\(72px \+ 2rem\)/);
+  });
+  it('keeps the affiliate disclosure', () => {
+    expect(sw).toContain('AFFILIATE_DISCLOSURE');
+  });
+});
+
+describe('employee wording', () => {
+  it('privacy page does not promise a Logbook', () => {
+    const p = src('../src/pages/work/privacy.astro');
+    expect(p).toContain('your results and your history.');
+    expect(p).not.toContain('Logbook');
+  });
+  it('no "cohort" on At Work pages or scripts', () => {
+    for (const f of ['pilot.astro', 'privacy.astro', 'launch.astro', 'cost.astro', 'how-it-works.astro', 'trust.astro']) {
+      expect(src('../src/pages/work/' + f).toLowerCase()).not.toContain('cohort');
+    }
+    expect(src('../src/pages/work/pilot.astro')).toContain('group report');
+  });
+});
+
+describe('table scroll cue on phones', () => {
+  const css = src('../src/styles/work.css');
+  it('has fade and chevron for wrapped tables at 768px and below', () => {
+    expect(css).toMatch(/@media \(max-width: 768px\)\s*\{[^@]*\.wk-tw-cue::after/);
+    expect(css).toMatch(/\.wk-tw-cue::after\s*\{[^}]*pointer-events:\s*none/);
+    expect(css).toContain('.wk-tw-cue.wk-tw-end::after');
+  });
+  it('layout wraps tables and hides the cue at the end', () => {
+    const l = src('../src/layouts/WorkLayout.astro');
+    expect(l).toContain('wk-tw-cue');
+    expect(l).toContain('wk-tw-end');
+  });
+});

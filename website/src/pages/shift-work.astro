@@ -25,7 +25,7 @@ const GROUPS = [
 ];
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout title={title} description={description} canonical={canonical} logoOnlyNav>
   <main class="sw-page">
     <header class="sw-hero">
       <h1>Shift-work gear</h1>
@@ -73,7 +73,7 @@ const GROUPS = [
 </BaseLayout>
 
 <style>
-  .sw-page { max-width: 900px; margin: 0 auto; padding: 3rem 1rem 4rem; }
+  .sw-page { max-width: 900px; margin: 0 auto; padding: calc(72px + 2rem) 1rem 4rem; }
   .sw-hero { text-align: center; margin-bottom: 2rem; }
   .sw-hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); color: #0a1f44; margin: 0 0 0.6rem; }
   .sw-sub { max-width: 620px; margin: 0 auto; color: #33415c; font-size: 1.05rem; line-height: 1.6; }
