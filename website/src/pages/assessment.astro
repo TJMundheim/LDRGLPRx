@@ -17,7 +17,7 @@ const robots = "index, follow";
 <BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} robots={robots} logoOnlyNav>
 
 <!-- ===== HERO ===== -->
-<section class="assess-hero">
+<section class="assess-hero" id="assess-hero">
   <div class="container assess-hero-inner">
     <div class="assess-badge">ABOUT 7 MINUTES · FREE ACCOUNT</div>
     <h1>How sharp will you be at 80?</h1>
@@ -144,8 +144,8 @@ const robots = "index, follow";
 <!-- ===== EMAIL CAPTURE FORM ===== -->
 <section class="assess-capture" id="capture-section" hidden>
   <div class="container assess-capture-inner">
-    <h2>Almost there — where should we send your MindSpan baseline?</h2>
-    <p class="capture-sub">We'll show your top 3 factors on screen immediately. Your information is never sold.</p>
+    <h2 id="capture-heading">Almost there — where should we send your MindSpan baseline?</h2>
+    <p class="capture-sub" id="capture-sub">We'll show your top 3 factors on screen immediately. Your information is never sold.</p>
 
     <form class="capture-form" id="capture-form" novalidate>
       <div class="form-row">
@@ -722,8 +722,18 @@ const robots = "index, follow";
     document.getElementById('continue-btn').addEventListener('click', function () {
       if (!_phContactFired) { _phContactFired = true; phCapture('assessment_contact_reached'); }
       document.getElementById('questions-section').hidden = true;
-      document.getElementById('capture-section').hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('assess-hero').hidden = true;
+      var capEl = document.getElementById('capture-section');
+      capEl.hidden = false;
+      var capFam = famCode() || relCode() === 'partner';
+      if (capFam || orgCode()) {
+        document.getElementById('capture-heading').textContent = 'Last step: create your free account';
+        document.getElementById('capture-sub').textContent = capFam
+          ? 'Your score shows on the next screen. Your results and your app sign-in go to this email. Your results stay yours, and we never sell them.'
+          : 'Your score shows on the next screen. Your results and your app sign-in go to this email. Your company never sees it, and we never sell it.';
+      }
+      // No auto-focus: on a phone the keyboard would pop up and cover the heading that explains why we ask.
+      capEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
 
     // Lead capture form
@@ -876,8 +886,10 @@ const robots = "index, follow";
 
   function showResults(top3, total, band) {
     document.getElementById('capture-section').hidden = true;
-    document.getElementById('results-section').hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('assess-hero').hidden = true;
+    var resEl = document.getElementById('results-section');
+    resEl.hidden = false;
+    resEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
     var greeting = document.getElementById('results-greeting');
     if (greeting && userName) {
@@ -1369,6 +1381,7 @@ const robots = "index, follow";
 
 /* ── Capture section ── */
 .assess-capture {
+  scroll-margin-top: 80px;
   background: #fff;
   padding: 64px 0;
   border-top: 1px solid var(--assess-border);
@@ -1466,6 +1479,7 @@ const robots = "index, follow";
 
 /* ── Results section ── */
 .assess-results {
+  scroll-margin-top: 80px;
   background: var(--assess-parchment);
   padding: 64px 0;
   border-top: 1px solid var(--assess-border);
