@@ -20,6 +20,7 @@ import { tabs, weekMeta } from './content/weeks';
 import type { Workbook } from './data/schema';
 import { AUDIT_CATEGORIES } from './data/audit';
 import { who, type Sex } from './sex';
+import { mindspanBand } from './mindspan';
 
 export interface RenderContext {
   W: Workbook;
@@ -502,9 +503,10 @@ function auditTotals(scores: AuditScores): { total: number; max: number } {
 function auditBand200(total: number, max = 100): { label: string; color: string; bg: string } {
   // Percent-of-max bands aligned with the website's 15/35 thresholds.
   const pct = max > 0 ? total / max : 0;
-  if (pct <= 0.15) return { label: 'Low', color: C.goodBright, bg: 'var(--mc-good-tint)' };
-  if (pct <= 0.35) return { label: 'Moderate', color: C.warn, bg: 'var(--mc-warn-tint)' };
-  return { label: 'Elevated', color: C.crit, bg: 'var(--mc-crit-tint)' };
+  const label = mindspanBand(pct * 100);
+  if (label === 'Sharp') return { label, color: C.goodBright, bg: 'var(--mc-good-tint)' };
+  if (label === 'Act now') return { label, color: C.crit, bg: 'var(--mc-crit-tint)' };
+  return { label, color: C.warn, bg: 'var(--mc-warn-tint)' };
 }
 
 function renderAuditSummaryCard(): string {
@@ -734,16 +736,16 @@ function renderDash(W: Workbook, track?: RenderContext['track']): string {
 
   <div class="stat-grid">
     <div class="stat-card"><div class="stat-num" style="color:${C.gold}">${auditTotal200 !== null ? auditTotal200 : '—'}</div><div class="stat-lbl">MINDSPAN SCORE /100</div></div>
-    <div class="stat-card"><div class="stat-num" style="color:${C.gold}">${auditBand ? auditBand.label : '—'}</div><div class="stat-lbl">RISK BAND</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:${C.gold}">${auditBand ? auditBand.label : '—'}</div><div class="stat-lbl">MINDSPAN BAND</div></div>
   </div>
 
   ${auditBand && auditTotal200 !== null ? `<div class="card" style="background:${auditBand.bg};border-color:${auditBand.color}55;margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
-        <div style="font-size:15px;font-weight:700;color:${auditBand.color};margin-bottom:3px">${auditBand.label} Risk</div>
+        <div style="font-size:15px;font-weight:700;color:${auditBand.color};margin-bottom:3px">${auditBand.label}</div>
         <div style="font-size:12px;color:${C.muted}">
           ${auditTotal200 <= 15 ? 'Strong foundations — focus on fine-tuning and optimization.'
-            : auditTotal200 <= 30 ? 'Multiple factors working against you. Targeted action yields rapid results.'
+            : auditTotal200 <= 35 ? 'Multiple factors working against you. Targeted action yields rapid results.'
               : 'This program was built for you. Major gains are available very quickly.'}
         </div>
         <div style="font-size:11px;color:${C.muted};margin-top:4px">${auditCategoryCount} of 20 categories scored</div>
@@ -2285,7 +2287,7 @@ function renderAuditReview(): string {
   <div class="card" style="background:${band.bg};border-color:${band.color}55;margin-bottom:20px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
-        <div style="font-size:15px;font-weight:700;color:${band.color}">${band.label} Risk</div>
+        <div style="font-size:15px;font-weight:700;color:${band.color}">${band.label}</div>
         <div style="font-size:12px;color:${C.muted}">Total score</div>
       </div>
       <div style="font-size:52px;font-weight:800;color:${band.color};line-height:1">${total}</div>

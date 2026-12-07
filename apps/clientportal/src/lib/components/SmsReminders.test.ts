@@ -48,18 +48,27 @@ describe('SmsReminders', () => {
     expect((upsert.mock.calls[0] as any)[0].prefs).toEqual({ smsOptIn: false });
   });
 
-  it('asks for a phone when none is on file and validates E.164', async () => {
+  it('asks for a phone when none is on file and accepts everyday US formats', async () => {
     getPrefs.mockResolvedValueOnce({ getMyProfile: { phone: null, prefs: null } } as never);
     const { getByRole, getByText, container, findByPlaceholderText } = render(SmsReminders);
     await fireEvent.click(getByRole('checkbox'));
-    const tel = await findByPlaceholderText('+15125550123');
-    await fireEvent.input(tel, { target: { value: '5125550123' } });
+    const tel = await findByPlaceholderText('(512) 555-0123');
+    await fireEvent.input(tel, { target: { value: '555-0123' } });
     await fireEvent.click(getByText('Save text settings'));
     expect(upsert).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('country code');
-    await fireEvent.input(tel, { target: { value: '+15125550123' } });
+    expect(container.textContent).toContain('Enter your mobile number');
+    await fireEvent.input(tel, { target: { value: '(512) 555-0123' } });
     await fireEvent.click(getByText('Save text settings'));
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
     expect((upsert.mock.calls[0] as any)[0].phone).toBe('+15125550123');
+  });
+
+  it('toE164 normalizes US numbers and keeps other country codes', async () => {
+    const { toE164 } = await import('./smsConsent');
+    expect(toE164('512-555-0123')).toBe('+15125550123');
+    expect(toE164('1 (512) 555 0123')).toBe('+15125550123');
+    expect(toE164('+44 20 7946 0958')).toBe('+442079460958');
+    expect(toE164('555-0123')).toBeNull();
+    expect(toE164('')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showConsumerPage } from './lib/consumerGate';
   import { onMount, tick, untrack } from 'svelte';
   import { storage } from './lib/storage';
   import { createEmptyWorkbook, type Workbook } from './lib/data/schema';
@@ -852,7 +853,7 @@
 <AuthGate>
 <!-- Per 2026-05-25 spec: any signed-in user is a Protégé and gets full app access. -->
 <div class="shell">
-  <Sidebar {navHtml} name={workbook.name} {stats} {userRole} adminActive={currentView === 'admin'} settingsActive={currentView === 'settings'} {intakeComplete} {hasActiveSubscription} {stripeCustomerId} track={userTrack} />
+  <Sidebar {navHtml} name={workbook.name} {stats} {userRole} adminActive={currentView === 'admin'} settingsActive={currentView === 'settings'} {intakeComplete} {hasActiveSubscription} {stripeCustomerId} track={ctxTrack} />
   <div class="main" id="main-content">
     {#if currentView === 'admin'}
       <AdminDashboard />
@@ -870,12 +871,12 @@
         <!-- MindSpan Daily Brief leads the home screen (TJ 2026-07-04:
              the ring is the first thing every member sees). Workbook
              dashboard renders below it. -->
-        <VoiceLog week={userTrack === 'work' ? programWeekUnclamped : programWeek} track={userTrack} date={todayStr} onLog={setAdherence} />
         {#if myOrg !== undefined}
+          <VoiceLog week={userTrack === 'work' ? programWeekUnclamped : programWeek} track={userTrack} date={todayStr} onLog={setAdherence} />
           <MissionControl firstName={(workbook.name || '').trim().split(' ')[0]} {myOrg} />
         {/if}
       {/if}
-      {#if userTrack !== 'work'}{@html pageHtml}{/if}
+      {#if showConsumerPage(myOrg, userTrack)}{@html pageHtml}{/if}
     {/if}
   </div>
 </div>

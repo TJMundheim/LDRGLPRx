@@ -2,7 +2,7 @@
   /** Opt-in text reminders. Unchecked by default; nothing is sent to the server until the member presses Save. */
   import { onMount } from 'svelte';
   import { getMySmsPrefs, upsertMyProfile } from '../api/operations';
-  import { SMS_CONSENT_TEXT, SMS_CONSENT_VERSION, E164 } from './smsConsent';
+  import { SMS_CONSENT_TEXT, SMS_CONSENT_VERSION, toE164 } from './smsConsent';
 
   let optIn = $state(false);
   let hour = $state(9);
@@ -26,8 +26,9 @@
 
   async function save(): Promise<void> {
     msg = '';
-    if (optIn && !hasPhone && !E164.test(phone.trim())) {
-      msg = 'Enter your mobile number with country code, like +15125550123.';
+    const e164 = optIn && !hasPhone ? toE164(phone) : null;
+    if (optIn && !hasPhone && !e164) {
+      msg = 'Enter your mobile number, like (512) 555-0123.';
       return;
     }
     saving = true;
@@ -36,7 +37,7 @@
       const prefs = optIn
         ? { smsOptIn: true, smsReminderHour: hour, timezone, smsConsentVersion: SMS_CONSENT_VERSION }
         : { smsOptIn: false };
-      await upsertMyProfile({ ...(optIn && !hasPhone ? { phone: phone.trim() } : {}), prefs });
+      await upsertMyProfile({ ...(e164 ? { phone: e164 } : {}), prefs });
       if (optIn && !hasPhone) hasPhone = true;
       msg = optIn ? 'Reminders on.' : 'Reminders off.';
     } catch {
@@ -55,8 +56,8 @@
   </label>
   {#if optIn}
     {#if !hasPhone}
-      <label class="field">Your mobile number, with country code
-        <input type="tel" inputmode="tel" placeholder="+15125550123" bind:value={phone} />
+      <label class="field">Your mobile number
+        <input type="tel" inputmode="tel" autocomplete="tel" placeholder="(512) 555-0123" bind:value={phone} />
       </label>
     {/if}
     <label class="field">Send around

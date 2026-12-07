@@ -76,7 +76,7 @@ function evaluate(key: string, m: BrainRiskMember): Verdict {
     }
     case 'inactivity':
       if (!num(m.avgSteps)) return { status: 'unknown', sourceNote: 'Log your steps this week.' };
-      return { status: m.avgSteps < 5000 ? 'flagged' : 'known', sourceNote: `From your step counts (${Math.round(m.avgSteps)} a day this week).` };
+      return { status: m.avgSteps < 5000 ? 'flagged' : 'known', sourceNote: `From your step counts (${Math.round(m.avgSteps).toLocaleString('en-US')} a day this week).` };
     case 'alcohol':
       if (m.track === 'work') return { status: 'unknown', sourceNote: 'Log your drinks in My counts.' };
       return unknown;
