@@ -153,7 +153,7 @@
     <div class="autosend-spinner" aria-hidden="true"></div>
   {:else}
     <form onsubmit={handleSubmit}>
-      {#if !isFreshSignup}
+      {#if !isFreshSignup && !fromWork}
         <label for="firstname-input">First name <span class="optional">(optional — new accounts only)</span></label>
         <input
           id="firstname-input"

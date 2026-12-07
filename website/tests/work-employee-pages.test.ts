@@ -74,12 +74,36 @@ describe('assessment: work and family visitors', () => {
     expect(h).toMatch(/if \(isWork\(\)\) \{\s*return '<li><div class="top3-plain">/);
   });
   it('hides the next-step card and the diagnosis banner for work visitors', () => {
-    expect(asm).toMatch(/:global\(\.work-visit\) \[data-next-step-card\][^{]*\{[^}]*display:\s*none !important/);
+    expect(asm).toMatch(/:global\(\.work-visit \[data-next-step-card\]\)[^{]*\{[^}]*display:\s*none !important/);
     expect(asm).toMatch(/:global\(\.work-visit\) \.results-diag-banner[^{]*\{[^}]*display:\s*none !important/);
   });
   it('uses plain wording for the unchecked-terms error for work visitors', () => {
     expect(asm).toContain('Please agree to the terms to create your free account.');
     expect(asm).toMatch(/isWork\(\)\s*\?\s*'Please agree to the terms to create your free account\.'/);
     expect(asm).toContain('Please agree to the Protégé terms to continue.');
+  });
+  it('join: time line and button come before "What you get"', () => {
+    const body = join.slice(join.indexOf('<h1>'));
+    const g = body.indexOf('<h2>What you get</h2>');
+    expect(body.indexOf('id="work-join-go"')).toBeGreaterThan(-1);
+    expect(body.indexOf('id="work-join-go"')).toBeLessThan(g);
+    expect(body.indexOf('wj-time')).toBeLessThan(g);
+  });
+  it('gates See My Results on a sex choice, re-checks on change, never dead-ends', () => {
+    const up = between(asm, 'function updateProgress()', 'function highlightDiag');
+    expect(up).toContain("var allDone = count >= total && diagnosed !== null && !!selectedSex();");
+    expect(up).toContain('One more: choose Woman or Man at the top to continue');
+    const ch = between(asm, "document.querySelectorAll('input[name=\"sex\"]')", 'function persist');
+    expect(ch).toContain('updateProgress()');
+    const sub = between(asm, "Please choose Woman or Man so", 'userSex = sexValue');
+    expect(sub).toMatch(/getElementById\('questions-section'\); if \(qSec\) qSec\.hidden = false[\s\S]*scrollIntoView/);
+  });
+  it('capture and results clear the fixed header', () => {
+    expect(asm).toMatch(/\.assess-capture\s*\{\s*scroll-margin-top:\s*96px/);
+    expect(asm).toMatch(/\.assess-results\s*\{\s*scroll-margin-top:\s*96px/);
+  });
+  it('capture and results clear the 72px fixed header when they start at the top', () => {
+    expect(asm).toMatch(/\.assess-capture\s*\{[^}]*padding:\s*calc\(72px \+ 2rem\) 0 64px/);
+    expect(asm).toMatch(/\.assess-results\s*\{[^}]*padding:\s*calc\(72px \+ 2rem\) 0 64px/);
   });
 });

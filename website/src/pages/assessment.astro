@@ -521,6 +521,7 @@ const robots = "index, follow";
       el.addEventListener('change', function () {
         userSex = selectedSex();
         persist();
+        updateProgress();
       });
     });
   });
@@ -614,7 +615,7 @@ const robots = "index, follow";
       phPrev = count;
     }
     var pct = Math.round((count / total) * 100);
-    var allDone = count >= total && diagnosed !== null;
+    var allDone = count >= total && diagnosed !== null && !!selectedSex();
     var label = document.getElementById('progress-label');
     var fill = document.getElementById('progress-fill');
     var btn = document.getElementById('continue-btn');
@@ -627,7 +628,9 @@ const robots = "index, follow";
         note.hidden = true;
       } else if (count >= total) {
         note.hidden = false;
-        note.textContent = 'One more — answer the yes/no question above to continue';
+        note.textContent = diagnosed === null
+          ? 'One more — answer the yes/no question above to continue'
+          : 'One more: choose Woman or Man at the top to continue';
       } else {
         note.hidden = false;
         var remaining = total - count;
@@ -823,6 +826,9 @@ const robots = "index, follow";
       if (sexValue !== 'female' && sexValue !== 'male') {
         errorEl.textContent = 'Please choose Woman or Man so the program speaks to you.';
         errorEl.hidden = false;
+        var qSec = document.getElementById('questions-section'); if (qSec) qSec.hidden = false;
+        var heroSec = document.getElementById('assess-hero'); if (heroSec) heroSec.hidden = false;
+        var capSec = document.getElementById('capture-section'); if (capSec) capSec.hidden = true;
         var sexField = document.getElementById('sex-field');
         if (sexField) sexField.scrollIntoView({ behavior: 'smooth', block: 'center' });
         var firstSex = document.querySelector('input[name="sex"]');
@@ -1054,7 +1060,7 @@ const robots = "index, follow";
 :global(.work-visit .medical-disclaimer) { display: none !important; }
 :global(.wkf) { display: none; }
 :global(.work-visit .wkf) { display: block; }
-:global(.work-visit) [data-next-step-card],
+:global(.work-visit [data-next-step-card]),
 :global(.work-visit) .results-diag-banner { display: none !important; }
 .for-work, .results-work-only { display: none; }
 :global(.work-visit) .for-consumer, :global(.work-visit) .results-consumer-only,
@@ -1434,9 +1440,9 @@ const robots = "index, follow";
 
 /* ── Capture section ── */
 .assess-capture {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 96px;
   background: #fff;
-  padding: 64px 0;
+  padding: calc(72px + 2rem) 0 64px;
   border-top: 1px solid var(--assess-border);
 }
 .assess-capture-inner {
@@ -1532,9 +1538,9 @@ const robots = "index, follow";
 
 /* ── Results section ── */
 .assess-results {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 96px;
   background: var(--assess-parchment);
-  padding: 64px 0;
+  padding: calc(72px + 2rem) 0 64px;
   border-top: 1px solid var(--assess-border);
 }
 .assess-results-inner {

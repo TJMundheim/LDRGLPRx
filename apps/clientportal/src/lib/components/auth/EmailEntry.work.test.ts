@@ -9,6 +9,7 @@ describe('EmailEntry from=work', () => {
     const { container } = render(EmailEntry, { props: { onsuccess: () => {} } as any });
     expect(container.textContent).toContain('Protégé Sign In');
     expect(container.textContent).toContain('Take the free 4M Assessment');
+    expect(container.querySelector('#firstname-input')).not.toBeNull();
   });
   it('work screen', () => {
     window.history.replaceState({}, '', '/?from=work');
@@ -18,6 +19,7 @@ describe('EmailEntry from=work', () => {
     expect(container.textContent).toContain('Use the invite link you were sent.');
     expect(container.textContent).not.toContain('Protégé');
     expect(container.textContent).not.toContain('Take the free 4M Assessment');
+    expect(container.querySelector('#firstname-input')).toBeNull();
   });
   it('remembers via sessionStorage', () => {
     window.history.replaceState({}, '', '/?from=work');
