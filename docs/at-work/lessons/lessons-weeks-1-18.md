@@ -422,7 +422,7 @@ Notice what that means. Small, steady, structured habits are what the study test
 
 Look at your top three. These become your focus going into the year. Keep every step going. Mind is where we began, and Mind is where we end.
 
-**Try this today:** Block ten minutes tomorrow to retake MindSpan. Answer honestly. Then look at your top three.
+**Try this today:** Block seven minutes tomorrow to retake MindSpan. Answer honestly. Then look at your top three.
 
 *Source: Begin with the End in Mind, Chapter 2 (Mind is the destination) and Chapter 4; Lancet Commission on dementia, 2024; U.S. POINTER, JAMA, 2025*
 

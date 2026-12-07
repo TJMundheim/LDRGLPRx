@@ -226,7 +226,7 @@ export const BRIDGE_WEEKS: WorkWeekCopy[] = [
       'Be honest, not hopeful. The point is to see where you really are.',
       'Look at your top 3. Keep all your steps going into the year.',
     ],
-    tonight: 'Block 10 minutes tomorrow to retake MindSpan.',
+    tonight: 'Block 7 minutes tomorrow to retake MindSpan.',
   },
 ];
 

@@ -41,20 +41,31 @@ of corporate wellness.
 
 ## Every chapter ends with two boxes
 ```
-> **Tonight's count:** <one small action, doable tonight in under 10 minutes>
+> **Tonight's count:** <one small action, doable tonight in just a few minutes>
 >
 > **In the program:** <the matching My4MLife at Work feature, one or two sentences>
 ```
-Features you may name:
-- **MindSpan assessment** (about 7 minutes, free; gives a MindSpan Score and your top three priorities);
-- **Brain Risk Map** (your blood pressure, A1C, cholesterol and waist, explained as brain numbers, with one clear next step);
-- **step challenge** (you, your team and your company);
-- **weekly group session**;
-- **the Logbook**;
-- **physician-led support** when your numbers call for more than habits. The physicians are independent and licensed; Dr. TJ is never called a physician.
+Features you may name (all verified against the live site and app, 2026-12-07):
+- **MindSpan assessment** (about **7 minutes**, free, no needle). Phone number is optional for employees and family.
+- **One score: the MindSpan Score**, 0 to 100, **lower is better**. It is a risk picture, not a diagnosis. Bands: Sharp (15 or lower), Early drift (up to 35), Time for a plan (up to 60), Act now (above 60). It changes only when the reader retakes the assessment: week 18, then every quarter. There is no other score in the app. Never write "Protocol Score," "ring," "higher is better," or "100 means you finished."
+- **Brain Risk Map**: the 14 modifiable risk factors from the 2024 *Lancet* Commission (such as blood pressure, hearing, physical activity), each shown as looks good, worth a look, or not yet known, with one next step. It is not just four numbers.
+- **Daily counts** ("My counts"): Steps; Chews per bite; Last bite to first (hours); Water before noon (glasses); Sleep last night (hours); Alcohol today (drinks). Plus the morning walk and 10 minutes of morning light rows, and the "3 hours before bed" tap.
+- **"Tell the app"**: the voice or typed box that logs counts (the reader confirms). Never "Dr. TJ's AI" for employees.
+- **A 2-minute lesson each week** (18 weeks, live). Every lesson ends "Read more in your book, *Still You*."
+- **Strength snacks and the 30-second chair stand** (from week 3).
+- **Private workday question** ("When does your workday start?") that adapts the light and walk wording, and the **shift-work gear page** (my4mlife.com/shift-work). Name no products.
+- **Step challenge**: you, your team and your company; numbers hidden under 5.
+- **Weekly group session**: optional, always open, run by the My4MLife team. There is no day or time in the book or the app: "we'll email you the day and time." Never "the time is in your app."
+- **Family**: spouses and partners join free with their own link; a parent joins the regular free program, separately. Links at my4mlife.com/work/family.
+- **Physician-led support** when your numbers call for more than habits: one next step, a free care coordinator call, then an independent licensed physician if wanted. The physicians are independent and licensed; Dr. TJ is never called a physician.
+- The book has no "Logbook" for employees (the consumer Logbook is left out of the At Work emails). Use "your notebook" or "the pages at the back of this book."
 
-How to join: "Use the code on the card in the front of this book," or my4mlife.com/work. Name
-nothing that doesn't exist today, and never say "coming soon."
+How to join: "Use the code on the card in the front of this book," or my4mlife.com/work/welcome. Name
+nothing that doesn't exist today, and never say "coming soon." The company launch is self-serve; never mention a
+"named launch partner." A kickoff talk is optional.
+
+## What the company sees (copy from /work/privacy, never paraphrase the numbers)
+Group totals only: how many joined; the group's average MindSpan Score; the share with each top factor; each company's average and rank in the challenge. Small companies get the same full report as large ones; health averages appear once 3 people have results; any office or team under 10 is folded into the company total; challenge numbers hidden under 5. Never the employee's answers, score, Brain Risk Map, lab or vital numbers, mental-health screen, whether they talked to a physician, or anything they bought.
 
 ## Never in print
 - Product or treatment names of any kind. That includes drug, peptide, hormone or supplement
@@ -62,7 +73,7 @@ nothing that doesn't exist today, and never say "coming soon."
   support" or "your program's next step."
 - "FDA-approved," "retatrutide," "coming soon," prices, discounts, "buy."
 - Employer money: ROI, claims costs, productivity figures, "$X per employee."
-- "workbook" (it's the Logbook), "Protégé," "Captain's Table," meeting days or times.
+- "workbook" (never; use "notebook" or the back pages), "Protégé," "Captain's Table," meeting days or times, "launch partner," "Dr. TJ's AI."
 - Alcohol imagery (no glasses, bottles or bars in scenes). Drinking may be discussed plainly as
   a habit, without the picture.
 - Calling Dr. TJ a physician, MD or medical doctor, or implying he gives medical care.

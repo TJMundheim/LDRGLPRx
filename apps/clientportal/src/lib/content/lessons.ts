@@ -157,7 +157,7 @@ export const LESSONS: Lesson[] = [
     "pillar": "Mind",
     "title": "Retake MindSpan: See Where You Stand",
     "body": "Proof of what you built keeps you going, and a clear picture is the first step to protecting your mind.\n\nEighteen weeks ago you began counting. Now it is time to look at the result.\n\nRetake MindSpan. Answer it fresh. Do not look back at your old answers. Be honest, not hopeful. The point is to see where you really are, in your own numbers.\n\nHere is what you are working with. The 2024 Lancet Commission found that up to about 45 percent of dementia cases worldwide are linked to 14 modifiable risk factors. That is a ceiling for whole populations, not a promise to any one person.\n\nBut the evidence for lifestyle is real. In the U.S. POINTER trial, published in JAMA in 2025, two years of structured lifestyle changes improved thinking scores in over 2,000 older adults. Benefits held across age, sex, and genetic risk. That trial showed protection from decline. It did not show that dementia can be prevented. Those are different claims, and we keep them different.\n\nNotice what that means. Small, steady, structured habits are what the study tested. That is exactly what you have been doing.\n\nLook at your top three. These become your focus going into the year. Keep every step going. Mind is where we began, and Mind is where we end.",
-    "tryIt": "Block ten minutes tomorrow to retake MindSpan. Answer honestly. Then look at your top three.",
+    "tryIt": "Block seven minutes tomorrow to retake MindSpan. Answer honestly. Then look at your top three.",
     "approved": true
   }
 ];
