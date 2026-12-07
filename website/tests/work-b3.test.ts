@@ -41,8 +41,8 @@ describe('B3 pages: common rules', () => {
     expect(s).toContain('/work/join?org=');
     expect(s).toContain('Your company opened a door');
     expect(s).not.toContain('invested in you');
-    expect(s).toContain('We answer within one business day');
-    expect(s).toContain('We run it for you.');
+    expect(s).toContain('someone from our team will reply within one business day');
+    expect(s).toContain('Launch it yourself, in a week.');
     expect(s).toContain('defaultInterest="kit"');
     expect(s).toContain('FileReader');
     expect(s).toContain('Your company sees group totals only. Never you.');

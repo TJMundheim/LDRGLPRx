@@ -24,7 +24,7 @@ describe('buildWorkWelcomeHtml', () => {
       'Your first step this week: the 32.', 'Chew each bite 32 times, and put your fork down between bites.',
       'Every day, also take your morning walk and log your steps in the app.',
       'https://app.my4mlife.com/?from=work', 'Begin with the End in Mind', 'https://b.example/book.pdf',
-      "The weekly group session: optional, always open. You'll find the time in your app.",
+      "The weekly group session: optional, always open. We'll email you the day and time.",
       '&mdash; The My4MLife at Work team',
     ];
     let last = -1;

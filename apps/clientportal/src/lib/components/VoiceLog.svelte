@@ -24,6 +24,7 @@
   }
   let { week, track = null, date, onLog }: Props = $props();
 
+  const heading = $derived(track === 'work' ? 'Tell the app' : "Tell Dr. TJ's AI");
   const schema = $derived<LogSchema>(todaysSchema(week, track));
 
   const example = $derived(track === 'work' ? 'morning walk 30 minutes, got my morning light, slept 7 hours' : 'fasted walk 30 minutes, protein after, skipped strength');
@@ -202,8 +203,8 @@
   }
 </script>
 
-<section class="vl-card" aria-label="Tell Dr. TJ's AI">
-  <h2 class="vl-title">Tell Dr. TJ's AI</h2>
+<section class="vl-card" aria-label={heading}>
+  <h2 class="vl-title">{heading}</h2>
   <p class="vl-help">Say or type what you did — e.g. “{example}.”</p>
 
   {#if !preview}

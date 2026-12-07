@@ -14,4 +14,13 @@ describe('VoiceLog example sentence', () => {
     const { container } = render(VoiceLog, { props: { week: 1, track: 'standard', date: '2026-12-07', onLog: () => {} } });
     expect(container.querySelector('.vl-help')!.textContent).toContain('fasted walk 30 minutes, protein after, skipped strength');
   });
+  it('title: work says "Tell the app", standard says "Tell Dr. TJ\'s AI"', () => {
+    const w = render(VoiceLog, { props: { week: 1, track: 'work', date: '2026-12-07', onLog: () => {} } });
+    expect(w.container.querySelector('.vl-title')!.textContent).toBe('Tell the app');
+    expect(w.container.querySelector('section')!.getAttribute('aria-label')).toBe('Tell the app');
+    w.unmount();
+    const s2 = render(VoiceLog, { props: { week: 1, track: 'standard', date: '2026-12-07', onLog: () => {} } });
+    expect(s2.container.querySelector('.vl-title')!.textContent).toBe("Tell Dr. TJ's AI");
+    expect(s2.container.querySelector('section')!.getAttribute('aria-label')).toBe("Tell Dr. TJ's AI");
+  });
 });

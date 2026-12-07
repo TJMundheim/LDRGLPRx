@@ -1,19 +1,19 @@
 ---
-// /work/launch: "We run it for you." Launch plan, kit list, and the client-side Launch Kit Generator.
+// /work/launch: "Launch it yourself, in a week." Self-serve. Launch plan, kit list, and the client-side Launch Kit Generator.
 // The generator runs only in the browser. A logo you pick never leaves the page.
 import WorkLayout from '../../layouts/WorkLayout.astro';
 import WorkLeadForm from '../../components/WorkLeadForm.astro';
 import { PILOT, FAMILY, COBRAND, PRIVACY_RULES } from '../../data/work';
 
 const plan = [
-  { day: 'Day -14', what: 'Kickoff call. Your named launch partner is assigned and you choose one champion.', who: 'You and us' },
+  { day: 'Day -14', what: 'You sign up and get your link, QR code and kit. You pick a champion.', who: 'You' },
   { day: 'Day -12', what: 'You send your logo and the short name for your company link.', who: 'You' },
-  { day: 'Day -10', what: 'We build your kit: emails, posters, huddle cards and the Slack or Teams post.', who: 'Us' },
-  { day: 'Day -7', what: 'You approve the kit. The kickoff talk gets a date.', who: 'You' },
+  { day: 'Day -10', what: 'Your kit is ready at once: emails, posters, huddle cards and the Slack or Teams post. Adjust what you like.', who: 'You' },
+  { day: 'Day -7', what: 'You approve the kit. If you want a kickoff talk, you pick a date.', who: 'You' },
   { day: 'Day -3', what: 'One manager huddle, ten minutes, using the huddle cards.', who: 'Managers' },
-  { day: 'Day -1', what: 'Posters go up. We test your company link end to end.', who: 'Champion and us' },
+  { day: 'Day -1', what: 'Posters go up. You try your company link yourself.', who: 'Champion' },
   { day: 'Day 0', what: 'Launch day. The leader’s email goes out, the Slack or Teams post goes up, registration opens.', who: 'You' },
-  { day: 'Day 3', what: 'The kickoff talk, live or recorded. No pitch from the stage.', who: 'My4MLife presenter' },
+  { day: 'Day 3', what: 'A kickoff talk, if you want one: live or recorded. No pitch from the stage.', who: 'My4MLife presenter' },
   { day: 'Day 7', what: 'One reminder message with one ask: join.', who: 'You' },
   { day: 'Day 14', what: 'Launch window closes. Late joiners are still welcome, and spouses and partners join any time.', who: 'Us' },
   { day: 'The 1st after your first full month', what: 'Your first monthly group report, from your first full month.', who: 'Us' },
@@ -37,7 +37,7 @@ const rules = [
 ---
 <WorkLayout
   title="Launch Kit and Launch Plan | My4MLife at Work"
-  description="We run your launch for you: a day-by-day plan, a named launch partner, and a free launch kit generator for emails, posters and huddle cards."
+  description="Launch it yourself: a day-by-day plan, a kit ready at sign-up, and a free launch kit generator for emails, posters and huddle cards."
   canonical="https://www.my4mlife.com/work/launch"
   active="/work/launch"
   audience="employer"
@@ -45,8 +45,8 @@ const rules = [
 <section class="wk-hero">
   <div class="container wk-narrow">
     <p class="wk-kicker">LAUNCH</p>
-    <h1>We run it for you.</h1>
-    <p class="wk-line">A named launch partner, a day-by-day plan, and a ready-made kit. You send one email. We do the rest.</p>
+    <h1>Launch it yourself, in a week.</h1>
+    <p class="wk-line">Sign up, get your link and kit at once, and send one email. Want a hand? Ask, and a person from our team will help.</p>
     <a href="#generator" class="wk-btn">Build your launch kit</a>
     <p class="wk-hero-sub">{PILOT.line}</p>
   </div>
@@ -54,9 +54,9 @@ const rules = [
 
 <section class="wk-section">
   <div class="container wk-narrow">
-    <h2 class="wk-h2">Your named launch partner</h2>
-    <p class="wk-big">We answer within one business day.</p>
-    <p class="wk-intro">One real person from the My4MLife team is assigned to your launch by name. Ask them anything, any day of the pilot. {COBRAND} {FAMILY}</p>
+    <h2 class="wk-h2">Want a hand?</h2>
+    <p class="wk-big">Ask through the form below and someone from our team will reply within one business day.</p>
+    <p class="wk-intro">A real person from the My4MLife team can help with your launch, any day of the pilot. {COBRAND} {FAMILY}</p>
   </div>
 </section>
 
@@ -139,11 +139,11 @@ const rules = [
   <div class="container">
     <WorkLeadForm
       id="kit"
-      heading="Want us to run your launch?"
-      intro="Tell us about your company and we will assign your launch partner."
+      heading="Want a hand with your launch?"
+      intro="Tell us about your company and what you need help with."
       defaultInterest="kit"
-      submitLabel="Ask for my launch partner"
-      successMessage="Thank you. Your launch partner will answer within one business day."
+      submitLabel="Ask for a hand"
+      successMessage="Thank you. Someone from our team will reply within one business day."
     />
   </div>
 </section>

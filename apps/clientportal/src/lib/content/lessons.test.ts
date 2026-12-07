@@ -20,10 +20,10 @@ describe('lessons data', () => {
   it('begins with a pillar lesson and ends on Mind', () => {
     expect(LESSONS[LESSONS.length - 1].pillar).toBe('Mind');
   });
-  it('shows nothing while unapproved', () => {
-    expect(LESSONS_APPROVED_ALL).toBe(false);
-    expect(LESSONS.every((l) => l.approved === false)).toBe(true);
-    expect(lessonForWeek(1)).toBeNull();
+  it('shows approved lessons', () => {
+    expect(LESSONS_APPROVED_ALL).toBe(true);
+    expect(LESSONS.every((l) => l.approved === true)).toBe(true);
+    expect(lessonForWeek(1)?.week).toBe(1);
     expect(lessonActionId(3)).toBe('lesson-03');
   });
 });

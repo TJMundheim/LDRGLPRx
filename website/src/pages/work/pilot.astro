@@ -5,13 +5,13 @@ import WorkLeadForm from '../../components/WorkLeadForm.astro';
 import { PILOT, FAMILY, COBRAND, INCENTIVES, PRIVACY_RULES } from '../../data/work';
 
 const weeks = [
-  { w: 'Week 0', h: 'Launch prep', p: 'Kickoff call, your named launch partner, your launch kit. You send one email.' },
+  { w: 'Week 0', h: 'Launch prep', p: 'Sign up, get your link and launch kit at once. You send one email.' },
   { w: 'Week 1', h: 'Launch', p: 'Your leader’s email goes out and registration opens. Everyone takes the MindSpan assessment and starts the first count.' },
   { w: 'Week 2', h: 'Registration', p: 'The two-week registration window stays open. Spouses and partners can join too.' },
   { w: 'Week 3', h: 'First counts', p: 'Daily counts are underway. We tell you the registration total from the first person who joins.' },
   { w: 'First full month', h: 'First group report', p: 'The monthly report runs on the 1st for the month before. Your first one covers your first full month, and shows from your first person. Health averages appear once 3 people have taken the assessment. Group totals only.' },
   { w: 'Weeks 5 and 6', h: 'Keep it going', p: 'One new weekly focus, one reminder message from you if you like.' },
-  { w: 'Week 7', h: 'Mid-point check-in', p: 'A short call with your launch partner: what is working, what to adjust.' },
+  { w: 'Week 7', h: 'Mid-point check-in', p: 'A short check-in, if you want one: what is working, what to adjust.' },
   { w: 'Weeks 8 to 12', h: 'Steady weeks', p: 'Daily counts continue. A group report arrives each month.' },
   { w: 'Week 13', h: 'Day 90', p: 'Your day-90 group report and a live or recorded wrap-up session for your whole company.' },
 ];
@@ -118,10 +118,10 @@ const ask = [
     <WorkLeadForm
       id="pilot"
       heading="Talk to us first"
-      intro="Prefer to talk it through? Tell us about your company. Your named launch partner answers within one business day."
+      intro="Prefer to talk it through? Tell us about your company. Someone from our team replies within one business day."
       defaultInterest="pilot"
       submitLabel="Request my pilot"
-      successMessage="Thank you. Your launch partner will answer within one business day."
+      successMessage="Thank you. Someone from our team will reply within one business day."
     />
   </div>
 </section>
@@ -166,7 +166,7 @@ const ask = [
       : 'Mondays work best, and we suggest at least 14 days out.';
 
     const rows: [string, string][] = [
-      ['Launch prep begins (kickoff call)', d.prepStart],
+      ['Launch prep begins (you get your kit)', d.prepStart],
       ['Launch day, registration opens (day 1)', d.launch],
       ['Launch window closes (late joiners still welcome)', d.registrationCloses],
       ['First monthly group report (1st of the month)', d.firstReport],

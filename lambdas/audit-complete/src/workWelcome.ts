@@ -62,7 +62,7 @@ ${buildBreakdownCard(a.breakdown, a.totalScore, a.band, 'in week 18')}
 ${firstStepCard}
 ${appCard}
 ${buildBookCard(a.bookUrl)}
-<p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222">The weekly group session: optional, always open. You'll find the time in your app.</p>
+<p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222">The weekly group session: optional, always open. We'll email you the day and time.</p>
 ${nextStep}
 <p style="color:#666;font-size:13px;font-style:italic;margin:24px 0 0;text-align:center">Begin with the end in mind.<br>Don't lose your identity and your dignity while you still have a choice.<br>&mdash; The My4MLife at Work team</p>
 </div>`;
