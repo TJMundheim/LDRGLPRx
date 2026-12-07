@@ -32,7 +32,7 @@ describe('/work/join page', () => {
 describe('assessment: work and family visitors', () => {
   it('renders the At Work footer and swaps footers on a code, before paint', () => {
     expect(asm).toContain("import WorkFooter from '../components/WorkFooter.astro'");
-    expect(asm).toContain('<WorkFooter />');
+    expect(asm).toContain('<WorkFooter audience="employee" />');
     expect(asm).toMatch(/:global\(\.work-visit \.footer\)[^{]*\{[^}]*display:\s*none/);
     expect(asm).toMatch(/:global\(\.work-visit \.medical-disclaimer\)/);
     expect(asm).toMatch(/:global\(\.wkf\)\s*\{\s*display:\s*none/);

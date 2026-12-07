@@ -32,7 +32,7 @@ const { title, description, canonical, robots, audience = 'employer', active, mi
 const current = (active ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const nav = WORK_NAV.filter((n) => n.live);
 ---
-<BaseLayout title={title} description={description} canonical={canonical} robots={robots} logoOnlyNav fonts="work" footer="work">
+<BaseLayout title={title} description={description} canonical={canonical} robots={robots} logoOnlyNav fonts="work" footer="work" footerAudience={audience}>
   <link slot="head" rel="preload" as="font" type="font/woff2" href={interUrl} crossorigin />
   <div class="wk-root">
   {audience === 'employer' && (

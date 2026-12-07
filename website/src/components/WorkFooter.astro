@@ -1,5 +1,7 @@
 ---
 /** Slim footer for every My4MLife at Work page. No consumer product links. */
+interface Props { audience?: 'employer' | 'employee' }
+const { audience = 'employer' } = Astro.props;
 ---
 <footer class="wkf">
   <div class="container">
@@ -14,7 +16,7 @@
           <li><a href="/work/how-it-works">How it works</a></li>
           <li><a href="/work/privacy">Privacy rules</a></li>
           <li><a href="/work/trust">Trust</a></li>
-          <li><a href="/work/start">Start your free pilot</a></li>
+          {audience !== 'employee' && <li><a href="/work/start">Start your free pilot</a></li>}
         </ul>
       </nav>
       <nav class="wkf-col" aria-label="Legal">

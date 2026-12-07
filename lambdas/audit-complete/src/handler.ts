@@ -92,13 +92,14 @@ async function seedUserProfile(args: {
   if ((args.org || args.family) && !args.newAccount) {
     cur = (await ddb.send(new GetCommand({ TableName: USER_PROFILE_TABLE, Key: { id: args.sub }, ProjectionExpression: 'familyTag, orgCode' })) as any)?.Item;
   }
+  const hasPhone = typeof args.phone === 'string' && args.phone.trim() !== '';
   const { org, family, work } = decideSeed({ org: args.org ?? null, family: args.family ?? null, workTrack: args.workTrack, newAccount: args.newAccount, cur });
   // Audit fields OVERWRITE on retake so the app always reflects the latest assessment.
   const sets: string[] = [
     '#owner = if_not_exists(#owner, :owner)',
     '#primaryEmail = if_not_exists(#primaryEmail, :primaryEmail)',
     '#firstName = if_not_exists(#firstName, :firstName)',
-    '#phone = if_not_exists(#phone, :phone)',
+    ...(hasPhone ? ['#phone = if_not_exists(#phone, :phone)'] : []),
     '#createdAt = if_not_exists(#createdAt, :createdAt)',
     work ? '#programTrack = :programTrack' : '#programTrack = if_not_exists(#programTrack, :programTrack)',
     ...(work ? ['#workStartedAt = if_not_exists(#workStartedAt, :now)'] : []),
@@ -123,7 +124,7 @@ async function seedUserProfile(args: {
     UpdateExpression: 'SET ' + sets.join(', '),
     ExpressionAttributeNames: {
       '#owner': 'owner', '#primaryEmail': 'primaryEmail', '#firstName': 'firstName',
-      '#phone': 'phone', '#createdAt': 'createdAt', '#programTrack': 'programTrack', '#updatedAt': 'updatedAt',
+      ...(hasPhone ? { '#phone': 'phone' } : {}), '#createdAt': 'createdAt', '#programTrack': 'programTrack', '#updatedAt': 'updatedAt',
       '#auditTop3': 'auditTop3', '#auditCompletedAt': 'auditCompletedAt', '#intakeAnswers': 'intakeAnswers',
       ...(args.consent ? { '#consent': 'consent', '#consentedAt': 'consentedAt' } : {}),
       ...(args.sex ? { '#sex': 'sex' } : {}),
@@ -135,7 +136,7 @@ async function seedUserProfile(args: {
     },
     ExpressionAttributeValues: {
       ':owner': args.sub, ':primaryEmail': args.email, ':firstName': args.firstName,
-      ':phone': args.phone, ':createdAt': now, ':programTrack': work ? 'work' : 'standard', ':updatedAt': now,
+      ...(hasPhone ? { ':phone': args.phone } : {}), ':createdAt': now, ':programTrack': work ? 'work' : 'standard', ':updatedAt': now,
       ...(work ? { ':now': now } : {}),
       ':auditTop3': JSON.stringify(args.auditTop3 ?? []),
       ':auditCompletedAt': args.auditCompletedAt,

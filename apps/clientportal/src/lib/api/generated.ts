@@ -947,7 +947,7 @@ export type UserProfile = {
   intakeAnswers?: Maybe<Scalars['AWSJSON']['output']>;
   lastName?: Maybe<Scalars['String']['output']>;
   orgCode?: Maybe<Scalars['String']['output']>;
-  phone?: Maybe<Scalars['AWSPhone']['output']>;
+  phone?: Maybe<Scalars['String']['output']>;
   workStartedAt?: Maybe<Scalars['AWSDateTime']['output']>;
   prefs?: Maybe<UserPrefs>;
   primaryEmail: Scalars['AWSEmail']['output'];

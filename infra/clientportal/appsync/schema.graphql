@@ -115,7 +115,8 @@ type UserProfile {
   # 'female' | 'male' — captured once at assessment/intake so app, email and
   # brief copy can branch. Written by my4mlife-audit-complete.
   sex: String
-  phone: AWSPhone
+  # String (not AWSPhone): a stored odd value must never fail the whole profile read.
+  phone: String
   address: Address
   tier: TierId
   currentMonth: ProgramMonth

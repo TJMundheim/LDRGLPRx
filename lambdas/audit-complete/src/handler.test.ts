@@ -663,7 +663,7 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     const u = usersCalls()[0];
     expect(u.UpdateExpression).not.toMatch(/org|peo/i);
     expect(Object.keys(u.ExpressionAttributeValues).sort()).toEqual(
-      [':auditCompletedAt', ':auditTop3', ':createdAt', ':firstName', ':intakeAnswers', ':owner', ':phone', ':primaryEmail', ':programTrack', ':updatedAt'].sort());
+      [':auditCompletedAt', ':auditTop3', ':createdAt', ':firstName', ':intakeAnswers', ':owner', ':primaryEmail', ':programTrack', ':updatedAt'].sort());
   });
 
   it('org is a tag only: valid, unknown and absent org give identical account/profile/email/queue behavior', async () => {
@@ -816,7 +816,7 @@ describe('audit-complete handler — P7/P8 seams and family/partner signups (ame
   beforeEach(() => { resolveFamilyMock.mockClear(); extrasMock.mockClear(); resolveFamilyMock.mockResolvedValue(null); });
 
   it('no fam/rel: resolveFamily never called; Users expression is exactly the old one', async () => {
-    await handler(evt({ email: 'seam-none@example.com', scores: {}, top3 }));
+    await handler(evt({ email: 'seam-none@example.com', phone: '+15125550123', scores: {}, top3 }));
     expect(resolveFamilyMock).not.toHaveBeenCalled();
     expect(usersCalls()[0].UpdateExpression).toBe('SET #owner = if_not_exists(#owner, :owner), #primaryEmail = if_not_exists(#primaryEmail, :primaryEmail), #firstName = if_not_exists(#firstName, :firstName), #phone = if_not_exists(#phone, :phone), #createdAt = if_not_exists(#createdAt, :createdAt), #programTrack = if_not_exists(#programTrack, :programTrack), #updatedAt = :updatedAt, #auditTop3 = :auditTop3, #auditCompletedAt = :auditCompletedAt, #intakeAnswers = :intakeAnswers');
   });
@@ -956,5 +956,22 @@ describe('audit-complete handler — existing accounts switch to At Work via com
     expect(updates().at(-1).ExpressionAttributeValues[':programTrack']).toBe('work');
     expect(updates().at(-1).UpdateExpression).toContain('workStartedAt');
     expect(sendMock.mock.calls.some((c: any) => c[0].input.ProjectionExpression)).toBe(false);
+  });
+  it('phone is optional: empty phone is not seeded (no #phone, no :phone)', async () => {
+    existing({ programTrack: 'standard' });
+    await handler(evt({ email: 'nophone@example.com', firstName: 'Pat', phone: '', scores: {}, top3 }));
+    const u = updates().at(-1);
+    expect(u.UpdateExpression).not.toContain('#phone');
+    expect(u.ExpressionAttributeNames['#phone']).toBeUndefined();
+    expect(u.ExpressionAttributeValues[':phone']).toBeUndefined();
+  });
+
+  it('phone given: seeded with if_not_exists as before', async () => {
+    existing({ programTrack: 'standard' });
+    await handler(evt({ email: 'yesphone@example.com', firstName: 'Pat', phone: '+15125550123', scores: {}, top3 }));
+    const u = updates().at(-1);
+    expect(u.UpdateExpression).toContain('#phone = if_not_exists(#phone, :phone)');
+    expect(u.ExpressionAttributeNames['#phone']).toBe('phone');
+    expect(u.ExpressionAttributeValues[':phone']).toBe('+15125550123');
   });
 });

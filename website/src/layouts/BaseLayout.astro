@@ -28,6 +28,10 @@ interface Props {
   fonts?: 'default' | 'work';
   /** 'work' = slim At Work footer (no consumer links) and no consumer medical-disclaimer band. */
   footer?: 'default' | 'work';
+  /** 'employee' hides employer-only footer links on the At Work footer. */
+  footerAudience?: 'employer' | 'employee';
+  /** Hide the gold sticky bottom bar on this page. */
+  hideStickyCta?: boolean;
 }
 
 const {
@@ -44,6 +48,8 @@ const {
   showChat,
   fonts = 'default',
   footer = 'default',
+  footerAudience = 'employer',
+  hideStickyCta = false,
 } = Astro.props;
 
 // Exclude paid-traffic landing pages from the Pagefind search index.
@@ -142,9 +148,9 @@ const mountChat = showChat ?? (!hideChrome && chatSurfaces);
 
   {!hideChrome && (logoOnlyNav ? <LogoBar /> : <Navbar />)}
   <slot />
-  {!hideChrome && (footer === 'work' ? <WorkFooter /> : <Footer />)}
+  {!hideChrome && (footer === 'work' ? <WorkFooter audience={footerAudience} /> : <Footer />)}
   {!hideChrome && footer !== 'work' && <MedicalDisclaimer />}
-  {!hideChrome && <StickyMobileCta />}
+  {!hideChrome && !hideStickyCta && <StickyMobileCta />}
   {mountChat && <ChatDock />}
 </body>
 </html>

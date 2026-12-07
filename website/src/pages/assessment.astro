@@ -181,20 +181,20 @@ const robots = "index, follow";
       </div>
       <div class="form-row">
         <div class="form-field">
-          <label for="field-phone">Phone <span aria-hidden="true">*</span></label>
+          <label for="field-phone"><span class="for-consumer">Phone <span aria-hidden="true">*</span></span><span class="for-work">Phone (optional)</span></label>
           <input type="tel" id="field-phone" name="phone" autocomplete="tel" required placeholder="(555) 000-0000" />
         </div>
       </div>
       <div class="form-check">
         <label class="check-label">
-          <input type="checkbox" id="field-protege-consent" name="protegeConsent" required />
-          <span><span class="for-consumer">I agree to the Prot&eacute;g&eacute; terms (free account; no purchase required).</span><span class="for-work">I agree to the terms (free account)</span></span>
+          <input type="checkbox" id="field-protege-consent" name="protegeConsent" aria-labelledby="field-protege-consent-text" required />
+          <span id="field-protege-consent-text"><span class="for-consumer">I agree to the Prot&eacute;g&eacute; terms (free account; no purchase required).</span><span class="for-work">I agree to the terms (free account)</span></span>
         </label>
       </div>
       <div class="form-check">
         <label class="check-label">
-          <input type="checkbox" id="field-consent" name="aiConsent" required />
-          <span>I consent to receive AI-assisted health communications from My4MLife. I understand I may opt out at any time.</span>
+          <input type="checkbox" id="field-consent" name="aiConsent" aria-labelledby="field-consent-text" required />
+          <span id="field-consent-text">I consent to receive AI-assisted health communications from My4MLife. I understand I may opt out at any time.</span>
         </label>
       </div>
       <p class="form-error" id="form-error" hidden></p>
@@ -412,6 +412,8 @@ const robots = "index, follow";
   function isWork() { return !!(orgCode() || famCode() || relCode() === 'partner'); }
   function isEvent() { return /^talk(-|$)/i.test(eventSrc()); }
   if (isEvent()) document.documentElement.classList.add('event-mode');
+  // Employees and spouses: phone is optional.
+  if (isWork()) { var ph0 = document.getElementById('field-phone'); if (ph0) ph0.removeAttribute('required'); }
 
   // ── State ──
   var scores = {}; // { [id]: 0-5 } — the 20 scored items only
@@ -803,7 +805,7 @@ const robots = "index, follow";
       }
       var rawPhone = phoneEl.value.trim();
       var phoneE164 = rawPhone ? toE164(rawPhone) : null;
-      if (!rawPhone || !phoneE164) {
+      if (isWork() ? (rawPhone && !phoneE164) : (!rawPhone || !phoneE164)) {
         errorEl.textContent = 'Please enter a valid phone number (US 10-digit or international +country format).';
         errorEl.hidden = false;
         phoneEl.focus();
@@ -839,7 +841,7 @@ const robots = "index, follow";
 
       userName = nameEl.value.trim();
       userEmail = emailEl.value.trim();
-      userPhone = phoneE164;
+      userPhone = phoneE164 || '';
       persist();
 
       submitBtn.disabled = true;
@@ -1036,7 +1038,7 @@ const robots = "index, follow";
 })();
 </script>
 
-<WorkFooter />
+<WorkFooter audience="employee" />
 <style>
 /* ── Tokens ── */
 :root {
