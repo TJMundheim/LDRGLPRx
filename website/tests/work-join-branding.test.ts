@@ -79,3 +79,13 @@ describe('page wiring', () => {
     expect(mod).toContain('no-referrer');
   });
 });
+
+describe('join page branding is switched off until TJ confirms (2026-12-08)', () => {
+  it('siteMode switch is off and the page only passes the API base when it is on', async () => {
+    const { WORK_JOIN_BRANDING } = await import('../src/lib/siteMode');
+    expect(WORK_JOIN_BRANDING).toBe(false);
+    const { readFileSync } = await import('node:fs');
+    const page = readFileSync(new URL('../src/pages/work/join.astro', import.meta.url), 'utf8');
+    expect(page).toContain('data-api={WORK_JOIN_BRANDING ? API : undefined}');
+  });
+});

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/work.css';
+import { WORK_JOIN_BRANDING } from '../../lib/siteMode';
 
 const gets = [
   { h: 'Your MindSpan Score and Brain Risk Map', p: 'Two clear pictures of where your mind health stands today, and what you can do about it.' },
@@ -14,7 +15,7 @@ const gets = [
 const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
 ---
 <BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav fonts="work" footer="work" footerAudience="employee" robots="noindex, follow">
-  <div class="wk-root" id="wj-root" data-api={API}><main class="wrap wk-section wj-top"><div class="container wk-narrow">
+  <div class="wk-root" id="wj-root" data-api={WORK_JOIN_BRANDING ? API : undefined}><main class="wrap wk-section wj-top"><div class="container wk-narrow">
     <div id="wj-brand" class="wj-brand" hidden><span class="wj-with">with My4MLife</span></div>
     <h1>Welcome</h1>
     <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>

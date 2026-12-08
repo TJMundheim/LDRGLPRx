@@ -80,3 +80,9 @@ export const SHOW_SPEAKING = SPEAKING_APPROVED || import.meta.env.PUBLIC_SHOW_SP
 // or the site promises something checkout does not do. To preview: build or dev with PUBLIC_CHARGE_ON_APPROVAL=1.
 const CHARGE_ON_APPROVAL_LIVE = true; // TJ go-live 2026-12-03 ('Yes, fix and switch'), both lanes
 export const CHARGE_ON_APPROVAL = CHARGE_ON_APPROVAL_LIVE || import.meta.env.PUBLIC_CHARGE_ON_APPROVAL === '1';
+
+// Branded employee join page (/work/join?org=code shows "<Company> is offering this free" + logo).
+// OFF (TJ 2026-12-08): Fidelity may not want it white-labeled; the code in the link is for tracking only and
+// employees land on the plain My4MLife at Work page. While false the page never calls the lookup.
+// Turn on only with TJ's OK, and deploy lambdas/work-org-public first.
+export const WORK_JOIN_BRANDING = false;
