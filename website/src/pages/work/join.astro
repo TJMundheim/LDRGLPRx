@@ -11,9 +11,11 @@ const gets = [
   { h: 'Your parent, free', p: 'Your parent can join the free program too.' },
   { h: 'You keep it all', p: 'If you change jobs, your account, results and history go with you.' },
 ];
+const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
 ---
 <BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav fonts="work" footer="work" footerAudience="employee" robots="noindex, follow">
-  <div class="wk-root"><main class="wrap wk-section wj-top"><div class="container wk-narrow">
+  <div class="wk-root" id="wj-root" data-api={API}><main class="wrap wk-section wj-top"><div class="container wk-narrow">
+    <div id="wj-brand" class="wj-brand" hidden><span class="wj-with">with My4MLife</span></div>
     <h1>Welcome</h1>
     <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>
     <p class="wj-priv" id="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
@@ -68,9 +70,16 @@ const gets = [
       if (go) go.href = '/assessment' + (qs ? '?' + qs : '');
     })();
   </script>
+  <script>
+    import { initJoinBrand } from '../../scripts/work-join-brand';
+    initJoinBrand();
+  </script>
 </BaseLayout>
 <style>
 .wj-top { padding-top: 96px; }
 #wj-gets { margin-top: 2.5rem; }
+.wj-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.wj-brand[hidden] { display: none; }
+.wj-with { font-size: 0.95rem; opacity: 0.8; }
 .wj-priv a { display: inline-block; padding: 0.7rem 0; font-size: 1rem; }
 </style>

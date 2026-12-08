@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { candidates } from './slug';
+import { ORGS } from '../../audit-complete/src/orgs';
 import type { Signup } from './validate';
 import { welcomeMail, internalMail } from './mail';
 
@@ -27,7 +28,7 @@ export const links = (code: string, company: string, kind: string, peo?: Peo) =>
 async function findPeo(s: Signup, deps: Deps): Promise<Peo | undefined> {
   if (s.kind !== 'employer' || !s.peoId) return undefined;
   const p = await deps.store.get(s.peoId).catch(() => undefined);
-  if (!p || typeof p.company !== 'string' || p.active === false) return undefined;
+  if (!p || typeof p.company !== 'string' || p.active === false || p.orgKind !== 'peo') return undefined;
   const logoUrl = typeof p.logoUrl === 'string' && /^https:\/\/[^\s"'<>]+$/.test(p.logoUrl) ? p.logoUrl : undefined;
   return { id: s.peoId, company: p.company, ...(logoUrl ? { logoUrl } : {}) };
 }
@@ -49,7 +50,8 @@ export async function signup(s: Signup, deps: Deps): Promise<Result> {
   const found = await findPeo(s, deps);
   const self = (code: string, logoUrl?: string): Peo | undefined => (s.kind === 'peo' ? { id: code, company: s.company, ...(logoUrl ? { logoUrl } : {}) } : found);
   const peo = found;
-  for (const code of candidates(s.company, 25)) {
+  // Codes in the static registry (ORGS) belong to real clients: never claim them.
+  for (const code of candidates(s.company, 25).filter((c) => !Object.prototype.hasOwnProperty.call(ORGS, c))) {
     const item = build(s, code, key, deps, peo);
     const r = await deps.store.put(item);
     if (r === 'exists') {

@@ -109,7 +109,7 @@ describe('signup', () => {
     expect(items['acme-bakery-inc']).not.toHaveProperty('peoReportsEnabled');
   });
   it('employer under a PEO gets its name and https logo back and in the kit link', async () => {
-    const { deps } = mem({ 'h-peo': { orgCode: 'h-peo', company: 'Heritage PEO', peoId: 'h-peo', active: true, logoUrl: 'https://x.com/l.png' }, 'bad-peo': { orgCode: 'bad-peo', company: 'Bad', peoId: 'bad-peo', active: true, logoUrl: 'javascript:alert(1)' } });
+    const { deps } = mem({ 'h-peo': { orgCode: 'h-peo', company: 'Heritage PEO', peoId: 'h-peo', active: true, orgKind: 'peo', logoUrl: 'https://x.com/l.png' }, 'bad-peo': { orgCode: 'bad-peo', company: 'Bad', peoId: 'bad-peo', active: true, orgKind: 'peo', logoUrl: 'javascript:alert(1)' } });
     const r: any = await signup(validate({ ...base, peoId: 'h-peo' }) as any, deps);
     expect(r.peoCompany).toBe('Heritage PEO'); expect(r.peoLogoUrl).toBe('https://x.com/l.png');
     expect(r.kitLink).toContain('&peo=Heritage%20PEO&logo=https%3A%2F%2Fx.com%2Fl.png');
@@ -126,6 +126,23 @@ describe('signup', () => {
     expect(items['zed-co'].peoId).toBe('zed-co');
     await signup(validate({ ...base, company: 'Yak Co', peoId: 'dead-peo' }) as any, deps);
     expect(items['yak-co'].peoId).toBe('yak-co');
+  });
+  it('peoId pointing at a non-peo employer record is ignored', async () => {
+    const { items, deps } = mem({ 'other-co': { orgCode: 'other-co', company: 'Other', peoId: 'other-co', active: true, orgKind: 'employer' }, 'plain-co': { orgCode: 'plain-co', company: 'Plain', peoId: 'plain-co', active: true } });
+    const r: any = await signup(validate({ ...base, peoId: 'other-co' }) as any, deps);
+    expect(items['acme-bakery-inc'].peoId).toBe('acme-bakery-inc'); expect(r.peoCompany).toBeUndefined();
+    await signup(validate({ ...base, company: 'Zed Co', peoId: 'plain-co' }) as any, deps);
+    expect(items['zed-co'].peoId).toBe('zed-co');
+  });
+  it('never claims a code reserved in the static ORGS registry', async () => {
+    const { items, deps } = mem();
+    const r: any = await signup(validate({ ...base, company: 'Fidelity Title' }) as any, deps);
+    expect(r.orgCode).toBe('fidelity-title-2');
+    expect(items['fidelity-title']).toBeUndefined();
+    const l: any = await signup(validate({ ...base, company: 'Loman' }) as any, deps);
+    expect(l.orgCode).toBe('loman-2');
+    const t: any = await signup(validate({ ...base, company: 'Test Co' }) as any, deps);
+    expect(t.orgCode).toBe('test-co-2');
   });
   it('writes the contact with source work-signup and consent, no health data; emails signer and internal', async () => {
     const { deps } = mem();
