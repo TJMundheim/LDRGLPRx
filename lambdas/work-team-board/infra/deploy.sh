@@ -12,7 +12,7 @@ POOL_ID="us-east-2_kIpKnr17R"
 # Challenge window (ISO dates). Leave empty to default to the current calendar month.
 CHALLENGE_START="${CHALLENGE_START:-}"
 CHALLENGE_END="${CHALLENGE_END:-}"
-# Active challenge: steps (default) | sleep | water. Invalid values fall back to steps in the Lambda.
+# Active challenge: steps (default) | sleep | water | texas (Texas map race, valid now). Invalid values fall back to steps in the Lambda.
 CHALLENGE_METRIC="${CHALLENGE_METRIC:-steps}"
 ROUTES=("GET /api/work/team-board" "POST /api/work/team")
 

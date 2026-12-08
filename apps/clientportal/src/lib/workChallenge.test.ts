@@ -76,3 +76,30 @@ describe('fetchChallengeBoard', () => {
     expect(await fetchChallengeBoard({ orgCode: 'A', apiBase: 'https://x', getToken: () => 't', fetchImpl: g as any })).toBeNull();
   });
 });
+
+describe('challengeView texas', () => {
+  const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Fort Worth', mile: 605 }, { town: 'Galveston', mile: 1161 }];
+  const b = (over: object = {}, mine: object = {}) => ({
+    metric: 'texas', unit: 'map miles', route, peoId: 'p', window: { start: '2026-12-01', end: '2099-01-01' },
+    mine: { orgCode: 'A', company: 'Acme', rank: 2, status: 'ranked', miles: 512, ...mine },
+    companies: [1, 2, 3].map(i => ({ company: `c${i}`, rank: i, avgSteps: 1, status: 'ranked' })), updatedAt: 'x', ...over,
+  }) as any;
+  it('ranked line with position', () => {
+    const v = challengeView(b(), new Date('2026-12-10')) as any;
+    expect(v.text).toBe('Your company: #2 of 3 in the Texas map race. Past Abilene, 512 map miles. Next stop: Fort Worth.');
+    expect(v.miles).toBe(512);
+    expect(v.route).toEqual(route);
+  });
+  it('done', () => {
+    expect((challengeView(b({}, { miles: 1200 }), new Date('2026-12-10')) as any).text).toBe('Your company: #2 of 3 in the Texas map race. Made it to Galveston!');
+  });
+  it('warming up', () => {
+    expect(challengeView(b({}, { rank: null, status: 'warming-up', miles: null }), new Date('2026-12-10'))).toEqual({
+      kind: 'warming-up', text: "Your company's team is warming up in the Texas map race — fewer than 5 people so far." });
+  });
+  it('no route: plain text, no map', () => {
+    const v = challengeView(b({ route: undefined }), new Date('2026-12-10')) as any;
+    expect(v.text).toBe('Your company: #2 of 3 in the Texas map race');
+    expect(v.route).toBeUndefined();
+  });
+});

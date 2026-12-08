@@ -3,17 +3,20 @@
  * in the app depends on orgCode (TJ rule: the tag is never an access gate).
  * Any failure resolves to null so the card simply does not render.
  */
+import { raceSentence, type RoutePoint } from './texasRace.js';
 import { pickNextStep, type NextStepCard } from '@my4mlife/next-step';
 
 export interface ChallengeCompany { company: string; rank: number | null; avgSteps: number | null; status: 'ranked' | 'warming-up' }
-export type ChallengeMetric = 'steps' | 'sleep' | 'water';
+export type ChallengeMetric = 'steps' | 'sleep' | 'water' | 'texas';
 export interface ChallengeBoard {
   /** Absent on older deployments: treated as 'steps'. */
   metric?: ChallengeMetric;
   unit?: string;
+  /** Texas map race only. */
+  route?: RoutePoint[];
   peoId: string;
   window: { start: string; end: string };
-  mine: { orgCode: string; company: string; rank: number | null; status: 'ranked' | 'warming-up' };
+  mine: { orgCode: string; company: string; rank: number | null; status: 'ranked' | 'warming-up'; miles?: number | null };
   companies: ChallengeCompany[];
   updatedAt: string;
 }
@@ -47,13 +50,14 @@ export async function fetchChallengeBoard(o: {
 export type ChallengeView =
   | { kind: 'none' }
   | { kind: 'warming-up'; text: string }
-  | { kind: 'ranked'; text: string }
+  | { kind: 'ranked'; text: string; route?: RoutePoint[]; miles?: number }
   | { kind: 'finished'; card: NextStepCard };
 
 const LABEL: Record<ChallengeMetric, { name: string; team: string }> = {
   steps: { name: 'the step challenge', team: 'team' },
   sleep: { name: 'the sleep week', team: 'team' },
   water: { name: 'the hydration challenge', team: 'team' },
+  texas: { name: 'the Texas map race', team: 'team' },
 };
 
 export function challengeView(
@@ -77,5 +81,8 @@ export function challengeView(
       : `Your company's team is warming up in ${LABEL[metric].name} — fewer than 5 people so far.` };
   }
   const n = board.companies.filter(c => c.status === 'ranked').length;
-  return { kind: 'ranked', text: `Your company: #${board.mine.rank} of ${n} in ${LABEL[metric].name}` };
+  const head = `Your company: #${board.mine.rank} of ${n} in ${LABEL[metric].name}`;
+  const sent = metric === 'texas' ? raceSentence(board.route, board.mine.miles) : '';
+  if (!sent) return { kind: 'ranked', text: head };
+  return { kind: 'ranked', text: `${head}. ${sent}`, route: board.route, miles: board.mine.miles as number };
 }

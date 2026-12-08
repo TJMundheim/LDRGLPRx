@@ -3,17 +3,25 @@ export interface Row { userId: string; dateActionId: string; value?: number | nu
 export interface UserTag { id: string; orgCode?: string | null; peoId?: string | null; familyTag?: string | null }
 export type Registry = Record<string, { company: string; peoId: string }>;
 export interface Window { start: string; end: string }
+/** avgSteps holds the active metric's company average (map miles for texas); name kept for older apps. */
 export interface CompanyRow { company: string; rank: number | null; avgSteps: number | null; status: 'ranked' | 'warming-up' }
+
+import { ROUTE, STEPS_PER_MAP_MILE } from './texas';
 
 export const MIN_PARTICIPANTS = 5;
 export const STEPS_ACTION = 'count-steps';
 
-export type Metric = 'steps' | 'sleep' | 'water';
+export type Metric = 'steps' | 'sleep' | 'water' | 'texas';
+export interface MetricDef { actionId: string; unit: string; decimals: number; total?: boolean; perUnit?: number }
+/** Per-person figure: daily average, or (total metrics) total / perUnit. */
+export const personValue = (m: Metric, sum: number, days: number) => METRICS[m].total ? sum / (METRICS[m].perUnit ?? 1) : sum / days;
 /** actionIds match apps/clientportal counts.ts COUNT_FIELDS. decimals = rounding of the company average. */
-export const METRICS: Record<Metric, { actionId: string; unit: string; decimals: number }> = {
+export const METRICS: Record<Metric, MetricDef> = {
   steps: { actionId: 'count-steps', unit: 'steps/day', decimals: 0 },
   sleep: { actionId: 'count-sleep', unit: 'hours/night', decimals: 1 },
   water: { actionId: 'count-water', unit: 'glasses/day', decimals: 0 },
+  // total steps in the window / 200 = map miles (sum, not daily average)
+  texas: { actionId: 'count-steps', unit: 'map miles', decimals: 0, total: true, perUnit: STEPS_PER_MAP_MILE },
 };
 export function parseMetric(v?: string | null): Metric {
   return v && Object.prototype.hasOwnProperty.call(METRICS, v) ? (v as Metric) : 'steps';
@@ -48,7 +56,7 @@ export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry,
   const perCo = new Map<string, number[]>();
   for (const [id, a] of perUser) {
     const code = codeOf.get(id)!;
-    perCo.set(code, [...(perCo.get(code) ?? []), a.sum / a.days]);
+    perCo.set(code, [...(perCo.get(code) ?? []), personValue(metric, a.sum, a.days)]);
   }
   const all = Object.entries(registry).filter(([, v]) => v.peoId === peoId).map(([code, v]) => {
     const p = perCo.get(code) ?? [];
@@ -70,5 +78,7 @@ export function buildBoard(rows: Row[], users: UserTag[], registry: Registry, wi
   if (!reg) return null;
   const companies = rankCompanies(rows, users, registry, win, reg.peoId, metric);
   const me = companies.find(c => c.company === reg.company)!;
-  return { peoId: reg.peoId, metric, unit: METRICS[metric].unit, window: win, mine: { orgCode, company: reg.company, rank: me.rank, status: me.status }, companies, updatedAt };
+  const tx = metric === 'texas' ? { route: ROUTE } : {};
+  const miles = metric === 'texas' ? { miles: me.avgSteps } : {};
+  return { peoId: reg.peoId, metric, unit: METRICS[metric].unit, window: win, mine: { orgCode, company: reg.company, rank: me.rank, status: me.status, ...miles }, companies, updatedAt, ...tx };
 }

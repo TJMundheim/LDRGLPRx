@@ -46,3 +46,22 @@ describe('TeamChallengeCard', () => {
     expect(b.container.querySelector('.tc')).toBeNull();
   });
 });
+
+describe('TeamChallengeCard texas', () => {
+  const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Fort Worth', mile: 605 }, { town: 'Galveston', mile: 1161 }];
+  const tx = (over: object = {}) => ({ ...board({ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, joinCode: 'AAAA11' }), metric: 'texas', unit: 'map miles', route, ...over });
+  it('shows the sentence, the route bar and the footnote', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(tx())));
+    const r = render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your team: #1 of 3 in the Texas map race. Past Abilene, 512 map miles. Next stop: Fort Worth.')).toBeTruthy());
+    expect(r.container.querySelector('[aria-label="Your team: 512 of 1,161 map miles"]')).toBeTruthy();
+    expect(screen.getByText('Galveston')).toBeTruthy();
+    expect(screen.getByText("Every 1,000 steps moves you 5 map miles. Teams move by their average, so size doesn't matter.")).toBeTruthy();
+  });
+  it('no route: no bar', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(tx({ route: undefined }))));
+    const r = render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your team: #1 of 3 in the Texas map race')).toBeTruthy());
+    expect(r.container.querySelector('[data-testid="texas-route"]')).toBeNull();
+  });
+});

@@ -4,6 +4,7 @@
    * nothing without an orgCode or when the fetch fails. orgCode is never an
    * access gate; nothing else in the app reads it.
    */
+  import TexasRouteBar from './TexasRouteBar.svelte';
   import { getIdToken } from '../auth/cognito.js';
   import { siteHref } from '../brainRiskMap.js';
   import { fetchChallengeBoard, challengeView, CHALLENGE_API_BASE, type ChallengeView } from '../workChallenge.js';
@@ -26,7 +27,9 @@
 </script>
 
 {#if view.kind === 'ranked' || view.kind === 'warming-up'}
-  <div class="cc" data-testid="company-challenge">{view.text}</div>
+  <div class="cc" data-testid="company-challenge">{view.text}
+    {#if view.kind === 'ranked' && view.route && typeof view.miles === 'number'}<TexasRouteBar route={view.route} miles={view.miles} who="company" />{/if}
+  </div>
 {:else if view.kind === 'finished'}
   <div class="cc" data-testid="company-challenge-finished">
     <div class="cc-t">{view.card.title}</div>

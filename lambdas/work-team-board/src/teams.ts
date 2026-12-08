@@ -1,5 +1,6 @@
 /** Pure team board. No I/O. Output never carries a user id, name or email, and never another team's join code. */
-import { METRICS, type Metric, type Row, type Window } from '../../work-challenge-board/src/board';
+import { ROUTE } from '../../work-challenge-board/src/texas';
+import { METRICS, personValue, type Metric, type Row, type Window } from '../../work-challenge-board/src/board';
 
 export const MIN_TEAM = 5;
 export interface TeamDef { teamId: string; name: string; joinCode: string }
@@ -25,7 +26,7 @@ export function buildTeamBoard(rows: Row[], members: Member[], teams: TeamDef[],
   const size = new Map<string, number>();
   for (const t of teamOf.values()) size.set(t, (size.get(t) ?? 0) + 1);
   const avgs = new Map<string, number[]>();
-  for (const [u, a] of per) { const t = teamOf.get(u)!; avgs.set(t, [...(avgs.get(t) ?? []), a.sum / a.days]); }
+  for (const [u, a] of per) { const t = teamOf.get(u)!; avgs.set(t, [...(avgs.get(t) ?? []), personValue(metric, a.sum, a.days)]); }
   const scored = teams.map(t => {
     const p = avgs.get(t.teamId) ?? [];
     const ok = (size.get(t.teamId) ?? 0) >= MIN_TEAM && p.length >= MIN_TEAM;
@@ -43,7 +44,7 @@ export function buildTeamBoard(rows: Row[], members: Member[], teams: TeamDef[],
   const order = [...ranked, ...scored.filter(s => s.avg === null).sort((x, y) => x.t.name.localeCompare(y.t.name))];
   const mineS = scored.find(s => s.t.teamId === myTeamId);
   return {
-    metric, unit, window: win,
+    metric, unit, window: win, ...(metric === 'texas' ? { route: ROUTE } : {}),
     teams: order.map(s => ({ ...view(s), mine: s.t.teamId === myTeamId })) as TeamRow[],
     mine: mineS ? ({ ...view(mineS), joinCode: mineS.t.joinCode } as MyTeam) : null,
   };

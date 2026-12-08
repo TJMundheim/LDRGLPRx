@@ -58,3 +58,29 @@ describe('CompanyChallengeCard', () => {
     await waitFor(() => expect(screen.getByTestId('company-challenge-finished')).toBeTruthy());
   });
 });
+
+describe('CompanyChallengeCard texas', () => {
+  const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Fort Worth', mile: 605 }, { town: 'Galveston', mile: 1161 }];
+  const tx = (over: object = {}) => ({ ...board('ranked'), metric: 'texas', route, mine: { orgCode: 'A', company: 'Acme', rank: 2, status: 'ranked', miles: 512 }, ...over });
+  it('shows the sentence, the route bar and the footnote', async () => {
+    mockFetch(tx());
+    const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText(/Next stop: Fort Worth\./)).toBeTruthy());
+    expect(r.container.querySelector('[aria-label="Your company: 512 of 1,161 map miles"]')).toBeTruthy();
+    expect(screen.getByText('El Paso')).toBeTruthy();
+    expect(screen.getByText('Galveston')).toBeTruthy();
+    expect(screen.getByText('Every 1,000 steps moves you 5 map miles. Companies move by their average, so size doesn\'t matter.')).toBeTruthy();
+  });
+  it('no route: plain text, no bar', async () => {
+    mockFetch(tx({ route: undefined }));
+    const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your company: #2 of 5 in the Texas map race')).toBeTruthy());
+    expect(r.container.querySelector('[data-testid="texas-route"]')).toBeNull();
+  });
+  it('steps metric never shows the bar', async () => {
+    mockFetch({ ...board('ranked'), route });
+    const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText(/Your company: #4/)).toBeTruthy());
+    expect(r.container.querySelector('[data-testid="texas-route"]')).toBeNull();
+  });
+});
