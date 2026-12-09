@@ -17,6 +17,7 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
 <BaseLayout title="Welcome | My4MLife at Work" description="Your company is offering this free through My4MLife at Work." logoOnlyNav fonts="work" footer="work" footerAudience="employee" robots="noindex, follow">
   <div class="wk-root" id="wj-root" data-api={WORK_JOIN_BRANDING ? API : undefined}><main class="wrap wk-section wj-top"><div class="container wk-narrow">
     <div id="wj-brand" class="wj-brand" hidden><span class="wj-with">with My4MLife</span></div>
+    <p id="wj-demo" class="wj-demo" hidden>You're trying exactly what your employees get. Your answers stay private, just like theirs.</p>
     <h1>Welcome</h1>
     <p id="wj-msg">Your company is offering this free through My4MLife at Work.</p>
     <p class="wj-priv" id="wj-priv"><a href="/work/privacy">Your employer never sees your data. Read exactly what it sees.</a></p>
@@ -66,6 +67,7 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
         var gt = d && d.getElementById('wj-gets'); if (gt) gt.hidden = true;
         var pv = d && d.getElementById('wj-priv'); if (pv) pv.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
       }
+      if (v === 'demo' && !(rel === 'partner' || FAM_RE.test(fam))) { var dm = d && d.getElementById('wj-demo'); if (dm) dm.hidden = false; }
       var qs = out.toString();
       var go = d && d.getElementById('work-join-go');
       if (go) go.href = '/assessment' + (qs ? '?' + qs : '');
@@ -82,5 +84,7 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
 .wj-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .wj-brand[hidden] { display: none; }
 .wj-with { font-size: 0.95rem; opacity: 0.8; }
+.wj-demo { border-left: 3px solid #d4af5a; padding: 0.4rem 0 0.4rem 0.9rem; margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.45; opacity: 0.9; }
+.wj-demo[hidden] { display: none; }
 .wj-priv a { display: inline-block; padding: 0.7rem 0; font-size: 1rem; }
 </style>

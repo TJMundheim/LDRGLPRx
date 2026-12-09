@@ -16,6 +16,8 @@ export const ORGS: Record<string, { company: string; peoId: string }> = {
   loman: { company: 'Matt Loman', peoId: 'loman' },
   // Second beta company (TJ 2026-12-06): Fidelity Title, DFW. CEO Paula Hester. Direct employer (no PEO), free pilot.
   'fidelity-title': { company: 'Fidelity Title', peoId: 'fidelity-title' },
+  // Employer demo (TJ 2026-12-09): /work/try. Own peoId so demo people never join a real company's board or report. Never give it a WorkOrg row with reportsEnabled/hrEmail.
+  demo: { company: 'Your company', peoId: 'demo' },
 };
 
 const ORG_RE = /^[a-z0-9-]{2,32}$/;

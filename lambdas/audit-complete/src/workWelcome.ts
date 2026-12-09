@@ -8,6 +8,7 @@ type Args = {
   firstName: string; company: string; top3: any[]; breakdown: BreakdownItem[];
   totalScore: number | null; band: string; src: string; nextStep: boolean; bookUrl: string;
   audience?: 'employee' | 'family' | 'partner';
+  demo?: boolean; // employer demo (/work/try): one extra line pointing to the sample report
 };
 
 export const btn = 'background:#00b894;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block;font-size:14px';
@@ -39,6 +40,9 @@ export function workNextStep(on: boolean): string {
     : '';
 }
 
+const DEMO_BLOCK = `<div style="margin:20px 0;padding:18px 22px;border:2px dashed #1a3656;border-radius:10px;background:#f7f9fc"><p style="color:#222;font-size:14px;line-height:1.55;margin:0">You just walked in your employees' shoes. <a href="https://www.my4mlife.com/work/reporting" style="color:#1a3656;font-weight:600">Now see what you'd get as the employer: the sample monthly report &rarr;</a></p></div>
+`;
+
 export function buildWorkWelcomeHtml(a: Args): string {
   const intro = a.audience && INVITER[a.audience]
     ? `${INVITER[a.audience]} invited you to My4MLife at Work, free.`
@@ -52,6 +56,7 @@ export function buildWorkWelcomeHtml(a: Args): string {
 
   const appCard = workAppCard();
   const nextStep = workNextStep(a.nextStep);
+  const demo = a.demo && !(a.audience && INVITER[a.audience]) ? DEMO_BLOCK : '';
 
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a">
 <h1 style="font-size:24px;color:#0a1628;margin:0 0 10px">Welcome, ${safe(a.firstName)}.</h1>
@@ -64,6 +69,6 @@ ${appCard}
 ${buildBookCard(a.bookUrl)}
 <p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222">The weekly group session: optional, always open. We'll email you the day and time.</p>
 ${nextStep}
-<p style="color:#666;font-size:13px;font-style:italic;margin:24px 0 0;text-align:center">Begin with the end in mind.<br>Don't lose your identity and your dignity while you still have a choice.<br>&mdash; The My4MLife at Work team</p>
+${demo}<p style="color:#666;font-size:13px;font-style:italic;margin:24px 0 0;text-align:center">Begin with the end in mind.<br>Don't lose your identity and your dignity while you still have a choice.<br>&mdash; The My4MLife at Work team</p>
 </div>`;
 }

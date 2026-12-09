@@ -7,6 +7,7 @@ import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { v5 as uuidv5 } from 'uuid';
 import { buildStackCard } from './stackCard';
 import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
+import { isDemoOrg } from './demoOrg';
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
 import { buildWorkRetakeHtml, WORK_RETAKE_SUBJECT, isWorkRetake } from './workRetake';
 import { recordAssessmentContact, cleanSource } from './contact';
@@ -358,7 +359,7 @@ ${buildStackCard()}
 </div>`;
 }
 
-async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null, audience: Audience = 'employee', retake = false): Promise<void> {
+async function sendResultsEmail(email: string, firstName: string, scores: any, top3: any[], breakdown: BreakdownItem[] = [], totalScore: number | null = null, band = '', contactId?: string, src = '', company: string | null = null, audience: Audience = 'employee', retake = false, demo = false): Promise<void> {
   let bookUrl = '';
   let workbookUrl = '';
   try { bookUrl = getBookDownloadUrl(); } catch (e) { console.warn('book URL build failed', e); }
@@ -373,7 +374,7 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
     const nextStep = getRecommendedRx(scores, top3) !== null;
     const html = retake
       ? buildWorkRetakeHtml({ firstName, top3, breakdown, totalScore, band, nextStep, audience })
-      : buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep, bookUrl, audience });
+      : buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep, bookUrl, audience, demo });
     await lambda.send(new InvokeCommand({
       FunctionName: EMAIL_SENDER_FN,
       InvocationType: 'Event',
@@ -490,7 +491,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       const breakdown: BreakdownItem[] = Array.isArray(parsed.breakdown) ? parsed.breakdown.slice(0, 24) : [];
       const totalScore: number | null = Number.isFinite(Number(parsed.totalScore)) ? Number(parsed.totalScore) : null;
       const band: string = typeof parsed.band === 'string' ? parsed.band.slice(0, 40) : '';
-      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null, seeded?.orgCode ? 'employee' : audience, isWork && isWorkRetake(seeded, ts));
+      await sendResultsEmail(email, firstName, (scores && typeof scores === 'object') ? scores : {}, Array.isArray(top3) ? top3 : [], breakdown, totalScore, band, contactId, cleanSource(parsed.src ?? event.queryStringParameters?.src), isWork ? workCompany : null, seeded?.orgCode ? 'employee' : audience, isWork && isWorkRetake(seeded, ts), isWork && isDemoOrg(seeded?.orgCode ?? org?.orgCode));
     } catch (e) {
       console.warn('results email invoke failed', e);
     }
