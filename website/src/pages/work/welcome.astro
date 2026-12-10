@@ -23,7 +23,7 @@ const gets = [
   active="/work/welcome"
 >
   <section class="wk-hero">
-    <div class="wk-narrow">
+    <div class="container wk-narrow">
       <p class="wk-kicker">MY4MLIFE AT WORK</p>
       <h1>What you get.</h1>
       <p class="wk-hero-sub">Your company opened a door. What is behind it is yours.</p>
@@ -32,7 +32,7 @@ const gets = [
   </section>
 
   <section class="wk-section">
-    <div class="wk-narrow">
+    <div class="container wk-narrow">
       <ul class="wk-list">
         {gets.map((g) => <li><strong>{g.h}.</strong> {g.p}</li>)}
       </ul>
