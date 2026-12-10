@@ -878,6 +878,31 @@ The two pair cleanly. The over-the-counter powder is the daily seal you stay on 
 
 This is, in the end, a gut-brain seal — the barrier that keeps the gut's inflammatory traffic out of the bloodstream and out of the brain, protecting cognitive longevity. That is the entire thesis in a single line. It is not marketing. It is the mechanism.
 
+## Flip Your Calm Switch
+
+The stack repairs the lining. This next part costs nothing, and it works the highway.
+
+Remember the vagus nerve — the line between your gut and your brain. Most of its traffic runs upward, gut to brain. But the line carries a second message, too: it is the main wire of your rest-and-digest system. When it is busy, your heart rate settles, your gut gets the blood flow and the time it needs to do its work, and your mind clears. When you live in rush mode all day — eating at the keyboard, bracing through traffic, scrolling at midnight — that wire goes quiet, and your gut does its job under stress hormones it was never built to work under.
+
+You can flip that switch on purpose. In a minute or less. With things you already know how to do. In the My4MLife program we call it your **Calm Switch**.
+
+**The one to try first: the Hum Break.** Sit or stand tall. Breathe in through your nose for a slow count of four. Close your lips and hum on the way out — low and steady — for a count of six to eight. Feel the buzz in your face and chest. Do it five times. That is about a minute, and most people feel calmer before they finish. The real work is the long breath out; the hum simply makes you stretch it, and gives your attention somewhere to land. (Humming also raises nitric oxide in your nose and sinuses many times over. "Humming vibrates the vagus nerve" is the popular explanation; it is not settled science, and you don't need it to be. The long exhale is.)
+
+Can't make a sound where you are? Do the same breath silently. Save the hum for the drive home.
+
+**Eight more ways to flip it:**
+
+- **The Long Exhale.** The silent version. In for four, out for six to eight, five times. Before a meeting, a hard conversation, or traffic.
+- **Count to 32.** Slow chewing tells your gut a meal is coming. (Chapter 11 has the full rule.)
+- **Three breaths before the first bite.** Phone face down. Your gut digests best in rest mode, so start the meal there.
+- **Cold splash.** Cold water on your face for fifteen to thirty seconds, or the last thirty seconds of your shower on cold. Your heart rate slows on its own — that is the diving reflex, built into all of us. Start cool, not icy. If you have a heart condition, ask your doctor first.
+- **The walk after.** An easy ten minutes after your biggest meal. Good for blood sugar, good for digestion.
+- **Car concert.** Sing along on the drive home. It is a long exhale with a soundtrack.
+- **A real laugh.** Call the person who always makes you laugh. Connection is a Motivate move, and it flips the same switch.
+- **Lights-out exhale.** In bed, lights off: in for four, out for eight, ten times. Hum if your mind is racing.
+
+Every one of these is filed under a part of the 4M — Mitigate, Muscle, Motivate, Mind — and every one of them ends at Mind. That is the point. The gut and the brain are on the same line. Take care of the line.
+
 ## Eliminate the Insulting Behaviors
 
 You can take every supplement on the market and run every protocol in this book, and if you do not stop the insulting behaviors degrading the gut barrier in the first place, you will be running uphill on a treadmill set to "futile." Stop hurting yourself first. Then add what works.
@@ -3150,6 +3175,8 @@ Every technical term used in this book, in plain English. If a word in the body 
 **Gut-brain seal** — The gut-barrier category that keeps the gut's inflammatory traffic out of the bloodstream and brain. The OTC gut-barrier probiotic is a powder (L-glutamine, DGL, berberine, aloe, curcumin, zinc carnosine, A + D3); the prescription gut-barrier peptide protocol is the compounded counterpart — oral BPC-157 + L-glutamine + aloe.
 
 **BPC-157** — Body Protection Compound 157. A peptide fragment that accelerates soft-tissue and gut-lining repair. Available orally (in the prescription gut-barrier peptide protocol) and injectable.
+
+**Calm Switch** — My4MLife's plain name for turning on your rest-and-digest system through the vagus nerve, on purpose: the Hum Break, a long exhale, slow chewing, a cold splash, a walk after meals. One minute or less. See Chapter 5.
 
 **Cerebrolysin** — A neurotrophic peptide preparation derived from porcine brain tissue, used for cognitive support and post-injury recovery under coach-led protocols.
 

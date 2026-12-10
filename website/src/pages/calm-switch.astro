@@ -1,0 +1,136 @@
+---
+import SolutionPage from '../layouts/SolutionPage.astro';
+
+const practices = [
+  { n: 1, name: 'Hum Break', m: 'Mind', t: '1 min', how: 'Breathe in for 4, hum out for 6 to 8, five times. Anywhere you can make a little sound.' },
+  { n: 2, name: 'The Long Exhale', m: 'Mind', t: '1 min', how: 'In through the nose for 4, out slow and quiet for 6 to 8, like fogging a window gently. Five times. Before a meeting, a call, a hard talk.' },
+  { n: 3, name: 'Chew to 32', m: 'Mitigate', t: 'each meal', how: 'One bite, fork down, chew it 32 times. Slow chewing tells your gut a meal is coming and tells your body to slow down.' },
+  { n: 4, name: 'Three Breaths Before the First Bite', m: 'Mitigate', t: '20 sec', how: 'Sit back, take three slow breaths with long exhales, phone face down. Your body digests best in rest mode, so start the meal there.' },
+  { n: 5, name: 'Cold Splash', m: 'Mitigate', t: '30 sec', how: 'Cold water on your face for 15 to 30 seconds, or the last 30 seconds of your shower on cold. Your heart rate slows on its own. That is a built-in reflex.' },
+  { n: 6, name: 'The 10-Minute Walk After a Meal', m: 'Muscle', t: '10 min', how: 'A short, easy walk after eating helps your blood sugar and digestion, and it is a break from the screen. Do the Long Exhale as you go.' },
+  { n: 7, name: 'Car Concert', m: 'Motivate', t: 'the drive', how: 'Sing along, loudly. Singing is a long exhale with a buzz, a Hum Break with a better soundtrack. A good way to drop the workday before you walk in the door at home.' },
+  { n: 8, name: 'A Real Laugh', m: 'Motivate', t: 'any time', how: 'Call the person who always makes you laugh. Share the funny thing with your team. Laughing with the people you are doing this for counts.' },
+  { n: 9, name: 'Lights-Out Exhale', m: 'Mind', t: '2 min', how: 'In bed, lights off: in for 4, out for 8, ten times. If your mind is racing, hum quietly on the exhale.' },
+];
+
+const schedule = [
+  { s: 'Open office', p: 'Long Exhale, closed-lip Hum Break with headphones on, Cold Splash in the restroom', note: 'Humming with lips closed is barely audible.' },
+  { s: 'Private office or home office', p: 'Hum Break between calls, walk after lunch, a "fake commute" walk in place of the Car Concert', note: 'Easiest place to build it in. Still put it on the calendar.' },
+  { s: 'Front desk or customer-facing', p: 'Long Exhale between customers, Cold Splash on break', note: 'Silent options only during the shift.' },
+  { s: 'Plant floor, warehouse, or driving', p: 'Hum Break in the cab or on break (nobody hears it over the noise), Long Exhale', note: 'Cold water at break.' },
+  { s: 'Second shift', p: 'Hum Break before the shift starts, walk after the shift meal, Lights-Out Exhale', note: '' },
+  { s: 'Third shift', p: 'Cold Splash at the low point of the shift (around 3 a.m.), walk after the shift meal, Lights-Out Exhale after the drive home', note: 'Sunglasses on the drive home, then the exhale in the dark.' },
+  { s: 'Travel', p: 'Long Exhale at takeoff and landing, Hum Break in the hotel room, walk after meals', note: '' },
+];
+
+const science = [
+  { b: 'Slow breathing with a long exhale', d: '(around six breaths a minute) is one of the best-studied ways to shift the body toward rest. Heart-rate variability, a common marker of vagus-nerve activity, rises with it.', g: 'Well supported.' },
+  { b: 'Cold water on the face', d: 'triggers the diving reflex, which slows the heart through the vagus nerve.', g: 'Well supported (a built-in reflex).' },
+  { b: 'Humming', d: 'sharply raises nitric oxide in the nose and sinuses. Its calming effect comes mostly from the long, slow exhale it forces. "Humming vibrates the vagus nerve" is a popular explanation, not settled science.', g: 'The nitric oxide part is solid.' },
+  { b: 'Slow chewing', d: 'helps fullness signals arrive in time and shifts gut hormones.', g: 'Moderate; small studies.' },
+  { b: 'Walking after meals', d: 'blunts blood-sugar spikes.', g: 'Well supported.' },
+  { b: 'Laughing and social connection', d: 'lower stress markers; loneliness is linked with later memory decline.', g: 'A link, not proof, for the brain part.' },
+  { b: 'Cold showers', d: 'for mood and energy: people report it, but the evidence is thin and mostly small studies.', g: 'A "try it" practice, not a claim.' },
+];
+---
+
+<SolutionPage
+  compact={true}
+  title="Your Calm Switch: the line between your gut and your brain"
+  parent="Mitigate"
+  oneliner="Your Calm Switch is the line between your gut and your brain. Flip it with a slow breath out, a hum, or a slow chew."
+  slug="calm-switch"
+  canonicalPath="/calm-switch"
+  showSolutionPath={false}
+  description="The Calm Switch from My4MLife: nine simple practices, starting with the one-minute Hum Break, that shift your body from rush mode to rest-and-digest. By work schedule, with an honest look at the science."
+>
+  <p class="cs-lede">
+    There's a nerve that runs from your brain down to your gut, called the vagus nerve. Think of it as the line between your belly and your brain. When it's busy, your body shifts out of rush mode and into rest-and-digest: your heart rate settles, your gut does its work, and your mind clears. You can flip that switch on purpose, in a minute or less, with things you already know how to do: a slow breath out, a hum, a slow chew, a splash of cold water. We call it your <strong>Calm Switch</strong>.
+  </p>
+  <p>
+    The Calm Switch is the physical link between <strong>Mitigate</strong> (your gut) and <strong>Mind</strong> (where it all leads). Every practice below is filed under one of the four Ms, and all of them end at Mind.
+  </p>
+
+  <h2 id="hum-break">The Hum Break</h2>
+  <p>Everyone tries this one first. It's quiet, takes about a minute, and you can do it at a desk, in a car, on a break or in bed.</p>
+  <ol class="cs-steps">
+    <li><span class="cs-num">1</span><div><strong>Breathe in.</strong> Sit or stand tall. Breathe in through your nose for a slow count of 4.</div></li>
+    <li><span class="cs-num">2</span><div><strong>Hum out.</strong> Close your lips and hum on the way out, low and steady, for a count of 6 to 8. Feel the buzz in your face and chest.</div></li>
+    <li><span class="cs-num">3</span><div><strong>Repeat.</strong> Do it five times.</div></li>
+  </ol>
+  <p><strong>Where it works:</strong> most offices (headphones on, it's barely audible), home offices, the car, a break room, a truck or forklift cab, the shower, a walk. <strong>If you can't hum where you are:</strong> do the same breath with a silent long exhale, or save the hum for the drive home.</p>
+  <p class="cs-meta">4M: Mind. Time: about 1 minute.</p>
+
+  <h2 id="practices">The 9 practices</h2>
+  <div class="cs-cards">
+    {practices.map((p) => (
+      <article class="cs-card">
+        <div class="cs-card-top">
+          <span class="cs-num">{p.n}</span>
+          <h3>{p.name}</h3>
+        </div>
+        <p class="cs-tags"><span class="cs-tag">{p.m}</span><span class="cs-tag cs-tag-time">{p.t}</span></p>
+        <p>{p.how}</p>
+      </article>
+    ))}
+  </div>
+  <p class="cs-safety"><strong>Cold-water safety:</strong> if you have a heart condition, ask your doctor before cold exposure. Start with cool, not icy.</p>
+
+  <h2 id="by-schedule">By schedule</h2>
+  <p>No one is left out. Find your setting and start with the practices listed.</p>
+  <div class="cs-cards">
+    {schedule.map((r) => (
+      <article class="cs-card">
+        <h3>{r.s}</h3>
+        <p>{r.p}</p>
+        {r.note && <p class="cs-note">{r.note}</p>}
+      </article>
+    ))}
+  </div>
+
+  <h2 id="science">What the science says</h2>
+  <p>Plainly, and only as far as the evidence goes.</p>
+  <ul class="cs-science">
+    {science.map((s) => (
+      <li><strong>{s.b}</strong> {s.d} <em>{s.g}</em></li>
+    ))}
+  </ul>
+
+  <h2>Where this connects</h2>
+  <ul class="cs-links">
+    <li><a href="/solutions/gut">Gut health and the gut-brain connection</a>: the Mitigate side of the line.</li>
+    <li><a href="/solutions/nervous-system">Nervous system support</a>: the layer underneath everything else.</li>
+    <li>Running a company? <a href="/work/program">See the My4MLife at Work program</a>.</li>
+  </ul>
+
+  <section class="cs-cta">
+    <h2>Want help building this into your week?</h2>
+    <p>Start with a free call. We'll look at your day and pick the first two practices that fit it.</p>
+    <a href="/consult" class="btn-sol primary">Schedule Your Free Call</a>
+  </section>
+
+  <p class="cs-identity">Don&rsquo;t lose your identity and your dignity while you still have a choice.</p>
+</SolutionPage>
+
+<style>
+.cs-lede { font-size: 1.1rem; line-height: 1.6; }
+.cs-steps { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.cs-steps li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem; border: 2px solid var(--accent); border-radius: var(--radius); background: rgba(0,184,148,0.05); }
+.cs-num { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.cs-meta { color: var(--text-light); font-style: italic; }
+.cs-cards { display: grid; gap: 0.9rem; grid-template-columns: 1fr; margin: 1rem 0 1.5rem; }
+.cs-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; background: #fff; }
+.cs-card h3 { margin: 0; font-size: 1.05rem; }
+.cs-card p { margin: 0.4rem 0 0; font-size: 0.96rem; }
+.cs-card-top { display: flex; gap: 0.7rem; align-items: center; }
+.cs-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.cs-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--primary); color: #fff; }
+.cs-tag-time { background: rgba(0,184,148,0.15); color: var(--primary); }
+.cs-note { color: var(--text-light); font-style: italic; }
+.cs-safety { padding: 0.9rem 1rem; border-left: 4px solid var(--accent); background: rgba(0,184,148,0.06); }
+.cs-science, .cs-links { padding-left: 1.2rem; }
+.cs-science li, .cs-links li { margin-bottom: 0.6rem; }
+.cs-cta { margin: 2.5rem 0 1.5rem; padding: 1.5rem; border: 2px solid var(--accent); border-radius: var(--radius); text-align: center; }
+.cs-identity { text-align: center; font-style: italic; color: var(--text-light); }
+@media (min-width: 768px) { .cs-cards { grid-template-columns: 1fr 1fr; } }
+</style>
