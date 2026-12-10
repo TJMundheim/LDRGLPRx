@@ -34,6 +34,7 @@ VERSION = 'v1'
 ap = argparse.ArgumentParser()
 ap.add_argument('--pdf', nargs='?', const='', help='write a PDF (default name from the title) via headless Chrome')
 ap.add_argument('--bw', action='store_true', help='grayscale palette (B&W interior)')
+ap.add_argument('--generic', action='store_true', help='welcome-email edition: no per-company box; keeps <!-- GENERIC: ... --> text, drops <!-- COMPANY --> ... <!-- /COMPANY --> blocks')
 args = ap.parse_args()
 
 md_text = md_path.read_text(encoding='utf-8')
@@ -42,6 +43,11 @@ if not m:
     raise SystemExit('First line of _MASTER.md must be <!-- BOOK_TITLE: ... -->')
 TITLE = m.group(1)
 md_text = md_text.replace('{{TITLE}}', TITLE)
+if args.generic:
+    md_text = re.sub(r'<!-- COMPANY -->.*?<!-- /COMPANY -->\n?', '', md_text, flags=re.S)
+    md_text = re.sub(r'<!-- GENERIC:\s*(.*?)\s*-->', r'\1', md_text, flags=re.S)
+else:
+    md_text = re.sub(r'<!-- GENERIC:.*?-->\n?', '', md_text, flags=re.S)
 
 
 def preprocess(text):
@@ -419,7 +425,7 @@ def chrome_pdf(out):
 
 write_html(build_body())
 if args.pdf is not None:
-    out = args.pdf or str(ROOT / (re.sub(r'[^A-Za-z0-9]+', '-', TITLE).strip('-') + f'-{VERSION}' + ('-bw' if args.bw else '') + '.pdf'))
+    out = args.pdf or str(ROOT / (re.sub(r'[^A-Za-z0-9]+', '-', TITLE).strip('-') + f'-{VERSION}' + ('-bw' if args.bw else '') + ('-welcome' if args.generic else '') + '.pdf'))
     chrome_pdf(out)
     try:
         import fitz  # PyMuPDF

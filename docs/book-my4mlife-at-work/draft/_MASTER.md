@@ -7,12 +7,14 @@
 
 <div class="company-page" markdown="1">
 
+<!-- COMPANY -->
 <div class="company-box">
 <p class="cb-label">[ COMPANY NAME ]</p>
 <p class="cb-qr">[ QR CODE ]</p>
 <p class="cb-link">[ SIGN-UP LINK ]</p>
 <p class="cb-note">Printed here for each company. Leave blank until the company's own name, code and link are supplied.</p>
 </div>
+<!-- /COMPANY -->
 
 ### Your company is giving you this.
 
@@ -20,7 +22,10 @@ They made My4MLife at Work available to you, free. Your spouse or partner can jo
 
 Nobody is going to make you do any of it. There's no quiz on Monday, and nobody is grading you. It's a gift, and like any good gift, it's yours to open when you're ready.
 
+<!-- COMPANY -->
 **To start:** point your phone's camera at the code above, or type the link printed under it. That link ties you to your company's group totals and team challenge. It never ties your results to your name. The first step is the MindSpan assessment. It takes about 7 minutes, it's free, and there's no needle.
+<!-- /COMPANY -->
+<!-- GENERIC: **Already signed up?** Then you've taken the first step. Open the My4MLife app with the email you used, and Week 1 is waiting. Your company link ties you to its group totals and team challenge. It never ties your results to your name. -->
 
 </div>
 
