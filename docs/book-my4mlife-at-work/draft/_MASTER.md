@@ -1,8 +1,8 @@
-<!-- BOOK_TITLE: The My4MLife Way at Work -->
+<!-- BOOK_TITLE: My4MLife Wellness at Work -->
 <!--
   The title lives on the line above and nowhere else. Everywhere the book prints its
   title, the source says {{TITLE}}; render.py fills it in. To rename the book
-  (for example to "The My4MLife at Work"), change that one line and re-render.
+  (the subtitle lives on the title page and the copyright line), change that one line and re-render.
 -->
 
 <div class="company-page" markdown="1">
@@ -31,7 +31,9 @@ Nobody is going to make you do any of it. There's no quiz on Monday, and nobody 
 
 # {{TITLE}} {: #title-page }
 
-## A guide and 18-week Logbook for My4MLife at Work
+## Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.
+
+*With the 18-week Logbook*
 
 **Dr. TJ and the My4MLife at Work team**
 
@@ -47,7 +49,7 @@ Nobody is going to make you do any of it. There's no quiz on Monday, and nobody 
 
 <div class="copyright" markdown="1">
 
-*{{TITLE}}: A guide and 18-week Logbook for My4MLife at Work*
+*{{TITLE}}: Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.*
 
 Copyright © 2026 by TJ Mundheim. All rights reserved.
 

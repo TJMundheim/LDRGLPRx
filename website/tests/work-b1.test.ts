@@ -45,7 +45,7 @@ describe('At Work B1 pages', () => {
     expect(s).toMatch(/Weeks 1 to 12/);
     expect(s).toMatch(/Weeks 13 to 18/);
     expect(s).toMatch(/every week/i);
-    expect(s).toContain('Still You');
+    expect(s).toContain('My4MLife Wellness at Work');
     expect(s).toContain('Days hit');
     expect(s).toContain('Goal');
   });

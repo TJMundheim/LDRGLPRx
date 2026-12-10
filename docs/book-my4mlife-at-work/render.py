@@ -4,12 +4,12 @@
 Adapted from docs/book-cys/render.py.
 
   python3 render.py                     # HTML only  -> draft/_MASTER.html
-  python3 render.py --pdf               # HTML + PDF named after the title, e.g. The-My4MLife-Way-at-Work-v1.pdf
+  python3 render.py --pdf               # HTML + PDF named after the title, e.g. My4MLife-Wellness-at-Work-v1.pdf
   python3 render.py --pdf OUT.pdf       # HTML + PDF at a path you choose
   python3 render.py --pdf --bw          # grayscale palette for a black-and-white interior
 
 THE TITLE lives in ONE place: the first line of draft/_MASTER.md,
-    <!-- BOOK_TITLE: The My4MLife Way at Work -->
+    <!-- BOOK_TITLE: My4MLife Wellness at Work -->
 Every {{TITLE}} in the manuscript is filled in from it. Change that line to rename the book.
 
 Photo slots: a line that is exactly  [PHOTO: description]  becomes an invisible spacer

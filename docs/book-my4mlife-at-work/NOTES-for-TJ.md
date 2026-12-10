@@ -1,6 +1,8 @@
-# The My4MLife Way at Work, v1 draft: notes for Dr. TJ (2026-12-10)
+# My4MLife Wellness at Work, v1 draft: notes for Dr. TJ (2026-12-10)
 
-**Files:** `draft/_MASTER.md` (whole book) · `render.py` (6x9, `python3 render.py --pdf`, add `--bw` for grayscale) · `The-My4MLife-Way-at-Work-v1.pdf` (116 pages, about 17,900 words; 15,000 outside the Logbook).
+**Title locked by TJ 2026-12-10:** *My4MLife Wellness at Work: Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.*
+
+**Files:** `draft/_MASTER.md` (whole book) · `render.py` (6x9, `python3 render.py --pdf`, add `--bw` for grayscale) · `My4MLife-Wellness-at-Work-v1.pdf` (116 pages, about 17,900 words; 15,000 outside the Logbook).
 
 **Rename in one line:** the title is the first line of `_MASTER.md` (`<!-- BOOK_TITLE: ... -->`). Change it, re-render, and the title page, copyright line and PDF file name all follow.
 

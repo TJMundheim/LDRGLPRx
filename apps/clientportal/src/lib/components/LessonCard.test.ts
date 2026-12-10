@@ -27,7 +27,7 @@ describe('LessonCard', () => {
   it('shows the lesson and marks it read via recordAdherence', async () => {
     state.all = true;
     render(LessonCard, { props: { week: 3 } });
-    expect(screen.getByText('Read more in your book, Still You.')).toBeInTheDocument();
+    expect(screen.getByText('Read more in your book, My4MLife Wellness at Work.')).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
     await waitFor(() => expect(recordAdherence).toHaveBeenCalledWith(expect.objectContaining({ actionId: 'lesson-03', completed: true })));
     expect(await screen.findByText('Read')).toBeInTheDocument();

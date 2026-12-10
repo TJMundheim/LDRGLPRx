@@ -13,7 +13,7 @@ export type Lesson = {
 /** Single switch: all 18 lessons approved by Dr. TJ 2026-12-07. */
 export const LESSONS_APPROVED_ALL = true;
 
-export const LESSON_READ_MORE = 'Read more in your book, Still You.';
+export const LESSON_READ_MORE = 'Read more in your book, My4MLife Wellness at Work.';
 
 export const LESSONS: Lesson[] = [
   {

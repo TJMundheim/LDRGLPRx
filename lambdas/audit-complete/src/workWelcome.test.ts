@@ -23,7 +23,7 @@ describe('buildWorkWelcomeHtml', () => {
       'https://www.my4mlife.com/work/privacy', 'Your Top 3 Priorities', 'Your Full Results',
       'Your first step this week: the 32.', 'Chew each bite 32 times, and put your fork down between bites.',
       'Every day, also take your morning walk and log your steps in the app.',
-      'https://app.my4mlife.com/?from=work', 'The My4MLife Way at Work', 'https://b.example/book.pdf',
+      'https://app.my4mlife.com/?from=work', 'My4MLife Wellness at Work', 'https://b.example/book.pdf',
       "The weekly group session: optional, always open. We'll email you the day and time.",
       '&mdash; The My4MLife at Work team',
     ];
@@ -36,7 +36,7 @@ describe('buildWorkWelcomeHtml', () => {
 
   it('carries the work book, not Begin with the End in Mind', () => {
     const h = html();
-    expect(h).toContain('The My4MLife Way at Work');
+    expect(h).toContain('My4MLife Wellness at Work');
     expect(h).toContain('https://b.example/book.pdf');
     expect(h).toContain('Download the Book (PDF)');
     expect(h).not.toContain('Begin with the End in Mind');
