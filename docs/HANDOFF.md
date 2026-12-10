@@ -9,6 +9,15 @@
 
 **2026-12-07 TJ ANSWERED THE SIX D ITEMS:** (1) finish *Still You* from the site (draft-v3 in progress, docs/book-at-work/draft-v3/); (2) weekly group session WILL happen, no day/time yet ("we'll email you the day and time"); (3) monthly HR report: switch on with the FIRST employer client (reportsEnabled for that org + SEND_ENABLED=true + schedule), not before; (4) "Tell the app" for employees; (5) lessons APPROVED (LESSONS_APPROVED_ALL=true); (6) launch is SELF-SERVE (no named launch partner; kickoff talk optional). First company: Fidelity / Alamo Title, or Loman (waiting on feedback). DEPLOYED 2026-12-07 b73bdf25 + a6df4a41 + e6a163b9 (website, app, audit-complete; TJ "Yes, deploy"; verified live: /work/launch "Launch it yourself, in a week", talks "We'll email the day and time", program week 15 chair-stand retest, app "Tell the app" + week-1 lesson card, lambda Successful). Employer walkthrough page (private artifact): https://claude.ai/artifact/StgfJfQ3AeNxhirkd2Pw8D **STILL YOU DRAFT 3 (2026-12-07):** docs/book-at-work/draft-v3/ (matches live site+app; opus review, 16 fixes applied; CHANGES.md lists still-open items for TJ: personal note, Fort Worth, Randall permission + [VERIFY] checks, ISBN). Reading copy (private artifact): https://claude.ai/artifact/3rVjPd852SsVf15BnRy8bx. Also DEPLOYED: /work/program week 15 = chair-stand retest; lesson 18 + week 18 card "7 minutes"; lesson 12 "one slow bite".
 
+**2026-12-10 CALM SWITCH ROLLOUT (TJ: "put it in the main book next... update everything you can"; nothing deployed/uploaded):**
+- Library: docs/calm-switch/LIBRARY.md (Hum Break signature; 9 practices; 30 texts wait for toll-free SMS).
+- Wellness at Work book: Ch3 section p.22 + back page p.65 (119pp).
+- Main book v27 (322pp): Ch5 "Flip Your Calm Switch" p.83 + glossary; PDFs, Kindle docx, re-spun wraps (hardcover spine 0.7936in is an estimate; check KDP calculator). S3 still v26: re-upload to begin-with-the-end-in-mind.pdf only with TJ's OK. KDP upload = TJ.
+- Website /calm-switch built (links from /solutions/gut, /solutions/nervous-system, /work/program). Not deployed.
+- App: Calm Switch card + 3-min guided reset on work, cohort and family homes; bonus only (local tally). Not deployed.
+- Talk deck v4.6: slide 19 hum-together moment (evening/guest editions unchanged, still v4.5).
+- Photos: Artlist not signed in (Claude's browser pane, cookies declined). Option B: Bedrock Stability Image Ultra in us-west-2 needs TJ's OK to accept Stability terms.
+
 **REMIND TJ (asked 2026-12-10):** (1) vagus nerve: "Calm Switch" library drafted at docs/calm-switch/LIBRARY.md (Hum Break signature, 30 text prompts), awaiting TJ review + his references; (2) toll-free SMS number setup. Book title LOCKED by TJ: *My4MLife Wellness at Work: Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.* Applied to book, app lessons, 5 website pages, welcome email (not deployed); Still You retired. Files: docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1.pdf (+ -welcome.pdf).
 
 **2026-12-10 BUILD DAY (TJ: "build everything you can"; nothing deployed):**
