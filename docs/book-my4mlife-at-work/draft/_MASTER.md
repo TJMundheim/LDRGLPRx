@@ -51,15 +51,15 @@ Nobody is going to make you do any of it. There's no quiz on Monday, and nobody 
 
 *{{TITLE}}: Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.*
 
-Copyright © 2026 by TJ Mundheim. All rights reserved.
+Copyright © 2026 by Dr. TJ Mundheim and My4MLIFE LLC. All rights reserved.
 
-Published by **My4MLife Press**, an imprint of My4MLife.
+Published by My4MLife Press, an imprint of My4MLIFE LLC.
 
 This book is given free to employees of companies that offer My4MLife at Work. No part of it may be reproduced, distributed, or transmitted in any form or by any means without the prior written permission of the publisher, except for brief quotations in reviews, and except that the one-page summaries ("The Counts on One Page" and "Your Day, Your Shift") may be copied and shared freely. For permission requests, contact the publisher at support@my4mlife.com.
 
 **My4MLife**, **My4MLife at Work**, **MindSpan**, and **Begin with the End in Mind** are trademarks of My4MLife. All other trademarks are the property of their respective owners.
 
-**Medical Disclaimer.** This book is for educational and informational purposes only and is not intended as medical advice, diagnosis, or treatment. The author is a Doctor of Chiropractic, NBCE-certified since 1994; he is not a medical physician and does not provide medical care through this book or the My4MLife platform. Always consult a qualified licensed clinician before changing your diet, eating schedule, sleep schedule, or activity level, particularly if you take medication, are pregnant, have diabetes, work rotating or overnight shifts with a health condition, or have a history of disordered eating. Never disregard or delay seeking professional medical advice because of something you have read here. The author and publisher disclaim any liability arising directly or indirectly from the use or application of the contents of this book.
+**Medical Disclaimer.** This book is for educational and informational purposes only and is not intended as medical advice, diagnosis, or treatment. The author does not provide medical care through this book or the My4MLife platform. Always consult a qualified licensed clinician before changing your diet, eating schedule, sleep schedule, or activity level, particularly if you take medication, are pregnant, have diabetes, work rotating or overnight shifts with a health condition, or have a history of disordered eating. Never disregard or delay seeking professional medical advice because of something you have read here. The author and publisher disclaim any liability arising directly or indirectly from the use or application of the contents of this book.
 
 Sources for the research cited in this book are listed in the Sources section at the back.
 
@@ -110,7 +110,7 @@ This book and the app are the same program. Read one and use the other.
 The program is eighteen weeks long. Each week has one focus. The app gives you a 2-minute lesson on it. This book gives you the longer story, plus a page in the Logbook at the back to fill in. The week titles and moves in this book match the app word for word, so you'll never wonder where you are.
 
 - **Weeks 1 to 12: the six counts.** Small daily numbers you can count on your fingers: chews, hours between meals, steps, minutes of morning light, hours of sleep, and glasses of water. One new focus a week. Part 2 of this book.
-- **Weeks 13 to 18: the bridge.** Six weeks that carry the counts into the rest of your life: name your face, find your numbers, the chair-stand retest, protein first, stop one thing, and retake MindSpan.
+- **Weeks 13 to 18: the bridge.** Six weeks that carry the counts into the rest of your life: name your face, find your numbers, The Chair-Stand Retest, protein first, stop one thing, and retake MindSpan.
 - **Week 19 on: one new step every week, all year.** Keep last week's step. Add one tiny thing. Chapter 16 tells you how.
 
 ## How to read it
@@ -180,7 +180,7 @@ So go ahead and be honest with the program. It can only help with what you tell 
 
 # Part 1. Why {: .part #part-1 }
 
-[PHOTO: two coworkers, a man and a woman in midlife, walking outside together on a bright morning break, coffee in hand, laughing]
+[ART: walk-coffee]
 
 *Two chapters. Why easy numbers work, and who you're doing this for.*
 
@@ -280,12 +280,6 @@ Two rules.
 
 **A person, not a place.** Your company made this book available to you. It is not the face. A company can be grateful for you. It can't miss you the way a person can.
 
-## Purpose is good for your brain
-
-Here's the part I didn't expect when I started this work. Having a reason doesn't only help you stick with a program. It seems to protect the brain itself.
-
-Researchers at Rush University in Chicago have followed older adults for years. In one of their best-known studies, people who scored high on a measure of purpose in life were about two and a half times less likely to develop Alzheimer's over the follow-up than people who scored low. It's an observational study, so it shows a link, not proof. But purpose is the only thing on that list that costs nothing.
-
 ## The decade nobody insured
 
 Somewhere in your house there's a drawer, or a folder, or a login, with your family's coverage in it. Health insurance from work. The car. The house. Maybe life insurance. You built that drawer on purpose, so that if something bad happened, it wouldn't all land on the people you love.
@@ -325,7 +319,7 @@ Yours doesn't have to be pretty. It has to be true. If you read it back and your
 
 # Part 2. The Six Counts {: .part #part-2 }
 
-[PHOTO: a woman and a man at a shared table in a bright break room, each eating a real lunch slowly, forks down, talking, phones away]
+[ART: lunch-table]
 
 *Six small numbers. Each one gets an "At work" box and a "Your schedule" box.*
 
@@ -616,7 +610,7 @@ You don't need a gallon jug with motivational markings. Two glasses, counted, be
 
 # Part 3. Making It Stick at Work {: .part #part-3 }
 
-[PHOTO: a small mixed team of coworkers, men and women, on a walking meeting along a sunny sidewalk outside an office building]
+[ART: walk-meeting]
 
 *Work meals, one walk, the streak, your team, your family, your numbers, and what comes after week 18.*
 
@@ -857,7 +851,7 @@ Two of those numbers you can look up this week: **blood pressure** and **A1C**, 
 
 So find yours. Check old visit papers or your patient portal. No numbers? Many pharmacies have a blood pressure machine you can use free. Write what you find in the Logbook. A generally healthy blood pressure is under 120 over 80. If a number surprises you, bring it to your clinician. This isn't about worry. It's about finally having the facts.
 
-## Week 15: the chair-stand retest
+## Week 15: The Chair-Stand Retest
 
 You don't need a gym. You need a chair. This week's move is **10 sit-to-stands** on three days. Then retake the 30-second chair stand from week 3 and compare. Up is a win. The same is a win too. Lower? Check the rung you've been on and keep going.
 
@@ -879,7 +873,7 @@ Sometimes a number calls for more than habits. When it does, the app shows you o
 
 > **Tonight's count:** Find where your last blood pressure and A1C are. No numbers? Look up the nearest pharmacy with a blood pressure machine.
 >
-> **In the app:** Week 14 is *Find your numbers*, week 15 is *10 sit-to-stands*, week 16 is *Protein first*, and week 17 is *Stop one thing*. Tap each one as you do it.
+> **In the app:** Week 14 is *Find your numbers*, week 15 is *The Chair-Stand Retest*, week 16 is *Protein first*, and week 17 is *Stop one thing*. Tap each one as you do it.
 
 # 16. What Comes After
 
@@ -2004,10 +1998,6 @@ In one small study, 12 healthy young men who slept too little for two nights had
 
 In one 12-week trial of 48 overweight adults on a reduced-calorie diet, those who also drank about two cups of water before each meal did better on the scale than those who didn't. That was water on top of a diet, not water alone. Two glasses before noon is inspired by that idea, not proven by it.
 
-### Purpose (Chapter 2)
-
-In the Rush Memory and Aging Project, older adults with high purpose-in-life scores were about two and a half times less likely to develop Alzheimer's over the follow-up than those with low scores, after accounting for age, education, and depression. It's observational: it shows a link, and early decline could itself lower purpose.
-
 ### Your numbers (Chapter 15)
 
 The 2024 *Lancet* Commission on dementia named 14 risk factors that people can change, including high blood pressure, diabetes, hearing loss, inactivity, and obesity. That's a population picture, not a promise about any one person. It's also the list your Brain Risk Map is built on.
@@ -2021,7 +2011,6 @@ In a structured weight-loss program, people who joined with friends or family an
 *The key studies behind each count, in the order the counts appear.*
 
 <ol class="sources">
-<li><strong>Purpose.</strong> Boyle PA, Buchman AS, Barnes LL, Bennett DA. Effect of a purpose in life on risk of incident Alzheimer disease and mild cognitive impairment in community-dwelling older persons. <em>Archives of General Psychiatry.</em> 2010;67(3):304–310.</li>
 <li><strong>The chew.</strong> Zhu Y, Hollis JH. Increasing the number of chews before swallowing reduces meal size in normal-weight, overweight, and obese adults. <em>Journal of the Academy of Nutrition and Dietetics.</em> 2014;114(6):926–931.</li>
 <li><strong>The chew.</strong> Ohkuma T, et al. Association between eating rate and obesity: a systematic review and meta-analysis. <em>International Journal of Obesity.</em> 2015;39(11):1589–1596.</li>
 <li><strong>The chew.</strong> Zhu Y, Hollis JH. Chewing thoroughly reduces eating rate and postprandial food palatability but does not influence meal size in older adults. <em>Physiology &amp; Behavior.</em> 2014;123:62–66.</li>
@@ -2048,7 +2037,7 @@ In a structured weight-loss program, people who joined with friends or family an
 <li><strong>Your numbers.</strong> Livingston G, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. <em>The Lancet.</em> 2024;404(10452):572–628.</li>
 </ol>
 
-<!-- Two sources above are new to this book (not in the CYS list): Boyle 2010 (purpose; used in BWEM/UD and the app's week-13 lesson) and Livingston 2024 (Lancet Commission; used in the app's week-14 lesson and Brain Risk Map). Flagged for TJ in NOTES-for-TJ.md. -->
+<!-- One source above is new to this book (not in the CYS list): Livingston 2024 (Lancet Commission; used in the app's week-14 lesson and Brain Risk Map). Kept by TJ 2026-12-10. -->
 
 # Pass It On
 

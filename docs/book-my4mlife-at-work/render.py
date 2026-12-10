@@ -12,8 +12,9 @@ THE TITLE lives in ONE place: the first line of draft/_MASTER.md,
     <!-- BOOK_TITLE: My4MLife Wellness at Work -->
 Every {{TITLE}} in the manuscript is filled in from it. Change that line to rename the book.
 
-Photo slots: a line that is exactly  [PHOTO: description]  becomes an invisible spacer
-(an empty, caption-free block) so the layout keeps room for a photo later.
+Part-opener art: a line that is exactly  [ART: name]  injects a hand-written inline SVG
+illustration (names: walk-coffee, lunch-table, walk-meeting). No photos, no external images.
+(Legacy: [PHOTO: ...] still becomes an empty spacer, but the book no longer uses it.)
 
 With --pdf, if PyMuPDF (`fitz`) is importable, a second pass reads the PDF outline
 and writes real page numbers into the table of contents. Needs: `markdown`; Chrome.
@@ -50,12 +51,109 @@ else:
     md_text = re.sub(r'<!-- GENERIC:.*?-->\n?', '', md_text, flags=re.S)
 
 
+# ---- Part-opener illustrations: hand-written inline SVG, flat shapes, B&W-safe ----
+if args.bw:
+    NAVY, GRAY, LIGHT, ACC, SKIN, WHITE = '#111111', '#777777', '#dddddd', '#999999', '#eeeeee', '#ffffff'
+else:
+    NAVY, GRAY, LIGHT, ACC, SKIN, WHITE = '#1a3656', '#8c97a6', '#dfe5ec', '#D9822B', '#f1d9c3', '#ffffff'
+
+
+def person(x, y, body, hair, long_hair=False, walk=0, arm_cup=None, sit=False):
+    """Simple flat figure. (x, y) = feet centre (standing) or seat-hip centre (sit). Height ~170."""
+    g = []
+    if sit:
+        # torso rises from seat; legs hidden by table
+        g.append(f'<rect x="{x-24}" y="{y-88}" width="48" height="90" rx="22" fill="{body}"/>')
+        hy = y - 112
+    else:
+        sw = 18 * walk
+        g.append(f'<line x1="{x-8}" y1="{y-70}" x2="{x-8-sw}" y2="{y}" stroke="{NAVY}" stroke-width="15" stroke-linecap="round"/>')
+        g.append(f'<line x1="{x+8}" y1="{y-70}" x2="{x+8+sw}" y2="{y}" stroke="{GRAY}" stroke-width="15" stroke-linecap="round"/>')
+        g.append(f'<rect x="{x-24}" y="{y-150}" width="48" height="94" rx="22" fill="{body}"/>')
+        hy = y - 174
+    if long_hair:
+        g.append(f'<rect x="{x-23}" y="{hy-21}" width="46" height="42" rx="20" fill="{hair}"/>')
+    g.append(f'<circle cx="{x}" cy="{hy}" r="19" fill="{SKIN}" stroke="{NAVY}" stroke-width="2"/>')
+    g.append(f'<path d="M{x-19} {hy-6} A19 19 0 0 1 {x+19} {hy-6} Q{x} {hy-16} {x-19} {hy-6}Z" fill="{hair}"/>')
+    g.append(f'<circle cx="{x-7}" cy="{hy+2}" r="2" fill="{NAVY}"/><circle cx="{x+7}" cy="{hy+2}" r="2" fill="{NAVY}"/>')
+    g.append(f'<path d="M{x-6} {hy+10} Q{x} {hy+15} {x+6} {hy+10}" fill="none" stroke="{NAVY}" stroke-width="2" stroke-linecap="round"/>')
+    return ''.join(g)
+
+
+def cup(x, y):
+    return (f'<rect x="{x}" y="{y}" width="16" height="19" rx="3" fill="{WHITE}" stroke="{NAVY}" stroke-width="2.5"/>'
+            f'<path d="M{x+16} {y+5} h5 a4 4 0 0 1 0 9 h-5" fill="none" stroke="{NAVY}" stroke-width="2.5"/>'
+            f'<path d="M{x+5} {y-4} q-3 -5 0 -9 M{x+11} {y-4} q-3 -5 0 -9" fill="none" stroke="{GRAY}" stroke-width="2" stroke-linecap="round"/>')
+
+
+def arm(x1, y1, x2, y2, color):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="13" stroke-linecap="round"/>'
+
+
+def svg_wrap(inner, label):
+    return (f'<div class="art"><svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{label}">'
+            f'<rect x="0" y="0" width="600" height="340" rx="18" fill="{LIGHT}"/>{inner}</svg></div>')
+
+
+def art_walk_coffee():
+    i = f'<circle cx="480" cy="70" r="30" fill="{ACC}"/>'
+    i += f'<path d="M0 250 Q150 190 300 235 T600 220 V340 H0Z" fill="{GRAY}" opacity=".35"/>'
+    i += f'<rect x="0" y="270" width="600" height="70" fill="{GRAY}" opacity=".5"/>'
+    i += f'<rect x="60" y="150" width="14" height="120" fill="{GRAY}"/><circle cx="67" cy="125" r="46" fill="{GRAY}"/><circle cx="40" cy="150" r="30" fill="{GRAY}"/><circle cx="96" cy="150" r="30" fill="{GRAY}"/>'
+    i += person(240, 300, NAVY, NAVY, walk=1)
+    i += arm(252, 190, 278, 214, NAVY) + cup(272, 196)
+    i += person(360, 300, ACC, NAVY, long_hair=True, walk=-1)
+    i += arm(348, 190, 322, 214, ACC) + cup(298, 196)
+    return svg_wrap(i, 'A man and a woman walking outside with coffee cups')
+
+
+def art_lunch_table():
+    i = f'<rect x="0" y="250" width="600" height="90" fill="{GRAY}" opacity=".5"/>'
+    i += f'<rect x="440" y="40" width="110" height="90" rx="8" fill="{WHITE}" stroke="{GRAY}" stroke-width="4"/><line x1="495" y1="40" x2="495" y2="130" stroke="{GRAY}" stroke-width="4"/>'
+    i += person(170, 262, ACC, NAVY, long_hair=True, sit=True)
+    i += person(430, 262, NAVY, NAVY, sit=True)
+    # table
+    i += f'<rect x="90" y="236" width="420" height="16" rx="8" fill="{NAVY}"/><rect x="290" y="252" width="20" height="78" fill="{NAVY}"/><rect x="250" y="326" width="100" height="10" rx="5" fill="{NAVY}"/>'
+    for cx in (200, 400):
+        i += f'<ellipse cx="{cx}" cy="232" rx="42" ry="9" fill="{WHITE}" stroke="{NAVY}" stroke-width="2.5"/>'
+        i += f'<ellipse cx="{cx-14}" cy="229" rx="12" ry="4" fill="{ACC}"/><ellipse cx="{cx+10}" cy="229" rx="10" ry="4" fill="{GRAY}"/><ellipse cx="{cx+2}" cy="233" rx="8" ry="3" fill="{NAVY}"/>'
+        # fork resting on plate edge, tines down
+    for fx in (252, 348):
+        i += f'<line x1="{fx}" y1="226" x2="{fx+18}" y2="236" stroke="{NAVY}" stroke-width="3" stroke-linecap="round"/>'
+    i += arm(190, 190, 208, 226, ACC) + arm(410, 190, 392, 226, NAVY)
+    # speech bubbles with dots only (no text)
+    i += f'<rect x="215" y="82" width="62" height="36" rx="16" fill="{WHITE}" stroke="{NAVY}" stroke-width="2.5"/><circle cx="234" cy="100" r="4" fill="{NAVY}"/><circle cx="246" cy="100" r="4" fill="{NAVY}"/><circle cx="258" cy="100" r="4" fill="{NAVY}"/>'
+    i += f'<rect x="325" y="82" width="62" height="36" rx="16" fill="{WHITE}" stroke="{NAVY}" stroke-width="2.5"/><circle cx="344" cy="100" r="4" fill="{ACC}"/><circle cx="356" cy="100" r="4" fill="{ACC}"/><circle cx="368" cy="100" r="4" fill="{ACC}"/>'
+    return svg_wrap(i, 'Two people at a table, each with a lunch plate, forks down, talking')
+
+
+def art_walk_meeting():
+    i = f'<circle cx="90" cy="64" r="28" fill="{ACC}"/>'
+    i += f'<rect x="330" y="50" width="220" height="220" fill="{GRAY}" opacity=".55"/>'
+    for r in range(4):
+        for c in range(3):
+            i += f'<rect x="{352+c*66}" y="{70+r*48}" width="40" height="30" rx="4" fill="{WHITE}"/>'
+    i += f'<rect x="0" y="270" width="600" height="70" fill="{GRAY}" opacity=".5"/>'
+    i += person(120, 305, NAVY, NAVY, walk=1)
+    i += person(200, 305, ACC, NAVY, long_hair=True, walk=-1)
+    i += person(280, 305, GRAY, NAVY, walk=1)
+    i += person(360, 305, NAVY, NAVY, long_hair=True, walk=-1)
+    return svg_wrap(i, 'A small group on a walking meeting outside an office building')
+
+
+ART = {'walk-coffee': art_walk_coffee, 'lunch-table': art_lunch_table, 'walk-meeting': art_walk_meeting}
+
+
 def preprocess(text):
     """Turn typed underscore blanks into write-in rules, and [PHOTO: ...] lines into spacers."""
     out = []
     for line in text.split('\n'):
         stripped = line.strip()
         if stripped == '&nbsp;':
+            continue
+        am = re.fullmatch(r'\[ART:\s*([a-z-]+)\]', stripped)
+        if am:
+            out.append('<div class="art-slot">' + ART[am.group(1)]().replace('\n', ' ') + '</div>')
             continue
         ph = re.fullmatch(r'\[PHOTO:\s*(.+)\]', stripped)
         if ph:
@@ -219,6 +317,8 @@ h1 + p:has(> em:only-child)::first-letter {
 /* Part openers: a quiet page with room for a photo */
 section.part-opener > h1 { font-size: 30pt; margin-top: 0.4in; }
 .photo-slot { height: 3.1in; margin: 0.25in 0; }
+.art-slot { margin: 0.25in 0; text-align: center; }
+.art-slot svg { width: 4.6in; height: 2.6in; }
 section.part-opener > p { text-align: center; font-size: 12.5pt; }
 
 h2 {
