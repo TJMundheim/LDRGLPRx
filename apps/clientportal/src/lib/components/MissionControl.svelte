@@ -39,6 +39,7 @@
   import LessonCard from './LessonCard.svelte';
   import HomeMore from './HomeMore.svelte';
   import WorkHero from './WorkHero.svelte';
+  import CalmSwitchCard from './CalmSwitchCard.svelte';
   import { heroModel } from '../workHome.js';
   import { countFieldsFor } from '../counts.js';
   import StrengthCard from './StrengthCard.svelte';
@@ -805,6 +806,7 @@
           <WorkdayPicker mode="card" onPick={setWorkday} />
         {/if}
         {@render countsCard()}
+        <CalmSwitchCard />
       </section>
       <section class="simple-block" data-testid="simple-week">
         <h2 class="sec simple-h">This week</h2>
@@ -856,6 +858,8 @@
         {@render gridCard()}
 
         {@render countsCard()}
+
+        <CalmSwitchCard />
 
         {#if showStrength}{@render strengthCard()}{/if}
 

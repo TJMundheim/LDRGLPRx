@@ -46,6 +46,16 @@ const moreBody = (c: HTMLElement) => c.querySelector('[data-testid="home-more-bo
 describe('MissionControl simple home (work employee)', () => {
   beforeEach(() => { vi.clearAllMocks(); h.delayMs = 0; localStorage.removeItem('my4m_home_more'); });
 
+  it('shows the Calm Switch card below the daily counts, on the work and standard homes', async () => {
+    for (const track of ['work', null]) {
+      const { container, unmount } = await mount(track);
+      const card = container.querySelector('[data-testid="calm-switch-card"]')!;
+      expect(card).toBeTruthy();
+      if (track === 'work') expect(card.closest('[data-testid="simple-today"]')).toBeTruthy();
+      unmount();
+    }
+  });
+
   it('shows Today / This week / Your number in order, then a collapsed More button', async () => {
     const { container } = await mount('work');
     const heads = Array.from(container.querySelectorAll('h2.simple-h')).map(e => e.textContent!.trim());
