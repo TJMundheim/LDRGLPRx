@@ -95,6 +95,7 @@ First Edition, 2026
 - **At the back of the book**
 - The Counts on One Page
 - Your Day, Your Shift
+- Your Calm Switch
 - The 18-Week Logbook
 - Questions People Ask at Work
 - The Science, Briefly
@@ -347,6 +348,18 @@ What you'll notice within a week: meals take longer, portions shrink on their ow
 **Your gut hears the chew.** Chewing real food sends word down the vagus nerve, the line from your brain to your gut, that a meal is coming. Big studies link trouble chewing with later memory and thinking decline. That's a link, not proof, and it's about the ability to chew, not the count. But the gut and the mind are on the same line.
 
 One honest note: chewing alone won't transform you. In a companion study of older adults, chewing more slowed people down but didn't change how much they ate. It's one lever in a stack. But it trains the skill behind every other chapter: slowing down on purpose.
+
+## Your Calm Switch
+
+That line between your gut and your brain has a name: the **vagus nerve**. When it's busy, your body shifts out of rush mode and into rest-and-digest. Your heart rate settles, your gut does its work, and your head clears. We call it your **Calm Switch**, and slow chewing is only one way to flip it.
+
+You can flip it on purpose, in a minute or less, with things you already know how to do: a slow breath out, a hum, a splash of cold water, a walk after you eat. The one to try first is the one you can do right at your desk.
+
+**The Hum Break.** Breathe in through your nose for a slow count of 4. Close your lips and hum on the way out, low and steady, for a count of 6 to 8. Do it five times. That's about a minute.
+
+With headphones on and your lips closed, nobody around you will hear much. If you truly can't make a sound where you are, do the same breath with a silent, slow exhale, and save the hum for the drive home. Most people feel calmer within a few minutes. The secret is the long breath out. The hum just makes you stretch it.
+
+Use it before a meeting, a hard call, or the first bite of lunch. *Your Calm Switch*, at the back of the book, has eight more ways to flip it, by schedule.
 
 <div class="box" markdown="1">
 
@@ -958,6 +971,37 @@ Find your row. "Morning" always means the start of *your* day.
 </div>
 
 **Everyone:** 32 chews, two glasses in the first half of your day, three hours from last bite to lights out, and never miss twice.
+
+# Your Calm Switch
+
+Your vagus nerve is the line between your gut and your brain. Flip it on purpose and your body shifts into rest mode. Each of these takes a minute or two, and each one is filed under a part of the 4M. They all lead to the Mind.
+
+<div class="shift-table" markdown="1">
+
+| Practice | How | 4M | Time |
+|---|---|---|---|
+| **Hum Break** | In through the nose for 4. Lips closed, hum out for 6 to 8. Five times. | Mind | 1 min |
+| **The Long Exhale** | Same breath, silent. In for 4, out for 6 to 8, five times. Nobody will notice. | Mind | 1 min |
+| **Chew to 32** | One bite, fork down, 32 chews. Your gut hears the chew. | Mitigate | each meal |
+| **Three Breaths First** | Phone face down, three slow breaths, then the first bite. | Mitigate | 20 sec |
+| **Cold Splash** | Cold water on your face for 15 to 30 seconds, or the last 30 seconds of your shower on cold. Start cool, not icy. | Mitigate | 30 sec |
+| **The Walk After** | An easy 10 minutes after your biggest meal. | Muscle | 10 min |
+| **Car Concert** | Sing along on the drive home. A long exhale with a soundtrack. | Motivate | the drive |
+| **A Real Laugh** | Call the person who always makes you laugh. | Motivate | any |
+| **Lights-Out Exhale** | In bed, lights off: in for 4, out for 8, ten times. Hum if your mind is racing. | Mind | 2 min |
+
+</div>
+
+**Where it fits on your schedule:**
+
+- **Open office or front desk:** the Long Exhale between people, a closed-lip Hum Break with headphones on, a Cold Splash at the restroom sink.
+- **Home office:** a Hum Break between calls and a walk after lunch. It's the easiest place to do it, so put it on your calendar.
+- **Plant floor, warehouse, or driving:** a Hum Break in the cab or on break. Over the noise, nobody hears it.
+- **Second shift:** five hums in the car before you walk in, and the Lights-Out Exhale when you get home.
+- **Third shift:** a Cold Splash at the low point of the shift, around 3 a.m. Then sunglasses on the drive home, a dark room, and the Lights-Out Exhale.
+- **Travel:** the Long Exhale at takeoff and landing, and a walk after meals.
+
+**A safety note:** if you have a heart condition, ask your doctor before you try cold water on your face or a cold shower.
 
 # The 18-Week Logbook
 
@@ -1936,6 +1980,10 @@ The headline study is a small randomized trial from Iowa State University: when 
 
 The gut notes rest on smaller, earlier studies. When 12 adults chewed real food and spat it out, a marker of vagus-nerve signaling rose; chewing gum didn't do it. At Iowa State, the same kind of test shifted insulin and the hunger hormone ghrelin in 10 men within minutes. In a Duke trial, 41 volunteers were asked to chew each bite 30 to 40 times for five days; stool particle size didn't change, but in the same paper's lab work, smaller food particles changed what gut bacteria made. A Korean study followed 7,568 adults for 10 years; those who found hard foods uncomfortable to chew had about 28 percent higher odds of cognitive impairment. In Singapore, 973 older adults followed for six years had about 43 percent higher odds if chewing was hard. Both rest on self-report, and the authors warn against reading cause and effect.
 
+### The Calm Switch (Chapter 3)
+
+Slow breathing, around six breaths a minute with a long exhale, is one of the best-studied ways to move the body toward rest. Heart-rate variability, a common marker of vagus-nerve activity, rises with it. Cold water on the face sets off the diving reflex, which slows the heart through the same nerve. Humming raises nitric oxide in the nose and sinuses many times over compared with quiet breathing. Most of its calming effect probably comes from the long, slow breath out it forces. "Humming vibrates the vagus nerve" is a popular explanation, not settled science. The cold-shower boost to mood and energy is mostly people's own reports and small studies, so treat it as something to try, not a promise.
+
 ### The space (Chapter 4)
 
 Eating within a shorter daily window is being studied actively, and the results are mixed. In one small study, eight men with prediabetes who ate within an early 6-hour window had better insulin sensitivity and blood pressure, even though the study held their weight steady on purpose. But a larger 12-week trial of a 16-hour overnight fast found people lost no more weight than those eating regular meals. So the hours are one lever, not a magic window. They're free and easy to count. The 3-hours-before-bed count and the shift-work eating examples are my own rules of thumb, not findings from these studies.
@@ -1980,6 +2028,8 @@ In a structured weight-loss program, people who joined with friends or family an
 <li><strong>The gut.</strong> Teff KL. Cephalic phase pancreatic polypeptide responses to liquid and solid stimuli in humans. <em>Physiology &amp; Behavior.</em> 2010;99(3):317–323.</li>
 <li><strong>The gut.</strong> Zhu Y, et al. Modified sham feeding of foods with different macronutrient compositions differentially influences cephalic change of insulin, ghrelin, and NMR-based metabolomic profiles. <em>Physiology &amp; Behavior.</em> 2014;135:135–142.</li>
 <li><strong>The gut.</strong> Letourneau J, et al. Interplay between particle size and microbial ecology in the gut microbiome. <em>The ISME Journal.</em> 2024;18(1):wrae168.</li>
+<li><strong>The Calm Switch.</strong> Zaccaro A, Piarulli A, Laurino M, et al. How breath-control can change your life: a systematic review on psycho-physiological correlates of slow breathing. <em>Frontiers in Human Neuroscience.</em> 2018;12:353.</li>
+<li><strong>The Calm Switch.</strong> Weitzberg E, Lundberg JON. Humming greatly increases nasal nitric oxide. <em>American Journal of Respiratory and Critical Care Medicine.</em> 2002;166(2):144–145.</li>
 <li><strong>The mind.</strong> Kim MS, Han DH. Does reduced chewing ability efficiency influence cognitive function? Results of a 10-year national cohort study. <em>Medicine.</em> 2022;101(25):e29270.</li>
 <li><strong>The mind.</strong> Nascimento GG, et al. Chewing disability is associated with cognitive impairment among older adults: a population-based cohort study. <em>Journals of Gerontology, Series A.</em> 2024;79(5):glae074.</li>
 <li><strong>The space.</strong> Sutton EF, et al. Early time-restricted feeding improves insulin sensitivity, blood pressure, and oxidative stress even without weight loss in men with prediabetes. <em>Cell Metabolism.</em> 2018;27(6):1212–1221.e3.</li>
