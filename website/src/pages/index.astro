@@ -93,6 +93,7 @@ const treatments = [
           <a href="/men" class="hp-audience-btn" onclick="window.posthog && posthog.capture('hp_door_men')">For men</a>
         </div>
       </div>
+      <figure class="hp-photo hp-photo--hero"><img src="/images/work/hero-walking-meeting.jpg" width="1600" height="900" alt="A man and a woman, both midlife professionals, walking and talking on a tree-lined path outside their office" decoding="async" /></figure>
       <p class="hp-hero-reassure">Nothing to pay today. After your call you'll get a written plan, and nothing is booked or charged unless it fits.</p>
     ) : (
       <a href="#treatments" class="btn-primary-xl" onclick="window.posthog && posthog.capture('hp_hero_choose_treatment')">Choose your treatment &darr;</a>
@@ -141,6 +142,7 @@ const treatments = [
 <!-- ===== SECONDARY — free path ===== -->
 <section class="hp-free">
   <div class="container hp-free-inner">
+    <figure class="hp-photo hp-photo--free"><img src="/images/work/office-pair-phone.jpg" width="1600" height="900" alt="A man and a woman, both midlife professionals, smiling together at a phone by an office window" loading="lazy" decoding="async" /></figure>
     <h2 class="hp-free-heading">Not ready to buy? Start free.</h2>
     <p class="hp-free-copy">Take the free MindSpan assessment and you get the book <em>Begin with the End in Mind</em>, the <em>Logbook</em>, and the Prot&eacute;g&eacute; app.</p>
     <a href="/assessment" class="btn-secondary" onclick="window.posthog && posthog.capture('hp_free_assessment')">Take the free assessment &rarr;</a>
@@ -397,6 +399,12 @@ const treatments = [
   border-color: #fff;
   background: rgba(255, 255, 255, 0.08);
 }
+
+/* ===== HOMEPAGE PHOTOS ===== */
+.hp-photo { margin: 1.75rem auto 0; max-width: 680px; }
+.hp-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+.hp-photo--hero img { border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+.hp-photo--free { margin: 0 auto 1.75rem; }
 
 /* ===== HERO REASSURANCE (coordinator mode) ===== */
 .hp-hero-reassure {
