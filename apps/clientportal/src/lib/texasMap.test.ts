@@ -59,6 +59,10 @@ describe('legendOrder', () => {
     expect(l.map(e => [e.rank, e.name])).toEqual([[1, 'Delta'], [2, 'Beta'], [3, 'Alpha'], [3, 'Zed'], [5, 'Title Pros']]);
     expect(l.find(e => e.name === 'Alpha')!.mine).toBe(true);
   });
+  it('ties of three or more share one rank', () => {
+    const l = legendOrder([{ name: 'A', miles: 10, mine: false }, { name: 'B', miles: 5, mine: false }, { name: 'C', miles: 5, mine: false }, { name: 'D', miles: 5, mine: false }]);
+    expect(l.map(e => e.rank)).toEqual([1, 2, 2, 2]);
+  });
 });
 
 describe('passedTown', () => {
@@ -67,6 +71,13 @@ describe('passedTown', () => {
     const s = mem();
     expect(passedTown(s, 'k', route, 'Abilene', 500)).toBeNull();
     expect(s.getItem('m4m_race_seen_k')).toBe('Abilene');
+  });
+  it('dropping back and re-crossing a town never re-shows the postcard', () => {
+    const s = mem();
+    passedTown(s, 'k', route, 'Abilene', 500);
+    expect(passedTown(s, 'k', route, 'Fort Worth', 620)).not.toBeNull();
+    expect(passedTown(s, 'k', route, 'Abilene', 500)).toBeNull();
+    expect(passedTown(s, 'k', route, 'Fort Worth', 620)).toBeNull();
   });
   it('a new town celebrates once', () => {
     const s = mem();
@@ -78,7 +89,7 @@ describe('passedTown', () => {
     const s = mem();
     passedTown(s, 'k', route, 'Dallas', 640);
     expect(passedTown(s, 'k', route, 'Abilene', 500)).toBeNull();
-    expect(s.getItem('m4m_race_seen_k')).toBe('Abilene');
+    expect(s.getItem('m4m_race_seen_k')).toBe('Dallas');
   });
   it('finish has no next stop', () => {
     const s = mem();

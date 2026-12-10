@@ -58,3 +58,14 @@ describe('TexasRace', () => {
     expect(r.container.textContent).not.toMatch(/@/);
   });
 });
+
+describe('TexasRaceView scroll lock', () => {
+  it('hides body overflow while open and restores it on close', async () => {
+    const { default: View } = await import('./TexasRaceView.svelte');
+    document.body.style.overflow = 'auto';
+    const r = render(View, { props: { route, miles: 512, standings, who: 'team' as const, onclose: () => {} } });
+    expect(document.body.style.overflow).toBe('hidden');
+    r.unmount();
+    expect(document.body.style.overflow).toBe('auto');
+  });
+});

@@ -38,7 +38,8 @@ export interface LegendRow extends RaceEntry { rank: number }
 /** Miles desc, name asc on ties; ties share the lower number (1, 2, 3, 3, 5). */
 export function legendOrder(entries: RaceEntry[]): LegendRow[] {
   const s = [...entries].sort((a, b) => b.miles - a.miles || a.name.localeCompare(b.name));
-  return s.map((e, i) => ({ ...e, rank: i > 0 && s[i - 1].miles === e.miles ? 0 : i + 1 })).map((e, i, arr) => ({ ...e, rank: e.rank || arr[i - 1].rank }));
+  let rank = 0;
+  return s.map((e, i) => { if (i === 0 || s[i - 1].miles !== e.miles) rank = i + 1; return { ...e, rank }; });
 }
 
 type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void };
@@ -48,10 +49,11 @@ export function passedTown(store: Store, key: string, route: RoutePoint[], lastT
   const k = `m4m_race_seen_${key}`;
   let prev: string | null = null;
   try { prev = store.getItem(k); } catch { return null; }
-  try { store.setItem(k, lastTown); } catch { /* private mode: fine */ }
-  if (prev === null || prev === lastTown) return null;
   const idx = route.findIndex(r => r.town === lastTown);
-  const was = route.findIndex(r => r.town === prev);
+  const was = prev === null ? -2 : route.findIndex(r => r.town === prev);
+  // Store only when further along the route, so dropping back and re-crossing a town never re-celebrates.
+  if (prev === null || idx > was) { try { store.setItem(k, lastTown); } catch { /* private mode: fine */ } }
+  if (prev === null || prev === lastTown) return null;
   if (idx <= 0 || idx <= was) return null;
   const nxt = route[idx + 1];
   return { town: lastTown, next: nxt ? nxt.town : null, milesToNext: nxt ? Math.max(0, Math.round(nxt.mile - miles)) : 0 };

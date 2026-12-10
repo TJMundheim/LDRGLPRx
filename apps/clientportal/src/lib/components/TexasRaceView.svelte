@@ -9,6 +9,7 @@
   let closeBtn: HTMLButtonElement | undefined = $state();
   let opener: Element | null = null;
 
+  $effect(() => { const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = prevOverflow; }; });
   $effect(() => { opener = document.activeElement; closeBtn?.focus(); return () => { (opener as HTMLElement | null)?.focus?.(); }; });
 
   function onkey(e: KeyboardEvent) {

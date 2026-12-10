@@ -17,11 +17,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function run(d: Deps): Promise<{ eligible: number; sent: number }> {
   const out = { eligible: 0, sent: 0 };
+  const emailed = new Set<string>();
   if (d.metric !== 'texas') { d.log(JSON.stringify({ skipped: 'metric', ...out })); return out; }
   for (const org of await d.orgs()) {
     try {
       const { teams, members } = await d.loadOrg(org);
       if (!members.length) continue;
+      const teamOf = new Map<string, string>(); // first row per user wins, same as buildTeamBoard
+      for (const m of members) if (!teamOf.has(m.userId)) teamOf.set(m.userId, m.teamId);
       const rows = await d.rows(members.map(m => m.userId), d.window);
       for (const t of teams) {
         const first = members.find(m => m.teamId === t.teamId);
@@ -33,10 +36,13 @@ export async function run(d: Deps): Promise<{ eligible: number; sent: number }> 
           team: board.mine.name, miles: board.mine.avg!, rank: board.mine.rank, ofRanked: ranked.length,
           top3: ranked.slice(0, 3).map(x => ({ name: x.name, miles: x.avg! })),
         });
-        for (const m of members.filter(x => x.teamId === t.teamId)) {
+        for (const m of [...teamOf].filter(([, tid]) => tid === t.teamId).map(([userId]) => ({ userId }))) {
           try {
             const c = await d.contact(m.userId);
             if (c.familyTag || c.emailOptOut || !c.email || !EMAIL.test(c.email)) continue;
+            const addr = c.email.toLowerCase();
+            if (emailed.has(addr)) continue; // one email per address per run
+            emailed.add(addr);
             out.eligible++;
             if (d.sendEnabled) { await d.send(c.email, subject, html); out.sent++; }
           } catch { d.log('send error'); } // never log the address or user id

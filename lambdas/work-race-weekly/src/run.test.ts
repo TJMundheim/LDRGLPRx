@@ -60,3 +60,17 @@ describe('run', () => {
     expect(d.logs.join(' ')).not.toContain('@');
   });
 });
+
+describe('run dedupe', () => {
+  it('a user listed twice (two teams) gets one email, from their first team; shared addresses get one', async () => {
+    const mem = [...members, { userId: 'b0', teamId: 'a' }, { userId: 'a0', teamId: 'b' }];
+    const d = deps({ loadOrg: async () => ({ teams, members: mem }),
+      contact: async (id) => ({ email: id === 'a4' ? 'A0@x.com' : `${id}@x.com` }) });
+    await run(d);
+    const to = d.sent.map(s => s.to.toLowerCase());
+    expect(to.filter(t => t === 'a0@x.com')).toHaveLength(1);
+    expect(to.filter(t => t === 'b0@x.com')).toHaveLength(1);
+    expect(d.sent.find(s => s.to === 'b0@x.com').html).toContain('#1 of 2');
+    expect(new Set(to).size).toBe(to.length);
+  });
+});

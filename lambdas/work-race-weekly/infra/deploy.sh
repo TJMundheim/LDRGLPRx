@@ -70,6 +70,8 @@ else
     --timeout 300 --memory-size 256 >/dev/null
 fi
 $AWS lambda wait function-active --function-name "$FUNCTION_NAME"
+# No async retries: a timeout must never resend the whole batch. put- is idempotent.
+$AWS lambda put-function-event-invoke-config --function-name "$FUNCTION_NAME" --maximum-retry-attempts 0 >/dev/null
 FN_ARN="arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:$FUNCTION_NAME"
 $AWS logs create-log-group --log-group-name "/aws/lambda/$FUNCTION_NAME" >/dev/null 2>&1 || true
 $AWS logs put-retention-policy --log-group-name "/aws/lambda/$FUNCTION_NAME" --retention-in-days 30
