@@ -16,7 +16,7 @@
 - Week 15 = "The Chair-Stand Retest" (app's move label still reads "10 sit-to-stands").
 - Sources: keep the 2024 Lancet Commission; Boyle 2010 and the Purpose section cut.
 - Night-shift eating hours: approved.
-- Copyright: "Dr. TJ Mundheim and My4MLIFE LLC"; publisher "an imprint of My4MLIFE LLC"; chiropractic credential removed from the disclaimer (FAQ "Why should I listen to a chiropractor" and the About bio still mention it).
+- Copyright: "Dr. TJ Mundheim and My4MLIFE LLC"; publisher "an imprint of My4MLIFE LLC"; chiropractic credential removed from the disclaimer (also removed from the FAQ and the About bio, 2026-12-10).
 - Alcohol-today line: keep.
 - No photos (print cost): three simple drawn illustrations at the Part openers.
 - Company page placeholders: keep.

@@ -1961,7 +1961,7 @@ It's about your energy at work and your mind for life. Your waistline usually co
 **I missed three days at a conference. Is it over?**
 It's not over. It's Tuesday. When you've already missed twice, the rule becomes: start a new streak today, at your very next meal. One bite, fork down, 32. You're back.
 
-**Why should I listen to a chiropractor about any of this?**
+**Why should I listen to you about any of this?**
 Fair question. Ask it of everyone who wants your attention about your health. My answer: thirty years in practice watching what actually makes people healthier, a career built on putting the right specialists together, and a book that asks you to buy nothing and prints its sources in the back. Where a number is my own rule of thumb, I've said so.
 
 # The Science, Briefly
@@ -2055,7 +2055,7 @@ Your company can ask for more copies by writing to **support@my4mlife.com**.
 
 # About Dr. TJ and the Team
 
-**Dr. TJ** is the founder of My4MLife. A former Texas Tech track-and-field record-holder turned chiropractor, he has spent thirty years putting teams of different specialists under one roof to get results no single discipline can, and testing every habit on himself first. He is an educator, not your doctor. His larger work on keeping the mind sharp for life, *Begin with the End in Mind*, and the free program built around it live at [my4mlife.com](https://my4mlife.com).
+**Dr. TJ** is the founder of My4MLife. A former Texas Tech track-and-field record-holder, he has spent thirty years putting teams of different specialists under one roof to get results no single discipline can, and testing every habit on himself first. He is an educator, not your doctor. His larger work on keeping the mind sharp for life, *Begin with the End in Mind*, and the free program built around it live at [my4mlife.com](https://my4mlife.com).
 
 **The My4MLife at Work team** runs the program every day: the weekly lessons, the app, the team challenges, the weekly group session, and the free care coordinator calls. Medical care, if you ever want it, comes from independent, licensed physicians.
 
