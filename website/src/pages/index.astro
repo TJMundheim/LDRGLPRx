@@ -149,7 +149,7 @@ const treatments = [
 
     <div class="hp-free-books">
       <div class="hp-free-book">
-        <img src="/images/book/cover-front.png" alt="Begin with the End in Mind book cover" class="hp-free-book-cover" loading="lazy" />
+        <a href="https://www.amazon.com/dp/B0HCXZQBKY" target="_blank" rel="noopener" class="hp-free-book-cover-link" aria-label="Buy Begin with the End in Mind on Amazon (paperback)" onclick="window.posthog && posthog.capture('hp_book_amazon_click', {format:'paperback', via:'cover'})"><img src="/images/book/cover-front.png" alt="Begin with the End in Mind book cover" class="hp-free-book-cover" loading="lazy" /></a>
         <div class="hp-free-book-text">
           <p class="hp-free-book-title"><em>Begin with the End in Mind</em></p>
           <p class="hp-free-book-tagline">Don't lose your identity and your dignity while you still have a choice.</p>
@@ -165,7 +165,7 @@ const treatments = [
       </div>
 
       <div class="hp-free-book">
-        <img src="/images/books/uninsured-decade-cover.jpg" alt="The Uninsured Decade book cover" class="hp-free-book-cover" loading="lazy" />
+        <a href="https://www.amazon.com/dp/B0HRTNDNRQ" target="_blank" rel="noopener" class="hp-free-book-cover-link" aria-label="Buy The Uninsured Decade on Amazon (paperback)" onclick="window.posthog && posthog.capture('hp_book_amazon_click', {book:'uninsured-decade', format:'paperback', via:'cover'})"><img src="/images/books/uninsured-decade-cover.jpg" alt="The Uninsured Decade book cover" class="hp-free-book-cover" loading="lazy" /></a>
         <div class="hp-free-book-text">
           <p class="hp-free-book-title"><em>The Uninsured Decade</em></p>
           <p class="hp-free-book-tagline">by Dr. TJ Mundheim</p>
@@ -181,7 +181,7 @@ const treatments = [
       </div>
 
       <div class="hp-free-book">
-        <img src="/images/books/count-yourself-skinny-cover.jpg" alt="Count Yourself Skinny book cover" class="hp-free-book-cover" loading="lazy" />
+        <a href="https://www.amazon.com/dp/B0HRS79T35" target="_blank" rel="noopener" class="hp-free-book-cover-link" aria-label="Buy Count Yourself Skinny on Amazon (paperback)" onclick="window.posthog && posthog.capture('hp_book_amazon_click', {book:'count-yourself-skinny', format:'paperback', via:'cover'})"><img src="/images/books/count-yourself-skinny-cover.jpg" alt="Count Yourself Skinny book cover" class="hp-free-book-cover" loading="lazy" /></a>
         <div class="hp-free-book-text">
           <p class="hp-free-book-title"><em>Count Yourself Skinny</em></p>
           <p class="hp-free-book-tagline">by Dr. TJ Mundheim</p>
@@ -596,7 +596,11 @@ const treatments = [
   text-align: left;
 }
 .hp-free-book-minor { font-weight: 500; }
+.hp-free-book-cover-link { display: block; flex-shrink: 0; cursor: pointer; border-radius: 3px; transition: transform 0.15s ease; }
+.hp-free-book-cover-link:hover,
+.hp-free-book-cover-link:focus-visible { transform: translateY(-2px); }
 .hp-free-book-cover {
+  display: block;
   width: 100%;
   max-width: 110px;
   height: auto;
