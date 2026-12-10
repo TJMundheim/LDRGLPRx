@@ -33,6 +33,12 @@
 .wk-line { font-size: clamp(1.125rem, 2.4vw, 1.25rem); line-height: 1.6; color: var(--wk-ink); margin: 0 0 1.75rem; }
 .wk-hero-grid { display: grid; gap: 2rem; align-items: center; }
 .wk-hero-photo { margin: 0; }
+.wk-photo { margin: 1.75rem 0 0; }
+.wk-photo img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--wk-line); }
+.wk-photo-card { max-width: 560px; }
+.wk-photo-pair { display: grid; gap: 1rem; margin-top: 1.75rem; }
+.wk-photo-pair .wk-photo { margin: 0; }
+@media (min-width: 720px) { .wk-photo-pair { grid-template-columns: 1fr 1fr; } }
 .wk-hero-photo img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--wk-line); }
 
 /* Buttons: one action colour per context. Light pages = solid navy pill; the navy mission band is the only dark block. */

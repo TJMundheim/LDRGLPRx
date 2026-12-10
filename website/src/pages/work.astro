@@ -5,8 +5,7 @@ import WorkLeadForm from '../components/WorkLeadForm.astro';
 import { publicImage } from '../lib/publicImage';
 import { MISSION, PRIVACY_RULES, PILOT, DIFFERENTIATORS, INCENTIVES, FAMILY, COBRAND } from '../data/work';
 
-const heroImg = publicImage('/images/work/hero-team.jpg');
-const bookImg = publicImage('/images/work/still-you-book.jpg');
+const heroImg = publicImage('/images/work/hero-walking-meeting.jpg');
 const proof = ['Group totals only', 'No names, ever', 'Every employee owns their account', PILOT.label];
 
 const familiar = [
@@ -74,7 +73,7 @@ const hr = [
     </div>
     {heroImg && (
       <figure class="wk-hero-photo">
-        <img src={heroImg} width="1200" height="900" alt="Coworkers of different ages talking at work" loading="eager" fetchpriority="high" decoding="async" />
+        <img src={heroImg} width="1600" height="900" alt="A woman and a man walking side by side on a tree-lined office campus path, deep in conversation" loading="eager" fetchpriority="high" decoding="async" />
       </figure>
     )}
   </div>
@@ -178,9 +177,7 @@ const hr = [
 
 <section class="wk-section wk-soft">
   <div class="container wk-narrow b6-book">
-    {bookImg
-      ? <img class="b6-bookphoto" src={bookImg} width="600" height="800" alt="The book My4MLife Wellness at Work" loading="lazy" decoding="async" />
-      : <div class="b6-bookmock" aria-hidden="true"><span>My4MLife<br>Wellness<br>at Work</span></div>}
+    <div class="b6-bookmock" aria-hidden="true"><span>My4MLife<br>Wellness<br>at Work</span></div>
     <div>
       <h2 class="wk-h2">A book for every employee</h2>
       <p>Every employee can get <em>My4MLife Wellness at Work</em>, with your company insert card and a QR code. A physical thing to keep.</p>

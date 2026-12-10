@@ -22,6 +22,7 @@
 <div class="rc" data-testid="texas-race">
   {#if card}
     <div class="rc-card" data-testid="race-postcard">
+      <img class="rc-photo" src={card.next ? '/images/race/texas-highway-golden-hour.jpg' : '/images/race/galveston-beach-sunrise.jpg'} width="600" height="400" alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
       <div class="rc-stamp" aria-hidden="true">TX</div>
       <p class="rc-h">Your {who} rolled into {card.town}!</p>
       <p class="rc-b">{card.next ? `Next stop: ${card.next}, ${card.milesToNext.toLocaleString('en-US')} miles.` : 'That is the finish line. Well run.'}</p>
@@ -42,6 +43,7 @@
   .rc-open { margin-top: 8px; font-weight: 600; color: var(--mc-gold); background: none; border: 1px solid var(--mc-line); border-radius: 8px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
   .rc-note { margin: 6px 0 0; font-size: 12px; opacity: 0.8; }
   .rc-card { position: relative; background: var(--mc-gold-tint); border: 2px dashed var(--mc-gold-line); border-radius: 10px; padding: 12px 14px 12px 54px; margin-bottom: 8px; animation: rc-in 0.5s ease-out; }
+  .rc-photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; margin: 0 0 10px; margin-left: -44px; width: calc(100% + 44px); }
   .rc-stamp { position: absolute; left: 10px; top: 10px; width: 34px; height: 34px; border: 2px solid var(--mc-gold); border-radius: 4px; color: var(--mc-gold); font: 800 13px var(--mc-font-ui, system-ui); display: grid; place-items: center; transform: rotate(-6deg); }
   .rc-h { margin: 0; font-weight: 800; font-size: 15px; }
   .rc-b { margin: 2px 0 6px; font-size: 14px; }
