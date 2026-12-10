@@ -14,6 +14,7 @@ PUBLIC_KEYS=(
   "begin-with-the-end-in-mind.pdf"
   "the-logbook-month1.pdf"
   "cohort-workbook-month1.pdf"
+  "at-work/The-My4MLife-Way-at-Work.pdf"
 )
 
 RESOURCES=""

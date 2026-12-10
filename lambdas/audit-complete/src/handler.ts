@@ -9,6 +9,7 @@ import { buildStackCard } from './stackCard';
 import { buildEventBlock, safe, buildBreakdownCard, buildTop3Card, buildBookCard, type BreakdownItem } from './emailCards';
 import { isDemoOrg } from './demoOrg';
 import { buildWorkWelcomeHtml, WORK_WELCOME_SUBJECT } from './workWelcome';
+import { WORK_BOOK_S3_KEY_DEFAULT } from './workBook';
 import { buildWorkRetakeHtml, WORK_RETAKE_SUBJECT, isWorkRetake } from './workRetake';
 import { recordAssessmentContact, cleanSource } from './contact';
 import { resolveOrgDynamic } from './orgLookup';
@@ -190,6 +191,11 @@ async function findCoordinatorIntake(contactId: string): Promise<{ bestTime?: st
 
 // Direct public S3 URLs — bucket policy grants public read on these 2 specific keys.
 // No presigning, no expiration, no version info in the URL.
+function getWorkBookDownloadUrl(): string {
+  const key = process.env.WORK_BOOK_S3_KEY ?? WORK_BOOK_S3_KEY_DEFAULT;
+  return `https://${DIGITAL_BUCKET}.s3.${BUCKET_REGION}.amazonaws.com/${key.split('/').map(encodeURIComponent).join('/')}`;
+}
+
 function getBookDownloadUrl(): string {
   return `https://${DIGITAL_BUCKET}.s3.${BUCKET_REGION}.amazonaws.com/${encodeURIComponent(BOOK_S3_KEY)}`;
 }
@@ -364,6 +370,8 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
   let workbookUrl = '';
   try { bookUrl = getBookDownloadUrl(); } catch (e) { console.warn('book URL build failed', e); }
   try { workbookUrl = getWorkbookDownloadUrl(); } catch (e) { console.warn('workbook URL build failed', e); }
+  let workBookUrl = '';
+  if (company !== null) { try { workBookUrl = getWorkBookDownloadUrl(); } catch (e) { console.warn('work book URL build failed', e); } }
 
   let coordinatorIntake: { bestTime?: string } | null = null;
   if (COORDINATOR_MODE && contactId) {
@@ -374,7 +382,7 @@ async function sendResultsEmail(email: string, firstName: string, scores: any, t
     const nextStep = getRecommendedRx(scores, top3) !== null;
     const html = retake
       ? buildWorkRetakeHtml({ firstName, top3, breakdown, totalScore, band, nextStep, audience })
-      : buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep, bookUrl, audience, demo });
+      : buildWorkWelcomeHtml({ firstName, company, top3, breakdown, totalScore, band, src, nextStep, bookUrl: workBookUrl, audience, demo });
     await lambda.send(new InvokeCommand({
       FunctionName: EMAIL_SENDER_FN,
       InvocationType: 'Event',

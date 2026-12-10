@@ -23,7 +23,7 @@ describe('buildWorkWelcomeHtml', () => {
       'https://www.my4mlife.com/work/privacy', 'Your Top 3 Priorities', 'Your Full Results',
       'Your first step this week: the 32.', 'Chew each bite 32 times, and put your fork down between bites.',
       'Every day, also take your morning walk and log your steps in the app.',
-      'https://app.my4mlife.com/?from=work', 'Begin with the End in Mind', 'https://b.example/book.pdf',
+      'https://app.my4mlife.com/?from=work', 'The My4MLife Way at Work', 'https://b.example/book.pdf',
       "The weekly group session: optional, always open. We'll email you the day and time.",
       '&mdash; The My4MLife at Work team',
     ];
@@ -34,11 +34,18 @@ describe('buildWorkWelcomeHtml', () => {
     expect(tail.indexOf('Begin with the end in mind.')).toBeLessThan(tail.indexOf("Don't lose your identity"));
   });
 
-  it('has exactly one app button and the book cover images', () => {
+  it('carries the work book, not Begin with the End in Mind', () => {
+    const h = html();
+    expect(h).toContain('The My4MLife Way at Work');
+    expect(h).toContain('https://b.example/book.pdf');
+    expect(h).toContain('Download the Book (PDF)');
+    expect(h).not.toContain('Begin with the End in Mind');
+    expect(h).not.toContain('cover-front-email');
+  });
+
+  it('has exactly one app button', () => {
     const h = html();
     expect(h.match(/href="https:\/\/app\.my4mlife\.com\/\?from=work"/g)).toHaveLength(1);
-    expect(h).toContain('https://my4mlife.com/images/book/cover-front-email.png');
-    expect(h).toContain('https://my4mlife.com/images/book/cover-back-email.png');
   });
 
   it('book card only when bookUrl is non-empty', () => {
@@ -69,7 +76,8 @@ describe('buildWorkWelcomeHtml', () => {
 
   it('never contains forbidden words, with or without optional parts', () => {
     for (const h of [html(), html({ nextStep: true }), html({ bookUrl: '' })]) {
-      for (const bad of ['stack', 'Stack', 'Rx', 'Logbook', '$', 'coming soon', 'Protégé', 'retatrutide', 'FDA']) {
+      // The work book card says "18-week Logbook" by design; only check it when the card is absent.
+      for (const bad of ['stack', 'Stack', 'Rx', ...(h.includes('Download the Book') ? [] : ['Logbook']), '$', 'coming soon', 'Protégé', 'retatrutide', 'FDA']) {
         expect(h, bad).not.toContain(bad);
       }
     }
@@ -93,5 +101,25 @@ describe('buildWorkWelcomeHtml', () => {
     }
     expect(html()).toContain('Your employer never sees your results.');
     expect(html()).not.toContain('yours alone');
+  });
+});
+
+import { buildBookCard } from './emailCards';
+import { buildWorkBookCard } from './workBookCard';
+
+describe('work book card / consumer book card', () => {
+  it('escapes the title and returns empty without a url', () => {
+    expect(buildWorkBookCard('', 'x')).toBe('');
+    expect(buildWorkBookCard('https://u', '<b>&')).toContain('&lt;b&gt;&amp;');
+  });
+  it('consumer book card unchanged', () => {
+    const c = buildBookCard('https://u');
+    expect(c).toContain('Begin with the End in Mind');
+    expect(c).toContain('cover-front-email.png');
+  });
+  it('demo email = employee email plus demo block', () => {
+    const e = html(); const d = buildWorkWelcomeHtml({ ...base, demo: true });
+    expect(d).toContain('/work/reporting');
+    expect(d.replace(/<div style="margin:20px 0;padding:18px 22px;border:2px dashed[\s\S]*?<\/div>\n/, '')).toBe(e);
   });
 });

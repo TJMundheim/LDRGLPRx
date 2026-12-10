@@ -1,6 +1,8 @@
 // My4MLife at Work: employee welcome email (TJ 2026-12-04). Signed by the team, never Dr. TJ.
 // Left out on purpose: product stack, Rx card, consumer Logbook, prices.
-import { safe, buildTop3Card, buildBreakdownCard, buildBookCard, type BreakdownItem } from './emailCards';
+import { safe, buildTop3Card, buildBreakdownCard, type BreakdownItem } from './emailCards';
+import { buildWorkBookCard } from './workBookCard';
+import { WORK_BOOK_TITLE } from './workBook';
 
 export const WORK_WELCOME_SUBJECT = 'Welcome to My4MLife at Work: your results and your first step';
 
@@ -66,7 +68,7 @@ ${buildTop3Card(a.top3)}
 ${buildBreakdownCard(a.breakdown, a.totalScore, a.band, 'in week 18')}
 ${firstStepCard}
 ${appCard}
-${buildBookCard(a.bookUrl)}
+${buildWorkBookCard(a.bookUrl, WORK_BOOK_TITLE)}
 <p style="margin:20px 0;font-size:14px;line-height:1.55;color:#222">The weekly group session: optional, always open. We'll email you the day and time.</p>
 ${nextStep}
 ${demo}<p style="color:#666;font-size:13px;font-style:italic;margin:24px 0 0;text-align:center">Begin with the end in mind.<br>Don't lose your identity and your dignity while you still have a choice.<br>&mdash; The My4MLife at Work team</p>
