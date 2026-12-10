@@ -3,7 +3,7 @@
    * Team challenge inside one company. Renders nothing without an orgCode or when the
    * board cannot load. Team numbers show only at 5+ logging members; no person is named.
    */
-  import TexasRouteBar from './TexasRouteBar.svelte';
+  import TexasRace from './TexasRace.svelte';
   import { getIdToken } from '../auth/cognito.js';
   import { fetchTeamBoard, teamAction, teamView, TEAM_API_BASE, type TeamView } from '../teamBoard.js';
 
@@ -26,7 +26,7 @@
 {#if view}
   <div class="tc" data-testid="team-challenge">
     <div class="tc-t">{view.text}</div>
-    {#if view.kind === 'ranked' && view.route && typeof view.miles === 'number'}<TexasRouteBar route={view.route} miles={view.miles} who="team" />{/if}
+    {#if view.kind === 'ranked' && view.route && typeof view.miles === 'number'}<TexasRace route={view.route} miles={view.miles} standings={view.standings} who="team" seenKey={`team_${view.windowStart ?? 'x'}`} />{/if}
     {#if view.kind === 'none'}
       <form onsubmit={(e) => { e.preventDefault(); if (name.trim()) act({ action: 'create', name }); }}>
         <input aria-label="Team name" placeholder="Team name" bind:value={name} maxlength="40" />

@@ -3,11 +3,11 @@
  * error resolves to null so the card simply shows nothing. No person is ever named.
  */
 import { CHALLENGE_API_BASE } from './workChallenge.js';
-import { raceSentence, type RoutePoint } from './texasRace.js';
+import { raceSentence, type RoutePoint, type RaceEntry } from './texasRace.js';
 
 export interface TeamStanding { name: string; status: 'ranked' | 'warming-up'; rank: number | null; avg: number | null }
 export interface TeamBoard {
-  metric?: string; unit?: string; route?: RoutePoint[];
+  metric?: string; unit?: string; route?: RoutePoint[]; window?: { start: string; end: string };
   teams: (TeamStanding & { mine: boolean })[];
   mine: (TeamStanding & { joinCode: string }) | null;
 }
@@ -37,7 +37,7 @@ export async function teamAction(o: Opts, body: { action: 'create'; name: string
 export type TeamView =
   | { kind: 'none'; text: string }
   | { kind: 'warming-up'; name: string; text: string; joinCode: string }
-  | { kind: 'ranked'; name: string; text: string; joinCode: string; route?: RoutePoint[]; miles?: number };
+  | { kind: 'ranked'; name: string; text: string; joinCode: string; route?: RoutePoint[]; miles?: number; standings?: RaceEntry[]; windowStart?: string };
 
 export function teamView(b: TeamBoard | null): TeamView | null {
   if (!b) return null;
@@ -50,7 +50,8 @@ export function teamView(b: TeamBoard | null): TeamView | null {
     const sent = raceSentence(b.route, m.avg);
     const base = { kind: 'ranked' as const, name: m.name, joinCode: m.joinCode };
     if (!sent) return { ...base, text: head };
-    return { ...base, text: `${head}. ${sent}`, route: b.route, miles: m.avg };
+    return { ...base, text: `${head}. ${sent}`, route: b.route, miles: m.avg, windowStart: b.window?.start,
+      standings: b.teams.filter(t => t.status === 'ranked' && typeof t.avg === 'number').map(t => ({ name: t.name, miles: t.avg as number, mine: t.mine })) };
   }
   const avg = `${m.avg.toLocaleString('en-US')} ${b.unit ?? 'steps/day'} average`;
   return { kind: 'ranked', name: m.name, joinCode: m.joinCode, text: m.rank ? `Your team: #${m.rank} of ${n}, ${avg}` : `Your team: ${avg}` };

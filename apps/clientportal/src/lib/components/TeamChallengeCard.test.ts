@@ -6,6 +6,7 @@ import TeamChallengeCard from './TeamChallengeCard.svelte';
 
 const mine = (status: 'ranked' | 'warming-up') => ({ name: 'Alpha', status, rank: status === 'ranked' ? 2 : null, avg: status === 'ranked' ? 8000 : null, joinCode: 'AAAA11' });
 const board = (m: unknown) => ({ unit: 'steps/day', mine: m, teams: [1, 2, 3].map(i => ({ name: `t${i}`, status: 'ranked', rank: i, avg: 1, mine: false })) });
+const texasTeams = [{ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, mine: true }, { name: 'Beta', status: 'ranked', rank: 2, avg: 300, mine: false }, { name: 'Warm', status: 'warming-up', rank: null, avg: null, mine: false }];
 const ok = (b: unknown) => ({ ok: true, json: async () => b });
 
 describe('TeamChallengeCard', () => {
@@ -49,19 +50,37 @@ describe('TeamChallengeCard', () => {
 
 describe('TeamChallengeCard texas', () => {
   const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Fort Worth', mile: 605 }, { town: 'Galveston', mile: 1161 }];
-  const tx = (over: object = {}) => ({ ...board({ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, joinCode: 'AAAA11' }), metric: 'texas', unit: 'map miles', route, ...over });
+  const tx = (over: object = {}) => ({ ...board({ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, joinCode: 'AAAA11' }), metric: 'texas', unit: 'map miles', route, teams: texasTeams, ...over });
   it('shows the sentence, the route bar and the footnote', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(tx())));
     const r = render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
-    await waitFor(() => expect(screen.getByText('Your team: #1 of 3 in the Texas map race. Past Abilene, 512 map miles. Next stop: Fort Worth.')).toBeTruthy());
-    expect(r.container.querySelector('[aria-label="Your team: 512 of 1,161 map miles"]')).toBeTruthy();
-    expect(screen.getByText('Galveston')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Your team: #1 of 2 in the Texas map race. Past Abilene, 512 map miles. Next stop: Fort Worth.')).toBeTruthy());
+    expect(r.container.querySelector('svg[role="img"][aria-label*="Your team: 512 of 1,161 map miles"]')).toBeTruthy();
+    expect(r.container.querySelectorAll('[data-testid="race-marker"]')).toHaveLength(2);
+    expect(screen.getByText('See the whole map')).toBeTruthy();
     expect(screen.getByText("Every 1,000 steps moves you 5 map miles. Teams move by their average, so size doesn't matter.")).toBeTruthy();
+  });
+  it('steps metric never shows the map', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok({ ...board(mine('ranked')), route })));
+    const r = render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText(/Your team: #2 of 3/)).toBeTruthy());
+    expect(r.container.querySelector('[data-testid="texas-race"]')).toBeNull();
   });
   it('no route: no bar', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(tx({ route: undefined }))));
     const r = render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
-    await waitFor(() => expect(screen.getByText('Your team: #1 of 3 in the Texas map race')).toBeTruthy());
-    expect(r.container.querySelector('[data-testid="texas-route"]')).toBeNull();
+    await waitFor(() => expect(screen.getByText('Your team: #1 of 2 in the Texas map race')).toBeTruthy());
+    expect(r.container.querySelector('[data-testid="texas-race"]')).toBeNull();
+  });
+});
+
+describe('TeamChallengeCard postcard key', () => {
+  it('keys by window start', async () => {
+    localStorage.clear();
+    const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Galveston', mile: 1161 }];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok({ metric: 'texas', unit: 'map miles', route, window: { start: '2026-12-01', end: '2026-12-31' },
+      teams: [{ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, mine: true }], mine: { name: 'Alpha', status: 'ranked', rank: 1, avg: 512, joinCode: 'AAAA11' } })));
+    render(TeamChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(localStorage.getItem('m4m_race_seen_team_2026-12-01')).toBe('Abilene'));
   });
 });

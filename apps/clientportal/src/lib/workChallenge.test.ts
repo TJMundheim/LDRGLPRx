@@ -103,3 +103,21 @@ describe('challengeView texas', () => {
     expect(v.route).toBeUndefined();
   });
 });
+
+describe('challengeView texas standings', () => {
+  const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Galveston', mile: 1161 }];
+  const b: any = {
+    metric: 'texas', route, peoId: 'p', window: { start: '2026-12-01', end: '2099-01-01' }, updatedAt: 'x',
+    mine: { orgCode: 'A', company: 'Acme', rank: 2, status: 'ranked', miles: 512 },
+    companies: [{ company: 'Zed', rank: 1, avgSteps: 700, status: 'ranked' }, { company: 'Acme', rank: 2, avgSteps: 512, status: 'ranked' }, { company: 'New', rank: null, avgSteps: null, status: 'warming-up' }],
+  };
+  it('carries standings (company names only) and the window start', () => {
+    const v = challengeView(b, new Date('2026-12-05')) as any;
+    expect(v.standings).toEqual([{ name: 'Zed', miles: 700, mine: false }, { name: 'Acme', miles: 512, mine: true }]);
+    expect(v.windowStart).toBe('2026-12-01');
+  });
+  it('adds mine when the list lacks it', () => {
+    const v = challengeView({ ...b, companies: [b.companies[0]] }, new Date('2026-12-05')) as any;
+    expect(v.standings).toContainEqual({ name: 'Acme', miles: 512, mine: true });
+  });
+});

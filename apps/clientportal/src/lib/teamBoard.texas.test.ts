@@ -27,3 +27,18 @@ describe('teamView texas', () => {
     expect(v.text).toBe('Your team: #1 of 4 in the Texas map race');
   });
 });
+
+describe('teamView texas standings', () => {
+  it('lists ranked teams only, flags mine, and carries the window key', () => {
+    const b = board(1, { teams: [{ name: 'Alpha', status: 'ranked', rank: 1, avg: 512, mine: true }, { name: 'Beta', status: 'ranked', rank: 2, avg: 300, mine: false }, { name: 'Warm', status: 'warming-up', rank: null, avg: null, mine: false }] });
+    const v = teamView(b) as any;
+    expect(v.standings).toEqual([{ name: 'Alpha', miles: 512, mine: true }, { name: 'Beta', miles: 300, mine: false }]);
+  });
+});
+
+describe('teamView texas window', () => {
+  it('carries window.start for the postcard key', () => {
+    const v = teamView(board(1, { window: { start: '2026-12-01', end: '2026-12-31' } })) as any;
+    expect(v.windowStart).toBe('2026-12-01');
+  });
+});
