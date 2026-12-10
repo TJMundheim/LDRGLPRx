@@ -1,0 +1,23 @@
+# The My4MLife Way at Work, v1 draft: notes for Dr. TJ (2026-12-10)
+
+**Files:** `draft/_MASTER.md` (whole book) · `render.py` (6x9, `python3 render.py --pdf`, add `--bw` for grayscale) · `The-My4MLife-Way-at-Work-v1.pdf` (116 pages, about 17,900 words; 15,000 outside the Logbook).
+
+**Rename in one line:** the title is the first line of `_MASTER.md` (`<!-- BOOK_TITLE: ... -->`). Change it, re-render, and the title page, copyright line and PDF file name all follow.
+
+## Where it came from
+- **Count Yourself Skinny:** chapters 2 to 12 adapted into chapters 1, 3 to 12; the counts page, Q&A, Science and Sources reused. Every "skinny" is gone. Payoff is now energy at work and a sharp mind for life.
+- **Still You (v3):** Tasha and the four-sentence why, "who before why", the drawer and custodial-care quote ("the decade nobody insured", no dollar figures), Marcus the caregiver, the five signs and the five-step talk, the 4M weekly check, and the privacy pages.
+- **The app:** all 18 week titles (lessons.ts) and moves (program.ts WORK_MOVES / WORK_BRIDGE) are copied word for word into the Logbook. Step and overnight goals follow `workDailyTargets` (2,500 / 5,000 / 8,000; 12 then 14). Shift advice follows the app's workday copy (workday.ts). Strength snacks follow strength.ts. The Texas route and "1,000 steps = 5 map miles" come from the challenge lambda.
+- **New:** "At work" and "Your schedule" boxes in chapters 3 to 8, the one-page "Your Day, Your Shift" table, chapters 10, 13, 14 and 15, and the work Q&A.
+
+## Please decide
+1. **Week 15 has two names in the app.** The move (program.ts) is "10 sit-to-stands"; the lesson title is "The Chair-Stand Retest". The book prints both. Should one change?
+2. **"Logbook" vs. the Still You style guide,** which said no Logbook for employees. This book uses "Logbook" as you asked. The app's lessons still end "Read more in your book, *Still You*." That footer needs the new title.
+3. **Two sources not on the CYS list:** Boyle 2010 (purpose, "about two and a half times", from BWEM/UD and the week-13 lesson) and the 2024 *Lancet* Commission (14 risk factors, from the week-14 lesson and the Brain Risk Map). I left out the 45% figure. Keep both, or cut?
+4. **The shift-work eating examples** (for example third shift: first bite 5 p.m., last bite 5 a.m.) and "keep the small hours light" are my rules of thumb, labeled as such. Please check that you're comfortable with them.
+5. **The Texas map race** is worded "some companies run it," because the metric is set per company. The line "about seven weeks at 5,000 steps a day" is my arithmetic from the route (1,161 map miles).
+6. **The copyright line** says "TJ Mundheim", as CYS does. Should it be My4MLIFE LLC instead? The ", DC" wording appears only in the copyright-page disclaimer.
+7. **The company page** prints a dashed placeholder: "[ COMPANY NAME ] / [ QR CODE ] / [ SIGN-UP LINK ]". Each company's version needs those filled in before it goes in a welcome packet.
+8. **Three photo slots,** one per Part opener (`[PHOTO: ...]` lines), print as blank space. Their briefs show midlife coworkers, both sexes, with no alcohol.
+9. **"Alcohol today" row:** chapter 9 mentions it once, plainly (no target, no scolding). The Logbook leaves it out. Cut it entirely?
+10. **Not linked:** my4mlife.com/shift-work. It carries Amazon links, so the book points only to /work, /work/family, /work/privacy and the app.
