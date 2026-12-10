@@ -7,7 +7,7 @@ const sharp = require("sharp");
 const fa = require("react-icons/fa");
 const SK = process.env.PPTX_SKILL_SCRIPTS || "/Users/thomasmundheim/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/05f0a689-b3bd-417f-9fb8-dc2d26526007/528874af-4eef-44bb-93b2-cdc75c7de2f7/skills/pptx/scripts/apply_theme.js";
 const { applyTheme } = require(SK);
-const OUT = process.argv[2] || "My4MLife_Talk_v4_5.pptx";
+const OUT = process.argv[2] || "My4MLife_Talk_v4_6.pptx";
 // Editions (one source, three talks): main (full talk) · evening (advisor client evening, ~35 min + host's 5)
 // · guest (10-minute guest spot inside an advisor's own dinner seminar). Usage: node build.js out.pptx --edition=guest --host="Jane Smith"
 const ARG = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").slice(k.length + 3);
@@ -16,7 +16,7 @@ if (!["main", "evening", "guest"].includes(ED)) throw new Error("--edition must 
 const HOST = ARG("host");
 // Workplace variant: WORK_ORG=<code> swaps the closing slide for the "My4MLife at Work" company-kickoff close (needs qr_work.png: WORK_ORG=<code> python3 qr.py talk-<code>).
 const WORK_ORG = process.env.WORK_ORG || "";
-const SKIP = { main: [], evening: [10, 11, 12, 18, 19] };
+const SKIP = { main: [], evening: [10, 11, 12, 18, 19, "18b"] }; // "18b" = Calm Switch (v4.6), main edition only
 const GUEST = [3, 4, 15, 23, 24, 25, 26, 27, 29];
 let cur = 0; // main-deck slide number of the block being built (0 = edition-only slide)
 const inc = (n) => { cur = n; return ED === "guest" ? GUEST.includes(n) : !SKIP[ED].includes(n); };
@@ -352,6 +352,23 @@ async function icon(name, color) {
       txt(s, m[i][3], { x: x + 0.28, y: y + 1.4, w: cw - 0.5, h: 0.9, fontSize: 18, color: "FFFFFF", valign: "top" });
     }
     s.addNotes(note(18));
+  }
+  // NEW in v4.6: the Calm Switch audience moment (~60 seconds), main edition only
+  if (inc("18b")) {
+    const s = slide("FREE_BRAIN", "Brain");
+    kicker(s, "60 SECONDS  ·  DO IT WITH ME", K.goldL, 0.8);
+    big(s, "Your Calm Switch", { x: M + 0.2, y: 1.25, w: CW - 0.4, h: 1.2, fontSize: 64, valign: "middle" });
+    txt(s, "The line between your gut and your brain", { x: M + 0.2, y: 2.5, w: CW - 0.4, h: 0.7, fontSize: 30, italic: true, color: K.goldL, valign: "middle" });
+    const st = [["FaWind", "1", "In through your nose: 4"], ["FaVolumeUp", "2", "Lips closed. Hum it out: 8"], ["FaRedo", "3", "Five times."]];
+    const gap = 0.3, cw = (CW - 2 * gap) / 3;
+    for (let i = 0; i < 3; i++) {
+      const x = M + i * (cw + gap), y = 3.55;
+      card(s, x, y, cw, 2.9, { name: "Step " + st[i][1], fill: i === 2 ? "1C2F6A" : undefined, line: i === 2 ? K.gold : undefined, tr: i === 2 ? 8 : undefined });
+      await ring(s, st[i][0], x + 0.3, y + 0.3, 0.9, K.gold, "Step " + st[i][1]);
+      big(s, st[i][1], { x: x + cw - 1.3, y: y + 0.2, w: 1.0, h: 1.1, fontSize: 60, color: K.gold, align: "right", valign: "middle" });
+      txt(s, st[i][2], { x: x + 0.3, y: y + 1.45, w: cw - 0.6, h: 1.3, fontSize: 28, bold: true, color: "FFFFFF", valign: "top" });
+    }
+    s.addNotes("AUDIENCE MOMENT, about 60 seconds. No pitch from the stage. No product or program mentioned here. Say it, do it with them, keep your own pace slow.\n\nEverybody, sit up for a second. We're going to do something your body already knows how to do. Breathe in through your nose... two, three, four. Now close your lips and hum it out, long and low... keep going... [Do it with them.] Again. In... and hum. [Once more.] One more. ... [Pause. Let the room be quiet for a breath.]\n\nNotice anything? Your shoulders came down. Your heart slowed down. That's your vagus nerve, the line between your gut and your brain. You just flipped your Calm Switch, and it cost you thirty seconds.\n\nNow picture doing that before every meeting, or before you walk in the door at home. [Then straight on to the quick check-in.]");
   }
   if (inc(19)) {
     const s = slide("FREE_BRAIN", "Brain");

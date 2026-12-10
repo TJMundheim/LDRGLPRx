@@ -36,11 +36,14 @@ doc=SimpleDocTemplate(OUT,pagesize=letter,leftMargin=0.75*inch,rightMargin=0.75*
 st=[Spacer(1,1.6*inch),Paragraph('PRESENTER SCRIPT',H),Paragraph('Begin with the End in Mind: Body, Brain, Bank',ParagraphStyle('c',parent=T,fontSize=26,leading=31)),
     Paragraph(f'Dr. TJ Mundheim  ·  My4MLife  ·  Talk {V}  ·  30–40 minutes',B),Spacer(1,0.25*inch),
     Paragraph('<b>Before the doors open:</b> on every seat, a wrapped snack, a small water and the seat card ("Don\'t open your snack until Dr. TJ says so"; the back has the MindSpan assessment QR code). Put the pre-show slide (slide 1) on screen. Regenerate the QR codes with tonight\'s event tag, and fill in the Wi-Fi details.',B),
-    Paragraph('<b>Timing guide:</b> Opening ~5 min (slides 2–6) · Body ~8 min (7–13) · Brain ~12 min (14–21) · Bank ~8 min, longer or shorter for the room (22–29) · Close and drawing ~6 min (30–34), then Q&amp;A. To stay inside 40 minutes, shorten the Bank section for general crowds.',B),
+    Paragraph('<b>Timing guide:</b> Opening ~5 min (slides 2–6) · Body ~8 min (7–13) · Brain ~13 min (14–22, includes the 60-second Calm Switch on slide 19) · Bank ~8 min, longer or shorter for the room (23–30) · Close and drawing ~6 min (31–35), then Q&amp;A. The Calm Switch adds about one minute to the talk. To stay inside 40 minutes, shorten the Bank section for general crowds.',B),
     Paragraph('One page per slide: the slide on top, what to say underneath. The Sources slide stays in the deck for questions.',B),PageBreak()]
 imgs=sorted(glob.glob(IMGDIR.rstrip('/')+'/sl-*.jpg'))
 assert len(imgs)==len(p.slides),(len(imgs),len(p.slides))
-OVR={3:"Take one bite. Count every chew.",4:"Most people chew 10–15 times. Tonight, we count to 32.",7:"You'll never count a calorie. You'll count to 32 instead.",13:"Why does any of this matter? Because of how it ends.",16:"Up to 45% of dementia cases may be preventable or delayed",20:"The granddaughter's wedding",21:"Who are you doing this for?",26:"Medicare pays $0 toward custodial care",30:"Last bite. Fork down. Count to 32 with me."}
+OVR0={3:"Take one bite. Count every chew.",4:"Most people chew 10–15 times. Tonight, we count to 32.",7:"You'll never count a calorie. You'll count to 32 instead.",13:"Why does any of this matter? Because of how it ends.",16:"Up to 45% of dementia cases may be preventable or delayed",20:"The granddaughter's wedding",21:"Who are you doing this for?",26:"Medicare pays $0 toward custodial care",30:"Last bite. Fork down. Count to 32 with me."}
+calm=[i+1 for i,s_ in enumerate(p.slides) if title_of(s_)=='Your Calm Switch']
+OVR={(k+1 if calm and k>=calm[0] else k):v for k,v in OVR0.items()}
+if calm: OVR[calm[0]]='Your Calm Switch (about 60 seconds)'
 for i,(sl,img) in enumerate(zip(list(p.slides),imgs)):
     notes=sl.notes_slide.notes_text_frame.text
     long=len(notes)>1100; sty=B; iw=(5.6 if long else 6.6)*inch
