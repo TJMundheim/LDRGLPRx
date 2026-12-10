@@ -26,7 +26,10 @@
 {/if}
 
 <style>
-  .wd { margin: 0 0 12px; }
+  /* Own card look: MissionControl's .zoomcard styles are scoped and never reached this child (2026-12-10). */
+  .wd { margin: 0 0 12px; background: var(--mc-panel); border: 1px solid var(--mc-line); border-radius: var(--mc-r-md); padding: 14px 16px; max-width: 640px; box-shadow: var(--mc-shadow-sm); }
+  .wd .zt { font-family: var(--mc-font-display); font-size: 17px; font-weight: 700; color: var(--mc-ink); }
+  .wd .zm { font-size: 13px; color: var(--mc-muted); margin-top: 4px; line-height: 1.5; }
   .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .opt { min-height: 44px; padding: 0 14px; text-align: left; border: 1px solid var(--mc-gold-line); border-radius: 9px; background: var(--mc-panel-raised); color: var(--mc-ink); font-size: 14px; font-weight: 600; cursor: pointer; }
   .wdc { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 12px; color: var(--mc-muted); max-width: 640px; }

@@ -129,6 +129,38 @@ describe('MissionControl work home (A.7)', () => {
     h.ws = null;
   });
 
+  it('first sign-in (work, week 1, nothing logged): warm hero sits on top with one first action', async () => {
+    const { container } = await mount('work');
+    const hero = container.querySelector('[data-testid="work-hero"]')!;
+    expect(hero).toBeTruthy();
+    expect(container.querySelector('.mc')!.firstElementChild).toBe(hero);
+    expect(hero.contains(container.querySelector('.head'))).toBe(true);
+    const t = hero.textContent!;
+    expect(t).toContain('Week 1 of 18');
+    expect(t).toContain('The 32');
+    expect(t).toContain('Welcome aboard.');
+    expect(t).toContain('Start your streak today');
+    const ctas = hero.querySelectorAll('button');
+    expect(ctas.length).toBe(1);
+    expect(ctas[0].textContent).toContain("Log today's first count");
+  });
+
+  it("hero CTA focuses this week's count box (week 1: chews)", async () => {
+    const { container } = await mount('work');
+    await fireEvent.click(container.querySelector('[data-testid="work-hero"] button')!);
+    expect((document.activeElement as HTMLInputElement).getAttribute('aria-label')).toBe('Chews per bite average');
+  });
+
+  it('standard members and family on the standard track never get the work hero', async () => {
+    let { container } = await mount('standard');
+    expect(container.querySelector('[data-testid="work-hero"]')).toBeNull();
+    expect(container.querySelector('.mc')!.firstElementChild!.classList.contains('head')).toBe(true);
+    container.remove();
+    ({ container } = await mount('standard', 0, { fam: 'FAM9' }));
+    expect(container.querySelector('[data-testid="work-hero"]')).toBeNull();
+    expect(container.querySelector('.mc')!.firstElementChild!.classList.contains('head')).toBe(true);
+  });
+
   it('greeting follows the local time of day for everyone', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 7, 20, 0, 0));

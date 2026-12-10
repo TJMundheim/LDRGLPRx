@@ -47,10 +47,13 @@
 {/if}
 
 <style>
-  .lc { background: var(--mc-panel); border: 1px solid var(--mc-line); border-radius: var(--mc-r-md); padding: 12px 14px; margin: 0 0 12px; font-size: 14px; }
-  .lc-k { font-size: 12px; opacity: .7; }
-  .lc-t { font-weight: 600; margin: 2px 0 6px; }
-  .lc p { margin: 0 0 8px; }
-  .lc-more { opacity: .75; }
-  .lc-read { font-weight: 600; }
+  /* Warm reading card: gold rule, serif title, readable body (TJ 2026-12-10 "sterile" walk). */
+  .lc { background: var(--mc-panel); border: 1px solid var(--mc-line); border-left: 4px solid var(--mc-gold-soft); border-radius: var(--mc-r-md); padding: 14px 16px; margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: var(--mc-ink); max-width: 640px; box-shadow: var(--mc-shadow-sm); }
+  .lc-k { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mc-gold); }
+  .lc-t { font-family: var(--mc-font-display); font-size: 19px; font-weight: 700; line-height: 1.25; margin: 4px 0 8px; }
+  .lc p { margin: 0 0 10px; }
+  .lc-more { color: var(--mc-muted); font-size: 14px; }
+  .lc-read { font-weight: 600; color: var(--mc-good-bright); }
+  .lc button { min-height: 44px; padding: 0 18px; border: 1px solid var(--mc-gold-line); border-radius: 9px; background: var(--mc-gold-tint); color: var(--mc-gold-dim); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .lc button:disabled { opacity: .6; cursor: default; }
 </style>

@@ -38,6 +38,9 @@
   import WorkExtras from './WorkExtras.svelte';
   import LessonCard from './LessonCard.svelte';
   import HomeMore from './HomeMore.svelte';
+  import WorkHero from './WorkHero.svelte';
+  import { heroModel } from '../workHome.js';
+  import { countFieldsFor } from '../counts.js';
   import StrengthCard from './StrengthCard.svelte';
   import WorkdayPicker from './WorkdayPicker.svelte';
   import { workdayFromRows, workdayCopy, WORKDAY_ACTION, WORKDAY_OPTIONS, type WorkdayKey } from '../workday.js';
@@ -461,6 +464,23 @@
   });
 
   const headerDate = $derived(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+
+  // ── At Work hero (work track on the simple home only; everyone else keeps the plain header) ──
+  const showHero = $derived(simple && isWork);
+  const heroTitle = $derived(bridgeMove ? bridgeMove.title
+    : pastOnRamp ? (yCard?.kind === 'step' ? yCard.step.title : 'Keep what you\u2019ve built')
+    : move.title);
+  const heroTheme = $derived(bridgeMove ? bridgeMove.theme : pastOnRamp ? '' : move.theme);
+  const hero_ = $derived(heroModel({ week: rawWeek, title: heroTitle, theme: heroTheme, entries, today }));
+  /** Hero CTA: jump to My counts and put the cursor in this week's count box (else the first box). */
+  function goLog(): void {
+    const root = document.querySelector('.mc .counts');
+    if (!root) return;
+    const f = countFieldsFor('work').find(x => x.actionId === move.actionId && !pastOnRamp);
+    const input = (f && root.querySelector<HTMLInputElement>(`input[aria-label="${f.label} ${f.unit}"]`)) || root.querySelector<HTMLInputElement>('input');
+    (root as HTMLElement).scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    input?.focus({ preventScroll: true });
+  }
   function fmtEvent(e: Event): string {
     return new Date(e.startsAt).toLocaleString(undefined, {
       weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -767,12 +787,16 @@
   {/snippet}
 
 
-<div class="mc">
+<div class="mc" class:simple>
   {#if loading}
     <p class="meta">Loading…</p>
   {:else}
+    {#if showHero}
+      <WorkHero model={hero_} greeting={`${greeting(now)}${firstName ? `, ${firstName}` : ''}.`} dateLine={`${headerDate} · ${yv.headerLine}`} onCta={goLog} />
+    {:else}
     <h1 class="head">{greeting(now)}{firstName ? `, ${firstName}` : ''}.</h1>
     <p class="sub">{headerDate} · {isWork || pastOnRamp ? yv.headerLine : `Week ${currentWeek} of ${PROGRAM_WEEKS} · ${isWork ? move.theme : `${move.theme} month`}`}</p>
+    {/if}
 
     {#if simple}
       <section class="simple-block" data-testid="simple-today">
@@ -867,7 +891,14 @@
   .sec { font-size: 11px; font-weight: 600; color: var(--mc-muted); letter-spacing: .2em; text-transform: uppercase; margin: 22px 0 10px; }
   .secnote { font-weight: 400; color: var(--mc-faint); text-transform: none; letter-spacing: 0; font-size: 11px; margin-left: 6px; }
   .simple-block { margin-bottom: 8px; }
-  .simple-h { margin-top: 18px; }
+  /* Simple (At Work) home: warmer, sentence-case section heads with a gold rule instead of tiny grey caps. */
+  .simple-h { margin: 26px 0 10px; font-family: var(--mc-font-display); font-size: 19px; font-weight: 700; color: var(--mc-ink); letter-spacing: 0; text-transform: none; display: flex; align-items: center; gap: 10px; max-width: 640px; }
+  .simple-h::after { content: ''; flex: 1; height: 1px; background: var(--mc-gold-line); }
+  .mc.simple [data-testid="simple-week"] .movebanner { background: linear-gradient(135deg, var(--mc-gold-tint), var(--mc-panel) 70%); max-width: 640px; }
+  .mc.simple [data-testid="simple-week"] .zoomcard { border-color: var(--mc-line); box-shadow: var(--mc-shadow-sm); }
+  .mc.simple [data-testid="simple-week"] .zm { font-size: 14px; line-height: 1.55; color: var(--mc-ink); }
+  .mc.simple [data-testid="simple-week"] ul.zm { padding-left: 18px; }
+  .mc.simple [data-testid="your-number"] .zoomcard { border-color: var(--mc-line); }
   .meta { font-size: 11.5px; color: var(--mc-muted); margin: 6px 0 4px; }
 
   .dash-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 20px; align-items: start; }
