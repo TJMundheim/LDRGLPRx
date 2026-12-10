@@ -16,7 +16,7 @@
 - Website /calm-switch built (links from /solutions/gut, /solutions/nervous-system, /work/program). Not deployed.
 - App: Calm Switch card + 3-min guided reset on work, cohort and family homes; bonus only (local tally). Not deployed.
 - Talk deck v4.6: slide 19 hum-together moment (evening/guest editions unchanged, still v4.5).
-- Photos: Artlist not signed in (Claude's browser pane, cookies declined). Option B: Bedrock Stability Image Ultra in us-west-2 needs TJ's OK to accept Stability terms.
+- Photos 2026-12-10: ALL 32 shots generated in Artlist via Claude in Chrome (TJ's account, ~4,810 of 16,500 credits) and checked by eye. Picks + asset ids: docs/at-work/photos/artlist-picks-2026-12-10.md (Week 14 rerolled: pharmacy pill shelves). Chrome blocks every Artlist download after the first. NEXT: TJ allows multiple downloads for toolkit.artlist.io in Chrome, then Claude downloads, crops (banners to 3:1 at 1206px), saves JPEGs to the shot-list paths and wires them into /work + app.
 
 **REMIND TJ (asked 2026-12-10):** (1) vagus nerve: "Calm Switch" library drafted at docs/calm-switch/LIBRARY.md (Hum Break signature, 30 text prompts), awaiting TJ review + his references; (2) toll-free SMS number setup. Book title LOCKED by TJ: *My4MLife Wellness at Work: Small daily habits for more energy, a healthier body, and a sharper mind, at work, at home, and for life.* Applied to book, app lessons, 5 website pages, welcome email (not deployed); Still You retired. Files: docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1.pdf (+ -welcome.pdf).
 
