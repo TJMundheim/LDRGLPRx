@@ -40,3 +40,4 @@
 
 
 - **2026-12-11 Back cover APPROVED (TJ):** "Small daily counts. Big energy." headline and blurb. Paperback cover rebuilt for the Amazon edition's 117 pages (spine 0.263 in, full wrap 12.513 x 9.25 in): cover/full-cover-paperback-6x9.pdf.
+- **2026-12-11 Back-cover web address (TJ):** changed to my4mlife.com/work/book so Amazon buyers land on the free app sign-up, matching the six mentions inside the book.

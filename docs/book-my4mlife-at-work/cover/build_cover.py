@@ -89,7 +89,7 @@ html,body{{width:{W}in;height:{H}in;background:{TEAL};overflow:hidden}}
 <p class="blurb">You get more energy now and a sharper mind for life.</p>
 </div>
 <div class="dig">Don't lose your identity and your dignity while you still have a choice.</div>
-<div class="url">my4mlife.com/work</div>
+<div class="url">my4mlife.com/work/book</div>
 </body></html>'''
 (D/'full-cover-paperback-6x9.html').write_text(html)
 pdf = D/'full-cover-paperback-6x9.pdf'
