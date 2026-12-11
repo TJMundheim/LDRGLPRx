@@ -21,6 +21,8 @@
 - No photos (print cost): three simple drawn illustrations at the Part openers.
 - Company page placeholders: keep.
 - Cover: cover/ (teal/navy/yellow, CYS family). Rebuild: `python3 cover/build_cover.py --pages 118`. Back-cover headline "Small daily counts. Big energy." and "No gym, no special gear, no big life change." are new wording for TJ to approve.
+- 2026-12-10 VOICE DECISION: TJ chose the RESEARCH VOICE. _MASTER.md is now the team/research-voice text ("Dr. TJ" only on the copyright page; Q&A "Where does this advice come from?"; "About My4MLife at Work"). The author-voice text is in git history (commit 5ba320ba and earlier). Welcome-email copy re-uploaded with the research voice.
+- Kindle edition: KEPT (TJ). See kindle/.
 - Next: TJ proofreads v1 (118 pages) and marks changes.
 
 ## Earlier questions (now answered above)

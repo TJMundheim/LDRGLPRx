@@ -64,11 +64,12 @@ BISAC equivalents to look for when KDP shows the codes: HEA000000 (Health & Fitn
 - ISBN: free KDP ISBN, or your own for the My4MLife Press imprint (TJ to decide)
 - Expanded distribution: TJ to decide
 
-## Kindle edition
+## Kindle edition (TJ 2026-12-10: KEEP the Kindle edition)
 
+- TJ's reasoning: many readers won't use the Logbook anyway; they still get the information on Kindle, and seeing its value may lead them to buy the paperback.
 - Description, keywords and categories: same as the paperback (KDP shares the description across formats).
 - Cover: `docs/book-my4mlife-at-work/cover/wellness-at-work-kindle-cover.jpg` (front only).
-- Format note: the 18-week Logbook is a write-in section. On Kindle it cannot be written in with a pen; the daily numbers can still be tracked in the My4MLife app. If TJ wants a Kindle edition, check that the Logbook tables and the one-page summaries reflow properly on a small screen, or consider a paperback-only launch. The description line "Fill it in with a pen" applies to the paperback; leave as is only if the Kindle page will still show the paperback alongside.
+- Interior: `docs/book-my4mlife-at-work/kindle/wellness-at-work-kindle-v1.docx` (build: `python3 docs/book-my4mlife-at-work/kindle/build_kindle_docx.py`). The write-in Logbook pages are replaced by a short "Your Logbook" chapter: track the counts in the app, or get the paperback for the printed Logbook. Every change is listed in `kindle/kindle-edition-changes.md`.
 - Enroll in KDP Select? TJ to decide.
 
 ## Pricing

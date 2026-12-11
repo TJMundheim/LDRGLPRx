@@ -35,7 +35,7 @@ Nobody is going to make you do any of it. There's no quiz on Monday, and nobody 
 
 *With the 18-week Logbook*
 
-**Dr. TJ and the My4MLife at Work team**
+**The My4MLife at Work team**
 
 ---
 
@@ -101,7 +101,7 @@ First Edition, 2026
 - The Science, Briefly
 - Sources
 - Pass It On
-- About Dr. TJ and the Team
+- About My4MLife at Work
 
 # How This Book Works With the App
 
@@ -258,7 +258,7 @@ A "no" isn't a failure. It's next week's one adjustment.
 
 ## Who, before why
 
-Most programs ask, "Why do you want to do this?" Good question. Wrong first question. Here's mine:
+Most programs ask, "Why do you want to do this?" Good question. Wrong first question. Try this one instead:
 
 > **Who are you doing this for?**
 
@@ -489,7 +489,7 @@ This is the count almost nobody knows about, and it may be the highest-payoff te
 
 Your body runs on a master clock, and that clock is set by light, specifically bright light early in your day. Get it, and your clock keeps good time, so you're alert during the day and sleepy at night. Miss it, and the clock tends to drift later.
 
-The dose is small. My rule of thumb: **about ten minutes outside, within an hour of waking.** Five minutes on a bright day; closer to twenty when it's heavily overcast. In one study of 109 office workers, those who got more bright light in the morning tended to fall asleep faster and report better sleep. That's a link, not a guarantee, but it's a cheap bet.
+The dose is small. A good rule of thumb: **about ten minutes outside, within an hour of waking.** Five minutes on a bright day; closer to twenty when it's heavily overcast. In one study of 109 office workers, those who got more bright light in the morning tended to fall asleep faster and report better sleep. That's a link, not a guarantee, but it's a cheap bet.
 
 Two rules:
 
@@ -692,7 +692,7 @@ Count what just happened:
 4. **Tonight's sleep.** The light that hit your eyes helped set tonight's sleepiness. ☑
 5. **Water.** Glass one before you leave, glass two when you get back. ☑
 
-Then eat your first meal the way you eat every meal now: one bite, fork down, 32 chews. Make it protein first: eggs, fish, meat, or plain yogurt before anything else on the plate. My rule of thumb is thirty to forty grams, and you won't weigh it. Four or five eggs, or a palm-and-a-half of chicken or fish, gets you there.
+Then eat your first meal the way you eat every meal now: one bite, fork down, 32 chews. Make it protein first: eggs, fish, meat, or plain yogurt before anything else on the plate. A good rule of thumb is thirty to forty grams, and you won't weigh it. Four or five eggs, or a palm-and-a-half of chicken or fish, gets you there.
 
 This is why the stack beats the checklist. You're not keeping six habits. You're keeping one appointment with yourself, and the habits ride along for free.
 
@@ -750,7 +750,7 @@ Work has seasons. Quarter close. Inventory. Tax season. The big launch. The week
 - **Travel weeks.** Pack your walking shoes first. Chapter 10 has the conference plan.
 - **Overtime and double shifts.** Protect the sleep count before any other. Everything else can shrink. Sleep can't.
 
-In one study, 96 volunteers practiced a new daily habit for 12 weeks. The typical person took about 66 days for it to feel automatic, but the range was huge, from about two and a half weeks to well past the end of the study. A single missed day made little difference. So a slip is no reason to quit. "Never miss twice" is my rule of thumb, not a research finding. It works anyway.
+In one study, 96 volunteers practiced a new daily habit for 12 weeks. The typical person took about 66 days for it to feel automatic, but the range was huge, from about two and a half weeks to well past the end of the study. A single missed day made little difference. So a slip is no reason to quit. "Never miss twice" is a rule of thumb, not a research finding. It works anyway.
 
 ## Pick your keepers
 
@@ -859,7 +859,7 @@ Leg strength tracks with staying on your feet and on your own. A body that can s
 
 ## Week 16: protein first
 
-Most people eat too little protein early in the day, then pay for it at 3 p.m. The rule: **break your fast with protein first.** My rule of thumb is thirty to forty grams, and you won't weigh it. Four or five eggs gets you there. So does a palm-and-a-half of chicken or fish, or a big bowl of plain yogurt. Protein keeps you full longer and helps you hold on to muscle. Eaten first, it leaves less room for the pastry tray.
+Most people eat too little protein early in the day, then pay for it at 3 p.m. The rule: **break your fast with protein first.** A good rule of thumb is thirty to forty grams, and you won't weigh it. Four or five eggs gets you there. So does a palm-and-a-half of chicken or fish, or a big bowl of plain yogurt. Protein keeps you full longer and helps you hold on to muscle. Eaten first, it leaves less room for the pastry tray.
 
 ## Week 17: stop one thing
 
@@ -905,7 +905,7 @@ Your account is yours. If you change jobs, your results and your history go with
 
 ## The deep version
 
-This book is the starter. When you want the whole picture (your gut, your hormones, your muscle, your environment, and the full 4M), the deep version is my other book, *Begin with the End in Mind*, and the free program built around it at my4mlife.com.
+This book is the starter. When you want the whole picture (your gut, your hormones, your muscle, your environment, and the full 4M), the deep version is the companion book, *Begin with the End in Mind*, and the free program built around it at my4mlife.com.
 
 ## One last thing
 
@@ -917,7 +917,7 @@ Turn back to the Starting Line page in the Logbook. Read the name you wrote. Rea
 
 Until then: fork down. Chew. Count.
 
-**— Dr. TJ**
+**— The My4MLife at Work team**
 
 > **Tonight's count:** Block seven minutes on your calendar for week 18. Call it "Retake MindSpan." Don't move it.
 >
@@ -1961,8 +1961,8 @@ It's about your energy at work and your mind for life. Your waistline usually co
 **I missed three days at a conference. Is it over?**
 It's not over. It's Tuesday. When you've already missed twice, the rule becomes: start a new streak today, at your very next meal. One bite, fork down, 32. You're back.
 
-**Why should I listen to you about any of this?**
-Fair question. Ask it of everyone who wants your attention about your health. My answer: thirty years in practice watching what actually makes people healthier, a career built on putting the right specialists together, and a book that asks you to buy nothing and prints its sources in the back. Where a number is my own rule of thumb, I've said so.
+**Where does this advice come from?**
+Fair question. Ask it of everyone who wants your attention about your health. Here's ours. It comes from published research, and the sources are listed in the back of this book. It was put together by a team of different specialists, not one voice. It asks you to buy nothing. And where a number is a rule of thumb rather than a research finding, we say so.
 
 # The Science, Briefly
 
@@ -1980,7 +1980,7 @@ Slow breathing, around six breaths a minute with a long exhale, is one of the be
 
 ### The space (Chapter 4)
 
-Eating within a shorter daily window is being studied actively, and the results are mixed. In one small study, eight men with prediabetes who ate within an early 6-hour window had better insulin sensitivity and blood pressure, even though the study held their weight steady on purpose. But a larger 12-week trial of a 16-hour overnight fast found people lost no more weight than those eating regular meals. So the hours are one lever, not a magic window. They're free and easy to count. The 3-hours-before-bed count and the shift-work eating examples are my own rules of thumb, not findings from these studies.
+Eating within a shorter daily window is being studied actively, and the results are mixed. In one small study, eight men with prediabetes who ate within an early 6-hour window had better insulin sensitivity and blood pressure, even though the study held their weight steady on purpose. But a larger 12-week trial of a 16-hour overnight fast found people lost no more weight than those eating regular meals. So the hours are one lever, not a magic window. They're free and easy to count. The 3-hours-before-bed count and the shift-work eating examples are rules of thumb, not findings from these studies.
 
 ### The steps (Chapter 5)
 
@@ -2004,7 +2004,7 @@ The 2024 *Lancet* Commission on dementia named 14 risk factors that people can c
 
 ### Doing it together, and the streak (Chapters 12 and 13)
 
-In a structured weight-loss program, people who joined with friends or family and got extra social support finished far more often than people who joined alone: 95 percent compared with 76. In a habit study, 96 volunteers practiced a new daily habit for 12 weeks; the typical person took about 66 days for it to feel automatic, the range was huge, and a single missed day made little difference. "Never miss twice" is my rule of thumb, not a research finding. Studies of people trying to lose weight link regular self-weighing with better results and have not found that it harms mood; once a week is my choice for this book because it's simple.
+In a structured weight-loss program, people who joined with friends or family and got extra social support finished far more often than people who joined alone: 95 percent compared with 76. In a habit study, 96 volunteers practiced a new daily habit for 12 weeks; the typical person took about 66 days for it to feel automatic, the range was huge, and a single missed day made little difference. "Never miss twice" is a rule of thumb, not a research finding. Studies of people trying to lose weight link regular self-weighing with better results and have not found that it harms mood; once a week is our choice for this book because it's simple.
 
 # Sources
 
@@ -2037,7 +2037,7 @@ In a structured weight-loss program, people who joined with friends or family an
 <li><strong>Your numbers.</strong> Livingston G, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. <em>The Lancet.</em> 2024;404(10452):572–628.</li>
 </ol>
 
-<!-- One source above is new to this book (not in the CYS list): Livingston 2024 (Lancet Commission; used in the app's week-14 lesson and Brain Risk Map). Kept by TJ 2026-12-10. -->
+<!-- One source above is new to this book (not in the CYS list): Livingston 2024 (Lancet Commission; used in the app's week-14 lesson and Brain Risk Map). Kept 2026-12-10. -->
 
 # Pass It On
 
@@ -2053,11 +2053,9 @@ The counts spread the way they're taught: one person, one lunch, one "why is you
 
 Your company can ask for more copies by writing to **support@my4mlife.com**.
 
-# About Dr. TJ and the Team
+# About My4MLife at Work
 
-**Dr. TJ** is the founder of My4MLife. A former Texas Tech track-and-field record-holder, he has spent thirty years putting teams of different specialists under one roof to get results no single discipline can, and testing every habit on himself first. He is an educator, not your doctor. His larger work on keeping the mind sharp for life, *Begin with the End in Mind*, and the free program built around it live at [my4mlife.com](https://my4mlife.com).
-
-**The My4MLife at Work team** runs the program every day: the weekly lessons, the app, the team challenges, the weekly group session, and the free care coordinator calls. Medical care, if you ever want it, comes from independent, licensed physicians.
+**My4MLife at Work** is a free, eighteen-week workplace wellness program built by a team of specialists on published research. This book matches the app week by week: the same counts, the same lessons, the same Logbook. The team runs it every day: the weekly lessons, the app, the team challenges, the weekly group session, and the free care coordinator calls. We are educators, not your doctor. Medical care, if you ever want it, comes from independent, licensed physicians. To learn more, visit [my4mlife.com/work](https://my4mlife.com/work).
 
 *This book is for educational purposes only and is not medical advice. Consult a licensed clinician before beginning any change to diet, eating schedule, sleep schedule, or exercise, particularly if you take medication, are pregnant, have diabetes, or have a history of disordered eating.*
 {: .disclaimer }
