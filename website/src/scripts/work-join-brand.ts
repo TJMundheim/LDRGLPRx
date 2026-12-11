@@ -39,7 +39,7 @@ export const safeLogos = (b: Brand): string[] => [b.logoUrl, b.peoLogoUrl].filte
 export function orgCodeToFetch(search: string): string | null {
   let q: URLSearchParams;
   try { q = new URLSearchParams(search); } catch { return null; }
-  if (q.get('rel') === 'partner' || FAM_RE.test((q.get('fam') || '').toLowerCase())) return null;
+  if (q.get('rel') === 'partner' || q.get('rel') === 'reader' || FAM_RE.test((q.get('fam') || '').toLowerCase())) return null;
   const code = (q.get('org') || '').toLowerCase();
   return ORG_RE.test(code) ? code : null;
 }

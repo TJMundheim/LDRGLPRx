@@ -38,7 +38,7 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
       try {
         var q = new URLSearchParams(location.search);
         v = (q.get('org') || '').toLowerCase();
-        rel = q.get('rel') === 'partner' ? 'partner' : '';
+        rel = q.get('rel') === 'partner' ? 'partner' : (q.get('rel') === 'reader' ? 'reader' : '');
         fam = (q.get('fam') || '').toLowerCase();
         src = q.get('src') || ''; // e.g. talk-<code>: kept so talk attribution reaches the assessment POST
       } catch (e) {}
@@ -52,12 +52,22 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
       }
       if (RE.test(v)) {
         // A company link starts fresh: a family/partner tag left in this tab must not untag an employee.
-        try { sessionStorage.setItem('my4m_org', v); sessionStorage.removeItem('my4m_fam'); if (rel !== 'partner') sessionStorage.removeItem('my4m_rel'); } catch (e) {}
+        try { sessionStorage.setItem('my4m_org', v); sessionStorage.removeItem('my4m_fam'); if (rel !== 'partner' && rel !== 'reader') sessionStorage.removeItem('my4m_rel'); } catch (e) {}
         out.set('org', v);
       }
       if (rel === 'partner') {
         try { sessionStorage.setItem('my4m_rel', 'partner'); } catch (e) {}
         out.set('rel', 'partner');
+      }
+      if (rel === 'reader') {
+        // Book reader, no employer: no company in the words, the tag or the stored org.
+        try { sessionStorage.setItem('my4m_rel', 'reader'); sessionStorage.removeItem('my4m_org'); sessionStorage.removeItem('my4m_fam'); } catch (e) {}
+        out.set('rel', 'reader');
+        v = '';
+        out.delete('org');
+        var rm = d && d.getElementById('wj-msg'); if (rm) rm.textContent = 'You have the book. The app is free.';
+        var rg = d && d.getElementById('wj-gets'); if (rg) rg.hidden = true;
+        var rp = d && d.getElementById('wj-priv'); if (rp) rp.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
       }
       if (src) out.set('src', src);
       if (rel === 'partner' || FAM_RE.test(fam)) {
@@ -67,7 +77,7 @@ const API: string = import.meta.env.PUBLIC_WORK_SIGNUP_API_URL ?? 'https://v9svm
         var gt = d && d.getElementById('wj-gets'); if (gt) gt.hidden = true;
         var pv = d && d.getElementById('wj-priv'); if (pv) pv.innerHTML = '<a href="/work/privacy">Your results stay yours. Read how your data is handled.</a>';
       }
-      if (v === 'demo' && !(rel === 'partner' || FAM_RE.test(fam))) { var dm = d && d.getElementById('wj-demo'); if (dm) dm.hidden = false; }
+      if (v === 'demo' && !(rel === 'partner' || rel === 'reader' || FAM_RE.test(fam))) { var dm = d && d.getElementById('wj-demo'); if (dm) dm.hidden = false; }
       var qs = out.toString();
       var go = d && d.getElementById('work-join-go');
       if (go) go.href = '/assessment' + (qs ? '?' + qs : '');

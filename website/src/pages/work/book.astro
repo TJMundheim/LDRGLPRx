@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/work.css';
+const DEST = '/work/join?rel=reader&src=book-waw';
+---
+<BaseLayout title="My4MLife at Work: the book's free app" description="The app that goes with the book." logoOnlyNav fonts="work" footer="work" robots="noindex, follow">
+  <meta http-equiv="refresh" content="0; url=/work/join?rel=reader&src=book-waw" slot="head" />
+  <div class="wk-root"><main class="wrap wk-section" style="padding-top:96px"><div class="container wk-narrow">
+    <p><a class="wk-btn" href={DEST}>Continue &rarr;</a></p>
+  </div></main></div>
+  <script is:inline>location.replace('/work/join?rel=reader&src=book-waw');</script>
+</BaseLayout>

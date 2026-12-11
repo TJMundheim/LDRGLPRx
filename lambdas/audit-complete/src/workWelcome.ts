@@ -9,7 +9,7 @@ export const WORK_WELCOME_SUBJECT = 'Welcome to My4MLife at Work: your results a
 type Args = {
   firstName: string; company: string; top3: any[]; breakdown: BreakdownItem[];
   totalScore: number | null; band: string; src: string; nextStep: boolean; bookUrl: string;
-  audience?: 'employee' | 'family' | 'partner';
+  audience?: 'employee' | 'family' | 'partner' | 'reader';
   demo?: boolean; // employer demo (/work/try): one extra line pointing to the sample report
 };
 
@@ -19,7 +19,9 @@ export const INVITER: Record<string, string> = { family: 'Your family member', p
 
 export function workPrivacyCard(audience?: string): string {
   const fam = !!audience && !!INVITER[audience];
-  const privacyText = fam
+  const privacyText = audience === 'reader'
+    ? 'Your results are yours alone. Nobody else sees them. Your account is yours.'
+    : fam
     ? 'Your results are yours alone. No company ever sees them. Your account is yours.'
     : 'Your employer never sees your results. They see only group totals, never a name and never your own results. Your account is yours, and it goes with you if you change jobs.';
   return `<div style="margin:20px 0;padding:22px;border:2px solid #1a3656;border-radius:10px;background:#f0f5fb">
@@ -48,6 +50,8 @@ const DEMO_BLOCK = `<div style="margin:20px 0;padding:18px 22px;border:2px dashe
 export function buildWorkWelcomeHtml(a: Args): string {
   const intro = a.audience && INVITER[a.audience]
     ? `${INVITER[a.audience]} invited you to My4MLife at Work, free.`
+    : a.audience === 'reader'
+    ? 'You have the book. The app is free.'
     : `${safe(a.company)} is offering My4MLife at Work to you, free.`;
   const privacyCard = workPrivacyCard(a.audience);
 
@@ -58,7 +62,7 @@ export function buildWorkWelcomeHtml(a: Args): string {
 
   const appCard = workAppCard();
   const nextStep = workNextStep(a.nextStep);
-  const demo = a.demo && !(a.audience && INVITER[a.audience]) ? DEMO_BLOCK : '';
+  const demo = a.demo && !(a.audience && (INVITER[a.audience] || a.audience === 'reader')) ? DEMO_BLOCK : '';
 
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a">
 <h1 style="font-size:24px;color:#0a1628;margin:0 0 10px">Welcome, ${safe(a.firstName)}.</h1>

@@ -26,11 +26,11 @@ const robots = "index, follow";
       var m = location.pathname.match(/^\/work\/([^/]+)\/?$/);
       if (!org && m) org = m[1].toLowerCase();
       var fam = (q.get('fam') || '').toLowerCase();
-      var hit = /^[a-z0-9-]{2,32}$/.test(org) || /^[a-z0-9-]{4,40}$/.test(fam) || q.get('rel') === 'partner';
+      var hit = /^[a-z0-9-]{2,32}$/.test(org) || /^[a-z0-9-]{4,40}$/.test(fam) || q.get('rel') === 'partner' || q.get('rel') === 'reader';
       if (!hit) {
         hit = /^[a-z0-9-]{2,32}$/.test(sessionStorage.getItem('my4m_org') || '') ||
           /^[a-z0-9-]{4,40}$/.test(sessionStorage.getItem('my4m_fam') || '') ||
-          sessionStorage.getItem('my4m_rel') === 'partner';
+          /^(partner|reader)$/.test(sessionStorage.getItem('my4m_rel') || '');
       }
       if (hit) document.documentElement.classList.add('work-visit');
     } catch (e) {}
@@ -389,14 +389,15 @@ const robots = "index, follow";
       return s && RE.test(s) ? s : '';
     } catch (e) { return RE.test(v) ? v : ''; }
   }
-  // Partner link (My4MLife at Work): ?rel=partner, kept for the session. Exactly 'partner' or nothing.
+  // Partner/reader link (My4MLife at Work): ?rel=partner or ?rel=reader, kept for the session. Exactly one of those or nothing.
   function relCode() {
     var v = '';
     try {
       v = new URLSearchParams(location.search).get('rel') || '';
-      if (v === 'partner') { sessionStorage.setItem('my4m_rel', v); return v; }
-      return sessionStorage.getItem('my4m_rel') === 'partner' ? 'partner' : '';
-    } catch (e) { return v === 'partner' ? v : ''; }
+      if (v === 'partner' || v === 'reader') { sessionStorage.setItem('my4m_rel', v); return v; }
+      var sr = sessionStorage.getItem('my4m_rel');
+      return sr === 'partner' || sr === 'reader' ? sr : '';
+    } catch (e) { return v === 'partner' || v === 'reader' ? v : ''; }
   }
   // Family invite code (app link via /work/join?fam=): mirrors src/lib/familyCode.ts.
   function famCode() {
@@ -409,7 +410,7 @@ const robots = "index, follow";
       return s && FAM_RE.test(s) ? s : '';
     } catch (e) { return FAM_RE.test(v) ? v : ''; }
   }
-  function isWork() { return !!(orgCode() || famCode() || relCode() === 'partner'); }
+  function isWork() { return !!(orgCode() || famCode() || !!relCode()); }
   function isEvent() { return /^talk(-|$)/i.test(eventSrc()); }
   if (isEvent()) document.documentElement.classList.add('event-mode');
   // Employees and spouses: phone is optional.

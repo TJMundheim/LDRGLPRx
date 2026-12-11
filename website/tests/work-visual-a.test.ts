@@ -84,10 +84,8 @@ describe('Visual A: proof strip and photos', () => {
   it('photos render only when the file exists', () => {
     expect(publicImage('/images/work/does-not-exist.jpg')).toBeNull();
     expect(publicImage('/favicon.svg')).toBe('/favicon.svg');
-    expect(work).toContain("publicImage('/images/work/hero-team.jpg')");
-    expect(work).toContain("publicImage('/images/work/still-you-book.jpg')");
-    expect(work).toContain('Coworkers of different ages talking at work');
-    expect(work).toContain('The book My4MLife Wellness at Work');
+    expect(work).toContain("publicImage('/images/work/hero-walking-meeting.jpg')");
+    expect(work).toContain('walking side by side on a tree-lined office campus path');
     expect(work).toMatch(/fetchpriority="high"/);
   });
 });

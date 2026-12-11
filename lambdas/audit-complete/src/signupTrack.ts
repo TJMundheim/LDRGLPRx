@@ -8,7 +8,7 @@ import { resolveOrgDynamic } from './orgLookup';
 import { resolveFamily } from './family';
 
 export type FamilyTag = { tag: string; kind: 'spouse' | 'parent' };
-export type Audience = 'employee' | 'family' | 'partner';
+export type Audience = 'employee' | 'family' | 'partner' | 'reader';
 export type SignupTrack = {
   org: ReturnType<typeof resolveOrg>;
   workTrack: boolean;
@@ -27,6 +27,10 @@ export async function resolveSignupTrack(parsed: any): Promise<SignupTrack> {
   }
   if (parsed?.rel === 'partner') {
     return { org: null, workTrack: true, family: { tag: 'partner', kind: 'spouse' }, audience: 'partner' };
+  }
+  if (parsed?.rel === 'reader') {
+    // Bought the book, no employer: work track, but no org and no family tag, so never in any company total.
+    return { org: null, workTrack: true, family: null, audience: 'reader' };
   }
   return { org: await resolveOrgDynamic(parsed?.org), workTrack: false, family: null, audience: 'employee' };
 }
