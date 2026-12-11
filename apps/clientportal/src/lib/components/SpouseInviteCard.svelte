@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
    * Invite a spouse or partner. The link (fam=<code>) is fetched once, on the first tap,
-   * and reused. The family member is counted separately and never in company numbers.
+   * and reused. With a company, the family member is counted separately and never in company
+   * numbers; without one (book readers), they simply join on their own account.
    */
   import { getIdToken } from '../auth/cognito.js';
   import { fetchFamilyLink, copyText, FAMILY_API_BASE } from '../familyLink.js';
 
-  type Props = { familyKind?: string | null; apiBase?: string };
-  const { apiBase = FAMILY_API_BASE }: Props = $props();
+  type Props = { familyKind?: string | null; apiBase?: string; hasCompany?: boolean };
+  const { hasCompany = false, apiBase = FAMILY_API_BASE }: Props = $props();
   let url = $state<string | null>(null);
   let msg = $state('');
 
@@ -21,7 +22,7 @@
 
 <div class="fc" data-testid="spouse-invite">
   <div class="fc-t">Bring your spouse or partner</div>
-  <p>Spouses and partners join free. They are counted separately and never in company numbers.</p>
+  <p>{hasCompany ? 'Spouses and partners join free. They are counted separately and never in company numbers.' : 'Spouses and partners join free, on their own account.'}</p>
   <p>Their results stay theirs, just like yours.</p>
   <button type="button" onclick={copy}>Copy link</button>
   {#if msg}<p class="fc-msg" role="status">{msg}</p>{/if}

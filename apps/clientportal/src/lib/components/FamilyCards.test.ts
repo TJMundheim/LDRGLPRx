@@ -16,7 +16,7 @@ const okFetch = () => { const f = vi.fn().mockResolvedValue({ ok: true, json: as
 describe('SpouseInviteCard', () => {
   it('shows the counted-separately line and a copy button, no network call until tapped', () => {
     const f = okFetch();
-    render(SpouseInviteCard, { props: { familyKind: null, apiBase: 'https://x' } });
+    render(SpouseInviteCard, { props: { familyKind: null, apiBase: 'https://x', hasCompany: true } });
     expect(screen.getByText("Spouses and partners join free. They are counted separately and never in company numbers.")).toBeTruthy();
     expect(screen.getByRole('button', { name: /copy link/i })).toBeTruthy();
     expect(f).not.toHaveBeenCalled();
@@ -46,6 +46,29 @@ describe('SpouseInviteCard', () => {
   it('names no employer', () => {
     const { container } = render(SpouseInviteCard, { props: { apiBase: 'https://x' } });
     expect(container.textContent).not.toMatch(/Acme|employer/i);
+  });
+});
+
+describe('no-company wording', () => {
+  it('SpouseInviteCard without a company says "on their own account" and never mentions a company', () => {
+    for (const props of [{ apiBase: 'https://x' }, { apiBase: 'https://x', hasCompany: false }]) {
+      const { container, unmount } = render(SpouseInviteCard, { props });
+      expect(screen.getByText('Spouses and partners join free, on their own account.')).toBeTruthy();
+      expect(container.textContent).not.toMatch(/compan/i);
+      unmount();
+    }
+  });
+  it('HelpParentCard without a company says "on their own account" and never mentions a company', () => {
+    for (const props of [{}, { hasCompany: false }]) {
+      const { container, unmount } = render(HelpParentCard, { props });
+      expect(screen.getByText('Your parent joins the regular free program, on their own account.')).toBeTruthy();
+      expect(container.textContent).not.toMatch(/compan/i);
+      unmount();
+    }
+  });
+  it('HelpParentCard with a company keeps the separate-from-company line', () => {
+    render(HelpParentCard, { props: { hasCompany: true } });
+    expect(screen.getByText("Your parent joins the regular free program. It is separate from your company's.")).toBeTruthy();
   });
 });
 

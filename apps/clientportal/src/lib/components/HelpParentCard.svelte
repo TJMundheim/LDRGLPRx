@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * Help my parent: a kind way to raise it, what to watch for, and a link to the regular free
-   * program (separate from any company's). Copy mirrors /work/family; Dr. TJ reviews the wording.
+   * program (with a company: separate from the company's; without one: on their own account). Copy mirrors /work/family; Dr. TJ reviews the wording.
    */
   import { copyText, PARENT_LINK } from '../familyLink.js';
 
-  type Props = { familyKind?: string | null };
-  const {}: Props = $props();
+  type Props = { familyKind?: string | null; hasCompany?: boolean };
+  const { hasCompany = false }: Props = $props();
   let msg = $state('');
 
   const script = [
@@ -31,7 +31,7 @@
 
 <div class="fc" data-testid="help-parent">
   <div class="fc-t">Help your parent</div>
-  <p>Your parent joins the regular free program. It is separate from your company's.</p>
+  <p>{hasCompany ? "Your parent joins the regular free program. It is separate from your company's." : 'Your parent joins the regular free program, on their own account.'}</p>
   <h4>How to bring it up</h4>
   <ol data-testid="parent-script">{#each script as s}<li>{s}</li>{/each}</ol>
   <h4>What to watch for</h4>

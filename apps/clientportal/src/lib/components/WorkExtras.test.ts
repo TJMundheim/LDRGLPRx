@@ -74,4 +74,14 @@ describe('WorkExtras', () => {
     expect(cards).toContain('BadgeShelf');
     expect(cards).not.toContain('TeamChallengeCard');
   });
+  it('passes hasCompany to the family cards: company wording with an org, none without', () => {
+    const a = render(WorkExtras, { props: { track: 'work', orgCode: 'ACME', familyTag: null } });
+    expect(a.container.textContent).toMatch(/never in company numbers/);
+    expect(a.container.textContent).toMatch(/separate from your company's/);
+    a.unmount();
+    const b = render(WorkExtras, { props: { track: 'work', orgCode: null, familyTag: null } });
+    expect(b.container.textContent).toMatch(/Spouses and partners join free, on their own account/);
+    expect(b.container.textContent).toMatch(/Your parent joins the regular free program, on their own account/);
+    expect(b.container.textContent).not.toMatch(/never in company numbers|separate from your company/);
+  });
 });
