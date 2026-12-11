@@ -76,7 +76,11 @@ html,body{{width:{W}in;height:{H}in;background:{TEAL};overflow:hidden}}
 .quote{{font-family:Anton;color:{NAVY};font-size:0.56in;line-height:1.05;text-transform:uppercase;white-space:nowrap}}
 .rule{{width:1.2in;height:0.06in;background:{YEL};margin:0.2in 0 0.22in}}
 .blurb{{font-size:13pt;line-height:1.38;margin-bottom:0.12in;width:4.9in;font-weight:500}}
-.dig{{position:absolute;left:{BX}in;top:4.7in;width:3.0in;background:{NAVY};color:{YEL};font-family:Anton;font-size:0.27in;line-height:1.12;padding:0.16in 0.2in;text-transform:uppercase}}
+.dig{{position:absolute;left:{BX}in;top:4.4in;width:3.0in;background:{NAVY};color:{YEL};font-family:Anton;font-size:0.27in;line-height:1.12;padding:0.16in 0.2in;text-transform:uppercase}}
+.author{{position:absolute;left:{BX}in;top:5.95in;width:5.35in;display:flex;gap:0.22in;align-items:center;font-family:Arial,sans-serif;color:{NAVY}}}
+.author img{{width:1.4in;height:1.4in;object-fit:cover;object-position:center 15%;border:0.05in solid {YEL};flex-shrink:0}}
+.aname{{font-family:Anton;font-size:0.3in;line-height:1;text-transform:uppercase;margin-bottom:0.08in}}
+.abio{{font-size:10.5pt;line-height:1.35;width:3.4in}}
 .url{{position:absolute;left:{BX}in;top:8.4in;font-family:Arial;font-weight:700;font-size:11pt;letter-spacing:.04em;color:{NAVY}}}
 </style></head><body>
 {svg}
@@ -89,6 +93,7 @@ html,body{{width:{W}in;height:{H}in;background:{TEAL};overflow:hidden}}
 <p class="blurb">You get more energy now and a sharper mind for life.</p>
 </div>
 <div class="dig">Don't lose your identity and your dignity while you still have a choice.</div>
+<div class="author"><img src="{(D/'author-tj.jpg').as_uri()}" alt="Dr. TJ Mundheim"><div><div class="aname">Dr. TJ Mundheim</div><div class="abio">Founder of My4MLife and a former Texas Tech track-and-field record-holder. He has spent thirty years putting teams of specialists under one roof, and he tests every habit on himself first.</div></div></div>
 <div class="url">my4mlife.com/work/book</div>
 </body></html>'''
 (D/'full-cover-paperback-6x9.html').write_text(html)
