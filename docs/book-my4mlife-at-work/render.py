@@ -540,8 +540,12 @@ if args.pdf is not None:
     if fitz:
         doc = fitz.open(out)
         pages = {}
-        for _lvl, title, pg in doc.get_toc():
-            pages.setdefault(norm(title), pg)
+        best = {}
+        for lvl, title, pg in doc.get_toc():  # a chapter (lowest level) beats a same-named subsection
+            k = norm(title)
+            if k not in best or lvl < best[k][0]:
+                best[k] = (lvl, pg)
+        pages = {k: pg for k, (_l, pg) in best.items()}
         print(f'{doc.page_count} pages')
         doc.close()
         write_html(build_body(pages))

@@ -2009,7 +2009,15 @@ The counts spread the way they're taught: one person, one lunch, one "why is you
 
 # About Dr. TJ
 
-**Dr. TJ** is the founder of My4MLife. A former Texas Tech track-and-field record-holder, he has spent thirty years putting teams of different specialists under one roof to get results no single discipline can, and testing every habit on himself first. He is an educator, not your doctor. His larger work on keeping the mind sharp for life, *Begin with the End in Mind*, and the free program built around it live at [my4mlife.com](https://my4mlife.com). To start the app that goes with this book, go to [my4mlife.com/work/book](https://my4mlife.com/work/book).
+**Dr. TJ Mundheim** is the founder of My4MLife and the architect of its 4M framework: Mind, Muscle, Mitigate, Motivate.
+
+He came up as an athlete. At Texas Tech he lettered every year in track and field, earned all-conference honors, and set the school discus record. Today he competes as a masters track-and-field decathlete and a bodybuilder.
+
+For more than thirty years he ran a clinical practice built on one idea: put teams of different specialists under one roof and you get results no single discipline can. In 2005, after his own health hit a wall at forty, he moved that practice into anti-aging, now regenerative, medicine. His focus now is keeping the mind sharp for life, and he tests every habit on himself first, including every count in this book.
+
+He is the author of *Begin with the End in Mind*, *Count Yourself Skinny*, and *The Uninsured Decade*, and he speaks to business owners and their teams about energy, health, and protecting the mind at every stage of a career. He lives and works in Fort Worth, Texas. He is an educator, not your doctor.
+
+His larger work and the free program built around it live at [my4mlife.com](https://my4mlife.com). To start the app that goes with this book, go to [my4mlife.com/work/book](https://my4mlife.com/work/book).
 
 The My4MLife team runs the app every day: the weekly lessons, the weekly group session, and the free care coordinator calls. Medical care, if you ever want it, comes from independent, licensed physicians.
 
