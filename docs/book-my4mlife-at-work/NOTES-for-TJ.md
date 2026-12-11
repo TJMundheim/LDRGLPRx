@@ -37,3 +37,6 @@
 8. **Three photo slots,** one per Part opener (`[PHOTO: ...]` lines), print as blank space. Their briefs show midlife coworkers, both sexes, with no alcohol.
 9. **"Alcohol today" row:** chapter 9 mentions it once, plainly (no target, no scolding). The Logbook leaves it out. Cut it entirely?
 10. **Not linked:** my4mlife.com/shift-work. It carries Amazon links, so the book points only to /work, /work/family, /work/privacy and the app.
+
+
+- **2026-12-11 Back cover APPROVED (TJ):** "Small daily counts. Big energy." headline and blurb. Paperback cover rebuilt for the Amazon edition's 117 pages (spine 0.263 in, full wrap 12.513 x 9.25 in): cover/full-cover-paperback-6x9.pdf.
