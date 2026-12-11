@@ -1,3 +1,5 @@
+> **Two editions (TJ 2026-12-11):** Amazon (paperback + Kindle) = TJ's own voice, sold to the public, readers start the app at my4mlife.com/work/book. Employer edition = research/team voice, given free through companies (draft/_MASTER.md, never uploaded to KDP). The description and keywords below fit both.
+
 # KDP listing: My4MLife Wellness at Work (black-and-white paperback)
 
 **Title:** My4MLife Wellness at Work
@@ -10,7 +12,7 @@
 **Publisher / imprint:** My4MLife Press (My4MLIFE LLC)
 **Trim / interior:** 6 x 9 in, black and white, white paper, 118 pages, no bleed on the interior
 **Cover:** matte recommended (flat teal, navy and yellow reads cleaner); full wrap file `docs/book-my4mlife-at-work/cover/full-cover-paperback-6x9.pdf`
-**Interior file:** `docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1-bw.pdf`
+**Interior file:** `docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1-bw-amazon.pdf` (AMAZON edition, TJ's voice, 117 pages; build: `python3 render.py --pdf --bw --master draft/_MASTER-amazon.md --suffix amazon`)
 **Low-content?** No. It is a text book (16 chapters, a one-page counts summary, a work Q&A, Science and Sources) with a built-in 18-week write-in Logbook. If KDP asks, the answer is that it is a program book with a built-in log, not a blank journal.
 **Adult content:** no. **Reading age:** leave blank.
 **Public domain:** no. **Pre-order:** no.
@@ -69,7 +71,7 @@ BISAC equivalents to look for when KDP shows the codes: HEA000000 (Health & Fitn
 - TJ's reasoning: many readers won't use the Logbook anyway; they still get the information on Kindle, and seeing its value may lead them to buy the paperback.
 - Description, keywords and categories: same as the paperback (KDP shares the description across formats).
 - Cover: `docs/book-my4mlife-at-work/cover/wellness-at-work-kindle-cover.jpg` (front only).
-- Interior: `docs/book-my4mlife-at-work/kindle/wellness-at-work-kindle-v1.docx` (build: `python3 docs/book-my4mlife-at-work/kindle/build_kindle_docx.py`). The write-in Logbook pages are replaced by a short "Your Logbook" chapter: track the counts in the app, or get the paperback for the printed Logbook. Every change is listed in `kindle/kindle-edition-changes.md`.
+- Interior: `docs/book-my4mlife-at-work/kindle/wellness-at-work-kindle-amazon-v1.docx` (AMAZON edition; build: `python3 docs/book-my4mlife-at-work/kindle/build_kindle_docx.py --master draft/_MASTER-amazon.md`). Run it through Kindle Previewer before upload (TJ).. The write-in Logbook pages are replaced by a short "Your Logbook" chapter: track the counts in the app, or get the paperback for the printed Logbook. Every change is listed in `kindle/kindle-edition-changes.md`.
 - Enroll in KDP Select? TJ to decide.
 
 ## Pricing
@@ -91,6 +93,6 @@ Confirm KDP's current wording when the form appears.
 
 ## Files for upload
 
-- Interior: `docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1-bw.pdf`
+- Interior: `docs/book-my4mlife-at-work/My4MLife-Wellness-at-Work-v1-bw-amazon.pdf` (AMAZON edition, TJ's voice, 117 pages; build: `python3 render.py --pdf --bw --master draft/_MASTER-amazon.md --suffix amazon`)
 - Paperback cover: `docs/book-my4mlife-at-work/cover/full-cover-paperback-6x9.pdf` (confirm the spine width against KDP's cover calculator for 118 pages)
 - Kindle cover: `docs/book-my4mlife-at-work/cover/wellness-at-work-kindle-cover.jpg`

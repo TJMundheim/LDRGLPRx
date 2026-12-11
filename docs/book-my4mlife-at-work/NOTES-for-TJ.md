@@ -23,6 +23,7 @@
 - Cover: cover/ (teal/navy/yellow, CYS family). Rebuild: `python3 cover/build_cover.py --pages 118`. Back-cover headline "Small daily counts. Big energy." and "No gym, no special gear, no big life change." are new wording for TJ to approve.
 - 2026-12-10 VOICE DECISION: TJ chose the RESEARCH VOICE. _MASTER.md is now the team/research-voice text ("Dr. TJ" only on the copyright page; Q&A "Where does this advice come from?"; "About My4MLife at Work"). The author-voice text is in git history (commit 5ba320ba and earlier). Welcome-email copy re-uploaded with the research voice.
 - Kindle edition: KEPT (TJ). See kindle/.
+- 2026-12-11 TWO EDITIONS (TJ): AMAZON edition (paperback + Kindle) in TJ's own voice = draft/_MASTER-amazon.md (117pp; no company page; readers start at my4mlife.com/work/book, which puts them on the 18-week work track with no company tag; code committed cf5d469c, NOT deployed). EMPLOYER edition stays research voice = draft/_MASTER.md. Team challenge + Texas race are written as "If your company offers My4MLife at Work" in the Amazon edition (they need a company).
 - Next: TJ proofreads v1 (118 pages) and marks changes.
 
 ## Earlier questions (now answered above)

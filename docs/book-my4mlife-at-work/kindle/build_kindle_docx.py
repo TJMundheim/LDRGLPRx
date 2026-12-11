@@ -6,7 +6,9 @@ swaps the 18-week write-in Logbook for a short "Your Logbook" chapter, fixes pri
 HTML the generator cannot render, rasterizes the three Part-opener SVGs (from ../render.py) to PNGs in ./art and
 inserts them, and builds a linked Contents page. Also writes kindle-edition-changes.md (before -> after).
 
-Usage: python3 build_kindle_docx.py            # -> wellness-at-work-kindle-v1.docx
+Usage: python3 build_kindle_docx.py            # employer master -> wellness-at-work-kindle-v1.docx
+       python3 build_kindle_docx.py --master draft/_MASTER-amazon.md   # retail master -> wellness-at-work-kindle-amazon-v1.docx
+                                                                       #   (+ kindle-edition-changes-amazon.md)
 """
 import argparse, importlib.util, pathlib, re, tempfile, html, types
 import docx
@@ -19,10 +21,16 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 GEN = ROOT.parent / 'book' / 'build_ebook_docx.py'
 ap = argparse.ArgumentParser()
-ap.add_argument('-o', '--out', default=str(HERE / 'wellness-at-work-kindle-v1.docx'))
+ap.add_argument('--master', default='draft/_MASTER.md', help='master markdown, relative to the book folder')
+ap.add_argument('-o', '--out', default=None)
 args = ap.parse_args()
+AMZ = 'amazon' in pathlib.Path(args.master).stem.lower()   # retail master: no company page, no company code/link
+if args.out is None:
+    args.out = str(HERE / ('wellness-at-work-kindle-amazon-v1.docx' if AMZ else 'wellness-at-work-kindle-v1.docx'))
+CHANGES_FILE = HERE / ('kindle-edition-changes-amazon.md' if AMZ else 'kindle-edition-changes.md')
+MASTER_NAME = pathlib.Path(args.master).as_posix()
 
-t = (ROOT / 'draft' / '_MASTER.md').read_text(encoding='utf-8')
+t = (ROOT / args.master).read_text(encoding='utf-8')
 changes = []   # (label, before, after)
 
 def sub(label, before, after, count=1):
@@ -36,18 +44,21 @@ TITLE = re.match(r'\s*<!--\s*BOOK_TITLE:\s*(.+?)\s*-->', t).group(1)
 t = t.replace('{{TITLE}}', TITLE)
 t = re.sub(r'<!-- COMPANY -->.*?<!-- /COMPANY -->\n?', '', t, flags=re.S)
 t = re.sub(r'<!-- GENERIC:\s*(.*?)\s*-->', r'\1', t, flags=re.S)
-changes.append(('Company page (per-company box: name, QR code, sign-up link, and the "To start: point your camera at the code above" paragraph)',
+if not AMZ: changes.append(('Company page (per-company box: name, QR code, sign-up link, and the "To start: point your camera at the code above" paragraph)',
                 '[ COMPANY NAME ] / [ QR CODE ] / [ SIGN-UP LINK ] box + "**To start:** point your phone\'s camera at the code above, or type the link printed under it..."',
                 'Generic edition (as in the welcome PDF): box and "To start" paragraph removed; the "Already signed up?" paragraph kept'))
 
 # --- 1. Front matter ---------------------------------------------------------------------------------------
 title_idx = t.index(f'# {TITLE} {{: #title-page }}')
 head = t[:title_idx]
-cp0 = head.index('### Your company is giving you this.')
-cp1 = head.index('</div>', cp0)
-company_note = head[cp0:cp1].strip().replace('### ', '# ', 1) + '\n\n'
+if AMZ:
+    company_note = ''
+else:
+    cp0 = head.index('### Your company is giving you this.')
+    cp1 = head.index('</div>', cp0)
+    company_note = head[cp0:cp1].strip().replace('### ', '# ', 1) + '\n\n'
 t = t[title_idx:]
-changes.append(('Front matter: company page moved', 'Company page ("Your company is giving you this.") printed before the title page',
+if not AMZ: changes.append(('Front matter: company page moved', 'Company page ("Your company is giving you this.") printed before the title page',
                 'Moved to its own short chapter after the copyright page (the generator treats the first heading as the book title)'))
 
 sub('Title page: tagline', '*With the 18-week Logbook*', '*With the Logbook*')
@@ -56,9 +67,10 @@ t = t.replace('<div class="copyright" markdown="1">\n\n', '')
 sub('Copyright page: print-only line dropped', '\nFirst Edition, 2026\n\n10 9 8 7 6 5 4 3 2 1\n\n</div>\n\n',
     '\nFirst Edition, 2026\n\n' + company_note)
 changes[-1] = ('Copyright page: print-only line dropped ("10 9 8 7 6 5 4 3 2 1" printer\'s key)', '10 9 8 7 6 5 4 3 2 1', '(removed)')
-sub('Copyright page: free-distribution sentence',
-    'This book is given free to employees of companies that offer My4MLife at Work. No part of it',
-    'No part of it')
+if not AMZ:
+    sub('Copyright page: free-distribution sentence',
+        'This book is given free to employees of companies that offer My4MLife at Work. No part of it',
+        'No part of it')
 
 # Contents list -> rebuilt as a linked list after the build
 c0 = t.index('# Contents {: #contents }'); c1 = t.index('# How This Book Works With the App')
@@ -76,9 +88,13 @@ sub('How It Works: schedule table', 'called "Your Day, Your Shift," at the back.
 sub('How to keep score',
     'Or use a pen and the Logbook at the back of this book. Use whichever',
     'Or use a pen and a notebook. Use whichever')
-sub('Chapter 1: Tonight\'s count',
-    'Use the code on the first page of this book and take the MindSpan assessment.',
-    'Open the My4MLife app and take the MindSpan assessment.')
+if AMZ:
+    sub('Chapter 1: Tonight\'s count', 'Go to my4mlife.com/work/book and take the free MindSpan check.',
+        'Open the My4MLife app (start at my4mlife.com/work/book) and take the free MindSpan check.')
+else:
+    sub('Chapter 1: Tonight\'s count',
+        'Use the code on the first page of this book and take the MindSpan assessment.',
+        'Open the My4MLife app and take the MindSpan assessment.')
 sub('Chapter 2: write it down',
     'Then write it down, on the Starting Line page of the Logbook at the back of this book:\n\n*I am doing this for: ______________.*',
     'Then write it down, on a page you\'ll keep, or in a notes app on your phone. Start with the name:\n\n*I am doing this for: (the name).*')
@@ -94,12 +110,14 @@ sub('The Counts on One Page', 'Photograph it. Pin it up at your desk. Stick it o
     'Screenshot it. Print it and pin it up at your desk. Stick it on the refrigerator.')
 sub('FAQ: privacy', 'Your Logbook is paper. Nobody sees it unless you show them.',
     'Your Logbook is yours. Nobody sees it unless you show them.')
-sub('Pass It On: company code', 'They can join with the same company code at the front of this book.',
-    'They can join with the same company link you used.')
+if not AMZ:
+    sub('Pass It On: company code', 'They can join with the same company code at the front of this book.',
+        'They can join with the same company link you used.')
 sub('Pass It On: hand this copy on',
     "- **Hand this copy on** when you're done. By week 18 you'll have the counts memorized. Keep the Logbook pages, if you like, and pass the rest along.",
     "- **Tell someone about this book** when you're done. By week 18 you'll have the counts memorized.")
-sub('Pass It On: more copies', 'Your company can ask for more copies by writing to **support@my4mlife.com**.\n\n', '')
+if not AMZ:
+    sub('Pass It On: more copies', 'Your company can ask for more copies by writing to **support@my4mlife.com**.\n\n', '')
 
 # --- 3. The 18-week Logbook -> short chapter -------------------------------------------------------------------
 a = t.index('# The 18-Week Logbook')
@@ -109,7 +127,7 @@ new_log = """# Your Logbook
 
 You could track this program on a sticky note. It's one yes-or-no question a day. But eighteen weeks of sticky notes blow away, and a trend you can *see* is one of the strongest motivators there is. So keep a Logbook.
 
-In the paperback, the full 18-week Logbook is printed in the book: a page for every week, to fill in with a pen. On Kindle, track the same daily counts in the My4MLife app, which matches this book week by week: the same week title, the same move, the same aim. You can find the app at my4mlife.com/work. Log your counts under **My counts**, or just **tell the app**. If you'd like the full printed Logbook, pick up the paperback.
+In the paperback, the full 18-week Logbook is printed in the book: a page for every week, to fill in with a pen. On Kindle, track the same daily counts in the My4MLife app, which matches this book week by week: the same week title, the same move, the same aim. You can """ + ('start the app at my4mlife.com/work/book' if AMZ else 'find the app at my4mlife.com/work') + """. Log your counts under **My counts**, or just **tell the app**. If you'd like the full printed Logbook, pick up the paperback.
 
 Four rules before Week 1:
 
@@ -226,9 +244,9 @@ for name, text in entries:
     prev.addnext(para._p); prev = para._p
 D.save(args.out)
 
-with open(HERE / 'kindle-edition-changes.md', 'w', encoding='utf-8') as f:
+with open(CHANGES_FILE, 'w', encoding='utf-8') as f:
     f.write('# My4MLife Wellness at Work, Kindle edition: changes from the print manuscript (v1)\n\n'
-            'Everything else is word-for-word identical to `docs/book-my4mlife-at-work/draft/_MASTER.md`. '
+            f'Everything else is word-for-word identical to `docs/book-my4mlife-at-work/{MASTER_NAME}`. '
             'Generated by `build_kindle_docx.py`.\n\n')
     for i, (lab, b4, af) in enumerate(changes, 1):
         f.write(f'## {i}. {lab}\n\n**Before**\n\n```\n{b4}\n```\n\n**After**\n\n```\n{af}\n```\n\n')
