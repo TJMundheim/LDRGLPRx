@@ -14,6 +14,8 @@ export type ContactUpsertInput = Record<string, unknown> & {
   // Membership flag independent of lifecycleStage: sets protegeSince once (a customer can also be a Protégé).
   protege?: boolean;
   marketingConsent?: { status: 'opted_in' | 'opted_out'; source: string };
+  // Privacy-minimal first-touch attribution (flat strings, never PII). Set once; the first source is never overwritten.
+  firstTouch?: Record<string, string>;
   event?: { type: string; at?: string };
 };
 

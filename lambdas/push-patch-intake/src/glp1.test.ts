@@ -44,6 +44,7 @@ vi.mock('@my4mlife/push-patch-checkout', async (orig) => {
 
 import { deriveContactId } from '@my4mlife/contact-id';
 import { handler } from './handler';
+import { upsertContact } from '@my4mlife/contact-upsert';
 
 const NOW = '2026-11-23T15:00:00.000Z';
 const EMAIL = 'jane@example.com';
@@ -106,6 +107,30 @@ describe('pre-intake lane glp1', () => {
     expect(laneInputs[0]).toMatchObject({ lane: 'glp1', autoShip: true, skuId: 'glp1-tirzep', email: EMAIL, contactId: CONTACT });
     expect(laneInputs[0].promotionCodeId).toBeUndefined();
     expect(sessionCreateMock.mock.calls[0][0].metadata).toMatchObject({ lane: 'glp1', screen_v: 'glp1-screen-v1' });
+  });
+  describe('first-touch src', () => {
+    const SRC = { v: 1, at: NOW, landing: '/', ref: 'l.facebook.com', utm_source: 'fb', click: 'fb', fbclid: 'SECRET' };
+    it('merges src_* into session metadata without clobbering and passes firstTouch to the contact', async () => {
+      vi.mocked(upsertContact).mockClear();
+      const r = await call({ ...BODY, src: SRC });
+      expect(r.statusCode).toBe(200);
+      const m = sessionCreateMock.mock.calls[0][0].metadata;
+      expect(m).toMatchObject({ lane: 'glp1', intakeId: expect.any(String), src_ref: 'l.facebook.com', src_landing: '/', src_utm: 'fb', src_click: 'fb', src_at: NOW });
+      const arg = vi.mocked(upsertContact).mock.calls[0][1] as any;
+      expect(arg.firstTouch).toMatchObject({ ref: 'l.facebook.com', click: 'fb' });
+      expect(JSON.stringify(arg.firstTouch)).not.toContain('SECRET');
+    });
+    it('malformed src is ignored and the order proceeds', async () => {
+      vi.mocked(upsertContact).mockClear();
+      const r = await call({ ...BODY, src: { ref: 'https://evil.com/?a=1', landing: 'x' } });
+      expect(r.statusCode).toBe(200);
+      expect(sessionCreateMock.mock.calls[0][0].metadata.src_ref).toBeUndefined();
+      expect((vi.mocked(upsertContact).mock.calls[0][1] as any).firstTouch).toBeUndefined();
+    });
+    it('no src: no src_* metadata', async () => {
+      await call();
+      expect(sessionCreateMock.mock.calls[0][0].metadata.src_ref).toBeUndefined();
+    });
   });
   it('stores the pending item with lane, sku, autoShip, health, screening and the signature', async () => {
     await call();

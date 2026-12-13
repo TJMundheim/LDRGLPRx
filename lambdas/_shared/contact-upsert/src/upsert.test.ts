@@ -400,3 +400,22 @@ describe('email validation', () => {
     expect(send).not.toHaveBeenCalled();
   });
 });
+
+describe('firstTouch is set-once (if_not_exists) and PHI-safe', () => {
+  const FT = { ref: 'l.facebook.com', landing: '/', click: 'fb' };
+  it('writes firstTouch via if_not_exists', async () => {
+    await run({ ...FULL, firstTouch: FT });
+    expect(setRhs(first(), 'firstTouch')).toMatch(/if_not_exists\(\s*firstTouch\s*,/);
+    expect(setValue(first(), 'firstTouch')).toEqual(FT);
+  });
+  it('omits firstTouch when absent or empty', async () => {
+    await run({ ...FULL });
+    expect(setRhs(first(), 'firstTouch')).toBeUndefined();
+    send.mockClear();
+    await run({ ...FULL, firstTouch: {} });
+    expect(setRhs(first(), 'firstTouch')).toBeUndefined();
+  });
+  it('assertNoPhi still rejects PHI alongside firstTouch', async () => {
+    await rejects(run({ ...FULL, firstTouch: FT, dob: '1980-01-01' }));
+  });
+});

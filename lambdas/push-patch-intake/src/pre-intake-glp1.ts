@@ -8,6 +8,7 @@ import { validateGlp1PreIntake } from './validate-glp1';
 import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
+import { parseAttribution, withAttribution } from './attribution';
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown, origin?: string): Promise<APIGatewayProxyResultV2> {
@@ -37,6 +38,8 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
     });
   }
   if (!params) return reply(503, { error: 'product not yet available' }, origin);
+  const src = parseAttribution((raw as { src?: unknown } | null)?.src);
+  params = withAttribution(params, src);
 
   const signedAt = new Date().toISOString();
   const h = event.headers ?? {};
@@ -53,7 +56,7 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
     console.error('[push-patch-intake] glp1 pending write failed', { error: (e as { name?: string })?.name ?? 'Error' });
     return reply(500, { error: 'could not save your answers' }, origin);
   }
-  await captureContact({ email, fullName: `${firstName} ${lastName}`, phone, pre: true });
+  await captureContact({ email, fullName: `${firstName} ${lastName}`, phone, pre: true, firstTouch: src });
   try {
     const session = await (approvalStripe ?? (await getStripeClient())).checkout.sessions.create(params as never);
     return reply(200, { url: session.url }, origin);

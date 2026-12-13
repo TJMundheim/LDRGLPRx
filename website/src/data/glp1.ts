@@ -1,3 +1,4 @@
+import type { FirstTouch } from '../scripts/first-touch';
 // GLP-1 direct-buy lane: single source of truth for /go/glp-1.
 // Contracts: docs/plan/glp1-direct-buy-2026-11-23.md. Customer copy never names a physician.
 import { SCREENING } from './screening';
@@ -73,6 +74,8 @@ export interface Glp1BodyInput {
   typedName: string;
   contact: { firstName: string; lastName: string; email: string; phone: string };
   testToken?: string;
+  /** First-touch attribution (privacy-minimal; see scripts/first-touch.ts). */
+  src?: FirstTouch;
 }
 
 /** The exact POST body for /api/push-patch-pre-intake (lane glp1). */
@@ -86,10 +89,11 @@ export function buildGlp1Body(i: Glp1BodyInput) {
     signature: { typedName: i.typedName },
     contact: i.contact,
     ...(i.testToken ? { t: i.testToken } : {}),
+    ...(i.src ? { src: i.src } : {}),
   } as {
     lane: string; skuId: string; autoShip: boolean;
     screening: { version: string; answers: Record<string, boolean> };
     health: Glp1Health; signature: { typedName: string };
-    contact: Glp1BodyInput['contact']; t?: string;
+    contact: Glp1BodyInput['contact']; t?: string; src?: FirstTouch;
   };
 }

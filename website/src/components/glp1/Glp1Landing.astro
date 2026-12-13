@@ -183,6 +183,7 @@ const BENEFITS: Record<string, string> = {
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="glp1" errId="g1-health-err" />}
 <script>
   import { failedKnockouts, buildGlp1Body, GLP1_LANE } from '../../data/glp1';
+  import { readFirstTouch } from '../../scripts/first-touch';
   import type { Glp1Health } from '../../data/glp1';
 
   const root = document.getElementById('g1-root') as HTMLElement;
@@ -337,6 +338,7 @@ const BENEFITS: Record<string, string> = {
       typedName: val('g1-sign'),
       contact: { firstName: val('g1-first'), lastName: val('g1-last'), email: val('g1-email'), phone: val('g1-phone') },
       testToken: (window as any).__ppT || undefined,
+      src: ((): any => { try { return readFirstTouch(localStorage, Date.now()) ?? undefined; } catch { return undefined; } })(),
     });
     setBusy(true);
     track('lp_glp1_checkout', { skuId: cur.skuId, autoShip: body.autoShip, lane: GLP1_LANE });

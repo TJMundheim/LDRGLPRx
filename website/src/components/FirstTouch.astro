@@ -1,0 +1,6 @@
+---
+---
+<script>
+  import { recordFirstTouch } from '../scripts/first-touch';
+  try { recordFirstTouch(localStorage, location.href, document.referrer, new Date()); } catch { /* no storage */ }
+</script>
