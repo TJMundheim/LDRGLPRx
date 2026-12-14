@@ -14,12 +14,12 @@ I call it the uninsured decade: the last ten years that a lifetime of saving was
 
 I wrote The Uninsured Decade for whoever in the family holds the pen, the one who reads the statements and signs the documents. It's short, it's honest about the numbers, and it's meant to be taken to your financial advisor, estate attorney or CPA, not to replace them.
 
-Don't lose your identity and your dignity while you still have a choice.
+The Uninsured Decade on Amazon, paperback and Kindle: https://www.amazon.com/dp/B0HRTNDNRQ
 
-Link to the book in the first comment.
+Don't lose your identity and your dignity while you still have a choice.
 
 #RetirementPlanning #EstatePlanning #LongTermCare
 
-## First comment (post right after publishing)
+## Version 2 (TJ 2026-12-14)
 
-The Uninsured Decade on Amazon, paperback and Kindle: https://www.amazon.com/dp/B0HRTNDNRQ
+Link moved into the post; book cover attached as the image (docs/book-uninsured-decade/kit/cover/ebook-cover-draft.jpg, 1600x2400). Version 1 (link in first comment, no image) went live first.
