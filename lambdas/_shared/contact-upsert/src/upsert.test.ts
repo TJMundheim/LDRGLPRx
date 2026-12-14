@@ -419,3 +419,19 @@ describe('firstTouch is set-once (if_not_exists) and PHI-safe', () => {
     await rejects(run({ ...FULL, firstTouch: FT, dob: '1980-01-01' }));
   });
 });
+
+describe('heardFrom is set-once (if_not_exists)', () => {
+  const HF = { how: 'friend', who: 'Sam Lee' };
+  it('writes heardFrom via if_not_exists', async () => {
+    await run({ ...FULL, heardFrom: HF });
+    expect(setRhs(first(), 'heardFrom')).toMatch(/if_not_exists\(\s*heardFrom\s*,/);
+    expect(setValue(first(), 'heardFrom')).toEqual(HF);
+  });
+  it('omits heardFrom when absent or empty', async () => {
+    await run({ ...FULL });
+    expect(setRhs(first(), 'heardFrom')).toBeUndefined();
+    send.mockClear();
+    await run({ ...FULL, heardFrom: {} });
+    expect(setRhs(first(), 'heardFrom')).toBeUndefined();
+  });
+});

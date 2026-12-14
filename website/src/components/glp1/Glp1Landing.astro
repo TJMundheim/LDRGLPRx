@@ -154,6 +154,10 @@ const BENEFITS: Record<string, string> = {
           <div class="g1-f"><label for="g1-other">Other medications and supplements</label><textarea id="g1-other" rows="2"></textarea><p class="g1-help">Write &ldquo;None&rdquo; if none.</p><p class="g1-fe" data-e="other"></p></div>
           <div class="g1-f"><label for="g1-allergies">Allergies</label><textarea id="g1-allergies" rows="2"></textarea><p class="g1-help">Write &ldquo;None&rdquo; if none.</p><p class="g1-fe" data-e="allergies"></p></div>
 
+          <div class="g1-f"><label for="g1-heard-how">How did you hear about us? (optional)</label>
+            <select id="g1-heard-how"><option value="">Choose one</option><option value="friend">Friend or family</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google search</option><option value="talk">A talk or event</option><option value="book">One of Dr. TJ&rsquo;s books</option><option value="trainer">Trainer or coach</option><option value="other">Other</option></select></div>
+          <div class="g1-f"><label for="g1-heard-who">Who referred you? (optional)</label><input id="g1-heard-who" type="text" maxlength="80" autocomplete="off" /><p class="g1-help">We&rsquo;d like to thank them.</p></div>
+
           <h3>Telehealth consent</h3>
           <div class="g1-consent" tabindex="0" role="region" aria-label="Telehealth consent text">
             <p>By signing below, I consent to an asynchronous telehealth review of my order. One of our network&rsquo;s licensed physicians will review the health information I submit here, without a live video or phone visit, and decide whether a GLP-1 medicine is appropriate for me. I understand this review cannot include a physical exam, depends on my answers being complete and truthful, and that the physician may decide I am not cleared. {PAY.glp1ConsentPayment} I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network&rsquo;s licensed physicians to share my name, shipping address and phone number with the pharmacy partner that fills my order. I am of legal adult age and a resident of the United States.</p>
@@ -340,6 +344,10 @@ const BENEFITS: Record<string, string> = {
       testToken: (window as any).__ppT || undefined,
       src: ((): any => { try { return readFirstTouch(localStorage, Date.now()) ?? undefined; } catch { return undefined; } })(),
     });
+    const heard: { how?: string; who?: string } = {};
+    if (val('g1-heard-how')) heard.how = val('g1-heard-how');
+    if (val('g1-heard-who')) heard.who = val('g1-heard-who').slice(0, 80);
+    if (heard.how || heard.who) (body as any).heard = heard;
     setBusy(true);
     track('lp_glp1_checkout', { skuId: cur.skuId, autoShip: body.autoShip, lane: GLP1_LANE });
     fetch(API + '/api/push-patch-pre-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

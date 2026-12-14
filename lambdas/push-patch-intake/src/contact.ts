@@ -2,6 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { upsertContact } from '@my4mlife/contact-upsert';
 import { attributionMetadata, type Attribution } from './attribution';
+import type { Heard } from './heard';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION ?? 'us-east-2' }));
 
@@ -22,7 +23,7 @@ const realPhone = (p: string): string | undefined => {
  * name and phone ONLY. DOB, sex, meds, conditions, allergies, shipping and
  * screening never reach this call. Never throws: failure must not fail the intake.
  */
-export async function captureContact(a: { email: string; fullName: string; phone: string; pre?: boolean; firstTouch?: Attribution }): Promise<void> {
+export async function captureContact(a: { email: string; fullName: string; phone: string; pre?: boolean; firstTouch?: Attribution; heardFrom?: Heard }): Promise<void> {
   const [first = '', ...rest] = a.fullName.trim().split(/\s+/);
   const lastName = rest.join(' ');
   const phone = realPhone(a.phone);
@@ -35,6 +36,7 @@ export async function captureContact(a: { email: string; fullName: string; phone
       source: a.pre ? 'push-patch-form' : 'push-patch-intake',
       tags: ['push-patch'],
       ...(a.firstTouch ? { firstTouch: firstTouchFields(a.firstTouch) } : {}),
+      ...(a.heardFrom && Object.keys(a.heardFrom).length ? { heardFrom: a.heardFrom } : {}),
       stage: a.pre ? 'lead' : 'customer',
       event: { type: a.pre ? 'push-patch-form' : 'push-patch-intake' },
     });

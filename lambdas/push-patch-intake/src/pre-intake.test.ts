@@ -232,6 +232,62 @@ describe('POST /api/push-patch-pre-intake: partner ref', () => {
   });
 });
 
+describe('POST /api/push-patch-pre-intake: first-touch src', () => {
+  const SRC = { v: 1, at: NOW, landing: '/go/push-patch', ref: 'l.facebook.com', utm_source: 'fb', click: 'fb', fbclid: 'SECRET' };
+  const params = () => sessionCreateMock.mock.calls[0][0];
+  it('merges src_* into session metadata without clobbering and passes firstTouch to the contact', async () => {
+    const r = await call({ ...BODY, src: SRC });
+    expect(r.statusCode).toBe(200);
+    expect(params().metadata).toMatchObject({
+      intakeId: expect.any(String), contactId: CONTACT, skuIds: 'push-patch-nad-ghk', screen_v: 'pp-screen-v2',
+      src_ref: 'l.facebook.com', src_landing: '/go/push-patch', src_utm: 'fb', src_click: 'fb', src_at: NOW,
+    });
+    const arg = upsertContactMock.mock.calls[0][1];
+    expect(arg.firstTouch).toMatchObject({ ref: 'l.facebook.com', click: 'fb' });
+    expect(JSON.stringify(arg.firstTouch)).not.toContain('SECRET');
+    expect(JSON.stringify(puts())).not.toContain('SECRET');
+  });
+  it('keeps partner discounts and partnerRef alongside src_*', async () => {
+    promoListMock.mockResolvedValue({ data: [{ id: 'promo_p1', code: 'GLOWSPA', active: true, metadata: { partner: 'true' } }] });
+    await call({ ...BODY, ref: 'glowspa', src: SRC });
+    expect(params().discounts).toEqual([{ promotion_code: 'promo_p1' }]);
+    expect(params().metadata).toMatchObject({ partnerRef: 'GLOWSPA', src_ref: 'l.facebook.com' });
+  });
+  it('malformed src is ignored and the order proceeds', async () => {
+    const r = await call({ ...BODY, src: { ref: 'https://evil.com/?a=1', landing: 'x' } });
+    expect(r.statusCode).toBe(200);
+    expect(params().metadata.src_ref).toBeUndefined();
+    expect(upsertContactMock.mock.calls[0][1].firstTouch).toBeUndefined();
+  });
+  it('no src: no src_* metadata', async () => {
+    await call();
+    expect(Object.keys(params().metadata).filter((k) => k.startsWith('src_'))).toEqual([]);
+  });
+});
+
+describe('POST /api/push-patch-pre-intake: heard', () => {
+  const params = () => sessionCreateMock.mock.calls[0][0];
+  it('puts heard_how/referred_by in session metadata, keeps existing keys, and gives the contact heardFrom', async () => {
+    const r = await call({ ...BODY, heard: { how: 'friend', who: ' Sam  Lee ' } });
+    expect(r.statusCode).toBe(200);
+    expect(params().metadata).toMatchObject({ contactId: CONTACT, skuIds: 'push-patch-nad-ghk', heard_how: 'friend', referred_by: 'Sam Lee' });
+    expect(upsertContactMock.mock.calls[0][1].heardFrom).toEqual({ how: 'friend', who: 'Sam Lee' });
+    expect(JSON.stringify(puts())).not.toContain('Sam Lee');
+  });
+  it('junk heard is ignored and the order proceeds', async () => {
+    const r = await call({ ...BODY, heard: { how: 'tv', who: '<>' } });
+    expect(r.statusCode).toBe(200);
+    expect(params().metadata.heard_how).toBeUndefined();
+    expect(params().metadata.referred_by).toBeUndefined();
+    expect(upsertContactMock.mock.calls[0][1].heardFrom).toBeUndefined();
+  });
+  it('no heard: no keys', async () => {
+    await call();
+    expect(params().metadata).not.toHaveProperty('heard_how');
+    expect(params().metadata).not.toHaveProperty('referred_by');
+  });
+});
+
 describe('POST /api/push-patch-pre-intake: failures', () => {
   it('500 when the pending put fails, with no Stripe session', async () => {
     ddbSendMock.mockRejectedValue(new Error('ddb down'));

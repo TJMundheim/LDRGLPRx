@@ -809,6 +809,21 @@ const SCREEN_CLIENT = {
       try { ss = ok(sessionStorage.getItem('pp-ref')); } catch (e) {}
       payload.ref = ls || ss || undefined;
     })();
+    (function () {
+      var how = document.getElementById('f-heard-how'), who = document.getElementById('f-heard-who');
+      var h = {};
+      if (how && how.value) h.how = how.value;
+      if (who && who.value.replace(/\s+/g, '')) h.who = who.value.trim().slice(0, 80);
+      if (h.how || h.who) payload.heard = h;
+    })();
+    // First-touch source (written by the site's first-touch script). Server re-sanitizes; keep only a fresh v1 object.
+    (function () {
+      try {
+        var ft = JSON.parse(localStorage.getItem('m4m-ft') || 'null');
+        var t = ft && typeof ft === 'object' ? Date.parse(ft.at) : NaN;
+        if (ft && ft.v === 1 && t > Date.now() - 90 * 86400000 && t <= Date.now() + 86400000) payload.src = ft;
+      } catch (e) {}
+    })();
     setHealthBusy(true);
     track('lp_patch_checkout', { skuId: cur.skuId });
 

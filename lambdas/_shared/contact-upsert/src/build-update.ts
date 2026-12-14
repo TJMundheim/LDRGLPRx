@@ -45,6 +45,7 @@ export function buildUpdate(input: ContactUpsertInput, email: string, now: strin
   if (str(input.stripeCustomerId)) setOnce('stripeCustomerId', input.stripeCustomerId);
   if (str(input.partnerCode)) setOnce('partnerCode', input.partnerCode); // first partner wins
   if (input.firstTouch && Object.keys(input.firstTouch).length) setOnce('firstTouch', input.firstTouch); // first source wins
+  if (input.heardFrom && Object.keys(input.heardFrom).length) setOnce('heardFrom', input.heardFrom); // first answer wins
   setOnce('lifecycleStage', 'lead');
   if (input.protege === true) setOnce('protegeSince', now);
   setAlways('updatedAt', now);

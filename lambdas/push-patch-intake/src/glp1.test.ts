@@ -132,6 +132,25 @@ describe('pre-intake lane glp1', () => {
       expect(sessionCreateMock.mock.calls[0][0].metadata.src_ref).toBeUndefined();
     });
   });
+  describe('heard', () => {
+    it('puts heard_how/referred_by in session metadata and heardFrom on the contact; not in the pending item', async () => {
+      vi.mocked(upsertContact).mockClear();
+      const r = await call({ ...BODY, heard: { how: 'book', who: 'Pat' } });
+      expect(r.statusCode).toBe(200);
+      expect(sessionCreateMock.mock.calls[0][0].metadata).toMatchObject({ lane: 'glp1', heard_how: 'book', referred_by: 'Pat' });
+      expect((vi.mocked(upsertContact).mock.calls[0][1] as any).heardFrom).toEqual({ how: 'book', who: 'Pat' });
+      expect(JSON.stringify(puts())).not.toContain('referred_by');
+    });
+    it('junk heard ignored (200); no heard no keys', async () => {
+      vi.mocked(upsertContact).mockClear();
+      expect((await call({ ...BODY, heard: { how: 'x', who: 5 } })).statusCode).toBe(200);
+      expect(sessionCreateMock.mock.calls[0][0].metadata.heard_how).toBeUndefined();
+      expect((vi.mocked(upsertContact).mock.calls[0][1] as any).heardFrom).toBeUndefined();
+      sessionCreateMock.mockClear();
+      await call();
+      expect(sessionCreateMock.mock.calls[0][0].metadata).not.toHaveProperty('referred_by');
+    });
+  });
   it('stores the pending item with lane, sku, autoShip, health, screening and the signature', async () => {
     await call();
     const item = puts().find((i) => String(i.Item.sk).startsWith('pending-intake#')).Item;

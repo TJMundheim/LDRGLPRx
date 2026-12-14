@@ -10,6 +10,8 @@ import { validatePreIntake } from './validate';
 import { putPending } from './pending';
 import { captureContact } from './contact';
 import { reply } from './http';
+import { parseAttribution, withAttribution } from './attribution';
+import { parseHeard, withHeard } from './heard';
 import { lookupPartnerPromo } from './partner-ref';
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
@@ -48,6 +50,10 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
     });
   }
   if (!params) return reply(503, { error: 'product not yet available' }, origin);
+  const src = parseAttribution((raw as { src?: unknown } | null)?.src);
+  params = withAttribution(params, src);
+  const heard = parseHeard((raw as { heard?: unknown } | null)?.heard);
+  params = withHeard(params, heard);
 
   const h = event.headers ?? {};
   try {
@@ -60,7 +66,7 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
     return reply(500, { error: 'could not save your answers' }, origin);
   }
 
-  await captureContact({ email, fullName: `${firstName} ${lastName}`, phone: health.phone, pre: true });
+  await captureContact({ email, fullName: `${firstName} ${lastName}`, phone: health.phone, pre: true, firstTouch: src, heardFrom: heard });
   try {
     const stripe = approvalStripe ?? (await getStripeClient());
     const session = await stripe.checkout.sessions.create(params as never);

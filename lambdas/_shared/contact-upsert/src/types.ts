@@ -16,6 +16,8 @@ export type ContactUpsertInput = Record<string, unknown> & {
   marketingConsent?: { status: 'opted_in' | 'opted_out'; source: string };
   // Privacy-minimal first-touch attribution (flat strings, never PII). Set once; the first source is never overwritten.
   firstTouch?: Record<string, string>;
+  // Optional self-reported 'how did you hear about us' / who referred them (not health data). Set once; first answer wins.
+  heardFrom?: { how?: string; who?: string };
   event?: { type: string; at?: string };
 };
 
