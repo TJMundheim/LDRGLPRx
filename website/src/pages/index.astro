@@ -80,6 +80,11 @@ const treatments = [
           <span class="hp-glp1-name">GLP options &rarr;</span>
           <span class="hp-glp1-sub">Prescribed by our network's licensed physicians</span>
         </a>
+        <a href="/go/push-patch" class="hp-glp1-btn" onclick="window.posthog && posthog.capture('hp_hero_push_patch')">
+          <span class="hp-glp1-kicker">Peptides &middot; no needle</span>
+          <span class="hp-glp1-name">Push Patch options &rarr;</span>
+          <span class="hp-glp1-sub">One patch a week. Prescribed by our network's licensed physicians</span>
+        </a>
         <a href={consultHref()} class="btn-primary-xl hp-coord-btn" onclick="window.posthog && posthog.capture('hp_coordinator_cta')">
           <span class="hp-coord-name">Free care coordinator call &mdash; find out exactly what you need &rarr;</span>
           <span class="hp-coord-sub">No card. No decisions to make. Take the intake, then a care coordinator calls you.</span>
