@@ -20,6 +20,6 @@ Don't lose your identity and your dignity while you still have a choice.
 
 #RetirementPlanning #EstatePlanning #LongTermCare
 
-## Version 2 (TJ 2026-12-14)
+## Final (live 2026-12-14)
 
-Link moved into the post; book cover attached as the image (docs/book-uninsured-decade/kit/cover/ebook-cover-draft.jpg, 1600x2400). Version 1 (link in first comment, no image) went live first.
+Link in the post; LinkedIn's Amazon link preview card kept (shows the cover), matching the Count Yourself Skinny Facebook post. Two earlier versions (link in first comment; text-only) were deleted on TJ's OK.
