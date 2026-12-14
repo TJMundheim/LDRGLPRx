@@ -810,11 +810,13 @@ const SCREEN_CLIENT = {
       payload.ref = ls || ss || undefined;
     })();
     (function () {
-      var how = document.getElementById('f-heard-how'), who = document.getElementById('f-heard-who');
+      var how = document.getElementById('f-heard-how'), who = document.getElementById('f-heard-who'), em = document.getElementById('f-heard-email');
       var h = {};
       if (how && how.value) h.how = how.value;
       if (who && who.value.replace(/\s+/g, '')) h.who = who.value.trim().slice(0, 80);
-      if (h.how || h.who) payload.heard = h;
+      var e = em ? em.value.trim().toLowerCase() : '';
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) h.email = e;
+      if (h.how || h.who || h.email) payload.heard = h;
     })();
     // First-touch source (written by the site's first-touch script). Server re-sanitizes; keep only a fresh v1 object.
     (function () {

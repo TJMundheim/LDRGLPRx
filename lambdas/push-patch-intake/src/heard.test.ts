@@ -35,3 +35,15 @@ describe('withHeard', () => {
     expect(heardMetadata({})).toEqual({});
   });
 });
+
+describe('parseHeard email', () => {
+  it('accepts, trims and lowercases a valid email', () => {
+    expect(parseHeard({ email: '  Sam@Example.COM ' })).toEqual({ email: 'sam@example.com' });
+  });
+  it.each(['nope', 'a@b', 'a b@c.com', '@x.com', `${'a'.repeat(115)}@x.com`, 5, null])('drops invalid email %j', (email) => {
+    expect(parseHeard({ email })).toEqual({});
+  });
+  it('heardMetadata adds referrer_email', () => {
+    expect(heardMetadata({ who: 'Sam', email: 'sam@example.com' })).toEqual({ referred_by: 'Sam', referrer_email: 'sam@example.com' });
+  });
+});

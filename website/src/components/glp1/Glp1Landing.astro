@@ -157,6 +157,7 @@ const BENEFITS: Record<string, string> = {
           <div class="g1-f"><label for="g1-heard-how">How did you hear about us? (optional)</label>
             <select id="g1-heard-how"><option value="">Choose one</option><option value="friend">Friend or family</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="google">Google search</option><option value="talk">A talk or event</option><option value="book">One of Dr. TJ&rsquo;s books</option><option value="trainer">Trainer or coach</option><option value="other">Other</option></select></div>
           <div class="g1-f"><label for="g1-heard-who">Who referred you? (optional)</label><input id="g1-heard-who" type="text" maxlength="80" autocomplete="off" /><p class="g1-help">We&rsquo;d like to thank them.</p></div>
+          <div class="g1-f"><label for="g1-heard-email">Their email (optional)</label><input id="g1-heard-email" type="email" maxlength="120" autocomplete="off" inputmode="email" /><p class="g1-help">We&rsquo;ll send them a short thank-you note from Dr. TJ. It mentions your first name only, never what you ordered.</p></div>
 
           <h3>Telehealth consent</h3>
           <div class="g1-consent" tabindex="0" role="region" aria-label="Telehealth consent text">
@@ -344,10 +345,12 @@ const BENEFITS: Record<string, string> = {
       testToken: (window as any).__ppT || undefined,
       src: ((): any => { try { return readFirstTouch(localStorage, Date.now()) ?? undefined; } catch { return undefined; } })(),
     });
-    const heard: { how?: string; who?: string } = {};
+    const heard: { how?: string; who?: string; email?: string } = {};
     if (val('g1-heard-how')) heard.how = val('g1-heard-how');
     if (val('g1-heard-who')) heard.who = val('g1-heard-who').slice(0, 80);
-    if (heard.how || heard.who) (body as any).heard = heard;
+    const hEmail = val('g1-heard-email').trim().toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hEmail)) heard.email = hEmail;
+    if (heard.how || heard.who || heard.email) (body as any).heard = heard;
     setBusy(true);
     track('lp_glp1_checkout', { skuId: cur.skuId, autoShip: body.autoShip, lane: GLP1_LANE });
     fetch(API + '/api/push-patch-pre-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

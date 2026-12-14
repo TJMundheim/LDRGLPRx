@@ -36,7 +36,7 @@ export async function captureContact(a: { email: string; fullName: string; phone
       source: a.pre ? 'push-patch-form' : 'push-patch-intake',
       tags: ['push-patch'],
       ...(a.firstTouch ? { firstTouch: firstTouchFields(a.firstTouch) } : {}),
-      ...(a.heardFrom && Object.keys(a.heardFrom).length ? { heardFrom: a.heardFrom } : {}),
+      ...(a.heardFrom?.how || a.heardFrom?.who ? { heardFrom: { ...(a.heardFrom.how ? { how: a.heardFrom.how } : {}), ...(a.heardFrom.who ? { who: a.heardFrom.who } : {}) } } : {}), // referrer email stays in Referrals only
       stage: a.pre ? 'lead' : 'customer',
       event: { type: a.pre ? 'push-patch-form' : 'push-patch-intake' },
     });

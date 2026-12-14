@@ -141,6 +141,12 @@ describe('pre-intake lane glp1', () => {
       expect((vi.mocked(upsertContact).mock.calls[0][1] as any).heardFrom).toEqual({ how: 'book', who: 'Pat' });
       expect(JSON.stringify(puts())).not.toContain('referred_by');
     });
+    it('referrer email goes to session metadata but never onto the buyer contact', async () => {
+      vi.mocked(upsertContact).mockClear();
+      await call({ ...BODY, heard: { how: 'friend', who: 'Pat', email: 'Pat@Y.com' } });
+      expect(sessionCreateMock.mock.calls.at(-1)![0].metadata.referrer_email).toBe('pat@y.com');
+      expect((vi.mocked(upsertContact).mock.calls[0][1] as any).heardFrom).toEqual({ how: 'friend', who: 'Pat' });
+    });
     it('junk heard ignored (200); no heard no keys', async () => {
       vi.mocked(upsertContact).mockClear();
       expect((await call({ ...BODY, heard: { how: 'x', who: 5 } })).statusCode).toBe(200);

@@ -103,7 +103,8 @@ INLINE_POLICY=$(cat <<POLICY
       "Action": ["lambda:InvokeFunction"],
       "Resource": [
         "arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:$EXPORT_PACKET_FN",
-        "arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:$EMAIL_SENDER_FN"
+        "arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:$EMAIL_SENDER_FN",
+        "arn:aws:lambda:$REGION:$AWS_ACCOUNT_ID:function:my4mlife-order-referral-notify"
       ]
     },
     {

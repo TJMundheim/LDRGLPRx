@@ -7,6 +7,7 @@ import { stripeShipTo } from './ship';
 import { encounterExists, laneOf } from './record';
 import { getPending, deletePending } from './pending';
 import { submitIntake } from './submit';
+import { notifyOrder } from './order-notify';
 
 export type FinalizeResult = { result: 'ok' | 'already' | 'missing' };
 
@@ -37,5 +38,6 @@ export async function finalize(sessionId: string, intakeId: string, mode?: 'test
   if (out === 'already') return { result: 'already' };
   if (out !== 'ok') throw new Error(`push-patch finalize failed: ${out}`);
   await deletePending(contactId, intakeId);
+  await notifyOrder(session, pending, sku, laneOf(session)); // best-effort, never throws
   return { result: 'ok' };
 }

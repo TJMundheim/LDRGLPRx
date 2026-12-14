@@ -143,6 +143,7 @@ describe('finalize: happy path', () => {
     lambdaSendMock.mockImplementation(async (cmd: any) => {
       const f = cmd.input.FunctionName;
       if (f.includes('export-clinical-packet')) { order.push('packet'); return { Payload: Buffer.from(JSON.stringify({ ok: true, summaryUrl: 'u' })) }; }
+      if (f.includes('order-referral-notify')) return {};
       order.push(payload([cmd]).to === PROVIDER ? 'provider' : 'copy');
       return {};
     });

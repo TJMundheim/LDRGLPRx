@@ -1,0 +1,125 @@
+---
+// Internal: tracked-link maker for Dr. TJ's posts and ads. noindex, not in nav or sitemap. Client-side only.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DESTINATIONS, PLACEMENTS } from '../scripts/link-maker';
+---
+<BaseLayout
+  title="Link Maker | My4MLife"
+  description="Make a tracked link for a post or ad."
+  canonical="https://www.my4mlife.com/link-maker"
+  robots="noindex, nofollow"
+>
+<main class="lm">
+  <h1>Make a tracked link</h1>
+  <p class="lm-note">Pick where it goes and where you will post it. Copy the link and paste it into your post or ad.</p>
+
+  <div class="lm-f">
+    <label for="lm-dest">Where should the link go?</label>
+    <select id="lm-dest">
+      {DESTINATIONS.map((d) => <option value={d.path}>{d.label}</option>)}
+      <option value="__other">Other page</option>
+    </select>
+  </div>
+  <div class="lm-f" id="lm-other-wrap" hidden>
+    <label for="lm-other">Page path (starts with /)</label>
+    <input id="lm-other" type="text" value="/" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  </div>
+  <div class="lm-f">
+    <label for="lm-where">Where will you post it?</label>
+    <select id="lm-where">
+      {PLACEMENTS.map((p) => <option value={p.id}>{p.label}</option>)}
+    </select>
+  </div>
+  <div class="lm-f">
+    <label for="lm-name">Name this post</label>
+    <input id="lm-name" type="text" maxlength="80" placeholder="Dec weight post" autocomplete="off" />
+  </div>
+
+  <div class="lm-out">
+    <p class="lm-lbl">Your link</p>
+    <textarea id="lm-link" readonly rows="4" aria-label="Your finished link"></textarea>
+    <button type="button" id="lm-copy" class="lm-btn">Copy link</button>
+  </div>
+  <p class="lm-note">Use a new name for each post or ad. When someone orders, your order alert will show this name.</p>
+
+  <h2>Recent links</h2>
+  <ul id="lm-recent" class="lm-recent"></ul>
+  <p id="lm-empty" class="lm-note">Links you copy will show up here.</p>
+</main>
+</BaseLayout>
+
+<script>
+  import { buildLink, DESTINATIONS, PLACEMENTS } from '../scripts/link-maker';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const KEY = 'm4m-links';
+  const dest = $<HTMLSelectElement>('lm-dest'), other = $<HTMLInputElement>('lm-other'), wrap = $('lm-other-wrap');
+  const where = $<HTMLSelectElement>('lm-where'), name = $<HTMLInputElement>('lm-name');
+  const out = $<HTMLTextAreaElement>('lm-link'), copyBtn = $<HTMLButtonElement>('lm-copy');
+  const list = $('lm-recent'), empty = $('lm-empty');
+
+  const path = () => (dest.value === '__other' ? other.value.trim() : dest.value);
+  const current = () => buildLink({ path: path(), placement: where.value, name: name.value });
+  const label = (url: string) => {
+    const u = new URL(url);
+    const d = DESTINATIONS.find((x) => x.path === u.pathname);
+    const p = PLACEMENTS.find((x) => x.source === u.searchParams.get('utm_source') && x.medium === u.searchParams.get('utm_medium'));
+    return `${d ? d.label : u.pathname} / ${p ? p.label : 'Other'}${u.searchParams.get('utm_campaign') ? ' / ' + u.searchParams.get('utm_campaign') : ''}`;
+  };
+  const load = (): string[] => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 10) : []; } catch { return []; } };
+  const save = (url: string) => { try { localStorage.setItem(KEY, JSON.stringify([url, ...load().filter((x) => x !== url)].slice(0, 10))); } catch {} };
+
+  async function copy(text: string, btn: HTMLButtonElement, idle: string) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+    if (!ok) {
+      const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(t);
+    }
+    btn.textContent = ok ? 'Copied' : 'Press and hold the link above to copy';
+    if (!ok) out.select();
+    setTimeout(() => { btn.textContent = idle; }, 2000);
+    return ok;
+  }
+
+  function renderRecent() {
+    const items = load();
+    list.innerHTML = '';
+    empty.hidden = items.length > 0;
+    for (const url of items) {
+      const li = document.createElement('li');
+      const span = document.createElement('span'); span.textContent = label(url);
+      const small = document.createElement('code'); small.textContent = url;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lm-btn lm-small'; b.textContent = 'Copy';
+      b.addEventListener('click', () => copy(url, b, 'Copy'));
+      li.append(span, small, b); list.appendChild(li);
+    }
+  }
+  const update = () => { wrap.hidden = dest.value !== '__other'; out.value = current(); };
+  [dest, other, where, name].forEach((el) => el.addEventListener('input', update));
+  copyBtn.addEventListener('click', async () => {
+    update();
+    if (await copy(out.value, copyBtn, 'Copy link')) { save(out.value); renderRecent(); }
+  });
+  update(); renderRecent();
+</script>
+
+<style>
+  .lm { max-width: 560px; margin: 0 auto; padding: 2rem 1rem 3rem; box-sizing: border-box; }
+  .lm h1 { font-size: 1.75rem; margin: 0 0 .5rem; color: var(--dark); }
+  .lm h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; color: var(--dark); }
+  .lm-note { color: var(--text); font-size: 1.05rem; line-height: 1.5; margin: .75rem 0 1rem; }
+  .lm-f { margin-bottom: 1.1rem; }
+  .lm-f[hidden] { display: none; }
+  .lm label, .lm-lbl { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: .4rem; color: var(--dark); }
+  .lm select, .lm input, .lm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1rem; padding: .8rem; border: 2px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--text); }
+  .lm textarea { resize: none; word-break: break-all; background: var(--bg-soft); }
+  .lm-out { margin-top: 1.5rem; }
+  .lm-btn { display: block; width: 100%; margin-top: .75rem; padding: 1.1rem; font-size: 1.25rem; font-weight: 700; border: 0; border-radius: var(--radius); background: var(--accent-dark); color: #fff; cursor: pointer; }
+  .lm-small { width: auto; margin: .4rem 0 0; padding: .6rem 1.2rem; font-size: 1rem; background: var(--primary); }
+  .lm-recent { list-style: none; padding: 0; margin: 0; }
+  .lm-recent li { padding: .9rem 0; border-bottom: 1px solid var(--border); }
+  .lm-recent span { display: block; font-weight: 600; }
+  .lm-recent code { display: block; font-size: .85rem; word-break: break-all; color: var(--text-light); margin-top: .25rem; }
+</style>
