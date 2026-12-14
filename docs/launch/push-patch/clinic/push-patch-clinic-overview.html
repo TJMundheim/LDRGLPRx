@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Push Patch — An overview for clinics</title>
+<style>
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; }
+  :root { --ink:#0f1a24; --muted:#4f5d6b; --line:#d9e0e6; --slate:#101b26; --cyan:#0e9bb5; --soft:#eef3f6; }
+  html, body { margin:0; padding:0; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); font-size:10.2pt; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { width:8.5in; height:11in; padding:0.55in 0.6in 0.5in; position:relative; overflow:hidden; page-break-after:always; }
+  .page:last-child { page-break-after:auto; }
+  .mono { font-family: inherit; }
+  h1 { font-size:30pt; line-height:1.05; margin:0; letter-spacing:-0.02em; }
+  h2 { font-size:13pt; margin:0 0 6pt; letter-spacing:-0.01em; }
+  p { margin:0 0 7pt; }
+  .eyebrow { font-size:8pt; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--cyan); margin:0 0 4pt; }
+  .hero { background:var(--slate); color:#fff; margin:-0.55in -0.6in 0; padding:0.5in 0.6in 0.32in; }
+  .hero .sub { font-size:13pt; color:#8fdcea; margin:6pt 0 10pt; }
+  .hero .by { font-size:8.6pt; color:#b9c6d1; margin:0; }
+  .lead { font-size:11pt; margin:16pt 0 12pt; }
+  .row { display:flex; gap:18pt; }
+  .col { flex:1; min-width:0; }
+  .box { background:var(--soft); border-radius:8pt; padding:11pt 13pt; }
+  .stats { display:flex; gap:10pt; margin:2pt 0 6pt; }
+  .stat { flex:1; background:#fff; border:1px solid var(--line); border-radius:6pt; padding:8pt 9pt; }
+  .stat strong { display:block; font-size:21pt; color:var(--cyan); line-height:1; margin-bottom:3pt; }
+  .stat span { font-size:8.6pt; color:var(--muted); }
+  .fine { font-size:7.6pt; color:var(--muted); }
+  .img { width:100%; border-radius:6pt; display:block; }
+  ul { margin:0; padding-left:13pt; }
+  li { margin:0 0 4pt; }
+  dl.specs { display:grid; grid-template-columns: 1.05in 1fr; margin:0; row-gap:5pt; column-gap:8pt; }
+  dl.specs dt { font-weight:700; font-size:9pt; }
+  dl.specs dd { margin:0; font-size:9.4pt; }
+  svg text { font-family: -apple-system, Helvetica, Arial, sans-serif; }
+  table { width:100%; border-collapse:collapse; margin:2pt 0 0; }
+  th { text-align:left; font-size:7.8pt; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); border-bottom:1.5px solid var(--ink); padding:0 6pt 4pt 0; }
+  td { vertical-align:top; border-bottom:1px solid var(--line); padding:4.5pt 8pt 4.5pt 0; font-size:9.1pt; }
+  td.f { width:3.05in; font-size:8.3pt; color:var(--muted); }
+  td.f b { color:var(--ink); font-family: -apple-system, Helvetica, Arial, sans-serif; font-size:9.2pt; display:block; }
+  .foot { position:absolute; left:0.6in; right:0.6in; bottom:0.32in; border-top:1px solid var(--line); padding-top:6pt; display:flex; justify-content:space-between; font-size:7.4pt; color:var(--muted); }
+  .next { background:var(--slate); color:#fff; border-radius:8pt; padding:12pt 14pt; }
+  .next h2 { color:#fff; }
+  .next p { color:#d5dee6; margin:0 0 4pt; }
+  .next .contact { color:#8fdcea; font-weight:600; margin:6pt 0 0; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="hero">
+    <p class="eyebrow" style="color:#8fdcea">An overview for clinics</p>
+    <h1>Push Patch</h1>
+    <p class="sub">Needle-free peptide and NAD+ delivery, worn at home.</p>
+    <p class="by">Presented by Dr. TJ Mundheim &middot; Genesis Regenerative master distributor &middot; My4MLife</p>
+  </div>
+
+  <p class="lead">Push Patch is a single-use transdermal patch that delivers peptide and NAD+ blends through the skin. It is made by Push Patch, LLC and supplied to clinicians through Genesis Regenerative. This overview covers how it works, what is available, and where it can fit in a longevity practice.</p>
+
+  <div class="row">
+    <div class="col">
+      <p class="eyebrow">How it works</p>
+      <h2>A small charge moves the blend through the skin</h2>
+      <p>Push Patch uses iontophoresis, an established delivery technology used in medicine for decades. Each patch has two electrodes. A low-voltage current moves charged molecules through the skin and briefly increases its permeability, so the blend reaches the patient without a needle and without passing through the digestive tract.</p>
+      <p>Instead of a single bolus that peaks and clears, the patch releases its blend steadily over 12 hours. For molecules with a short half-life, that raises total exposure over time (area under the curve, or AUC).</p>
+    </div>
+    <div class="col">
+      <div class="box">
+        <p class="eyebrow">NAD+ delivery data</p>
+        <div class="stats">
+          <div class="stat"><strong>276%</strong><span>more total NAD+ exposure than daily 50&nbsp;mg injections</span></div>
+          <div class="stat"><strong>163%</strong><span>more total NAD+ exposure than a 500&nbsp;mg weekly IV</span></div>
+        </div>
+        <svg viewBox="0 0 600 200" width="100%" role="img" aria-label="Illustration: an injection peaks and clears; the patch delivers steadily over 12 hours">
+          <line x1="40" y1="170" x2="580" y2="170" stroke="#9aa8b4" stroke-width="2"/>
+          <line x1="40" y1="16" x2="40" y2="170" stroke="#9aa8b4" stroke-width="2"/>
+          <path d="M40 168 C 70 168, 78 34, 92 30 C 110 26, 140 134, 200 158 C 260 168, 320 168, 580 168" fill="none" stroke="#6b7a87" stroke-width="3" stroke-dasharray="9 7"/>
+          <path d="M40 168 C 70 168, 80 92, 120 88 L 480 88 C 510 88, 520 166, 580 168" fill="none" stroke="#0e9bb5" stroke-width="4.5"/>
+          <text x="104" y="26" font-size="19" fill="#4f5d6b">Injection</text>
+          <text x="250" y="76" font-size="19" fill="#0e9bb5" font-weight="700">Push Patch: 12 hours</text>
+          <text x="46" y="194" font-size="16" fill="#4f5d6b">Time &rarr;</text>
+        </svg>
+        <p class="fine" style="margin:4pt 0 0">Total exposure over time (AUC). Data from Push Patch, LLC. Delivery data only; individual results vary. The curves are an illustration of the delivery pattern, not measured data.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:14pt">
+    <div class="col">
+      <p class="eyebrow">At a glance</p>
+      <dl class="specs">
+        <dt>Set</dt><dd>Six single-use patches, with a powder vial of the blend, sterile water and prep supplies for each.</dd>
+        <dt>Wear</dt><dd>12 hours per patch. Applied to clean, dry skin like a strip of kinesiology tape.</dd>
+        <dt>Schedule</dt><dd>Commonly one patch a week for six weeks. The ordering clinician sets the schedule.</dd>
+        <dt>Prep</dt><dd>The patient mixes the blend with the sterile water, wets the pad, applies the patch and pulls the activation tab. No needle at any step.</dd>
+        <dt>Ordering</dt><dd>Dispensed on a clinician's order.</dd>
+        <dt>Testing</dt><dd>Genesis publishes a certificate of analysis for each active ingredient (HPLC purity, mass-spec identity). Full instructions for use come in every kit.</dd>
+        <dt>Storage</dt><dd>At or below 77&deg;F (25&deg;C), dry, in the original vials and foil pouches.</dd>
+      </dl>
+    </div>
+    <div class="col" style="flex:0 0 2.75in">
+      <img class="img" src="../../../../website/public/images/push-patch/pouches.jpg" alt="Three Push Patch pouches labeled 12 HOUR">
+      <img class="img" style="margin-top:8pt" src="../../../../website/public/images/push-patch/kit-contents.jpg" alt="Push Patch kit: patch with round pad, amber blend vial and sterile water">
+    </div>
+  </div>
+
+  <div class="foot"><span>Push Patch &middot; An overview for clinics</span><span>1 of 2</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <p class="eyebrow">The blends</p>
+  <h2>Seven blends, each a six-patch set</h2>
+  <table>
+    <thead><tr><th>Blend</th><th>What the ingredients are studied for</th></tr></thead>
+    <tbody>
+      <tr><td class="f"><b>NAD+ / GHK-Cu</b><span class="mono">NAD+ 1300&nbsp;mg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>High-dose NAD+, which may help support cellular energy, with GHK-Cu, a copper peptide studied for skin and tissue quality.</td></tr>
+      <tr><td class="f"><b>NAD+ / MOTS-c / GHK-Cu</b><span class="mono">NAD+ 1300&nbsp;mg &middot; MOTS&#8209;c 5&nbsp;mg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>Adds MOTS-c, a peptide studied for its role in mitochondrial and metabolic signaling.</td></tr>
+      <tr><td class="f"><b>BPC-157 / NAD+ / GHK-Cu</b><span class="mono">BPC&#8209;157 2000&nbsp;mcg &middot; NAD+ 250&nbsp;mg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>BPC-157 is a peptide studied for tissue repair. A fit for patients focused on recovery.</td></tr>
+      <tr><td class="f"><b>KPV / NAD+ / GHK-Cu</b><span class="mono">KPV 10&nbsp;mg &middot; NAD+ 250&nbsp;mg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>KPV is a peptide studied for its role in the body's inflammatory signaling.</td></tr>
+      <tr><td class="f"><b>Wolverine</b><span class="mono">NAD+ 250&nbsp;mg &middot; TB&#8209;500 2&nbsp;mg &middot; BPC&#8209;157 2000&nbsp;mcg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>TB-500 and BPC-157 together, both studied for tissue repair. Built for active patients between training sessions.</td></tr>
+      <tr><td class="f"><b>Enhanced Glow</b><span class="mono">NAD+ 250&nbsp;mg &middot; TB&#8209;500 2&nbsp;mg &middot; BPC&#8209;157 2000&nbsp;mcg &middot; GHK&#8209;Cu 15&nbsp;mg</span></td><td>The highest GHK-Cu dose of the line, for patients focused on skin appearance and tissue quality.</td></tr>
+      <tr><td class="f"><b>Glutathione / GHK-Cu</b><span class="mono">Glutathione 500&nbsp;mg &middot; GHK&#8209;Cu 5&nbsp;mg</span></td><td>Glutathione is one of the body's main antioxidants. The one blend without NAD+.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="row" style="margin-top:12pt">
+    <div class="col">
+      <p class="eyebrow">Where it fits</p>
+      <h2>How clinics use it</h2>
+      <ul>
+        <li><b>Patients who stop because of injections,</b> or who never start because of needles.</li>
+        <li><b>Between in-clinic visits.</b> An at-home option that continues a plan built around IV NAD+ or regenerative treatments.</li>
+        <li><b>No chair or staff time.</b> The patient applies it at home, once a week.</li>
+        <li><b>Shipping to the clinic or to the patient.</b> Genesis offers patient-direct shipping, so patients don't need an extra trip.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <p class="eyebrow">Patient selection</p>
+      <h2>Not for use with</h2>
+      <ul>
+        <li>Epilepsy or a history of seizures</li>
+        <li>A pacemaker or other implanted electronic device</li>
+        <li>Pregnancy</li>
+        <li>Metal implants, recent wounds, skin grafts or scars at the patch site (choose another site)</li>
+      </ul>
+      <p style="margin-top:6pt">Good sites are clean skin with little or no hair: upper arm, shoulder, upper chest, forearm, thigh or side of the abdomen. Wait at least 24 hours before reusing a site. Remove with warm soapy water.</p>
+    </div>
+  </div>
+
+
+  <div class="next" style="margin-top:12pt">
+    <h2>Next step</h2>
+    <p>If Push Patch looks like a fit for your patients, I'm glad to walk you through clinic pricing, ordering and account setup, and to answer your team's questions.</p>
+    <p class="contact">Dr. TJ Mundheim &middot; info@my4mlife.com</p>
+  </div>
+
+  <p class="fine" style="margin-top:12pt">These statements have not been evaluated by the Food and Drug Administration. Push Patch is not intended to diagnose, treat, cure or prevent any disease. Delivery data provided by Push Patch, LLC; individual results vary. Push Patch is a trademark of Push Patch, LLC. Genesis Regenerative supplies Push Patch to licensed clinicians.</p>
+
+  <div class="foot"><span>Push Patch &middot; An overview for clinics</span><span>2 of 2</span></div>
+</section>
+</body>
+</html>
