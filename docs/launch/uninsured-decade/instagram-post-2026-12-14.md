@@ -15,6 +15,8 @@ I call it the uninsured decade: the last ten years that a lifetime of saving was
 
 I wrote The Uninsured Decade for whoever in the family holds the pen, the one who reads the statements and signs the documents. It's short, it's honest about the numbers, and it's meant to be taken to your financial advisor, estate attorney or CPA, not to replace them.
 
+Who holds the pen in your family? Tag them.
+
 The Uninsured Decade is on Amazon, paperback and Kindle. Link in my bio.
 
 Don't lose your identity and your dignity while you still have a choice.
