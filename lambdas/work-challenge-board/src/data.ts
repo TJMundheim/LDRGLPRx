@@ -34,10 +34,11 @@ async function rowsFor(userId: string, w: Window, actionId: string): Promise<Row
     const r = await db.send(new QueryCommand({
       TableName: ADHERENCE, ExclusiveStartKey: key, ProjectionExpression: 'userId, dateActionId, #v',
       KeyConditionExpression: 'userId = :u AND dateActionId BETWEEN :s AND :e',
-      FilterExpression: 'contains(dateActionId, :a)', ExpressionAttributeNames: { '#v': 'value' },
-      ExpressionAttributeValues: { ':u': userId, ':s': w.start, ':e': `${w.end}~`, ':a': `#${actionId}` },
+      ExpressionAttributeNames: { '#v': 'value' },
+      ExpressionAttributeValues: { ':u': userId, ':s': w.start, ':e': `${w.end}~` },
     }));
-    rows.push(...((r.Items ?? []) as Row[]));
+    // dateActionId is the sort key: DynamoDB forbids filtering on it, so match in code.
+    rows.push(...((r.Items ?? []) as Row[]).filter(i => String(i.dateActionId).includes(`#${actionId}`)));
     key = r.LastEvaluatedKey;
   } while (key);
   return rows;
