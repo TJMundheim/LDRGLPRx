@@ -1016,3 +1016,10 @@ export async function getMySmsPrefs(opts?: ClientOptions) {
     query: `query GetMySmsPrefs { getMyProfile { phone prefs { smsOptIn smsOptInAt smsReminderHour smsConsentVersion timezone } } }`,
   });
 }
+
+/** Challenge-board name prefs. Fetched alone (not in PROFILE_FIELDS) so a schema gap never breaks profile loading. */
+export async function getMyBoardPrefs(opts?: ClientOptions) {
+  return client(opts)<{ getMyProfile: { firstName?: string | null; familyTag?: string | null; prefs?: { showOnBoard?: boolean | null; boardName?: string | null } | null } }>({
+    query: `query GetMyBoardPrefs { getMyProfile { firstName familyTag prefs { showOnBoard boardName } } }`,
+  });
+}

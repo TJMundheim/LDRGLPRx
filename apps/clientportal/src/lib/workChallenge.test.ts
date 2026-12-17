@@ -121,3 +121,81 @@ describe('challengeView texas standings', () => {
     expect(v.standings).toContainEqual({ name: 'Acme', miles: 512, mine: true });
   });
 });
+
+/*
+ * Recognition (opt-in names + awards). Expected NEW fields on the 'ranked' ChallengeView:
+ *   view.leaders: { name: string; display: string }[]   // texas "554 mi", steps "7,420 steps/day"; [] when none
+ *   view.awards:  string[]                               // up to 3 lines, null awards omitted, in order:
+ *                                                        //   "Top: Mary J · 554 mi", "Most improved: Sam · +18%", "Most consistent: Ana · 16 days"
+ * ChallengeBoard gains optional `recognition?: { leaders: {name,value}[]; awards: {top,improved,consistent} } | null`.
+ * 'warming-up' / 'none' / 'finished' views carry NO leaders and NO awards properties.
+ */
+describe('challengeView recognition', () => {
+  const route = [{ town: 'El Paso', mile: 0 }, { town: 'Abilene', mile: 455 }, { town: 'Galveston', mile: 1161 }];
+  const withRec = (metric: string, recognition: unknown, mine: object = {}): any => ({
+    metric, route, peoId: 'p', window: { start: '2026-12-01', end: '2099-01-01' }, updatedAt: 'x',
+    mine: { orgCode: 'A', company: 'Acme', rank: 2, status: 'ranked', miles: 512, ...mine },
+    companies: [1, 2, 3].map(i => ({ company: `c${i}`, rank: i, avgSteps: 1, status: 'ranked' })), recognition,
+  });
+  const full = {
+    leaders: [{ name: 'Mary J', value: 554 }, { name: 'Sam', value: 400 }],
+    awards: { top: { name: 'Mary J', value: 554 }, improved: { name: 'Sam', pct: 18 }, consistent: { name: 'Ana', days: 16 } },
+  };
+  const d = new Date('2026-12-10');
+
+  it('texas: leaders carry "N mi" display values', () => {
+    const v = challengeView(withRec('texas', full), d) as any;
+    expect(v.kind).toBe('ranked');
+    expect(v.leaders).toEqual([{ name: 'Mary J', display: '554 mi' }, { name: 'Sam', display: '400 mi' }]);
+  });
+  it('steps: leaders carry comma-formatted "steps/day" display values', () => {
+    const rec = { leaders: [{ name: 'Mary J', value: 7420 }], awards: { top: { name: 'Mary J', value: 7420 }, improved: null, consistent: null } };
+    const v = challengeView(withRec('steps', rec), d) as any;
+    expect(v.leaders).toEqual([{ name: 'Mary J', display: '7,420 steps/day' }]);
+    expect(v.awards).toEqual(['Top: Mary J · 7,420 steps/day']);
+  });
+  it('missing metric is treated as steps for display', () => {
+    const rec = { leaders: [{ name: 'Ana', value: 9000 }], awards: { top: null, improved: null, consistent: null } };
+    const v = challengeView(withRec(undefined as never, rec), d) as any;
+    expect(v.leaders).toEqual([{ name: 'Ana', display: '9,000 steps/day' }]);
+  });
+  it('sleep and water leaders use their own units', () => {
+    const rec = (v: number) => ({ leaders: [{ name: 'Ana', value: v }], awards: { top: { name: 'Ana', value: v }, improved: null, consistent: null } });
+    expect((challengeView(withRec('sleep', rec(7.46)), d) as any).leaders).toEqual([{ name: 'Ana', display: '7.5 hours/night' }]);
+    expect((challengeView(withRec('water', rec(8.2)), d) as any).awards).toEqual(['Top: Ana · 8 glasses/day']);
+  });
+  it('all three award lines, in order', () => {
+    const v = challengeView(withRec('texas', full), d) as any;
+    expect(v.awards).toEqual(['Top: Mary J · 554 mi', 'Most improved: Sam · +18%', 'Most consistent: Ana · 16 days']);
+  });
+  it('null awards are omitted', () => {
+    const rec = { leaders: full.leaders, awards: { top: full.awards.top, improved: null, consistent: { name: 'Ana', days: 1 } } };
+    const v = challengeView(withRec('texas', rec), d) as any;
+    expect(v.awards).toEqual(['Top: Mary J · 554 mi', 'Most consistent: Ana · 1 day']);
+  });
+  it('recognition null on a ranked board: empty leaders and awards', () => {
+    const v = challengeView(withRec('texas', null), d) as any;
+    expect(v.kind).toBe('ranked');
+    expect(v.leaders).toEqual([]);
+    expect(v.awards).toEqual([]);
+  });
+  it('older response without the field still parses: empty leaders and awards, text unchanged', () => {
+    const b = withRec('texas', undefined);
+    delete b.recognition;
+    const v = challengeView(b, d) as any;
+    expect(v.text).toBe('Your company: #2 of 3 in the Texas map race. Past Abilene, 512 map miles. Next stop: Galveston.');
+    expect(v.leaders).toEqual([]);
+    expect(v.awards).toEqual([]);
+  });
+  it('warming-up: no leaders, no awards, even if recognition is present', () => {
+    const v = challengeView(withRec('texas', full, { rank: null, status: 'warming-up', miles: null }), d) as any;
+    expect(v.kind).toBe('warming-up');
+    expect(v.leaders).toBeUndefined();
+    expect(v.awards).toBeUndefined();
+  });
+  it('none: no leaders, no awards', () => {
+    const v = challengeView(null, d) as any;
+    expect(v.leaders).toBeUndefined();
+    expect(v.awards).toBeUndefined();
+  });
+});

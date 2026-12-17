@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../auth/cognito.js', () => ({ getIdToken: () => 'tok' }));
+const boardPrefs = vi.hoisted(() => ({ value: null as unknown }));
+vi.mock('../api/operations', () => ({ getMyBoardPrefs: async () => boardPrefs.value }));
 import CompanyChallengeCard from './CompanyChallengeCard.svelte';
 
 const board = (status: 'ranked' | 'warming-up', end = '2099-01-01') => ({
@@ -81,5 +83,35 @@ describe('CompanyChallengeCard texas', () => {
     const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
     await waitFor(() => expect(screen.getByText(/Your company: #4/)).toBeTruthy());
     expect(r.container.querySelector('[data-testid="texas-race"]')).toBeNull();
+  });
+});
+
+describe('CompanyChallengeCard recognition', () => {
+  beforeEach(() => { vi.unstubAllGlobals(); boardPrefs.value = null; });
+  const rec = {
+    leaders: [{ name: 'Mary J', value: 7420 }, { name: 'Sam', value: 6100 }],
+    awards: { top: { name: 'Mary J', value: 7420 }, improved: null, consistent: { name: 'Ana', days: 16 } },
+  };
+  it('shows the awards, a collapsed Top 10 that opens, and the hint for a member who is not opted in', async () => {
+    boardPrefs.value = { getMyProfile: { prefs: { showOnBoard: false } } };
+    mockFetch({ ...board('ranked'), recognition: rec });
+    const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByTestId('company-awards')).toBeTruthy());
+    expect(screen.getByText('Top: Mary J · 7,420 steps/day')).toBeTruthy();
+    expect(screen.getByText('Most consistent: Ana · 16 days')).toBeTruthy();
+    expect(r.container.textContent).not.toContain('Most improved');
+    expect(r.container.querySelector('[data-testid="company-top10"]')).toBeNull();
+    await fireEvent.click(screen.getByText(/Top 10/));
+    expect(r.container.querySelector('[data-testid="company-top10"]')?.textContent).toContain('Sam');
+    await waitFor(() => expect(screen.getByText('Want your name on the board? Turn it on in Settings.')).toBeTruthy());
+  });
+  it('no hint for an opted-in member or a family account; no awards without recognition', async () => {
+    boardPrefs.value = { getMyProfile: { familyTag: 'spouse', prefs: { showOnBoard: false } } };
+    mockFetch(board('ranked'));
+    const r = render(CompanyChallengeCard, { props: { orgCode: 'A', apiBase: 'https://x' } });
+    await waitFor(() => expect(screen.getByText('Your company: #4 of 5 in the step challenge')).toBeTruthy());
+    await new Promise(res => setTimeout(res, 20));
+    expect(r.container.textContent).not.toContain('Turn it on in Settings');
+    expect(r.container.querySelector('[data-testid="company-awards"]')).toBeNull();
   });
 });

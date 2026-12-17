@@ -1,5 +1,21 @@
 import { util } from '@aws-appsync/utils';
 
+// APPSYNC_JS: no regex lookbehind etc., so sanitize boardName with a char loop.
+// Keeps letters, space, . ' - ; collapses spaces; trims; max 24; '' means unset.
+function cleanBoardName(raw) {
+  if (typeof raw !== 'string') return '';
+  let out = '';
+  for (const c of raw.split('')) {
+    const isLetter = c.toLowerCase() !== c.toUpperCase();
+    const isSpace = c === ' ' || c === '\t' || c === '\n' || c === '\r';
+    const ok = isLetter || c === '.' || c === "'" || c === '-';
+    if (ok) out += c;
+    if (isSpace && out.length > 0 && out[out.length - 1] !== ' ') out += ' ';
+  }
+  out = out.substring(0, 24);
+  return out.endsWith(' ') ? out.substring(0, out.length - 1) : out;
+}
+
 export function request(ctx) {
   const sub = ctx.identity.sub;
   const email = ctx.identity.claims?.email ?? '';
@@ -23,7 +39,14 @@ export function request(ctx) {
       // MERGE: one SET per incoming prefs key so unrelated prefs (units, timezone...) survive.
       // The prefs map is guaranteed to exist by the previous pipeline function.
       // '#prefs' is only declared when a prefs path is used: DynamoDB rejects unused names.
-      for (const [pk, pv] of Object.entries(v)) {
+      for (const [pk, pv0] of Object.entries(v)) {
+        // Board prefs: showOnBoard must be a boolean; boardName is sanitized (empty = not written).
+        let pv = pv0;
+        if (pk === 'showOnBoard' && typeof pv0 !== 'boolean') pv = null;
+        if (pk === 'boardName') {
+          const cleaned = cleanBoardName(pv0);
+          pv = cleaned === '' ? null : cleaned;
+        }
         if (pk !== 'smsOptInAt' && pv !== undefined && pv !== null) {
           setExpr.push(`#prefs.#p_${pk} = :p_${pk}`);
           names['#prefs'] = 'prefs';

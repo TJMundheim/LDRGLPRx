@@ -33,6 +33,11 @@ export function currentMonthWindow(now = new Date()): Window {
   return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-${pad(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}` };
 }
 
+/** The calendar month before the window's start month (UTC). */
+export function prevMonthWindow(win: Window): Window {
+  return currentMonthWindow(new Date(Date.UTC(+win.start.slice(0, 4), +win.start.slice(5, 7) - 2, 1)));
+}
+
 export function rankCompanies(rows: Row[], users: UserTag[], registry: Registry, win: Window, peoId: string, metric: Metric = 'steps'): CompanyRow[] {
   const { actionId, decimals } = METRICS[metric];
   const f = 10 ** decimals;

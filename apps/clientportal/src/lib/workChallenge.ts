@@ -19,6 +19,15 @@ export interface ChallengeBoard {
   mine: { orgCode: string; company: string; rank: number | null; status: 'ranked' | 'warming-up'; miles?: number | null };
   companies: ChallengeCompany[];
   updatedAt: string;
+  /** Opted-in names only; absent on older deployments and null until the company is ranked. */
+  recognition?: {
+    leaders: { name: string; value: number }[];
+    awards: {
+      top: { name: string; value: number } | null;
+      improved: { name: string; pct: number } | null;
+      consistent: { name: string; days: number } | null;
+    };
+  } | null;
 }
 
 export const CHALLENGE_PATH = '/api/work/challenge-board';
@@ -50,7 +59,8 @@ export async function fetchChallengeBoard(o: {
 export type ChallengeView =
   | { kind: 'none' }
   | { kind: 'warming-up'; text: string }
-  | { kind: 'ranked'; text: string; route?: RoutePoint[]; miles?: number; standings?: RaceEntry[]; windowStart?: string }
+  | { kind: 'ranked'; text: string; route?: RoutePoint[]; miles?: number; standings?: RaceEntry[]; windowStart?: string;
+      leaders: { name: string; display: string }[]; awards: string[] }
   | { kind: 'finished'; card: NextStepCard };
 
 const LABEL: Record<ChallengeMetric, { name: string; team: string }> = {
@@ -59,6 +69,20 @@ const LABEL: Record<ChallengeMetric, { name: string; team: string }> = {
   water: { name: 'the hydration challenge', team: 'team' },
   texas: { name: 'the Texas map race', team: 'team' },
 };
+
+function recognitionParts(metric: ChallengeMetric, r: ChallengeBoard['recognition']): { leaders: { name: string; display: string }[]; awards: string[] } {
+  if (!r) return { leaders: [], awards: [] };
+  const fmt = (v: number) => metric === 'texas' ? `${Math.round(v)} mi`
+    : metric === 'sleep' ? `${(Math.round(v * 10) / 10).toLocaleString('en-US')} hours/night`
+    : metric === 'water' ? `${Math.round(v)} glasses/day`
+    : `${Math.round(v).toLocaleString('en-US')} steps/day`;
+  const a = r.awards ?? { top: null, improved: null, consistent: null };
+  const awards: string[] = [];
+  if (a.top) awards.push(`Top: ${a.top.name} · ${fmt(a.top.value)}`);
+  if (a.improved) awards.push(`Most improved: ${a.improved.name} · +${a.improved.pct}%`);
+  if (a.consistent) awards.push(`Most consistent: ${a.consistent.name} · ${a.consistent.days} ${a.consistent.days === 1 ? 'day' : 'days'}`);
+  return { leaders: (r.leaders ?? []).map(l => ({ name: l.name, display: fmt(l.value) })), awards };
+}
 
 export function challengeView(
   board: ChallengeBoard | null,
@@ -83,10 +107,11 @@ export function challengeView(
   const n = board.companies.filter(c => c.status === 'ranked').length;
   const head = `Your company: #${board.mine.rank} of ${n} in ${LABEL[metric].name}`;
   const sent = metric === 'texas' ? raceSentence(board.route, board.mine.miles) : '';
-  if (!sent) return { kind: 'ranked', text: head };
+  const rec = recognitionParts(metric, board.recognition);
+  if (!sent) return { kind: 'ranked', text: head, ...rec };
   const standings: RaceEntry[] = board.companies
     .filter(c => c.status === 'ranked' && typeof c.avgSteps === 'number')
     .map(c => ({ name: c.company, miles: c.avgSteps as number, mine: c.company === board.mine.company }));
   if (!standings.some(e => e.mine)) standings.push({ name: board.mine.company, miles: board.mine.miles as number, mine: true });
-  return { kind: 'ranked', text: `${head}. ${sent}`, route: board.route, miles: board.mine.miles as number, standings, windowStart: board.window.start };
+  return { kind: 'ranked', text: `${head}. ${sent}`, route: board.route, miles: board.mine.miles as number, standings, windowStart: board.window.start, ...rec };
 }

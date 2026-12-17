@@ -907,18 +907,22 @@ export type UpsertWeeklyContentInput = {
 
 export type UserPrefs = {
   __typename?: 'UserPrefs';
+  boardName?: Maybe<Scalars['String']['output']>;
   marketingOptIn?: Maybe<Scalars['Boolean']['output']>;
   smsConsentVersion?: Maybe<Scalars['String']['output']>;
   smsOptIn?: Maybe<Scalars['Boolean']['output']>;
   smsOptInAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  showOnBoard?: Maybe<Scalars['Boolean']['output']>;
   smsReminderHour?: Maybe<Scalars['Int']['output']>;
   timezone?: Maybe<Scalars['String']['output']>;
   units?: Maybe<Scalars['String']['output']>;
 };
 
 export type UserPrefsInput = {
+  boardName?: InputMaybe<Scalars['String']['input']>;
   marketingOptIn?: InputMaybe<Scalars['Boolean']['input']>;
   smsConsentVersion?: InputMaybe<Scalars['String']['input']>;
+  showOnBoard?: InputMaybe<Scalars['Boolean']['input']>;
   smsOptIn?: InputMaybe<Scalars['Boolean']['input']>;
   smsReminderHour?: InputMaybe<Scalars['Int']['input']>;
   timezone?: InputMaybe<Scalars['String']['input']>;

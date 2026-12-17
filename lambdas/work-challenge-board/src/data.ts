@@ -12,15 +12,17 @@ export async function getUser(id: string): Promise<UserTag | null> {
 }
 
 /** All members tagged into one PEO. Users has no orgCode/peoId GSI; a filtered scan is fine at beta scale. */
-export async function usersInPeo(peoId: string): Promise<UserTag[]> {
-  const out: UserTag[] = [];
+export type PeoUser = UserTag & { firstName?: string | null; prefs?: { showOnBoard?: boolean; boardName?: string | null } | null };
+
+export async function usersInPeo(peoId: string): Promise<PeoUser[]> {
+  const out: PeoUser[] = [];
   let key: Record<string, unknown> | undefined;
   do {
     const r = await db.send(new ScanCommand({
-      TableName: USERS, ExclusiveStartKey: key, ProjectionExpression: 'id, orgCode, peoId, familyTag',
-      FilterExpression: 'peoId = :p', ExpressionAttributeValues: { ':p': peoId },
+      TableName: USERS, ExclusiveStartKey: key, ProjectionExpression: 'id, orgCode, peoId, familyTag, firstName, #p',
+      FilterExpression: 'peoId = :p', ExpressionAttributeNames: { '#p': 'prefs' }, ExpressionAttributeValues: { ':p': peoId },
     }));
-    out.push(...((r.Items ?? []) as UserTag[]));
+    out.push(...((r.Items ?? []) as PeoUser[]));
     key = r.LastEvaluatedKey;
   } while (key);
   return out;

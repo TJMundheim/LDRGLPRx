@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rankCompanies, buildBoard, currentMonthWindow, parseMetric, type Row } from './board';
+import { rankCompanies, buildBoard, currentMonthWindow, parseMetric, prevMonthWindow, type Row } from './board';
 
 const reg = {
   a: { company: 'Alpha', peoId: 'p1' },
@@ -154,5 +154,13 @@ describe('metrics', () => {
     const rows = ua.map(u => mrow(u, 8, 'count-sleep'));
     expect(buildBoard(rows, ua, reg, win, 'a', 'x', 'sleep')).toMatchObject({ metric: 'sleep', unit: 'hours/night', mine: { rank: 1 } });
     expect(buildBoard([], ua, reg, win, 'a', 'x')).toMatchObject({ metric: 'steps', unit: 'steps/day' });
+  });
+});
+
+describe('prevMonthWindow', () => {
+  it('is the whole calendar month before the window start month, rolling January back a year', () => {
+    expect(prevMonthWindow({ start: '2026-12-01', end: '2026-12-31' })).toEqual({ start: '2026-11-01', end: '2026-11-30' });
+    expect(prevMonthWindow({ start: '2027-01-01', end: '2027-01-31' })).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+    expect(prevMonthWindow({ start: '2028-03-15', end: '2028-04-10' })).toEqual({ start: '2028-02-01', end: '2028-02-29' });
   });
 });

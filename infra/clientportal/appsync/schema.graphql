@@ -81,6 +81,9 @@ type UserPrefs {
   smsConsentVersion: String
   timezone: String
   units: String
+  # Opt-in name on the company challenge board; off by default
+  showOnBoard: Boolean
+  boardName: String
 }
 
 input AddressInput {
@@ -99,6 +102,9 @@ input UserPrefsInput {
   smsConsentVersion: String
   timezone: String
   units: String
+  # Opt-in name on the company challenge board; off by default
+  showOnBoard: Boolean
+  boardName: String
 }
 
 type UserProfile {

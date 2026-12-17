@@ -343,6 +343,48 @@ describe('At Work app additions: schema batch (P3)', () => {
       expect(u.expression).not.toContain('#prefs');
     });
 
+    describe('board prefs (showOnBoard, boardName)', () => {
+      it('passes showOnBoard booleans through as a prefs path', async () => {
+        const on = await run({ showOnBoard: true }, false);
+        expect(on.expression).toContain('#prefs.#p_showOnBoard = :p_showOnBoard');
+        expect(on.expressionValues[':p_showOnBoard']).toBe(true);
+        const off = await run({ showOnBoard: false }, false);
+        expect(off.expressionValues[':p_showOnBoard']).toBe(false);
+      });
+
+      it('ignores a non-boolean showOnBoard', async () => {
+        for (const bad of ['yes', 1, {}, []]) {
+          const u = await run({ showOnBoard: bad }, false);
+          expect(u.expression).not.toContain('showOnBoard');
+          expect(u.expressionValues[':p_showOnBoard']).toBeUndefined();
+        }
+      });
+
+      it('sanitizes boardName: trim, collapse spaces, letters/space/. \'- only, max 24', async () => {
+        const val = async (n: any) => (await run({ boardName: n }, false)).expressionValues[':p_boardName'];
+        expect(await val('  Mary  Jo!! ')).toBe('Mary Jo');
+        expect(await val('a'.repeat(30))).toBe('a'.repeat(24));
+        expect(await val('<b>')).toBe('b');
+        expect(await val("Mary J. O'Neil-Smith")).toBe("Mary J. O'Neil-Smith");
+      });
+
+      it('leaves boardName unset when it sanitizes to empty', async () => {
+        for (const n of ['', '   ', '!!!', '123']) {
+          const u = await run({ boardName: n }, false);
+          expect(u.expression).not.toContain('boardName');
+          expect(u.expressionValues[':p_boardName']).toBeUndefined();
+        }
+      });
+
+      it('leaves unrelated prefs untouched alongside the board prefs', async () => {
+        const u = await run({ smsOptIn: true, smsReminderHour: 9, showOnBoard: true, boardName: 'Mary' }, false);
+        expect(u.expression).toContain('#prefs.#p_smsOptIn = :p_smsOptIn');
+        expect(u.expression).toContain('#prefs.#p_smsReminderHour = :p_smsReminderHour');
+        expect(u.expressionValues[':p_smsReminderHour']).toBe(9);
+        expect(u.expression).toContain('#prefs.#smsOptInAt = :smsOptInAt');
+      });
+    });
+
     it('uses no statement the APPSYNC_JS runtime rejects (continue, while, try, throw)', () => {
       for (const f of ['upsertMyProfile.js', 'upsertMyProfile.prefs.js', 'getMyWorkRewardPlan.user.js', 'getMyWorkRewardPlan.org.js',
         'listMyAssessments.js', 'listMyWorkPoints.js', 'listMyWorkRewards.js', 'listWorkRewardQueue.js', 'fulfillWorkReward.js']) {
