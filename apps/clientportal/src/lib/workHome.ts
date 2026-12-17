@@ -48,9 +48,12 @@ export function dayStreak(entries: Row[], today: string): number {
   return n;
 }
 
+/** Daily counts only: the weekly weigh-in (`count-weight`) is not a daily count. */
+const isDailyCount = (a: string) => a.startsWith('count-') && a !== 'count-weight';
+
 /** Any daily count saved on that date. */
 export function countsLoggedOn(entries: Row[], date: string): boolean {
-  return entries.some(r => { const [d, a] = parts(r); return d === date && a.startsWith('count-'); });
+  return entries.some(r => { const [d, a] = parts(r); return d === date && isDailyCount(a); });
 }
 
 export type HeroTone = 'motivate' | 'mitigate' | 'muscle' | 'mind';
@@ -74,7 +77,7 @@ export function heroModel(i: { week: number; title: string; theme: string; entri
   const t = (i.theme || '').toLowerCase();
   const tone: HeroTone = t === 'motivate' || t === 'mitigate' || t === 'muscle' ? t : 'mind';
   const doing = i.entries.filter(r => { const a = parts(r)[1]; return a && !a.startsWith('pref-'); });
-  const everCounted = doing.some(r => parts(r)[1].startsWith('count-'));
+  const everCounted = doing.some(r => isDailyCount(parts(r)[1]));
   const streak = dayStreak(i.entries, i.today);
   const inRamp = i.week <= WORK_ON_RAMP_WEEKS;
   return {

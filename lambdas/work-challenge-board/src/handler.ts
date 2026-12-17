@@ -18,7 +18,7 @@ export function challengeWindow(env = process.env, now = new Date()): Window {
 
 /** Opted-in, non-family members of the caller's own company, with a display name. Nobody else. */
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const optedIn = (users: PeoUser[], orgCode: string) => users.flatMap(u => {
+export const optedIn = (users: PeoUser[], orgCode: string) => users.flatMap(u => {
   const name = str(u.prefs?.boardName) || str(u.firstName);
   return u.orgCode === orgCode && !u.familyTag && u.prefs?.showOnBoard === true && name ? [{ id: u.id, name }] : [];
 });

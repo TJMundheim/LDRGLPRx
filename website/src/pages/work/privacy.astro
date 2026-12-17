@@ -10,8 +10,10 @@ const sees = [
   'The share of the group with each top factor, such as sleep or blood sugar.',
   "Each company's average and rank in the company challenge.",
   "On the challenge board, the names of coworkers who turn on 'Show my name,' with their challenge number and awards. It's off unless you turn it on.",
+  "In the weight season, the company's total pounds lost, and each opted-in name's percent lost.",
 ];
 const never = [
+  "Anyone's weight.",
   'Your answers.',
   'Your score.',
   'Your Brain Risk Map.',
@@ -48,7 +50,7 @@ const yours = [
 <section class="wp-section">
   <div class="container wp-narrow">
     <h2 class="wp-h2">What your company sees</h2>
-    <p class="wp-intro">Group totals only, except names people choose to show on the challenge board.</p>
+    <p class="wp-intro">Group totals only, except names and percent lost that people choose to show on the challenge board.</p>
     <ul class="wp-list">{sees.map((s) => <li>{s}</li>)}</ul>
     <p class="wp-rule">Small companies get the same full report as large ones. Health averages appear once 3 people have results. Inside a larger company, any office or team under 10 people is folded into the company total. Step-challenge numbers stay hidden until 5 people join.</p>
   </div>

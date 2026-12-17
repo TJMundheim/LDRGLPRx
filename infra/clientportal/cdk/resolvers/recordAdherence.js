@@ -14,6 +14,8 @@ const ALLOWED_ACTIONS = {
   'count-steps': true, 'count-chews': true, 'count-water': true, 'count-sleep': true,
   // At Work Count Yourself Skinny counts: overnight hours and drinks.
   'count-overnight': true, 'count-drinks': true,
+  // At Work weight season: weekly weigh-in, `value` = lbs. Read only by work-weight-season (never returned as a weight).
+  'count-weight': true,
   // Bonus action the app auto-logs at 10,000 steps.
   '10k-steps': true,
   'measure-spo2': true, 'measure-weight': true, 'measure-waist': true,

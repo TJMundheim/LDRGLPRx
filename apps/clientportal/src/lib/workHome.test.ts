@@ -58,6 +58,11 @@ describe('countsLoggedOn', () => {
     expect(countsLoggedOn([row('2026-12-09', 'count-chews')], '2026-12-10')).toBe(false);
     expect(countsLoggedOn([row('2026-12-10', 'morning-routine')], '2026-12-10')).toBe(false);
   });
+  it('a weekly weigh-in is not a daily count', () => {
+    expect(countsLoggedOn([row('2026-12-10', 'count-weight')], '2026-12-10')).toBe(false);
+    const m = heroModel({ week: 1, title: WORK_MOVES[0].title, theme: 'MITIGATE', entries: [row('2026-12-10', 'count-weight')], today: '2026-12-10' });
+    expect(m.ctaLabel).toBe("Log today's first count");
+  });
 });
 
 describe('heroModel', () => {

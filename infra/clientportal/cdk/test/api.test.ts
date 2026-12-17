@@ -145,6 +145,15 @@ describe('recordAdherence allow-list (My counts)', () => {
   }
 });
 
+describe('recordAdherence allow-list (At Work weight season)', () => {
+  const src = readFileSync(join(__dirname, '../resolvers/recordAdherence.js'), 'utf8');
+  it('allows the weekly weigh-in id the app writes (counts.ts WEIGH_IN_FIELD)', () => {
+    const counts = readFileSync(join(__dirname, '../../../../apps/clientportal/src/lib/counts.ts'), 'utf8');
+    expect(counts).toMatch(/WEIGH_IN_FIELD[^=]*=\s*\{[^}]*actionId:\s*'count-weight'/);
+    expect(src).toContain(`'count-weight': true`);
+  });
+});
+
 describe('recordAdherence allow-list (year-round steps)', () => {
   const src = readFileSync(join(__dirname, '../resolvers/recordAdherence.js'), 'utf8');
   const content = readFileSync(join(__dirname, '../../../../apps/clientportal/src/lib/content/yearSteps.ts'), 'utf8');

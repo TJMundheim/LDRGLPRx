@@ -141,3 +141,25 @@ model: opus
 - [ ] Commit to main, with no deploy until TJ says "Yes, deploy"
 
 ✓ DONE WHEN: every checklist item is checked and the work is committed to main (this repo uses no PRs).
+
+## Result (2026-12-17, built, NOT deployed)
+Built test-first by subagents, reviewed by Opus. Tests: weight-season 29/29, challenge-board 73/73, team-board 12/12, hr-report 24/24, race-weekly 12/12, points-scorer 9/9, cdk 163/163, app 757 pass + the 7 known flakes; app, lambda and website builds OK.
+
+Review fixes:
+- `count-weight` added to the recordAdherence resolver allow-list. Without it every weigh-in would have been rejected, so it needs the CDK deploy.
+- The stalled check now compares against the latest weigh-in −21 days.
+- The HR report daily % ignores `count-weight` (new `daily.ts`).
+- Home "Update today's counts" ignores weigh-ins.
+- WorkOrg IAM is Scan only.
+
+Deploy order when TJ says yes:
+1. `bash infra/clientportal/deploy.sh` (after `pnpm cdk diff`): resolver allow-list.
+2. `bash lambdas/work-weight-season/infra/deploy.sh`: new route GET /api/work/weight-season.
+3. `bash apps/clientportal/deploy.sh`
+4. `bash website/deploy.sh`
+5. Optional: `bash lambdas/work-hr-report-monthly/infra/deploy.sh` (the report is still OFF).
+6. Then the practice weigh-ins (scratch script, 85 rows, Dec 3 2026 to Mar 26 2027).
+
+Left as is:
+- A weekly weigh-in counts as one of the daily actions for participation points.
+- The company total is a whole-pound number (approved headline).

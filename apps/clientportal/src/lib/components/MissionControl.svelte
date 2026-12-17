@@ -35,6 +35,7 @@
   import CountsCard from './CountsCard.svelte';
   import BrainRiskMap from './BrainRiskMap.svelte';
   import CompanyChallengeCard from './CompanyChallengeCard.svelte';
+  import WeightSeasonCard from './WeightSeasonCard.svelte';
   import WorkExtras from './WorkExtras.svelte';
   import LessonCard from './LessonCard.svelte';
   import HomeMore from './HomeMore.svelte';
@@ -707,6 +708,7 @@
 
   {#snippet companyCard()}
         <CompanyChallengeCard {orgCode} sex={riskMember.sex} top3={riskMember.top3} sleepAvgH={riskMember.sleepAvgH} />
+        {#if isWork && showWorkExtras && orgCode}<WeightSeasonCard {entries} {today} onEntries={(next) => { entries = next as AdherenceEntry[]; }} />{/if}
   {/snippet}
 
   {#snippet dotsStrip()}

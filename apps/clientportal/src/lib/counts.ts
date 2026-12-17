@@ -10,6 +10,7 @@ export type BaseCountKey = 'steps' | 'chews' | 'water' | 'sleep';
 /** Work-track extras (TJ 2026-12-05): overnight hours + an honest drinks count. */
 export type ExtraCountKey = 'overnight' | 'drinks';
 export type CountKey = BaseCountKey | ExtraCountKey;
+export type ParseKey = CountKey | 'weight';
 export type CountSource = 'manual' | 'healthkit' | 'airpods';
 
 export interface CountField {
@@ -29,6 +30,11 @@ export const COUNT_FIELDS: CountField[] = [
   { key: 'water', actionId: 'count-water', label: 'Water before noon', unit: 'glasses', min: 0, max: 20, integer: true, inputMode: 'numeric' },
   { key: 'sleep', actionId: 'count-sleep', label: 'Sleep last night', unit: 'hours', min: 0, max: 24, integer: false, inputMode: 'decimal' },
 ];
+
+/** Weekly weigh-in (At Work weight season). Deliberately NOT in COUNT_FIELDS: the daily list is unchanged. */
+export const WEIGH_IN_FIELD: Omit<CountField, 'key'> & { key: 'weight' } = {
+  key: 'weight', actionId: 'count-weight', label: 'Weigh-in', unit: 'lbs', min: 70, max: 700, integer: false, inputMode: 'decimal',
+};
 
 /** Work-track-only fields; never part of COUNT_FIELDS (standard is unchanged). */
 const EXTRA_COUNT_FIELDS: CountField[] = [
@@ -51,8 +57,8 @@ export const TEN_K_STEPS = 10000;
 export type CountValues = Record<BaseCountKey, number | null> & Partial<Record<ExtraCountKey, number | null>>;
 export type ParseResult = { ok: true; value: number | null } | { ok: false; error: string };
 
-export function parseCountInput(key: CountKey, raw: string | number | null | undefined): ParseResult {
-  const f = ALL_COUNT_FIELDS.find(x => x.key === key)!;
+export function parseCountInput(key: ParseKey, raw: string | number | null | undefined): ParseResult {
+  const f: { label: string; min: number; max: number; integer: boolean } = key === 'weight' ? WEIGH_IN_FIELD : ALL_COUNT_FIELDS.find(x => x.key === key)!;
   let s = String(raw ?? '').trim();
   // Integer fields: commas are thousands separators ("8,250"). Decimal fields:
   // a comma is a decimal mark ("7,5" hours).

@@ -169,3 +169,20 @@ describe('count labels do not repeat their unit', () => {
     for (const f of countFieldsFor('work')) expect(f.label.toLowerCase()).not.toContain(f.unit.toLowerCase());
   });
 });
+
+import { WEIGH_IN_FIELD, COUNT_FIELDS as CF2, countFieldsFor as cff2, parseCountInput as pci2 } from './counts';
+describe('weigh-in field', () => {
+  it('has the weekly spec and stays out of the daily lists', () => {
+    expect(WEIGH_IN_FIELD).toMatchObject({ key: 'weight', actionId: 'count-weight', label: 'Weigh-in', unit: 'lbs', min: 70, max: 700, integer: false, inputMode: 'decimal' });
+    expect(CF2.some(f => f.actionId === 'count-weight')).toBe(false);
+    expect(cff2('work').some(f => f.actionId === 'count-weight')).toBe(false);
+  });
+  it('parses weight', () => {
+    expect(pci2('weight', '182.4')).toEqual({ ok: true, value: 182.4 });
+    expect(pci2('weight', '182,4')).toEqual({ ok: true, value: 182.4 });
+    expect(pci2('weight', '')).toEqual({ ok: true, value: null });
+    expect(pci2('weight', '69').ok).toBe(false);
+    expect(pci2('weight', '701').ok).toBe(false);
+    expect(pci2('weight', 'abc').ok).toBe(false);
+  });
+});

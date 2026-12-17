@@ -6,6 +6,7 @@ import { ORGS as FALLBACK } from '../../audit-complete/src/orgs';
 import { buildBoard, type Row, type UserTag } from '../../work-challenge-board/src/board';
 import { metricRows, usersInPeo } from '../../work-challenge-board/src/data';
 import type { Deps, OrgCfg } from './run';
+import { dailyPct } from './daily';
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const lambda = new LambdaClient({});
@@ -50,10 +51,7 @@ export const deps: Deps = {
       const b = buildBoard(rows, members, ORGS, w, code, new Date().toISOString());
       if (b?.mine.rank) challenge = { rank: b.mine.rank, of: b.companies.filter((c) => c.status === 'ranked').length };
       const mine = members.filter((u) => u.orgCode === code).map((u) => u.id);
-      const counted = await metricRows(mine, w, 'count-');
-      const days = new Map<string, Set<string>>();
-      counted.forEach((r) => { const s = days.get(r.userId) ?? new Set(); s.add(r.dateActionId.slice(0, 10)); days.set(r.userId, s); });
-      daily = mine.length ? Math.round(([...days.values()].filter((s) => s.size >= 10).length / mine.length) * 100) : null;
+      daily = dailyPct(await metricRows(mine, w, 'count-'), mine); // weigh-ins excluded inside
     }
     return { rewards: { earned: open + done, delivered: done }, daily, challenge };
   },
