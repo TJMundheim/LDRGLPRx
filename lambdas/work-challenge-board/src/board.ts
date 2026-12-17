@@ -33,6 +33,12 @@ export function currentMonthWindow(now = new Date()): Window {
   return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-${pad(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}` };
 }
 
+/** The part of a window that counts: never past today (UTC), so future-dated rows are ignored. */
+export function countingWindow(win: Window, now = new Date()): Window {
+  const today = now.toISOString().slice(0, 10);
+  return { start: win.start, end: win.end < today ? win.end : today };
+}
+
 /** The calendar month before the window's start month (UTC). */
 export function prevMonthWindow(win: Window): Window {
   return currentMonthWindow(new Date(Date.UTC(+win.start.slice(0, 4), +win.start.slice(5, 7) - 2, 1)));

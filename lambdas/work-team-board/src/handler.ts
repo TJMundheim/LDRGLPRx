@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomBytes } from 'node:crypto';
 import { loadOrgRegistry } from '../../audit-complete/src/orgLookup';
-import { METRICS, parseMetric } from '../../work-challenge-board/src/board';
+import { countingWindow, METRICS, parseMetric } from '../../work-challenge-board/src/board';
 import { getUser, metricRows } from '../../work-challenge-board/src/data';
 import { challengeWindow } from '../../work-challenge-board/src/handler';
 import { delMember, loadOrg, putMember, putTeam } from './store';
@@ -28,8 +28,9 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
     const mine = members.find(m => m.userId === sub);
     if (get) {
       const metric = parseMetric(process.env.CHALLENGE_METRIC);
-      const rows = members.length ? await metricRows(members.map(m => m.userId), challengeWindow(), METRICS[metric].actionId) : [];
-      return reply(200, buildTeamBoard(rows, members, teams, challengeWindow(), metric, sub), H);
+      const win = challengeWindow(), cwin = countingWindow(win); // cwin: dates up to today only
+      const rows = members.length ? await metricRows(members.map(m => m.userId), cwin, METRICS[metric].actionId) : [];
+      return reply(200, { ...buildTeamBoard(rows, members, teams, cwin, metric, sub), window: win }, H);
     }
     let b: { action?: string; name?: string; code?: string } = {};
     try { b = JSON.parse(event.body ?? '{}'); } catch { return reply(400, { error: 'bad_request' }); }

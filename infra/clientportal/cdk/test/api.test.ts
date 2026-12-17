@@ -311,6 +311,7 @@ describe('At Work app additions: schema batch (P3)', () => {
       (globalThis as any).__util = {
         time: { nowISO8601: () => 'NOW' },
         dynamodb: { toMapValues: (o: any) => o },
+        error: (msg: string, type: string) => { throw Object.assign(new Error(msg), { errorType: type }); },
       };
       const m = await load();
       return m.request({ identity: { sub: 's', claims: { email: 'e@x.co' } }, args: { input: { prefs } }, stash: { prevSmsOptIn: prev } }).update;
@@ -374,6 +375,29 @@ describe('At Work app additions: schema batch (P3)', () => {
           expect(u.expression).not.toContain('boardName');
           expect(u.expressionValues[':p_boardName']).toBeUndefined();
         }
+      });
+
+      describe('rude-word filter on boardName', () => {
+        const attempt = async (n: string) => {
+          try { await run({ showOnBoard: true, boardName: n }, false); return null; } catch (e: any) { return e; }
+        };
+        it('rejects profanity and slurs, incl. spaced/dotted/mixed-case evasions', async () => {
+          for (const bad of ['Fuck', 'F u c k', 's.h.i.t', 'BiTcH', 'Big Cunt', 'n-i-g-g-a', 'Ass', 'a.s.s hole', 'Hot Tits', 'Nazi', 'Piss Off', 'Wanker Bob', 'Mr Penis', 'Jizz', 'Dildo Dan', 'Slutty', 'Retard']) {
+            const e = await attempt(bad);
+            expect(e, bad).not.toBeNull();
+            expect(e.message).toBe('Please choose a different name for the board.');
+            expect(e.errorType).toBe('BoardNameNotAllowed');
+          }
+        });
+        it('does not reject innocent names (no Scunthorpe problem)', async () => {
+          for (const ok of ['Cassandra', 'Dick', 'Dick Van', 'Hancock', 'Scunthorpe', 'Essex', 'Glasser', 'Matsushita', 'Assunta', 'Butterfield', 'Wang', 'Cockburn', 'Hitchcock', 'Titus', 'Sussex', 'Bassett', 'Analise', 'Dickens', 'Kuntz', 'Weiner', 'Mary Jo', "O'Neil-Smith", 'Shelly', 'Hellen', 'Sam P.']) {
+            expect(await attempt(ok), ok).toBeNull();
+          }
+        });
+        it('writes nothing when blocked', async () => {
+          const e = await attempt('Fuck');
+          expect(e).not.toBeNull();
+        });
       });
 
       it('leaves unrelated prefs untouched alongside the board prefs', async () => {

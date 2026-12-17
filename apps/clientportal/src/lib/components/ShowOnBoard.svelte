@@ -11,6 +11,7 @@
   let touched = false;
   let saving = $state(false);
   let msg = $state('');
+  let nameErr = $state('');
 
   onMount(async () => {
     try {
@@ -26,13 +27,19 @@
 
   async function save(): Promise<void> {
     msg = '';
+    nameErr = '';
     saving = true;
     try {
       const prefs = on ? { showOnBoard: true, boardName: name.trim() || first } : { showOnBoard: false };
       await upsertMyProfile({ prefs });
       msg = on ? 'Your name is on the board.' : 'Your name is off the board.';
-    } catch {
-      msg = 'Could not save. Try again.';
+    } catch (e) {
+      const text = `${(e as any)?.errorType ?? ''} ${(e as any)?.message ?? ''}`;
+      if (text.includes('BoardNameNotAllowed') || text.includes('choose a different name for the board')) {
+        nameErr = 'Please choose a different name for the board.';
+      } else {
+        msg = 'Could not save. Try again.';
+      }
     } finally {
       saving = false;
     }
@@ -48,8 +55,9 @@
   </label>
   {#if on}
     <label class="field">Name to show
-      <input type="text" maxlength="24" autocomplete="given-name" bind:value={name} oninput={() => (touched = true)} />
+      <input type="text" maxlength="24" autocomplete="given-name" bind:value={name} oninput={() => (touched = true)} aria-invalid={nameErr ? 'true' : undefined} />
     </label>
+    {#if nameErr}<p class="err" role="alert">{nameErr}</p>{/if}
   {/if}
   <p class="help">Coworkers in your company see this name, your challenge number and any award you win. Turn it off any time.</p>
   <button type="button" class="save" onclick={save} disabled={saving}>{saving ? 'Saving…' : 'Save board settings'}</button>
@@ -67,5 +75,6 @@
   .help { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--mc-ink); opacity: 0.8; }
   .save { align-self: flex-start; min-height: 44px; background: var(--mc-gold); color: var(--mc-on-gold); border: 1px solid var(--mc-gold); border-radius: 8px; padding: 10px 18px; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; }
   .save:disabled { opacity: 0.6; cursor: not-allowed; }
+  .err { margin: 0; font-size: 0.85rem; color: var(--mc-bad, #b3261e); }
   .msg { margin: 0; font-size: 0.85rem; color: var(--mc-good-bright); }
 </style>

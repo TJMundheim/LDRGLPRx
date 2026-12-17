@@ -1,5 +1,37 @@
 import { util } from '@aws-appsync/utils';
 
+// Board-name filter. SUBSTRING words are unambiguous: matched against the name lowercased with every
+// non-letter removed (catches "F u c k", "s.h.i.t"). WHOLE words are short/ambiguous (Scunthorpe, Matsushita,
+// Hitchcock, Slutsky, Fagan...): matched only against a whole token, split on space/./'/- and also on
+// space alone with non-letters stripped ("a.s.s"). Real first names such as Dick are deliberately allowed.
+const BLOCK_SUBSTRING = ['fuck', 'shitty', 'shithead', 'bullshit', 'bitch', 'whore', 'slutty', 'nigga', 'nigger', 'faggot', 'retard',
+  'rapist', 'porn', 'vagina', 'dildo', 'twat', 'wanker', 'jizz', 'pussy', 'asshole', 'dumbass', 'jackass', 'bastard', 'blowjob', 'handjob', 'tranny', 'cocksuck'];
+const BLOCK_WHOLE = ['ass', 'arse', 'cock', 'tit', 'tits', 'piss', 'crap', 'damn', 'hell', 'sex', 'nazi', 'hoe', 'homo', 'kkk', 'poop', 'butt',
+  'shit', 'shits', 'shite', 'cunt', 'cunts', 'slut', 'sluts', 'fag', 'fags', 'rape', 'penis', 'wank', 'spic', 'kike', 'coon', 'negro', 'dyke', 'chink'];
+
+function lettersOnly(s) {
+  let out = '';
+  for (const c of s.toLowerCase().split('')) {
+    if (c.toLowerCase() !== c.toUpperCase()) out += c;
+  }
+  return out;
+}
+
+function isBlockedBoardName(name) {
+  const compact = lettersOnly(name);
+  for (const w of BLOCK_SUBSTRING) {
+    if (compact.indexOf(w) !== -1) return true;
+  }
+  let spaced = '';
+  for (const c of name.toLowerCase().split('')) spaced += c === '.' || c === "'" || c === '-' ? ' ' : c;
+  const tokens = spaced.split(' ');
+  for (const t of name.toLowerCase().split(' ')) tokens.push(lettersOnly(t));
+  for (const t of tokens) {
+    if (BLOCK_WHOLE.indexOf(t) !== -1) return true;
+  }
+  return false;
+}
+
 // APPSYNC_JS: no regex lookbehind etc., so sanitize boardName with a char loop.
 // Keeps letters, space, . ' - ; collapses spaces; trims; max 24; '' means unset.
 function cleanBoardName(raw) {
@@ -45,6 +77,7 @@ export function request(ctx) {
         if (pk === 'showOnBoard' && typeof pv0 !== 'boolean') pv = null;
         if (pk === 'boardName') {
           const cleaned = cleanBoardName(pv0);
+          if (cleaned !== '' && isBlockedBoardName(cleaned)) util.error('Please choose a different name for the board.', 'BoardNameNotAllowed');
           pv = cleaned === '' ? null : cleaned;
         }
         if (pk !== 'smsOptInAt' && pv !== undefined && pv !== null) {

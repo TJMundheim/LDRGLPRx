@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { loadOrgRegistry } from '../../audit-complete/src/orgLookup';
 import { buildRecognition } from './awards';
-import { buildBoard, currentMonthWindow, METRICS, parseMetric, prevMonthWindow, STEPS_ACTION, type Window } from './board';
+import { buildBoard, countingWindow, currentMonthWindow, METRICS, parseMetric, prevMonthWindow, STEPS_ACTION, type Window } from './board';
 import { getUser, metricRows, usersInPeo, type PeoUser } from './data';
 
 const HEADERS = { 'content-type': 'application/json', 'cache-control': 'private, max-age=60' };
@@ -33,18 +33,19 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
     const orgCode = me?.orgCode ?? '';
     const reg = Object.prototype.hasOwnProperty.call(ORGS, orgCode) ? ORGS[orgCode] : undefined;
     if (!me || !reg) return reply(200, { mine: null });
-    const win = challengeWindow();
+    const win = challengeWindow(), cwin = countingWindow(win); // cwin: dates up to today only
     const users = await usersInPeo(reg.peoId);
     const metric = parseMetric(process.env.CHALLENGE_METRIC);
-    const rows = await metricRows(users.filter(u => u.orgCode && ORGS[u.orgCode]).map(u => u.id), win, METRICS[metric].actionId);
-    const board = buildBoard(rows, users, ORGS, win, orgCode, new Date().toISOString(), metric)!;
+    const rows = await metricRows(users.filter(u => u.orgCode && ORGS[u.orgCode]).map(u => u.id), cwin, METRICS[metric].actionId);
+    const board = buildBoard(rows, users, ORGS, cwin, orgCode, new Date().toISOString(), metric)!;
+    board.window = win; // the app shows the full month
     let recognition = null;
     // Names go to coworkers only: family accounts (who also see the board) get none.
     if (board.mine.status === 'ranked' && !me.familyTag) {
       const people = optedIn(users, orgCode), ids = people.map(p => p.id);
-      const steps = METRICS[metric].actionId === STEPS_ACTION ? [] : await metricRows(ids, win, STEPS_ACTION);
+      const steps = METRICS[metric].actionId === STEPS_ACTION ? [] : await metricRows(ids, cwin, STEPS_ACTION);
       const prevRows = await metricRows(ids, prevMonthWindow(win), STEPS_ACTION);
-      recognition = buildRecognition({ people, rows: [...rows, ...steps], prevRows, win, metric });
+      recognition = buildRecognition({ people, rows: [...rows, ...steps], prevRows, win: cwin, metric });
     }
     return reply(200, { ...board, recognition });
   } catch (err) {

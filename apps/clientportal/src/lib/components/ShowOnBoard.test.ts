@@ -50,6 +50,21 @@ describe('ShowOnBoard', () => {
     expect((upsert.mock.calls[0] as unknown[])[0]).toEqual({ prefs: { showOnBoard: true, boardName: 'Ana' } });
   });
 
+  it('a rejected name shows an inline message under the field, keeps the switch on, and claims no success', async () => {
+    upsert.mockRejectedValueOnce(new Error('GraphQL error(s): Please choose a different name for the board.'));
+    const { getByRole, getByText, container, queryByText } = render(ShowOnBoard);
+    await waitFor(() => expect(getProfile).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    await fireEvent.click(getByRole('switch'));
+    await fireEvent.input(container.querySelector('input[type="text"]') as HTMLInputElement, { target: { value: 'Rude' } });
+    await fireEvent.click(getByText('Save board settings'));
+    await waitFor(() => expect(container.textContent).toContain('Please choose a different name for the board.'));
+    expect((getByRole('switch') as HTMLInputElement).checked).toBe(true);
+    expect(container.querySelector('input[type="text"]')).not.toBeNull();
+    expect(queryByText('Your name is on the board.')).toBeNull();
+    expect(container.textContent).not.toContain('Could not save');
+  });
+
   it('family accounts get no switch', async () => {
     getProfile.mockResolvedValueOnce({ getMyProfile: { firstName: 'Ana', familyTag: 'spouse', prefs: null } });
     const { container } = render(ShowOnBoard);
