@@ -115,13 +115,22 @@ model: opus
 ✓ DONE WHEN: every item is checked and `main` is pushed
 
 ## Deploy order (needs TJ's "Yes, deploy")
-1. Create the live Stripe prices and coupons with the scripts.
-2. Deploy every Lambda that bundles the shared packages, intake last, then the chat and plan-of-action Lambdas.
-3. Deploy the website right after intake, so the page and checkout agree.
-4. Place one real-browser check per product, stopping before payment.
-5. Only then give ambassadors their posts and links.
+Stop at the first failure. Each step is safe to rerun. `D <name>` means `bash lambdas/<name>/infra/deploy.sh`, run from this machine (the chat index is not in git).
 
-Orders already in progress keep the price they were quoted.
+1. `node infra/scripts/rx-refill-prices.mjs --rx glp1 --apply --mode live`
+2. `node infra/scripts/new-year-coupons.mjs --apply --mode live`
+3. Confirm the 6 live ids in glp1-prices.json changed, then commit and push it. Without this, intake returns 503 and push-patch-refill quietly charges the old $375.
+4. D partner-sign (before any sign link goes out: the old version shows ambassadors the wrong agreement, and a signature cannot be redone), then D email-sender (before the website; check one real email after).
+5. D push-patch-decision, push-patch-decide-admin, order-handler, stripe-events-retry. **All four before intake**: the old charge code ignores offers, so a $275 auto-ship quote would be charged $325. Never roll these back once intake is live.
+6. D card-update, push-patch-reminder, push-patch-ship-admin, push-patch-tracking, create-checkout-session.
+7. D push-patch-refill.
+8. D push-patch-intake, then **immediately** `bash website/deploy.sh`.
+9. D front-door-chat, D plan-of-action, `bash website/deploy-walkthrough.sh`.
+10. Check `CARD_UPDATE_BASE_URL` is not empty on decision, decide-admin, order-handler, stripe-events-retry and reminder.
+11. Real-browser check per product, stopping before payment.
+12. First ambassador: `ambassador CODE` (needs a code that has never been used), `partner-sign-link.mjs CODE`, `connect-onboard CODE`, then `credit-refills` and `refill-price` on the existing Reta order **before 2027-01-03**.
+
+Orders already in progress keep the price they were quoted. A refund does not stop auto-ship; cancel that separately.
 
 ## Still needed from TJ
 - (Decided 2026-12-18) The one existing Reta patient pays $300 per refill. After deploy, run `refill-price` **before 2027-01-03**, when that patient's reorder reminder goes out.

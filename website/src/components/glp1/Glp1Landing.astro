@@ -368,6 +368,7 @@ const BENEFITS: Record<string, string> = {
       typedName: val('g1-sign'),
       contact: { firstName: val('g1-first'), lastName: val('g1-last'), email: val('g1-email'), phone: val('g1-phone') },
       followUpCall: $<HTMLInputElement>('g1-call').checked,
+      consentVersion: 'consent-telehealth-glp1-v3', // the wording on THIS page; bump with the consent text
       testToken: (window as any).__ppT || undefined,
       ref: ((): string | undefined => {
         const ok = (raw: string | null) => { try { const o = JSON.parse(raw || 'null'); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? (o.ref as string) : ''; } catch { return ''; } };

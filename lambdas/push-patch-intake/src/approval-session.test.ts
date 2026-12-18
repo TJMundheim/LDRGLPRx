@@ -331,9 +331,13 @@ describe('charge-on-approval (glp1)', () => {
     expect(sessionCreateMock).not.toHaveBeenCalled();
     spy.mockRestore();
   });
-  it('the signed consent version is saved with the pending form', async () => {
-    await call(GLP);
+  it('the signed consent version is saved with the pending form, and only the one the page showed', async () => {
+    await call({ ...GLP, consentVersion: 'consent-telehealth-glp1-v3' });
     expect(puts()[0].Item.consentVersion).toBe('consent-telehealth-glp1-v3');
+  });
+  it.each([undefined, 'consent-telehealth-glp1-v2', 'made-up', 3])('old or unknown page version %s is never recorded as v3', async (consentVersion) => {
+    await call({ ...GLP, consentVersion });
+    expect(puts()[0].Item.consentVersion).toBeUndefined();
   });
   it('503 when the Stripe price still differs from the GLP quote', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});

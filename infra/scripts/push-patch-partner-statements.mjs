@@ -9,13 +9,16 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const usd = (c) => `$${(c / 100).toFixed(2)}`;
 const label = (month) => new Date(`${month}-15T12:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const isAmbassador = (p) => p.metadata?.type === 'ambassador';
+
 export function renderStatement(partner, rows, month) {
   const biz = partner.metadata?.business ?? partner.code, total = usd(partnerCents(rows)), m = label(month);
+  const who = isAmbassador(partner) ? 'ambassador' : 'partner';
   const lines = rows.map((r) => `${r.date}  ${r.product}  order ...${r.orderRef}  ${usd(r.cents)}`);
-  const text = [`My4MLife partner statement - ${m}`, `${biz} (code ${partner.code})`, '', ...(lines.length ? lines : ['No paid orders this month.']), '', `Total commission: ${total}`, 'Payment by the 15th via Stripe.', '', 'Dr. TJ'].join('\n');
+  const text = [`My4MLife ${who} statement - ${m}`, `${biz} (code ${partner.code})`, '', ...(lines.length ? lines : ['No paid orders this month.']), '', `Total commission: ${total}`, 'Payment by the 15th via Stripe.', '', 'Dr. TJ'].join('\n');
   const tr = rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.product)}</td><td>...${esc(r.orderRef)}</td><td align="right">${usd(r.cents)}</td></tr>`).join('');
-  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;max-width:560px"><h2 style="font-size:18px">My4MLife partner statement - ${esc(m)}</h2><p>${esc(biz)} (code ${esc(partner.code)})</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Date</th><th align="left">Product</th><th align="left">Order</th><th align="right">Commission</th></tr>${tr || '<tr><td colspan="4">No paid orders this month.</td></tr>'}</table><p><b>Total commission: ${total}</b></p><p>Payment by the 15th via Stripe.</p><p>Dr. TJ</p></div>`;
-  return { to: partner.metadata?.email, subject: `My4MLife partner statement - ${m} - ${biz}`, html, text, totalCents: partnerCents(rows) };
+  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;max-width:560px"><h2 style="font-size:18px">My4MLife ${who} statement - ${esc(m)}</h2><p>${esc(biz)} (code ${esc(partner.code)})</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Date</th><th align="left">Product</th><th align="left">Order</th><th align="right">Commission</th></tr>${tr || '<tr><td colspan="4">No paid orders this month.</td></tr>'}</table><p><b>Total commission: ${total}</b></p><p>Payment by the 15th via Stripe.</p><p>Dr. TJ</p></div>`;
+  return { to: partner.metadata?.email, subject: `My4MLife ${who} statement - ${m} - ${biz}`, html, text, totalCents: partnerCents(rows) };
 }
 
 async function sendEmail(s) {
@@ -42,7 +45,7 @@ export async function runStatements({ stripe, tag, flagVal, has, die, mode, ddb 
     console.log(`\n--- ${p.code} -> ${s.to ?? '(no email on file)'} | ${s.subject}\n${s.text}`);
     if (!has('--send')) continue;
     if (!s.to) { console.log(`SKIPPED ${p.code}: no metadata.email`); continue; }
-    if (!s.totalCents) { console.log(`SKIPPED ${p.code}: no orders this month`); continue; }
+    if (!s.totalCents && !isAmbassador(p)) { console.log(`SKIPPED ${p.code}: no orders this month`); continue; }
     console.log(`SENT ${p.code} to ${s.to} id=${await sendEmail(s)}`);
   }
 }
