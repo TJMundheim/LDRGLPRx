@@ -13,6 +13,7 @@ import { submitIntake } from './submit';
 import { finalize } from './finalize';
 import { orderStatus, cardSavedStatus, modeFromSessionId } from './status';
 import { preIntake } from './pre-intake';
+import { quoteRequest } from './quote';
 
 type FinalizeEvent = { mode: 'finalize'; sessionId: string; intakeId: string; stripeMode?: 'test' | 'live' };
 const isFinalize = (e: unknown): e is FinalizeEvent => (e as FinalizeEvent)?.mode === 'finalize';
@@ -37,6 +38,7 @@ export const handler = async (event: APIGatewayProxyEventV2 | FinalizeEvent): Pr
 
   let raw: unknown;
   try { raw = JSON.parse(event.body); } catch { return reply(400, { error: 'invalid json' }, origin); }
+  if ((raw as { quote?: unknown } | null)?.quote === true) return quoteRequest(raw, origin);
   const v = validateBody(raw);
   if (!v.ok) return reply(400, { error: v.error }, origin);
   const { body } = v;
