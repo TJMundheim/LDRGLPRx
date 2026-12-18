@@ -4,7 +4,7 @@
 # ===================================================================
 
 
-## 2026-12-18 — Push Patch order form: code box at the top + "not charged" line (LIVE once website deploy below succeeds)
+## 2026-12-18 — Push Patch order form: code box at the top + "not charged" line (LIVE, checked in the browser)
 - A customer could not find the code box and thought saving the card was the payment. The box now sits in an order summary at the top of the health questions with Apply and a live total; a bold line above the checkout button says the card is charged only if a physician approves, with the total.
 - Total comes from the read-only `POST /api/push-patch-intake` `{quote:true, skuId, promoCode?, ref?, w?}` (lambdas/push-patch-intake/src/quote.ts), same code path as the real order. Page logic: website/src/lib/orderQuote.ts.
 - DEPLOY ORDER: push-patch-intake before website. Never roll the Lambda back past bb235fc8 while this page is live (typed codes would block orders).
