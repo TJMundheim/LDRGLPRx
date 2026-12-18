@@ -1,0 +1,118 @@
+# Plan: New Year GLP prices, $50 first order, and Ambassadors (2026-12-18)
+
+## Context
+TJ is pushing GLP-1 weight loss in greater DFW for January, carried by ambassadors posting in local groups. This plan raises the GLP prices, adds a first-order discount through January 10, and gives ambassadors a link, an agreement and correct pay. Nothing deploys without TJ's "Yes, deploy".
+
+### Decided by TJ (2026-12-18)
+| | Semaglutide | Tirzepatide | Reta |
+|---|---|---|---|
+| Price, every 4 weeks, any dose | $325 | $350 | $395 |
+| First order | $275 | $300 | $345 |
+
+- $50 off the first GLP purchase only; full price after that.
+- Ambassador earns $50 on every paid GLP order, refills included.
+- Push Patch through January 10: $100 off, ambassador earns $100.
+- Commissions are paid on patches and GLPs only.
+- The pharmacy fills and labels the syringes. Greater DFW only.
+- No price protection rule. One existing patient gets a special price (amount from TJ).
+
+### Assumed (change on TJ's word)
+- The GLP discount goes to anyone, no link needed, and ends 11:59 p.m. Central, Sunday, January 10, 2027. The order date counts, not the approval date.
+- The $100 patch discount applies only through an ambassador link, so Heritage's full-price deal still works.
+- Heritage earns nothing on GLPs unless TJ adds it.
+- Ambassadors earn nothing on their own orders.
+
+### Found while planning
+1. **Commission report misses approval orders.** `payouts`, `statements` and `payouts --pay` read only paid Checkout sessions. Since charge-on-approval (2026-12-03) a sale is an invoice or a subscription, so partner orders and auto-ship renewals count as zero. Checked live 2026-12-18: no partner orders since Nov 1, so nobody is owed money.
+2. **No-discount partners lose their credit.** `record-sale.ts` saves `partnerRef` for HERITAGE but no `partnerCode` or commission.
+3. **The GLP lane ignores ref links and discounts** in intake, in the quote and in the auto-ship subscription.
+4. Auto-ship renewals do create the next pharmacy order. No fix needed.
+
+## Tasks
+
+### [P1] TEST: one price per GLP product  [parallel]
+model: sonnet
+In `lambdas/_shared/push-patch-checkout/src/order-quote.test.ts`, `infra/scripts/rx-refill-prices.test.mjs` and `website/src/data/glp1.test.ts`, assert sema 32500, tirzep 35000, reta 39500 cents. Assert a saved quote at 37500 still round-trips through `fromQuoteMetadata` unchanged.
+✓ DONE WHEN: the three files contain the new assertions and fail only on the old price
+
+### [P2] IMPL: one price per GLP product  [sequential after TEST above]
+model: sonnet
+Replace the single GLP price with a per-product map in `order-quote.ts`, `rx-refill-prices-lib.mjs` and `website/src/data/glp1.ts`. Update `Glp1Landing.astro`, `paymentCopy.ts` (its auto-ship, fine-print and thank-you lines assume one price), `front-door-chat/src/{rules,guard}.ts` and `plan-of-action/src/prompt.ts`. Existing subscriptions keep their Stripe price.
+✓ DONE WHEN: all touched package tests exit 0 and no non-test source file states a $375 GLP price
+
+### [P1] TEST: first-order offer  [parallel]
+model: sonnet
+New `offers.test.ts` in push-patch-checkout. Assert: GLP gives $50 off when the contact has no `glp1-*` sku; none for a returning GLP patient; valid at 2027-01-10 23:59:59 Central and gone one second later; patch gives $100 off only with an active ambassador ref; HERITAGE gets no discount; offers never stack with a typed code.
+In `charge.test.ts`, assert a subscription and a one-time invoice both carry the coupon once, the amount equals the quote, and approval after January 10 still honors it.
+✓ DONE WHEN: both test files exist and fail only because the feature is missing
+
+### [P2] IMPL: first-order offer  [sequential after TEST above]
+model: opus
+Add `offers.ts` (pure, under 100 lines). `approval-session.ts` applies it for both lanes and stores the coupon id in the quote. `charge.ts` passes `discounts: [{ coupon }]` on the subscription and the invoice. Read `Contact.skus` to detect a first GLP order; if that read fails, refuse with a retry message instead of showing a wrong price. Extend the promo script to create two `duration: once` coupons with no expiry; our code enforces the date. Check the intake Lambda's IAM for the Contact read.
+✓ DONE WHEN: push-patch-checkout, push-patch-intake and decision-core tests exit 0
+
+### [P1] TEST: ambassador credit on every paid order  [parallel]
+model: sonnet
+Assert an `Orders` row gets `partnerCode` and `partnerCommissionUSD` for: first GLP order ($50), each auto-ship renewal ($50), one-box refill, patch ($100), HERITAGE patch ($200) and HERITAGE GLP ($0). Assert an ambassador's own order earns $0 and a replayed event never pays twice.
+Assert payout rows come from `Orders`, skip fully refunded orders, include old checkout-era orders once, and contain no customer identity.
+✓ DONE WHEN: new cases exist in record-sale, push-patch-refill and push-patch-partner tests
+
+### [P2] IMPL: ambassador credit and payouts  [sequential after TEST above]
+model: opus
+Add promo metadata `commissionGlp1`. Intake accepts `ref` on the GLP lane. `record-sale.ts` resolves the commission from `promotionCodeId` or `partnerRef`; the renewal path in `order-handler-core/src/push-patch-refill.ts` does the same. Rewrite `payouts`, `statements` and `--pay` to read `Orders`, checking refunds in Stripe. Keep the idempotency key `<code>-<month>`.
+✓ DONE WHEN: decision-core, order-handler-core and partner script tests exit 0 and a live read-only `payouts` run exits 0
+
+### [P1] Ambassador agreement  [parallel]
+model: opus
+Write `docs/legal/My4MLife_Ambassador_Agreement.md`, version `AA-2026-12`, from the partner agreement. Cover GLPs and patches, $50 and $100, pay on every paid order while active and in good standing, refunds taken back, no pay on own orders, approved posts only, "I earn a commission" in every post, no medical advice, and no sharing anyone's health information. Add the GLP and recurring-pay points to the attorney notes.
+✓ DONE WHEN: the agreement states version AA-2026-12 and every term above
+
+### [P2] GLP page: offer, DFW and ref link  [parallel]
+model: sonnet
+On `/go/glp-1`, show each price with the first-order price and the January 10 date, hiding both automatically after the deadline. Add one DFW line: pharmacy-filled syringes, measured to your prescribed dose, with home delivery, greater DFW only. Capture `?ref=` using the same 90-day storage as the Push Patch page. Test at 402px.
+✓ DONE WHEN: website tests and build exit 0 and the page shows no offer with the clock set to 2027-01-11
+
+### [P2] Ambassador page and signup  [parallel]
+model: sonnet
+Create `/ambassadors`: what they earn, how it works, the rules, and an application using the existing contact-form endpoint with formId `ambassador-application`. `partner-sign` serves AA-2026-12 for ambassador codes and PA-2026-11 for everyone else. Set up each approved person with one script command (code, GLP link, patch link, sign link). Leave `/partners` as is.
+✓ DONE WHEN: website and partner-sign tests exit 0 and the build contains `/ambassadors`
+
+### [P2] TJ's order alert shows DFW  [parallel]
+model: sonnet
+In the GLP order email to TJ, add "DFW: pharmacy-filled syringes, home delivery" when the shipping ZIP is in greater DFW, otherwise "Outside DFW: standard shipping". Tests first. Keep the ZIP list in one file.
+✓ DONE WHEN: decision-core tests exit 0 with one DFW and one non-DFW case
+
+### [P3] Ambassador posts  [sequential after P2]
+model: opus
+Rewrite `docs/launch/partners/weight-loss-posts-2026-12-18.md` with the new prices: moms, gym, caregivers, church friends, men, second week of January, patch, comment replies and private messages. Each post says the person earns a commission, calls the medicine compounded, says a physician decides, and limits syringes and delivery to greater DFW.
+✓ DONE WHEN: the file holds all nine pieces and states no $375 GLP price
+
+### [P4] Stripe test-mode run  [no-delegate: live credentials and a real browser]
+Create the test prices and coupons. Place a test order for each product with an ambassador link, approve it, and confirm the amount, the second charge at full price, and the commission rows.
+✓ DONE WHEN: test mode shows $275 then $325 for semaglutide and $50 to the ambassador on both
+
+### [REVIEW] Code review  [sequential, runs last]
+model: opus
+- [ ] Lint, types and tests pass; only the known app flakes fail
+- [ ] No customer can be charged more than the amount they were shown
+- [ ] No secrets or customer names committed
+- [ ] New code files under 100 lines
+- [ ] `docs/HANDOFF.md` and memory updated
+- [ ] Committed to `main` (this repo does not use branches or pull requests)
+
+✓ DONE WHEN: every item is checked and `main` is pushed
+
+## Deploy order (needs TJ's "Yes, deploy")
+1. Create the live Stripe prices and coupons with the scripts.
+2. Deploy every Lambda that bundles the shared packages, intake last, then the chat and plan-of-action Lambdas.
+3. Deploy the website right after intake, so the page and checkout agree.
+4. Place one real-browser check per product, stopping before payment.
+5. Only then give ambassadors their posts and links.
+
+Orders already in progress keep the price they were quoted.
+
+## Still needed from TJ
+- The special price for the first ambassador.
+- Which days DFW deliveries go out, and who drives.
+- Whether the $100, $125 and $150 medicine costs hold at the highest doses.
+- The attorney's read of the ambassador agreement.
