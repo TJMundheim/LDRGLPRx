@@ -148,7 +148,7 @@ describe('refill reminder emails', () => {
 describe('manual Rx refill emails (Gut-Brain Rx)', () => {
   it('patient email: preparing, not shipped, no tracking, from support, brand footer, no ingredients', async () => {
     const { sendRefillPreparing } = await import('./emails');
-    await sendRefillPreparing({ to: 'b@example.com', firstName: 'Bryan', productName: 'Gut-Brain Rx', refillNumber: 1, refillsAuthorized: 2, nextChargeDate: 'December 20, 2026' });
+    await sendRefillPreparing({ to: 'b@example.com', firstName: 'Riley', productName: 'Gut-Brain Rx', refillNumber: 1, refillsAuthorized: 2, nextChargeDate: 'December 20, 2026' });
     const m = sent[sent.length - 1];
     expect(m).toMatchObject({ to: 'b@example.com', from: 'support', subject: "We're preparing your Gut-Brain Rx refill" });
     expect(m.text).toContain("We're preparing your Gut-Brain Rx refill");
@@ -159,36 +159,36 @@ describe('manual Rx refill emails (Gut-Brain Rx)', () => {
   });
   it('TJ action email: subject, full name, phone, address; no health text', async () => {
     const { buildManualRefillOrderEmail } = await import('./emails');
-    const m = buildManualRefillOrderEmail({ productName: 'Gut-Brain Rx', firstName: 'Bryan', lastName: 'Shoemaker', phone: '555-0100', refillNumber: 1, refillsAuthorized: 2, ref: 'in_9',
-      shipTo: { name: 'Bryan Shoemaker', line1: '1 Main St', line2: 'Apt <2>', city: 'Austin', state: 'TX', postalCode: '78701' } });
-    expect(m.subject).toBe('[ACTION NEEDED] Place pharmacy order: Bryan S., Gut-Brain Rx refill 1 of 2');
-    for (const s of ['Bryan Shoemaker', '555-0100', '1 Main St', 'Austin, TX 78701', 'in_9']) expect(m.text).toContain(s);
+    const m = buildManualRefillOrderEmail({ productName: 'Gut-Brain Rx', firstName: 'Riley', lastName: 'Sample', phone: '555-0100', refillNumber: 1, refillsAuthorized: 2, ref: 'in_9',
+      shipTo: { name: 'Riley Sample', line1: '1 Main St', line2: 'Apt <2>', city: 'Austin', state: 'TX', postalCode: '78701' } });
+    expect(m.subject).toBe('[ACTION NEEDED] Place pharmacy order: Riley S., Gut-Brain Rx refill 1 of 2');
+    for (const s of ['Riley Sample', '555-0100', '1 Main St', 'Austin, TX 78701', 'in_9']) expect(m.text).toContain(s);
     expect(m.html).toContain('Apt &lt;2&gt;');
     expect(m.text).not.toMatch(/bpc|glutamine|aloe/i);
   });
   it('TJ action email carries the approved dose when given (GLP-1 renewals); Gut-Brain copy has no dose line', async () => {
     const { buildManualRefillOrderEmail } = await import('./emails');
-    const base = { productName: 'GLP-1 · Sema (semaglutide)', firstName: 'Bryan', lastName: 'Shoemaker', phone: '', refillNumber: 1, refillsAuthorized: 8, ref: 'in_9' };
+    const base = { productName: 'GLP-1 · Sema (semaglutide)', firstName: 'Riley', lastName: 'Sample', phone: '', refillNumber: 1, refillsAuthorized: 8, ref: 'in_9' };
     expect(buildManualRefillOrderEmail({ ...base, dose: '0.5 mg' }).text).toContain('Dose: 0.5 mg');
     expect(buildManualRefillOrderEmail(base).text).not.toMatch(/Dose:/);
   });
   it('TJ action email flags a missing address', async () => {
     const { buildManualRefillOrderEmail } = await import('./emails');
-    const m = buildManualRefillOrderEmail({ productName: 'Gut-Brain Rx', firstName: 'Bryan', lastName: 'Shoemaker', phone: '', refillNumber: 2, refillsAuthorized: 2, ref: 'in_9' });
+    const m = buildManualRefillOrderEmail({ productName: 'Gut-Brain Rx', firstName: 'Riley', lastName: 'Sample', phone: '', refillNumber: 2, refillsAuthorized: 2, ref: 'in_9' });
     expect(m.text).toMatch(/NO ADDRESS ON FILE/);
   });
   it('reminders: Push Patch copy unchanged; manual copy says Gut-Brain Rx and uses weeks from days', async () => {
     const { sendRefillReminder, sendRefillReReview } = await import('./emails');
     await sendRefillReminder({ to: 'j@example.com', firstName: 'Jane', blendName: 'Glow', link: 'https://x/y', n: 1 });
     expect(sent[sent.length - 1].subject).toBe('Time to reorder your Push Patch');
-    await sendRefillReminder({ to: 'b@example.com', firstName: 'Bryan', blendName: 'Gut-Brain Rx', link: 'https://x/y', n: 1, productName: 'Gut-Brain Rx', intervalDays: 30 });
+    await sendRefillReminder({ to: 'b@example.com', firstName: 'Riley', blendName: 'Gut-Brain Rx', link: 'https://x/y', n: 1, productName: 'Gut-Brain Rx', intervalDays: 30 });
     const a = sent[sent.length - 1];
     expect(a.subject).toBe('Time to reorder your Gut-Brain Rx');
     expect(a.text).toContain('Gut-Brain Rx');
     expect(a.text).not.toMatch(/Push Patch|5 weeks/);
-    await sendRefillReminder({ to: 'b@example.com', firstName: 'Bryan', blendName: 'Gut-Brain Rx', link: 'https://x/y', n: 2, productName: 'Gut-Brain Rx', intervalDays: 30 });
+    await sendRefillReminder({ to: 'b@example.com', firstName: 'Riley', blendName: 'Gut-Brain Rx', link: 'https://x/y', n: 2, productName: 'Gut-Brain Rx', intervalDays: 30 });
     expect(sent[sent.length - 1].subject).toBe('Reminder: reorder your Gut-Brain Rx');
-    await sendRefillReReview({ to: 'b@example.com', firstName: 'Bryan', productName: 'Gut-Brain Rx' });
+    await sendRefillReReview({ to: 'b@example.com', firstName: 'Riley', productName: 'Gut-Brain Rx' });
     const r = sent[sent.length - 1];
     expect(r.text).toContain('Gut-Brain Rx');
     expect(r.text).not.toMatch(/go\/push-patch|Push Patch/);
@@ -242,7 +242,7 @@ const forbidden = (m: any) => {
 
 describe('charge-on-approval emails', () => {
   it('approved + charged: amount, Push Patch lane, no tagline', async () => {
-    await sendApprovedCharged('j@example.com', 'Jane', SKU, 45000, { autoShip: false, intervalDays: 28 });
+    await sendApprovedCharged('j@example.com', 'Jane', SKU, 45000, { autoShip: false, intervalDays: 28, renewalCents: 45000 });
     const m = sent[0];
     expect(m.subject).toBe('Your Push Patch is approved and your card was charged');
     expect(m.text).toContain('$450.00');
@@ -251,8 +251,22 @@ describe('charge-on-approval emails', () => {
     forbidden(m);
   });
 
-  it('approved + charged GLP-1 auto-ship: renewal line and cancel instructions', async () => {
-    await sendApprovedCharged('j@example.com', 'Jane', GLP, 37500, { autoShip: true, intervalDays: 28 });
+  it('auto-ship with a first-order price: the renewal sentence uses the full price, never the amount just charged', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', 'glp1-sema', 27500, { autoShip: true, intervalDays: 28, renewalCents: 32500 });
+    const m = sent[0];
+    expect(m.text).toContain('Your card was charged $275.00 today.');
+    expect(m.text).toContain('Your next order ships every 28 days at $325.00, the full monthly price, until you cancel.');
+    expect(m.text.match(/\$275\.00/g)).toHaveLength(1);
+    forbidden(m);
+  });
+
+  it('auto-ship at one price reads exactly as before', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', 'glp1-sema', 32500, { autoShip: true, intervalDays: 28, renewalCents: 32500 });
+    expect(sent[0].text).toContain('Your next order ships every 28 days at $325.00 until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.');
+  });
+
+  it('approved + charged GLP-1 auto-ship, older saved quote: renewal line and cancel instructions', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', GLP, 37500, { autoShip: true, intervalDays: 28, renewalCents: 37500 });
     const m = sent[0];
     expect(m.subject).toBe('Your GLP-1 is approved and your card was charged');
     expect(m.text).toContain('$375.00 today');
@@ -305,5 +319,55 @@ describe('charge-on-approval emails', () => {
     expect(m.text).toContain('Nothing was charged');
     expect(m.text).toMatch(/reply/i);
     forbidden(m);
+  });
+});
+
+describe('TJ order emails: DFW delivery line', () => {
+  const g = { firstName: 'Jane', lastName: 'Doe', productName: 'GLP-1 · Sema (semaglutide)', dose: '0.5 mg', phone: '1', autoShip: false, encounterId: 'e' };
+  const ship = (z?: string | null) => ({ name: 'Jane Doe', address: { line1: '1 A St', city: 'X', state: 'TX', postal_code: z ?? null } });
+  it('first order: DFW, outside, and missing/malformed ZIP', () => {
+    expect(buildGlp1OrderEmail({ ...g, ship: ship('76034-1234') }).text).toContain('Delivery: DFW: pharmacy-filled syringes, home delivery');
+    expect(buildGlp1OrderEmail({ ...g, ship: ship('78701') }).text).toContain('Delivery: Outside DFW: standard shipping');
+    expect(buildGlp1OrderEmail({ ...g, ship: ship('7803') }).text).toContain('Delivery: Check the address: no valid ZIP');
+    expect(buildGlp1OrderEmail({ ...g, ship: null }).text).toContain('Check the address: no valid ZIP');
+  });
+  it('GLP refills carry the line; Gut-Brain refills never do', async () => {
+    const { buildManualRefillOrderEmail } = await import('./emails');
+    const r = { firstName: 'B', lastName: 'S', phone: '', refillNumber: 1, refillsAuthorized: 8, ref: 'in_9', shipTo: { line1: '1 A', city: 'Fort Worth', state: 'TX', postalCode: '76101' } };
+    expect(buildManualRefillOrderEmail({ ...r, productName: 'GLP-1 · Sema (semaglutide)' }).text).toContain('DFW: pharmacy-filled syringes, home delivery');
+    expect(buildManualRefillOrderEmail({ ...r, productName: 'GLP-3 · Reta', shipTo: { ...r.shipTo, postalCode: '10001' } }).text).toContain('Outside DFW: standard shipping');
+    expect(buildManualRefillOrderEmail({ ...r, productName: 'GLP-2 · Tirzep (tirzepatide)', shipTo: undefined }).text).toContain('no valid ZIP');
+    expect(buildManualRefillOrderEmail({ ...r, productName: 'Gut-Brain Rx' }).text).not.toMatch(/DFW|valid ZIP/);
+  });
+  it('customer emails never carry it', async () => {
+    const { sendGlp1Welcome } = await import('./emails');
+    await sendGlp1Welcome('j@example.com', 'Jane', 'glp1-sema');
+    expect(JSON.stringify(sent)).not.toMatch(/DFW|syringes, home delivery/);
+  });
+});
+
+describe('care coordinator call (GLP-1, optional)', () => {
+  const o = { firstName: 'Jane', lastName: 'Doe', productName: 'GLP-1 · Sema (semaglutide)', dose: '0.5 mg', phone: '555-0100', autoShip: true, encounterId: 'e' };
+  const LINE = 'You asked for a call. A care coordinator will call you within one business day, between 10 a.m. and 4 p.m. Central.';
+  it('TJ order email: call line above the patient details only when asked', () => {
+    const t = buildGlp1OrderEmail({ ...o, followUpCall: true }).text;
+    expect(t).toContain('CALL REQUESTED: care coordinator call within one business day, 555-0100');
+    expect(t.indexOf('CALL REQUESTED')).toBeLessThan(t.indexOf('Patient:'));
+    expect(buildGlp1OrderEmail({ ...o, phone: '', followUpCall: true }).text).toContain('within one business day, (none on file)');
+    for (const followUpCall of [false, undefined]) expect(buildGlp1OrderEmail({ ...o, followUpCall }).text).not.toMatch(/CALL REQUESTED|coordinator/i);
+  });
+  it('approval email: the line shows only when asked', async () => {
+    await sendGlp1Welcome('j@example.com', 'Jane', 'glp1-sema', true);
+    expect(sent[0].text).toContain(LINE); expect(sent[0].html).toContain(LINE);
+    for (const v of [false, undefined]) { await sendGlp1Welcome('j@example.com', 'Jane', 'glp1-sema', v); expect(sent[sent.length - 1].text).not.toMatch(/coordinator/i); }
+  });
+  it('declines, card emails and refills never mention it', async () => {
+    const { sendRefillPreparing, buildManualRefillOrderEmail } = await import('./emails');
+    await sendGlp1Declined('j@example.com', 'Jane', 'glp1-sema');
+    await sendDeclinedNothingCharged('j@example.com', 'Jane', 'glp1-sema');
+    await sendCardFailed('j@example.com', 'Jane', 'glp1-sema', 27500, UPD);
+    await sendRefillPreparing({ to: 'j@example.com', firstName: 'Jane', productName: o.productName, refillNumber: 1, refillsAuthorized: 8 });
+    const refill = buildManualRefillOrderEmail({ productName: o.productName, firstName: 'Jane', lastName: 'Doe', phone: '1', refillNumber: 1, refillsAuthorized: 8, ref: 'in_1', followUpCall: true } as any);
+    for (const m of [...sent, refill]) expect(m.text).not.toMatch(/CALL REQUESTED|coordinator/i);
   });
 });

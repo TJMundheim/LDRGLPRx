@@ -1,15 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { GLP1_PRODUCTS, GLP1_PRICE_USD, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS, failedKnockouts, buildGlp1Body } from './glp1';
+import { GLP1_PRODUCTS, GLP1_PRICES_USD, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS, failedKnockouts, buildGlp1Body } from './glp1';
 import { SCREENING } from './screening';
 
 describe('glp1 products', () => {
-  it('has the three contract SKUs and names, all $375', () => {
+  it('has the three contract SKUs and names, each with its own price', () => {
     expect(GLP1_PRODUCTS.map((p) => [p.skuId, p.name])).toEqual([
       ['glp1-sema', 'GLP-1 · Sema (semaglutide)'],
       ['glp1-tirzep', 'GLP-2 · Tirzep (tirzepatide)'],
       ['glp1-reta', 'GLP-3 · Reta'],
     ]);
-    expect(GLP1_PRICE_USD).toBe(375);
+    expect(GLP1_PRICES_USD).toEqual({ 'glp1-sema': 325, 'glp1-tirzep': 350, 'glp1-reta': 395 });
+    expect(GLP1_PRODUCTS.map((p) => p.priceUsd)).toEqual([325, 350, 395]);
   });
   it('no display field contains retatrutide', () => {
     expect(JSON.stringify(GLP1_PRODUCTS)).not.toMatch(/retatrutide/i);
@@ -48,9 +49,17 @@ describe('buildGlp1Body', () => {
     expect(b).toEqual({
       lane: 'glp1', skuId: 'glp1-tirzep', autoShip: true,
       screening: { version: 'glp1-screen-v1', answers: { pancreatitis: false } },
-      health: base.health, signature: { typedName: 'Jane Q Doe' }, contact: base.contact,
+      health: base.health, signature: { typedName: 'Jane Q Doe' }, contact: base.contact, followUpCall: false,
     });
     expect('t' in b).toBe(false);
+  });
+  it('followUpCall is true only when the box was checked', () => {
+    expect(buildGlp1Body({ ...base, followUpCall: true }).followUpCall).toBe(true);
+    expect(buildGlp1Body({ ...base, followUpCall: false }).followUpCall).toBe(false);
+  });
+  it('adds the ambassador ref only when present', () => {
+    expect(buildGlp1Body({ ...base, ref: 'JANE-1' }).ref).toBe('JANE-1');
+    expect('ref' in buildGlp1Body(base)).toBe(false);
   });
   it('adds the test token as t', () => {
     expect(buildGlp1Body({ ...base, testToken: 'abc' }).t).toBe('abc');

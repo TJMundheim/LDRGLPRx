@@ -10,6 +10,8 @@ export const CONSENT_KEY = 'consent-telehealth-push-patch-v1';
 export const GLP1_CONSENT_KEY = 'consent-telehealth-glp1-v1';
 export const CONSENT_KEY_V2 = 'consent-telehealth-push-patch-v2';
 export const GLP1_CONSENT_KEY_V2 = 'consent-telehealth-glp1-v2';
+// v3 (2026-12-18): auto-ship refills are charged at the medicine's full monthly price, also shown at checkout.
+export const GLP1_CONSENT_KEY_V3 = 'consent-telehealth-glp1-v3';
 export type IntakeLane = 'push-patch' | 'glp1';
 export const laneOf = (s: { metadata?: Record<string, string> | null }): IntakeLane => (s.metadata?.['lane'] === 'glp1' ? 'glp1' : 'push-patch');
 
@@ -42,7 +44,7 @@ export const encounterIdFor = (sessionId: string, lane: IntakeLane = 'push-patch
 /** Conditional put of the Encounter. Runs FIRST so a duplicate never touches the record or consent. */
 export async function createEncounter(a: {
   contactId: string; encounterId: string; sku: string; sessionId: string; paymentIntentId: string; shipTo: ShipTo; ts: string;
-  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane; approval?: ApprovalFields;
+  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane; approval?: ApprovalFields; followUpCall?: boolean;
 }): Promise<'created' | 'duplicate'> {
   try {
     await ddb.send(new PutCommand({
@@ -53,6 +55,7 @@ export async function createEncounter(a: {
         sessionId: a.sessionId, paymentIntentId: a.paymentIntentId, shipTo: a.shipTo, state: 'sent-to-provider',
         amountCents: a.amountCents, currency: a.currency,
         ...(a.testOrder ? { testOrder: true } : {}),
+        ...(a.followUpCall ? { followUpCall: true } : {}),
         ...(a.approval ? {
           paymentFlow: 'charge-on-approval', chargeStatus: 'awaiting-approval', stripeMode: a.approval.stripeMode,
           stripeCustomerId: a.approval.stripeCustomerId, paymentMethodId: a.approval.paymentMethodId, quote: a.approval.quote,
@@ -95,11 +98,11 @@ export async function encounterExists(contactId: string, sessionId: string, lane
 /** Upsert the root PatientRecord without removing existing data: nested SETs only (see upsert.ts). */
 export async function upsertRecord(a: {
   contactId: string; name: string; email: string; body: HealthFields; shipTo: ShipTo; screening: unknown;
-  ts: string; consentAt: string; lane?: IntakeLane; v2Consent?: boolean;
+  ts: string; consentAt: string; lane?: IntakeLane; v2Consent?: boolean; consentVersion?: string;
 }): Promise<void> {
   const { contactId, name, email, body, shipTo, screening, ts, consentAt } = a;
   const glp1 = a.lane === 'glp1';
-  const consentKey = a.v2Consent ? (glp1 ? GLP1_CONSENT_KEY_V2 : CONSENT_KEY_V2) : glp1 ? GLP1_CONSENT_KEY : CONSENT_KEY;
+  const consentKey = a.consentVersion ? a.consentVersion : a.v2Consent ? (glp1 ? GLP1_CONSENT_KEY_V2 : CONSENT_KEY_V2) : glp1 ? GLP1_CONSENT_KEY : CONSENT_KEY;
   const [first = '', ...rest] = name.trim().split(/\s+/);
   const updates = buildRecordUpdates({
     demographics: {

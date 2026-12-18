@@ -16,6 +16,8 @@ TJ is pushing GLP-1 weight loss in greater DFW for January, carried by ambassado
 - The pharmacy fills and labels the syringes. Greater DFW only.
 - No price protection rule. One existing patient gets a special price (amount from TJ).
 
+- Optional care coordinator call after approval: a checkbox on the GLP form, off by default, free, within one business day.
+
 ### Assumed (change on TJ's word)
 - The GLP discount goes to anyone, no link needed, and ends 11:59 p.m. Central, Sunday, January 10, 2027. The order date counts, not the approval date.
 - Heritage earns nothing on GLPs unless TJ adds it.
@@ -122,7 +124,7 @@ model: opus
 Orders already in progress keep the price they were quoted.
 
 ## Still needed from TJ
-- The special price for the one existing Reta patient. **Needed before 2027-01-03**, when that patient's reorder reminder goes out; otherwise the refill page shows the new list price.
+- (Decided 2026-12-18) The one existing Reta patient pays $300 per refill. After deploy, run `refill-price` **before 2027-01-03**, when that patient's reorder reminder goes out.
 - (Decided 2026-12-18) The first ambassador earns $50 on that patient's future refills: run `credit-refills` after the ambassador's code exists.
 - Which days DFW deliveries go out, and who drives.
 - Whether the $100, $125 and $150 medicine costs hold at the highest doses.

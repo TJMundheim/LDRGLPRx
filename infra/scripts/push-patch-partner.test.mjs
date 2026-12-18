@@ -7,62 +7,26 @@ const codes = [
   { id: 'promo_a', code: 'GLOWSPA', metadata: { partner: 'true', business: 'Glow Spa', commission: '100' } },
   { id: 'promo_b', code: 'IVBAR', metadata: { partner: 'true', business: 'IV Bar', commission: '75' } },
 ];
-const sess = (promo, total, charge, extra = {}) => ({
-  status: 'complete', payment_status: 'paid', amount_total: total, discounts: [{ promotion_code: promo }],
-  payment_intent: { latest_charge: charge }, ...extra,
-});
+const credit = (code, cents, gross, extra = {}) => ({ code, cents, gross, orderId: 'in_abcdef', at: 0, refunded: false, ...extra });
 
-test('counts paid orders, sums gross collected, commission = orders x commission', () => {
-  const rows = summarizePayouts(codes, [sess('promo_a', 20000, { amount_refunded: 0 }), sess('promo_a', 15000, { amount_refunded: 0 }), sess('promo_b', 9000, null)]);
-  assert.deepEqual(rows.find((r) => r.code === 'GLOWSPA'), { business: 'Glow Spa', code: 'GLOWSPA', orders: 2, gross: 35000, commission: 20000 });
-  assert.deepEqual(rows.find((r) => r.code === 'IVBAR'), { business: 'IV Bar', code: 'IVBAR', orders: 1, gross: 9000, commission: 7500 });
-});
-
-test('excludes fully refunded charges and unpaid / non-partner sessions', () => {
-  const rows = summarizePayouts(codes, [
-    sess('promo_a', 20000, { refunded: true, amount_refunded: 20000 }),
-    sess('promo_a', 20000, { amount_refunded: 20000 }),
-    sess('promo_a', 20000, { amount_refunded: 0 }, { payment_status: 'unpaid' }),
-    sess('promo_zzz', 20000, { amount_refunded: 0 }),
-    sess('promo_a', 20000, { amount_refunded: 5000 }),
+test('counts orders, sums gross and commission per code; partners with no orders show zeros', () => {
+  const rows = summarizePayouts(codes, [credit('GLOWSPA', 10000, 20000), credit('GLOWSPA', 5000, 15000)]);
+  assert.deepEqual(rows, [
+    { business: 'Glow Spa', code: 'GLOWSPA', orders: 2, gross: 35000, commission: 15000 },
+    { business: 'IV Bar', code: 'IVBAR', orders: 0, gross: 0, commission: 0 },
   ]);
-  assert.equal(rows.find((r) => r.code === 'GLOWSPA').orders, 1);
 });
 
-test('a partner with no orders still appears with zeros; promotion_code may be an object', () => {
-  const rows = summarizePayouts(codes, [sess({ id: 'promo_a' }, 100, null)]);
-  assert.equal(rows.find((r) => r.code === 'IVBAR').orders, 0);
-  assert.equal(rows.find((r) => r.code === 'GLOWSPA').orders, 1);
+test('refunded and $0 orders are not counted; a code missing from Stripe still shows', () => {
+  const rows = summarizePayouts(codes, [credit('GLOWSPA', 10000, 20000, { refunded: true }), credit('GLOWSPA', 0, 39500), credit('GONE', 5000, 39500)]);
+  assert.equal(rows.find((r) => r.code === 'GLOWSPA').orders, 0);
+  assert.deepEqual(rows.find((r) => r.code === 'GONE'), { business: '-', code: 'GONE', orders: 1, gross: 39500, commission: 5000 });
 });
 
 test('coupon definitions and arg parsing', () => {
   assert.deepEqual(COUPONS.map((c) => [c.key, c.cents]), [['push-patch-partner-50', 5000], ['push-patch-partner-100', 10000]]);
   assert.equal(parseRef(' glow-spa '), 'GLOW-SPA');
   assert.equal(parseRef('x y'), undefined);
-});
-
-const heritage = { id: 'promo_heritage', code: 'HERITAGE', metadata: { partner: 'true', business: 'Heritage Personal Training', commission: '200', clientDiscount: '0' } };
-const metaSess = (ref, extra = {}) => ({
-  status: 'complete', payment_status: 'paid', amount_total: 25000, discounts: [], metadata: { partnerRef: ref },
-  payment_intent: { latest_charge: { amount_refunded: 0 } }, ...extra,
-});
-
-test('no-discount partner: metadata-only sessions count at $200 each', () => {
-  const rows = summarizePayouts([heritage], [metaSess('HERITAGE'), metaSess('HERITAGE'), metaSess('OTHER')]);
-  assert.deepEqual(rows[0], { business: 'Heritage Personal Training', code: 'HERITAGE', orders: 2, gross: 50000, commission: 40000 });
-});
-
-test('a discount partner is NOT credited by metadata alone', () => {
-  const rows = summarizePayouts(codes, [metaSess('GLOWSPA'), metaSess('IVBAR')]);
-  assert.equal(rows.every((r) => r.orders === 0), true);
-});
-
-test('no-discount partner: refunded sessions excluded; no double count with discount match', () => {
-  const rows = summarizePayouts([heritage], [
-    metaSess('HERITAGE', { payment_intent: { latest_charge: { refunded: true, amount_refunded: 25000 } } }),
-    metaSess('HERITAGE', { discounts: [{ promotion_code: 'promo_heritage' }] }),
-  ]);
-  assert.equal(rows[0].orders, 1);
 });
 
 test('partnerCodeParams: 50/100 params unchanged (no new keys)', () => {

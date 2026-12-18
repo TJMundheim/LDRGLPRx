@@ -13,6 +13,7 @@ export { sendRefillShipped, sendRefillNotice, sendRefillPaymentFailed, sendRefil
 export { signRefillLink, refillLinkKey, REFILL_LINK_BASE } from './refill-link';
 export { chargeApprovedOrder, type ChargeResult } from './charge';
 export { recordSale } from './record-sale';
+export { laneOfSku, commissionUSD, pickPartner, lookupPartnerCredit, type PartnerCredit } from './partner-credit';
 export { sendApprovedCharged, sendDeclinedNothingCharged, sendCardFailed, sendCardFailReminder, sendChargeClosed } from './emails';
 export { buildCardUpdateUrl, verifyCardUpdateToken } from './card-update-link';
 export { settleApprovedCharge, handleChargeFailure } from './decide-new-flow';

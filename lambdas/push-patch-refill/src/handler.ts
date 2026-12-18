@@ -3,7 +3,8 @@
 import { getRefillAuth, setRefillShipTo, sendRefillChangeReported, blendFor, rxProduct } from '@my4mlife/push-patch-decision-core';
 import { hmacKey, verify } from './sig';
 import { loadContact } from './contact';
-import { createCheckout, priceLabel, hasPrice, type Mode } from './checkout';
+import { createCheckout, priceLabel, hasPrice, usdLabel, type Mode } from './checkout';
+import { resolveSpecialPrice } from './special-price';
 import { choose, msg, EXPIRED } from './page';
 import { parseAddress, ADDR_FIELDS } from './address';
 
@@ -12,6 +13,7 @@ type Evt = { queryStringParameters?: Record<string, string | undefined> | null; 
 const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 const html = (statusCode: number, body: string): Res => ({ statusCode, body, headers: { 'content-type': 'text/html; charset=utf-8', ...H } });
 const unavailable = () => html(200, msg('Refill not available', 'A refill is not available on this order right now. Reply to your last email from us or write support@my4mlife.com.'));
+const priceCheck = () => html(200, msg('We need to check your refill price', 'Nothing was charged. Reply to your last email from us or write support@my4mlife.com and we will fix it and send you a new link.'));
 const log = (outcome: string) => console.log(JSON.stringify({ fn: 'push-patch-refill', outcome })); // outcome code only, no PHI
 
 export const handler = async (event: Evt): Promise<Res> => {
@@ -33,14 +35,16 @@ export const handler = async (event: Evt): Promise<Res> => {
     const rxp = a.fulfillment === 'manual' ? rxProduct(a.product) : undefined;
     if (a.fulfillment === 'manual' && !rxp) { log('unknown-product'); return unavailable(); }
     const hasAuto = !(a.mode === 'auto' && a.subscriptionId);
+    const special = await resolveSpecialPrice(a.specialPrice, a.sku, rxp?.intervalDays ?? 42);
+    if (special === 'invalid') { log('bad-special-price'); return priceCheck(); }
     // Rx price ids not in the catalog for this Stripe mode (e.g. live not created yet): friendly page before any form/checkout.
-    if (rxp && (!hasPrice(a.sku, 'one', a.product) || (hasAuto && !hasPrice(a.sku, 'auto', a.product)))) { log('no-price'); return unavailable(); }
+    if (rxp && !special && (!hasPrice(a.sku, 'one', a.product) || (hasAuto && !hasPrice(a.sku, 'auto', a.product)))) { log('no-price'); return unavailable(); }
     const onFile = (a.shipTo ?? (found?.encounter as { shipTo?: { line1?: string; city?: string; state?: string } } | undefined)?.shipTo) ?? {};
     const needAddr = !!rxp && !(onFile as { line1?: string }).line1; // nothing on file: the address is required
     const render = async (status: number, error?: string) => {
       const fields = { c: link.c, e: link.e, exp: String(link.exp), sig: p.get('sig')! };
       const form = isPost ? Object.fromEntries(['mode', 'change', 'addr', ...ADDR_FIELDS].map((k) => [k, p.get(k) ?? ''])) : undefined;
-      return html(status, choose({ blend: rxp ? rxp.name : blendFor(a.sku).name, price: await priceLabel(a.sku, hasAuto ? 'auto' : 'one', rxp ? a.product : undefined), fields, hasAuto, city: onFile.city, state: onFile.state, form, error,
+      return html(status, choose({ blend: rxp ? rxp.name : blendFor(a.sku).name, price: special ? usdLabel(special.amountCents) : await priceLabel(a.sku, hasAuto ? 'auto' : 'one', rxp ? a.product : undefined), fields, hasAuto, city: onFile.city, state: onFile.state, form, error,
         ...(rxp ? { rx: { intervalDays: rxp.intervalDays, needAddress: needAddr } } : {}) }));
     };
     if (!isPost) return render(200);
@@ -58,7 +62,7 @@ export const handler = async (event: Evt): Promise<Res> => {
       await setRefillShipTo(link.c, link.e, s.shipTo); // before checkout: fulfilment reads it when the payment lands
       log('address-updated');
     }
-    const url = await createCheckout({ contactId: link.c, encounterId: link.e, sku: a.sku, email: contact.email, partnerRef: a.partnerRef, mode, ...(rxp ? { product: a.product } : {}) }, link.exp);
+    const url = await createCheckout({ contactId: link.c, encounterId: link.e, sku: a.sku, email: contact.email, partnerRef: a.partnerRef, mode, ...(rxp ? { product: a.product } : {}), ...(special ? { special } : {}) }, link.exp);
     if (!url) { log('no-price'); return html(500, msg('Something went wrong', 'Nothing was charged. Please write support@my4mlife.com.')); }
     log(`checkout-${mode}`);
     return { statusCode: 303, headers: { location: url, ...H }, body: '' };

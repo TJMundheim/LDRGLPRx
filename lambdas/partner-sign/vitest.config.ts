@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 
-// Tests never read the real agreement: `agreement-md` resolves to a fixture.
+// `agreement-md` resolves to a small fixture; the ambassador agreement is the real document.
 export default defineConfig({
-  resolve: { alias: { 'agreement-md': resolve(__dirname, 'src/fixtures/agreement.fixture.md') + '?raw' } },
+  resolve: { alias: {
+    'agreement-md': resolve(__dirname, 'src/fixtures/agreement.fixture.md') + '?raw',
+    'ambassador-agreement-md': resolve(__dirname, '../../docs/legal/My4MLife_Ambassador_Agreement.md') + '?raw',
+  } },
 });

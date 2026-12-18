@@ -18,10 +18,22 @@ describe('buildOrderQuote', () => {
   });
   it('GLP-1 one-time vs auto-ship', () => {
     const once = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live' })!;
-    expect(once).toMatchObject({ priceId: g.live['glp1-sema'], listCents: 37500, amountCents: 37500, autoShip: false });
+    expect(once).toMatchObject({ priceId: g.live['glp1-sema'], listCents: 32500, amountCents: 32500, autoShip: false });
     expect(once.intervalDays).toBeUndefined();
     const auto = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live', autoShip: true })!;
-    expect(auto).toMatchObject({ priceId: g.refill.live['glp1-sema'], amountCents: 37500, autoShip: true, intervalDays: 28 });
+    expect(auto).toMatchObject({ priceId: g.refill.live['glp1-sema'], amountCents: 32500, autoShip: true, intervalDays: 28 });
+  });
+  it.each([['glp1-sema', 32500], ['glp1-tirzep', 35000], ['glp1-reta', 39500]])('%s lists at %i cents, one-time and auto-ship', (skuId, cents) => {
+    for (const autoShip of [false, true]) expect(buildOrderQuote({ lane: 'glp1', skuId, mode: 'test', autoShip })).toMatchObject({ listCents: cents, amountCents: cents });
+  });
+  it('GLP list cents match the Stripe price script', async () => {
+    const lib = '../../../../infra/scripts/rx-refill-prices-lib.mjs';
+    const { RX_PRICES, GLP1_SKUS } = await import(/* @vite-ignore */ lib);
+    expect(GLP1_SKUS).toHaveLength(3);
+    for (const skuId of GLP1_SKUS) {
+      const q = buildOrderQuote({ lane: 'glp1', skuId, mode: 'test', autoShip: true })!;
+      expect([q.listCents, q.intervalDays]).toEqual([RX_PRICES[skuId].amountCents, RX_PRICES[skuId].intervalDays]);
+    }
   });
   it('$250 off', () => {
     const q = buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'live', promo: { promotionCodeId: 'promo_1', code: 'NOEXCUSES', couponId: 'co_1', amountOffCents: 25000 } })!;
@@ -39,12 +51,29 @@ describe('buildOrderQuote', () => {
     const q = buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'live', partnerRef: 'heritage', promo: { promotionCodeId: 'p', code: 'HER', amountOffCents: 25000, attributionOnly: true } })!;
     expect(q).toMatchObject({ amountCents: 70000, promotionCodeId: 'p', promoCode: 'HER', partnerRef: 'heritage' });
   });
-  it('GLP-1 ignores promo and partner', () => {
+  const glpOffer = { offerId: 'ny27-glp-50', couponId: 'ny27-glp-50', amountOffCents: 5000 } as const;
+  const patchOffer = { offerId: 'ny27-patch-100', couponId: 'ny27-patch-100', amountOffCents: 10000 } as const;
+  it.each([['glp1-sema', 27500], ['glp1-tirzep', 30000], ['glp1-reta', 34500]])('first-order offer: %s quoted at %i', (skuId, cents) => {
+    const q = buildOrderQuote({ lane: 'glp1', skuId, mode: 'test', autoShip: true, offer: glpOffer })!;
+    expect(q).toMatchObject({ amountCents: cents, listCents: cents + 5000, offerId: 'ny27-glp-50', couponId: 'ny27-glp-50' });
+    expect(q.promotionCodeId).toBeUndefined();
+  });
+  it('patch offer takes $100 off and keeps the ambassador ref', () => {
+    const q = buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'test', partnerRef: 'ANN', offer: patchOffer })!;
+    expect(q).toMatchObject({ listCents: 70000, amountCents: 60000, offerId: 'ny27-patch-100', couponId: 'ny27-patch-100', partnerRef: 'ANN' });
+    expect(q.promotionCodeId).toBeUndefined();
+  });
+  it('a promo code and an offer never stack: the code wins', () => {
+    const q = buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'test', offer: patchOffer, promo: { promotionCodeId: 'p', code: 'C', couponId: 'co', amountOffCents: 5000 } })!;
+    expect(q).toMatchObject({ amountCents: 65000, promotionCodeId: 'p', couponId: 'co' });
+    expect(q.offerId).toBeUndefined();
+  });
+  it('GLP-1 ignores promo codes but keeps the partner ref for credit', () => {
     const q = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-tirzep', mode: 'test', partnerRef: 'x', promo: { promotionCodeId: 'p', code: 'C', amountOffCents: 25000 } })!;
-    expect(q.amountCents).toBe(37500);
+    expect(q.amountCents).toBe(35000);
     expect(q.promotionCodeId).toBeUndefined();
     expect(q.promoCode).toBeUndefined();
-    expect(q.partnerRef).toBeUndefined();
+    expect(q.partnerRef).toBe('x');
   });
   it('unknown sku null', () => {
     expect(buildOrderQuote({ lane: 'push-patch', skuId: 'nope', mode: 'live' })).toBeNull();
@@ -57,7 +86,12 @@ describe('quote metadata', () => {
     buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'live', partnerRef: 'heritage', promo: { promotionCodeId: 'p', code: 'C', couponId: 'co', amountOffCents: 25000 } })!,
     buildOrderQuote({ lane: 'glp1', skuId: 'glp1-reta', mode: 'test', autoShip: true })!,
     buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-wolverine', mode: 'test' })!,
+    buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live', autoShip: true, partnerRef: 'ANN', offer: { offerId: 'ny27-glp-50', couponId: 'ny27-glp-50', amountOffCents: 5000 } })!,
   ];
+  it('a quote saved at the old $375 price round-trips unchanged', () => {
+    const saved = { lane: 'glp1' as const, skuId: 'glp1-sema', mode: 'live' as const, priceId: 'price_old', listCents: 37500, amountCents: 37500, autoShip: true, intervalDays: 28 };
+    expect(fromQuoteMetadata(toQuoteMetadata(saved))).toEqual(saved);
+  });
   it.each(cases.map((c, i) => [i, c] as const))('round-trips %i', (_i, q) => {
     const m = toQuoteMetadata(q);
     expect(Object.keys(m).every((k) => k.startsWith('q_'))).toBe(true);

@@ -165,6 +165,15 @@ describe('pre-intake lane glp1', () => {
       phone: '+15551234567', consentName: 'Jane Q Doe', privacyAck: true, signedAt: NOW,
       glp1: { health: { heightFt: 5, priorGlp1: 'never' }, screening: { version: 'glp1-screen-v1' } },
     });
+    expect(item.consentVersion).toBeUndefined(); // pay-first wording keeps its own version
+  });
+  it.each([[true, true], [false, undefined], [undefined, undefined]])('followUpCall %s is saved on the pending item as %s', async (sent, stored) => {
+    expect((await call({ ...BODY, followUpCall: sent })).statusCode).toBe(200);
+    expect(puts().find((i) => String(i.Item.sk).startsWith('pending-intake#')).Item.followUpCall).toBe(stored);
+  });
+  it('a followUpCall that is not a boolean is refused', async () => {
+    expect((await call({ ...BODY, followUpCall: 'yes' })).statusCode).toBe(400);
+    expect(puts()).toHaveLength(0);
   });
 });
 
@@ -191,10 +200,12 @@ const payload = (c: any[]) => JSON.parse(Buffer.from(c[0].input.Payload).toStrin
 const inputs = () => ddbSendMock.mock.calls.map((c) => c[0].input);
 
 describe('finalize lane glp1', () => {
+  let pendingItem: any;
   beforeEach(() => {
+    pendingItem = PENDING;
     sessionRetrieveMock.mockReset(); sessionRetrieveMock.mockResolvedValue(SESSION);
     ddbSendMock.mockImplementation(async (cmd: any) => {
-      if (cmd.constructor.name === 'GetCommand' && cmd.input.Key.sk === `pending-intake#${IID}`) return { Item: PENDING };
+      if (cmd.constructor.name === 'GetCommand' && cmd.input.Key.sk === `pending-intake#${IID}`) return { Item: pendingItem };
       return {};
     });
     ssmSendMock.mockReset();
@@ -213,6 +224,18 @@ describe('finalize lane glp1', () => {
     const names = Object.values(sets[sets.length - 1].ExpressionAttributeNames);
     expect(names).toEqual(expect.arrayContaining(['screeningAnswers', 'glp1', 'consent-telehealth-glp1-v1']));
     expect(names).not.toContain('pushPatch');
+  });
+  it.each([[true, true], [false, undefined], [undefined, undefined]])('pending followUpCall %s reaches the encounter as %s', async (v, want) => {
+    pendingItem = { ...PENDING, ...(v === undefined ? {} : { followUpCall: v }) };
+    expect(await run()).toEqual({ result: 'ok' });
+    expect(inputs().find((i) => i.Item?.sk === `encounter#g1-${SID}`).Item.followUpCall).toBe(want);
+  });
+  it('the consent is recorded under the version saved when the patient signed', async () => {
+    pendingItem = { ...PENDING, consentVersion: 'consent-telehealth-glp1-v3' };
+    await run();
+    const names = inputs().flatMap((i) => Object.values(i.ExpressionAttributeNames ?? {}));
+    expect(names).toContain('consent-telehealth-glp1-v3');
+    expect(names).not.toContain('consent-telehealth-glp1-v1');
   });
   it('sends one provider email with the GLP-1 subject, BMI, answers, product, auto-ship and denied knockouts', async () => {
     await run();

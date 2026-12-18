@@ -4,9 +4,9 @@ export const RX_PRICES = {
   'gut-brain-rx': { name: 'Gut-Brain Rx', amountCents: 12500, intervalDays: 30, lookupKeys: { recurring: 'gut-brain-rx-30d', once: 'gut-brain-rx-once' } },
 };
 export const GLP1_SKUS = ['glp1-sema', 'glp1-tirzep', 'glp1-reta'];
-// One-time $375 + $375 every 28 days per product. Written to glp1-prices.json (Push Patch shape), not rx-refill-prices.json.
-for (const [id, name] of [['glp1-sema', 'GLP-1 · Sema (semaglutide), 1 month'], ['glp1-tirzep', 'GLP-2 · Tirzep (tirzepatide), 1 month'], ['glp1-reta', 'GLP-3 · Reta, 1 month']]) {
-  RX_PRICES[id] = { name, amountCents: 37500, intervalDays: 28, lookupKeys: { recurring: `${id}-28d`, once: `${id}-once` } };
+// One price per product, one-time and every 28 days (mirrored by push-patch-checkout/src/order-quote.ts, whose test cross-checks it). Written to glp1-prices.json (Push Patch shape), not rx-refill-prices.json.
+for (const [id, name, amountCents] of [['glp1-sema', 'GLP-1 · Sema (semaglutide), 1 month', 32500], ['glp1-tirzep', 'GLP-2 · Tirzep (tirzepatide), 1 month', 35000], ['glp1-reta', 'GLP-3 · Reta, 1 month', 39500]]) {
+  RX_PRICES[id] = { name, amountCents, intervalDays: 28, lookupKeys: { recurring: `${id}-28d`, once: `${id}-once` } };
 }
 /** --rx value -> product ids to ensure ('glp1' = all three). */
 export const rxTargets = (rx) => (rx === 'glp1' ? [...GLP1_SKUS] : [rx]);

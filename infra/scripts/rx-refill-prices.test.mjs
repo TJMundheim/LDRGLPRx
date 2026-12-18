@@ -55,19 +55,21 @@ test('parseRxArgs: dry run default, --rx required known, mode test|live', () => 
 // ---- GLP-1 ----
 import { GLP1_SKUS, rxTargets, mergeGlp1Ids } from './rx-refill-prices-lib.mjs';
 
-test('GLP-1 catalog: 3 SKUs, $375 one-time + $375 every 28 days, keys from sku id', () => {
+test('GLP-1 catalog: 3 SKUs, one price per product one-time and every 28 days, keys from sku id', () => {
   assert.deepEqual(GLP1_SKUS, ['glp1-sema', 'glp1-tirzep', 'glp1-reta']);
   const names = ['GLP-1 · Sema (semaglutide), 1 month', 'GLP-2 · Tirzep (tirzepatide), 1 month', 'GLP-3 · Reta, 1 month'];
+  const cents = [32500, 35000, 39500];
   GLP1_SKUS.forEach((id, i) => {
     const c = RX_PRICES[id];
     assert.equal(c.name, names[i]);
-    assert.equal(c.amountCents, 37500);
+    assert.equal(c.amountCents, cents[i]);
     assert.equal(c.intervalDays, 28);
     assert.deepEqual(c.lookupKeys, { once: `${id}-once`, recurring: `${id}-28d` });
     assert.deepEqual(priceParams(id, 'once', 'p').recurring, undefined);
     assert.deepEqual(priceParams(id, 'recurring', 'p').recurring, { interval: 'day', interval_count: 28 });
-    assert.equal(priceParams(id, 'recurring', 'p').unit_amount, 37500);
-    assert.equal(planPrice(id, 'recurring', { unit_amount: 37500, recurring: { interval: 'day', interval_count: 28 } }).action, 'exists');
+    assert.equal(priceParams(id, 'recurring', 'p').unit_amount, cents[i]);
+    assert.equal(planPrice(id, 'recurring', { unit_amount: cents[i], recurring: { interval: 'day', interval_count: 28 } }).action, 'exists');
+    assert.equal(planPrice(id, 'recurring', { unit_amount: 37500, recurring: { interval: 'day', interval_count: 28 } }).action, 'reprice'); // the old price
   });
 });
 

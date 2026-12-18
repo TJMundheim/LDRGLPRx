@@ -261,7 +261,7 @@ describe('guard — Rx formula (standalone BPC-157 allowed)', () => {
   });
 });
 
-import { COORDINATOR_RULE, FORMAT_RULES, GLP1_RULE } from './rules';
+import { COORDINATOR_RULE, FORMAT_RULES, GLP1_RULE, LANE_TEXT } from './rules';
 import { GLP1_PATH } from './config';
 describe('glp1 exit', () => {
   it.each([
@@ -303,15 +303,22 @@ describe('glp1 exit', () => {
     expect(b.blocked).toBe(true);
     expect(b.exit).toBe('consult');
   });
-  it('rules name the exit, allow only the $375 GLP-1 price, forbid dose/buy/free visit', () => {
+  it('rules name the exit, allow only the three GLP-1 prices, forbid dose/buy/free visit', () => {
     expect(FORMAT_RULES).toContain('/go/glp-1');
     expect(COORDINATOR_RULE).toContain('/go/glp-1');
     expect(GLP1_RULE).toContain('See your GLP options');
-    expect(new Set(GLP1_RULE.match(/\$\s?\d+/g) ?? [])).toEqual(new Set(['$375']));
+    expect(new Set(GLP1_RULE.match(/\$\s?\d+/g) ?? [])).toEqual(new Set(['$325', '$350', '$395']));
     expect(GLP1_RULE).toMatch(/never state a dose/i);
     expect(GLP1_RULE).toMatch(/never call it a free visit/i);
-    expect(guard('GLP-1 is $375 a month, any dose. /go/glp-1').blocked).toBe(false);
-    expect(guard('GLP-1 is $399 a month. /go/glp-1').blocked).toBe(true);
+    expect(guard('Sema is $325 a month, any dose. /go/glp-1').blocked).toBe(false);
+    expect(guard('Tirzep is $350 and Reta is $395. /go/glp-1').blocked).toBe(false);
+    for (const bad of ['$375', '$399', '$275', '$50 off', '$300']) expect(guard(`GLP-1 is ${bad} a month. /go/glp-1`).blocked).toBe(true);
     expect(GLP1_RULE).toMatch(/retatrutide/i);
+  });
+  it('New Year offer questions go to /go/glp-1 without quoting the discount', () => {
+    expect(GLP1_RULE).toMatch(/New Year|offer|discount|deal/i);
+    expect(GLP1_RULE).toMatch(/never quote (the|any) (discount|offer)/i);
+    expect(LANE_TEXT).toContain('$325');
+    expect(LANE_TEXT).not.toContain('$375');
   });
 });

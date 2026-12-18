@@ -149,7 +149,9 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
   if (!entry) return null;
   const sku = encodeURIComponent(quote.skuId);
   const wt = (u: string) => (i.walkthrough ? u.replace(/^(https?:\/\/[^/]+)/, '$1/walkthrough') : u);
-  const dollars = '$' + (quote.amountCents / 100).toFixed(2);
+  const usd = (cents: number) => '$' + (cents / 100).toFixed(2);
+  // The signed consent says the refill price is shown at checkout, so auto-ship always states it (an offer lowers only the first charge).
+  const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.listCents)} every 4 weeks.` : '';
   const metadata: Record<string, string> = {
     contactId: i.contactId,
     intakeId: i.intakeId,
@@ -158,7 +160,7 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
     ...i.screenMeta,
     ...(i.firstName ? { firstName: i.firstName } : {}),
     ...(i.phone ? { phone: i.phone } : {}),
-    ...(quote.lane === 'push-patch' && i.partnerRef ? { partnerRef: i.partnerRef } : {}),
+    ...(i.partnerRef ? { partnerRef: i.partnerRef } : {}),
     isDemo: String(quote.mode === 'test'),
     kind: 'approval-order',
     paymentFlow: 'charge-on-approval',
@@ -175,7 +177,7 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
     cancel_url: wt(`${entry.cancelUrl}?sku=${sku}${i.walkthrough && i.walkthroughToken ? `&w=${encodeURIComponent(i.walkthroughToken)}` : ''}`),
     ...(i.email ? { customer_email: i.email } : {}),
     shipping_address_collection: { allowed_countries: ['US'] },
-    custom_text: { submit: { message: `Your card is saved today. You'll be charged ${dollars} only if the physician approves your order. If not, you pay nothing.` } },
+    custom_text: { submit: { message: `Your card is saved today. You'll be charged ${usd(quote.amountCents)} only if the physician approves your order. If not, you pay nothing.${refills}` } },
     metadata,
   };
 }

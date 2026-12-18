@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const auth = vi.hoisted(() => ({ value: null as any, enc: undefined as any, rxMissing: [] as string[] }));
+const auth = vi.hoisted(() => ({ value: null as any, enc: undefined as any, rxMissing: [] as string[], prices: {} as Record<string, any> }));
 const sent = vi.hoisted(() => ({ create: vi.fn(), change: vi.fn(), setShip: vi.fn() }));
 vi.mock('@my4mlife/push-patch-decision-core', () => ({
   getRefillAuth: async () => (auth.value ? { auth: auth.value, encounter: auth.enc ?? { shipTo: { name: 'Paul Secret', line1: '123 Hidden Rd', city: 'Austin', state: 'TX', postalCode: '78701' } } } : null),
-  rxProduct: (id?: string) => (id === 'gut-brain-rx' ? { name: 'Gut-Brain Rx', intervalDays: 30, fulfillment: 'manual' } : undefined),
+  rxProduct: (id?: string) => (id === 'gut-brain-rx' ? { name: 'Gut-Brain Rx', intervalDays: 30, fulfillment: 'manual' }
+    : id === 'glp1-reta' ? { name: 'GLP-3 · Reta', intervalDays: 28, fulfillment: 'manual' } : undefined),
   setRefillShipTo: sent.setShip,
   sendRefillChangeReported: sent.change,
   blendFor: (s: string) => ({ name: s === 'push-patch-wolverine' ? 'Wolverine' : s, formula: '' }),
@@ -16,7 +17,7 @@ vi.mock('@my4mlife/push-patch-checkout', () => ({
 }));
 vi.mock('./contact', () => ({ loadContact: async () => ({ email: 'p@example.com', firstName: 'Paul' }) }));
 vi.mock('@my4mlife/stripe-client', () => ({
-  getStripeClient: async () => ({ prices: { retrieve: async (id: string) => ({ unit_amount: id.startsWith('price_rx_') ? 12500 : 65000 }) }, checkout: { sessions: { create: sent.create } } }),
+  getStripeClient: async () => ({ prices: { retrieve: async (id: string) => { if (auth.prices[id] === 'missing') throw new Error('No such price'); return auth.prices[id] ?? { unit_amount: id.startsWith('price_rx_') ? 12500 : 65000 }; } }, checkout: { sessions: { create: sent.create } } }),
 }));
 vi.mock('./sig', async (orig) => ({ ...(await orig<typeof import('./sig')>()), hmacKey: async () => 'k' }));
 
@@ -29,7 +30,7 @@ const get = (q: Record<string, string>) => handler({ queryStringParameters: q, r
 const post = (f: Record<string, string>) => handler({ body: new URLSearchParams(f).toString(), requestContext: { http: { method: 'POST' } } });
 const active = () => ({ status: 'active', sku: 'push-patch-wolverine', refillsAuthorized: 8, refillsUsed: 0, expiresAt: '2999-01-01T00:00:00Z', mode: 'on-demand', partnerRef: 'GLOW' });
 
-beforeEach(() => { auth.value = active(); sent.create.mockReset(); sent.change.mockReset(); sent.setShip.mockReset(); auth.enc = undefined; auth.rxMissing = []; process.env.STRIPE_MODE = 'test'; });
+beforeEach(() => { auth.value = active(); sent.create.mockReset(); sent.change.mockReset(); sent.setShip.mockReset(); auth.enc = undefined; auth.rxMissing = []; auth.prices = {}; process.env.STRIPE_MODE = 'test'; });
 
 describe('GET', () => {
   it('403 friendly page for a bad signature', async () => {
@@ -252,5 +253,53 @@ describe('manual Rx product (Gut-Brain Rx)', () => {
     auth.value = rx({ mode: 'auto', subscriptionId: 'sub_1' }); auth.rxMissing = ['recurring'];
     const r = await post({ ...link(), mode: 'one', change: 'no', addr: 'no' });
     expect(r.statusCode).toBe(303);
+  });
+});
+
+describe('GLP on demand: ambassador ref and special price', () => {
+  const SP = { amountCents: 30000, onceId: 'price_sp_once', recurringId: 'price_sp_rec' };
+  const glp = (o: any = {}) => ({ status: 'active', sku: 'glp1-reta', product: 'glp1-reta', fulfillment: 'manual', intervalDays: 28, refillsAuthorized: 8, refillsUsed: 0, expiresAt: '2999-01-01T00:00:00Z', mode: 'on-demand', partnerRef: 'AMB1', ...o });
+  const good = () => ({
+    price_sp_once: { active: true, currency: 'usd', unit_amount: 30000, recurring: null, metadata: { product: 'glp1-reta' } },
+    price_sp_rec: { active: true, currency: 'usd', unit_amount: 30000, recurring: { interval: 'day', interval_count: 28 }, metadata: { product: 'glp1-reta' } },
+  }) as Record<string, any>;
+  const answers = { change: 'no', addr: 'no' };
+  beforeEach(() => { auth.value = glp({ specialPrice: SP }); auth.prices = { ...good(), 'price_rx_glp1-reta_once': { unit_amount: 39500 }, 'price_rx_glp1-reta_recurring': { unit_amount: 39500 } }; sent.create.mockResolvedValue({ url: 'https://checkout.stripe.com/g' }); });
+
+  it('both choices send the ref that order-handler credits (one box, and auto-ship on the subscription)', async () => {
+    const expected = { kind: 'push-patch-refill', contactId: 'c1', encounterId: 'pp-1', skuIds: 'glp1-reta', partnerRef: 'AMB1', changeAnswer: 'no', fulfillment: 'manual', product: 'glp1-reta' };
+    for (const mode of ['one', 'auto']) await post({ ...link(), mode, ...answers });
+    const [one, auto] = sent.create.mock.calls.map((c) => c[0]);
+    expect(one.metadata).toEqual({ ...expected, mode: 'one' });
+    expect(auto.subscription_data.metadata).toEqual({ ...expected, mode: 'auto' });
+  });
+  it('special price: the page shows $300 and both checkouts charge the matching $300 prices', async () => {
+    const b = (await get(link())).body;
+    expect(b).toContain('$300 every 28 days'); expect(b).not.toContain('$395');
+    await post({ ...link(), mode: 'one', ...answers }); await post({ ...link(), mode: 'auto', ...answers });
+    expect(sent.create.mock.calls.map((c) => [c[0].mode, c[0].line_items])).toEqual([['payment', [{ price: 'price_sp_once', quantity: 1 }]], ['subscription', [{ price: 'price_sp_rec', quantity: 1 }]]]);
+    expect(sent.create.mock.calls[0][1].idempotencyKey).toContain('price_sp_once'); // an earlier click at list price cannot collide
+  });
+  it('no special price: list price, list ids and the same idempotency key as before', async () => {
+    auth.value = glp();
+    expect((await get(link())).body).toContain('$395 every 28 days');
+    await post({ ...link(), mode: 'one', ...answers });
+    expect(sent.create.mock.calls[0][0].line_items[0].price).toBe('price_rx_glp1-reta_once');
+    expect(sent.create.mock.calls[0][1].idempotencyKey).toBe(`refill-pp-1-${future}-one`);
+  });
+  it.each([
+    ['null', null, {}], ['not an object', 300, {}], ['no amount', { ...SP, amountCents: undefined }, {}], ['dollars typed as text', { ...SP, amountCents: '30000' }, {}], ['zero', { ...SP, amountCents: 0 }, {}],
+    ['missing recurring id', { ...SP, recurringId: undefined }, {}], ['bad id', { ...SP, onceId: 'prod_1' }, {}],
+    ['Stripe amount differs', SP, { price_sp_once: { unit_amount: 39500 } }], ['renewal amount differs', SP, { price_sp_rec: { unit_amount: 39500 } }],
+    ['price switched off', SP, { price_sp_once: { active: false } }], ['wrong renewal interval', SP, { price_sp_rec: { recurring: { interval: 'month', interval_count: 1 } } }],
+    ['one-time id is a subscription price', SP, { price_sp_once: { recurring: { interval: 'day', interval_count: 28 } } }], ['another product', SP, { price_sp_once: { metadata: { product: 'glp1-sema' } } }],
+    ['price not in Stripe', SP, { price_sp_rec: 'missing' }],
+  ])('bad special price (%s): clear message on GET and POST, nothing charged, never list price', async (_n, specialPrice, patch) => {
+    auth.value = glp({ specialPrice });
+    for (const [id, v] of Object.entries(patch as Record<string, any>)) auth.prices[id] = v === 'missing' ? v : { ...auth.prices[id], ...v };
+    for (const r of [await get(link()), await post({ ...link(), mode: 'one', ...answers }), await post({ ...link(), mode: 'auto', ...answers })]) {
+      expect(r.body).toContain('We need to check your refill price'); expect(r.body).toContain('Nothing was charged'); expect(r.body).not.toContain('$395');
+    }
+    expect(sent.create).not.toHaveBeenCalled(); expect(sent.setShip).not.toHaveBeenCalled();
   });
 });

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "prebuild": "node scripts/check-agreement.mjs",
-    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/handler.js --external:@aws-sdk/* --alias:agreement-md=../../docs/legal/My_4M_Life_Partner_Agreement.md --loader:.md=text",
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/handler.js --external:@aws-sdk/* --alias:agreement-md=../../docs/legal/My_4M_Life_Partner_Agreement.md --alias:ambassador-agreement-md=../../docs/legal/My4MLife_Ambassador_Agreement.md --loader:.md=text",
     "test": "vitest run"
   },
   "dependencies": {

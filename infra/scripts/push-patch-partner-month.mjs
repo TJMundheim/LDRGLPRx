@@ -1,6 +1,8 @@
 // Monthly partner views shared by statements / connect / payouts: America/Chicago month bounds,
-// payable-session rules, per-partner order rows (no client identity ever leaves a row).
+// per-partner order rows built from Orders credits (no client identity ever leaves a row).
 import { readFileSync } from 'node:fs';
+import { pickPartner } from '../../lambdas/_shared/push-patch-decision-core/src/partner-credit.ts';
+import { RX_PRODUCTS } from '../../lambdas/_shared/push-patch-decision-core/src/rx-products.ts';
 const TZ = 'America/Chicago';
 const promoId = (d) => (typeof d.promotion_code === 'string' ? d.promotion_code : d.promotion_code?.id);
 
@@ -19,34 +21,22 @@ export function monthBounds(month) {
   return { gte: chicagoMidnight(y, n), lte: (n === 12 ? chicagoMidnight(y + 1, 1) : chicagoMidnight(y, n + 1)) - 1 };
 }
 
-/** Paid and not fully refunded (partial refunds still pay, matching summarizePayouts). */
-export function isPayable(s) {
-  if (s.status !== 'complete' || s.payment_status !== 'paid') return false;
-  const ch = s.payment_intent?.latest_charge;
-  const refunded = ch && typeof ch === 'object' ? ch.amount_refunded ?? 0 : 0;
-  return !(ch?.refunded || (s.amount_total > 0 && refunded >= s.amount_total));
-}
-
 export const parseBlends = (src) => Object.fromEntries([...src.matchAll(/skuId:\s*'([^']+)',\s*name:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
-export const loadBlendNames = (root) => parseBlends(readFileSync(`${root}/website/src/data/pushPatch.ts`, 'utf8'));
+/** Product names by sku: patches from the website data, GLPs from the refill catalog. */
+export const loadBlendNames = (root) => ({ ...Object.fromEntries(Object.entries(RX_PRODUCTS).map(([k, v]) => [k, v.name])), ...parseBlends(readFileSync(`${root}/website/src/data/pushPatch.ts`, 'utf8')) });
 
-/** A session counts for a partner by its discount promotion code, or (clientDiscount '0' partners only) by metadata.partnerRef. */
+/** Checkout-era sessions only: a session counts for a partner by its discount promotion code, or (clientDiscount '0' partners only) by metadata.partnerRef. */
 export function creditsPartner(partner, s) {
   if ((s.discounts ?? []).some((d) => promoId(d) === partner.id)) return true;
   return partner.metadata?.clientDiscount === '0' && !!partner.code && s.metadata?.partnerRef === partner.code;
 }
 
-export function monthRows(partner, sessions, names) {
-  const per = Number(partner.metadata?.commission ?? 100) * 100;
-  return sessions
-    .filter((s) => isPayable(s) && creditsPartner(partner, s))
-    .sort((a, b) => a.created - b.created)
-    .map((s) => ({
-      date: new Date(s.created * 1000).toLocaleDateString('sv-SE', { timeZone: TZ }),
-      blend: names[s.metadata?.skuIds] ?? 'Push Patch',
-      orderRef: String(s.id).slice(-6),
-      cents: per,
-    }));
+/** Statement rows for one partner: not refunded or disputed, earning more than $0, oldest first. */
+export function monthRows(partner, credits, names) {
+  return credits
+    .filter((c) => c.code === partner.code && !c.refunded && !c.held && c.cents > 0)
+    .sort((a, b) => a.at - b.at)
+    .map((c) => ({ date: new Date(c.at).toLocaleDateString('sv-SE', { timeZone: TZ }), blend: names[c.sku] ?? 'My4MLife order', orderRef: String(c.orderId).slice(-6), cents: c.cents }));
 }
 export const partnerCents = (rows) => rows.reduce((a, r) => a + r.cents, 0);
 
@@ -55,8 +45,5 @@ export async function loadPartners(stripe, onlyCode) {
   for await (const p of stripe.promotionCodes.list({ limit: 100, ...(onlyCode ? { code: onlyCode } : {}) })) if (p.metadata?.partner === 'true') out.push(p);
   return out;
 }
-export async function loadMonthSessions(stripe, month) {
-  const out = [];
-  for await (const s of stripe.checkout.sessions.list({ created: monthBounds(month), limit: 100, expand: ['data.payment_intent.latest_charge'] })) out.push(s);
-  return out;
-}
+/** A reused code word appears once: the active partner code, else the newest. */
+export const uniquePartners = (partners) => [...new Set(partners.map((p) => p.code))].map((c) => pickPartner(partners.filter((p) => p.code === c)));

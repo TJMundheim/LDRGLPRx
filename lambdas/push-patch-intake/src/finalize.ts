@@ -34,6 +34,7 @@ export async function finalize(sessionId: string, intakeId: string, mode?: 'test
     contactId, session, sku, shipTo, body: approval && session.metadata?.['phone'] ? { ...pending, phone: session.metadata['phone'] } : pending,
     name: `${pending.firstName} ${pending.lastName}`.trim(), email: pending.email,
     consentAt: pending.signedAt, ip: pending.ip, userAgent: pending.userAgent, stampMarker: false, glp1: pending.glp1, approval,
+    followUpCall: pending.followUpCall, consentVersion: pending.consentVersion,
   });
   if (out === 'already') return { result: 'already' };
   if (out !== 'ok') throw new Error(`push-patch finalize failed: ${out}`);

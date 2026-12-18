@@ -108,6 +108,22 @@ describe('form confirmation routing', () => {
     expect(capture).not.toHaveBeenCalled();
   });
 
+  it('ambassador-application: relay, confirmation from Dr. TJ, contact captured; bots send nothing', async () => {
+    const [relay, conf, ...rest] = await form('ambassador-application', { email: 'r@x.com', name: 'Robin Sample', hp: '', t: 9000 });
+    expect(rest).toHaveLength(0);
+    expect(relay.get('subject')).toBe('[Form: ambassador-application] from r@x.com');
+    expect(conf.get('from')).toBe('Dr. TJ <drtj@my4mlife.com>');
+    expect(conf.get('to')).toBe('r@x.com');
+    expect(conf.get('subject')).toBe('Your My4MLife ambassador application');
+    expect(conf.get('text')).toContain('Hi Robin,');
+    expect(capture).toHaveBeenCalledTimes(1);
+    capture.mockClear();
+    fetchMock.mockClear();
+    expect(await form('ambassador-application', { email: 'b@bot.com', hp: 'spam', t: 9000 })).toHaveLength(0);
+    expect(await form('ambassador-application', { email: 'b@bot.com', hp: '', t: 500 })).toHaveLength(0);
+    expect(capture).not.toHaveBeenCalled();
+  });
+
   it('speaking-inquiry: alert to TJ plus confirmation from Dr. TJ, contact captured', async () => {
     const [relay, conf, ...rest] = await form('speaking-inquiry', { email: 'p@org.com', name: 'Pat Lee', organization: 'Org', hp: '', t: 9000 });
     expect(rest).toHaveLength(0);

@@ -1,6 +1,8 @@
 // Stripe Connect (Express) for partner payouts: `connect-onboard <CODE>` and `payouts --month --pay`.
 // Dry run unless --apply. Exit 3 with a clear message when Connect is not enabled on the platform.
-import { loadPartners, loadMonthSessions, monthRows, partnerCents, loadBlendNames } from './push-patch-partner-month.mjs';
+import { loadPartners, uniquePartners, monthBounds, monthRows, partnerCents, loadBlendNames } from './push-patch-partner-month.mjs';
+import { loadOrders, inRange, creditOrders } from './push-patch-partner-orders.mjs';
+import { refundsAfterPayout, warningLines } from './push-patch-partner-refunds.mjs';
 
 export const isConnectDisabled = (e) => /signed up for Connect|not enabled for Connect|Connect is not enabled/i.test(e?.message ?? '');
 export const CONNECT_OFF = 'Stripe Connect is not enabled on this account yet — TJ: Stripe Dashboard → Connect → Get started';
@@ -9,7 +11,7 @@ const LINK = (type) => ({ refresh_url: 'https://my4mlife.com/partners?onboard=re
 
 export function transferParams(partner, destination, amount, month) {
   return {
-    params: { amount, currency: 'usd', destination, description: `Push Patch partner commissions ${month} (${partner.code})`, metadata: { code: partner.code, month } },
+    params: { amount, currency: 'usd', destination, description: `My4MLife partner commissions ${month} (${partner.code})`, metadata: { code: partner.code, month } },
     opts: { idempotencyKey: `${partner.code}-${month}` },
   };
 }
@@ -36,14 +38,19 @@ async function alreadyPaid(stripe, destination, code, month) {
   for await (const t of stripe.transfers.list({ destination, limit: 100 })) if (t.metadata?.code === code && t.metadata?.month === month) return t;
 }
 
-export async function runPay({ stripe, tag, apply, flagVal, die, root, usd }) {
+export async function runPay({ stripe, tag, apply, flagVal, die, root, usd, mode, ddb }) {
   const month = flagVal('--month');
   if (!month) die('Usage: payouts --month YYYY-MM --pay [--apply] [--mode live|test]');
-  const [partners, sessions] = await Promise.all([loadPartners(stripe), loadMonthSessions(stripe, month)]);
+  const range = monthBounds(month);
+  // One transfer per partner per month, so paying before the month ends would lose its later orders.
+  if (apply && Date.now() / 1000 <= range.lte) die(`${tag} REFUSED: ${month} is not over yet. Pay it after the last day of the month.`);
+  const partners = uniquePartners(await loadPartners(stripe)), orders = await loadOrders({ ddb, mode });
+  const credits = await creditOrders({ stripe, partners, orders: inRange(orders, range) });
   const names = loadBlendNames(root), skipped = [];
   console.log(`${tag} partner transfers for ${month}`);
+  for (const l of warningLines(credits, await refundsAfterPayout({ stripe, partners, orders }))) console.log(l);
   for (const p of partners) {
-    const amount = partnerCents(monthRows(p, sessions, names)), dest = p.metadata?.connectAccountId;
+    const amount = partnerCents(monthRows(p, credits, names)), dest = p.metadata?.connectAccountId;
     if (!amount) continue;
     if (!dest) { skipped.push(`${p.code} (${usd(amount)} owed, no Connect account)`); continue; }
     if (await alreadyPaid(stripe, dest, p.code, month)) { console.log(`${p.code}: already transferred for ${month}, skipping`); continue; }

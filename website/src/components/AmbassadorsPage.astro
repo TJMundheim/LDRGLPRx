@@ -1,0 +1,260 @@
+---
+// /ambassadors body. Copy rules: plain, warm English; compounded medicine; physicians never named; no emoji; no medical advice.
+const steps = [
+  { t: 'Apply', d: 'Tell us a little about yourself. It takes about 2 minutes.' },
+  { t: 'We set up your link', d: 'Dr. TJ reviews every application. If you are approved, you get your own link, a short agreement to sign and approved posts to use.' },
+  { t: 'Share your link', d: 'Post it, text it or tell a friend. That is all you need to do. We handle the review, the checkout and the delivery.' },
+  { t: 'Get paid monthly', d: 'After a customer’s card is charged, you earn your commission. We pay once a month.' },
+];
+const earns = [
+  '$50 on every paid GLP order your customers place, including refills.',
+  '$100 on every Push Patch order your customers place.',
+  'Your pay continues on refills while you stay an active ambassador in good standing.',
+];
+const rules = [
+  'Say “I earn a commission” in every post, message and story.',
+  'Say “GLP weight loss meds” and never name a specific medicine.',
+  'Share health information about no one, including your customers.',
+  'Give no medical advice. A physician in our network decides who can have a prescription.',
+  'Use our approved posts. Do not promise results.',
+  'If an order is refunded or charged back within 30 days after payment, no commission is owed on it. If we already paid you for it, we subtract it from your next payout.',
+  'Your own orders do not count.',
+];
+const faqs = [
+  { q: 'Do I need a medical background?', a: 'No. You only share a link. Our network’s licensed physicians review every order.' },
+  { q: 'Do I handle any product?', a: 'No. Orders are prepared by the pharmacy and sent to the customer. There is nothing for you to store or deliver.' },
+  { q: 'Who can order?', a: 'Anyone in the U.S. who a physician in our network approves. Delivery to the home with syringes the pharmacy fills is for greater Dallas–Fort Worth only. Everywhere else, medicine ships by standard shipping.' },
+  { q: 'When do I get paid?', a: 'Monthly, by ACH, after the customer’s card is charged. We need a W-9 from you before the first payout.' },
+  { q: 'What if a customer is not approved?', a: 'Nothing is charged, so no commission applies.' },
+  { q: 'Is this a job?', a: 'No. It is a referral program. You are not an employee, and you choose how much or how little to share.' },
+];
+---
+<section class="pn-hero">
+  <div class="container pn-hero-inner">
+    <h1>Share a link. Earn a commission on every paid order.</h1>
+    <p class="pn-sub">Ambassadors share their link with people they know. When a customer&rsquo;s order is approved and paid, you earn $50 on a GLP order, refills included, and $100 on a Push Patch order.</p>
+    <a href="#apply" class="pn-btn">Become an ambassador</a>
+  </div>
+</section>
+
+<section class="pn-section">
+  <div class="container pn-narrow">
+    <h2>What an ambassador is</h2>
+    <p class="pn-text">An ambassador is someone who tells people about My4MLife and shares their own link. You do not sell, ship or answer medical questions. A licensed physician in our network reviews every order, and your customers are charged only if the physician approves.</p>
+    <h2>How it works</h2>
+    <ol class="pn-steps">
+      {steps.map((s) => (<li><span class="pn-step-title">{s.t}</span><span class="pn-step-desc">{s.d}</span></li>))}
+    </ol>
+  </div>
+</section>
+
+<section class="pn-section pn-soft">
+  <div class="container pn-two">
+    <div>
+      <h2>What you earn</h2>
+      <ul class="pn-list">{earns.map((w) => <li>{w}</li>)}</ul>
+      <p class="pn-fine">Commission is paid on GLP orders and Push Patch orders only.</p>
+    </div>
+    <div>
+      <h2>The ground rules</h2>
+      <ul class="pn-list">{rules.map((w) => <li>{w}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="pn-section">
+  <div class="container pn-narrow">
+    <h2>Questions</h2>
+    <dl class="pn-faq">
+      {faqs.map((f) => (<div><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
+    </dl>
+  </div>
+</section>
+
+<section class="pn-section pn-soft" id="apply">
+  <div class="container pn-form-wrap">
+    <h2>Become an ambassador</h2>
+    <p class="pn-intro">About 2 minutes. <span class="pn-req">*</span> marks a required question. Dr. TJ reviews every application personally. We use what you share only to review your application and set up your link. See our <a href="/privacy">privacy policy</a>.</p>
+    <form id="ambassador-form" novalidate>
+      <div class="pn-field" data-field="am-name"><label for="am-name">Your name <span class="pn-req" aria-hidden="true">*</span></label><input type="text" id="am-name" name="name" autocomplete="name" /><span class="pn-err" data-for="am-name" role="alert"></span></div>
+      <div class="pn-row">
+        <div class="pn-field" data-field="am-email"><label for="am-email">Email <span class="pn-req" aria-hidden="true">*</span></label><input type="email" id="am-email" name="email" autocomplete="email" /><span class="pn-err" data-for="am-email" role="alert"></span></div>
+        <div class="pn-field" data-field="am-phone"><label for="am-phone">Phone <span class="pn-req" aria-hidden="true">*</span></label><input type="tel" id="am-phone" name="phone" autocomplete="tel" inputmode="tel" /><span class="pn-err" data-for="am-phone" role="alert"></span></div>
+      </div>
+      <div class="pn-row">
+        <div class="pn-field" data-field="am-city"><label for="am-city">City <span class="pn-req" aria-hidden="true">*</span></label><input type="text" id="am-city" name="city" autocomplete="address-level2" /><span class="pn-err" data-for="am-city" role="alert"></span></div>
+        <div class="pn-field" data-field="am-state"><label for="am-state">State <span class="pn-req" aria-hidden="true">*</span></label><input type="text" id="am-state" name="state" autocomplete="address-level1" /><span class="pn-err" data-for="am-state" role="alert"></span></div>
+      </div>
+      <div class="pn-field"><label for="am-where">Where will you share your link? (optional)</label><input type="text" id="am-where" name="whereShare" placeholder="A gym, a church group, a local Facebook group" /></div>
+      <div class="pn-field"><label for="am-notes">Anything else we should know? (optional)</label><textarea id="am-notes" name="notes" rows="3"></textarea></div>
+      <p class="pn-missing" id="am-missing" role="alert"></p>
+      <button type="submit" class="pn-btn pn-submit" id="am-submit">Send my application</button>
+      <p class="pn-form-error" id="am-form-error" role="alert" hidden></p>
+    </form>
+    <div class="pn-success" id="am-success" role="status" hidden>
+      <h3>Thank you for applying. I review every application personally. Within two business days you will hear from us with next steps. A confirmation is on its way to your inbox. &mdash; Dr. TJ</h3>
+    </div>
+  </div>
+</section>
+
+<section class="pn-fine-band">
+  <div class="container pn-narrow">
+    <p>My4MLife is not a medical provider. Every order is reviewed by one of our network&rsquo;s licensed physicians, and orders that are not approved are not charged. Medicines are compounded. Ambassadors give no medical advice and use approved materials only. Results vary.</p>
+  </div>
+</section>
+
+<script>
+  import { attachHoneypot, botFields, LEAD_CAPTURE_ERROR } from '../scripts/lead-capture';
+
+  const API_BASE: string =
+    (import.meta as any).env?.PUBLIC_LEAD_CAPTURE_API_URL ??
+    'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
+
+  function toE164(input: string): string | null {
+    const raw = (input || '').trim();
+    const digits = raw.replace(/[^0-9]/g, '');
+    if (raw.charAt(0) === '+') return digits.length >= 8 && digits.length <= 15 ? '+' + digits : null;
+    if (digits.length === 10) return '+1' + digits;
+    if (digits.length === 11 && digits.charAt(0) === '1') return '+' + digits;
+    return null;
+  }
+
+  const form = document.getElementById('ambassador-form') as HTMLFormElement | null;
+  if (form) {
+    attachHoneypot(form);
+    const submit = document.getElementById('am-submit') as HTMLButtonElement;
+    const formError = document.getElementById('am-form-error') as HTMLElement;
+    const missing = document.getElementById('am-missing') as HTMLElement;
+    const success = document.getElementById('am-success') as HTMLElement;
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+
+    const setErr = (id: string, msg: string) => {
+      const el = form.querySelector<HTMLElement>(`.pn-err[data-for="${id}"]`);
+      if (el) el.textContent = msg;
+      form.querySelector<HTMLElement>(`[data-field="${id}"]`)?.classList.toggle('pn-bad', !!msg);
+    };
+    form.addEventListener('input', () => { missing.textContent = ''; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      const email = val('am-email');
+      const phone = toE164(val('am-phone'));
+      const checks: Array<[string, string]> = [
+        ['am-name', val('am-name') ? '' : 'Please enter your name.'],
+        ['am-email', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? '' : 'Please enter a valid email address.'],
+        ['am-phone', phone ? '' : 'Please enter a valid phone number.'],
+        ['am-city', val('am-city') ? '' : 'Please enter your city.'],
+        ['am-state', val('am-state') ? '' : 'Please enter your state.'],
+      ];
+      let firstBad: string | null = null;
+      for (const [id, msg] of checks) { setErr(id, msg); if (msg && !firstBad) firstBad = id; }
+      if (firstBad) {
+        missing.textContent = "A few answers are still missing. We've taken you to the first one.";
+        const box = form.querySelector<HTMLElement>(`[data-field="${firstBad}"]`);
+        box?.scrollIntoView({ block: 'center' });
+        box?.querySelector<HTMLElement>('input,select')?.focus({ preventScroll: true });
+        return;
+      }
+
+      const { hp, t } = botFields(form);
+      const fields = {
+        name: val('am-name'),
+        email,
+        phone: phone as string,
+        city: val('am-city'),
+        state: val('am-state'),
+        whereShare: val('am-where'),
+        notes: val('am-notes'),
+        hp,
+        t,
+      };
+
+      submit.disabled = true;
+      let ok = false;
+      try {
+        const res = await fetch(API_BASE + '/api/contact-form', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'form', formId: 'ambassador-application', fields }),
+        });
+        ok = res.ok;
+      } catch (_) { ok = false; }
+      submit.disabled = false;
+
+      if (!ok) {
+        formError.textContent = LEAD_CAPTURE_ERROR;
+        formError.hidden = false;
+        return; // keep what they typed
+      }
+      form.hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ block: 'center' });
+      (window as any).posthog?.capture?.('ambassador_application_submitted');
+    });
+  }
+</script>
+
+<style>
+.pn-hero { background: linear-gradient(160deg, #102842 0%, #0a1628 55%, #050b16 100%); padding: 8rem 0 4.5rem; text-align: center; }
+.pn-hero-inner { max-width: 820px; }
+.pn-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 6vw, 3.3rem); font-weight: 700; line-height: 1.15; color: #fff; margin: 0 auto 1.25rem; text-wrap: balance; }
+.pn-sub { font-size: clamp(1rem, 2.4vw, 1.2rem); line-height: 1.6; color: rgba(255, 255, 255, 0.85); margin: 0 auto 2rem; max-width: 38rem; }
+.pn-btn { display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2.2rem; border-radius: 40px; font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 700; text-decoration: none; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 10px 32px rgba(0, 184, 148, 0.35); transition: transform 0.18s ease, background 0.18s ease; }
+.pn-btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); transform: translateY(-2px); }
+.pn-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.pn-section { padding: 3.5rem 0; background: #fff; }
+.pn-soft { background: var(--bg-soft); }
+.pn-narrow { max-width: 720px; }
+.pn-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--dark); margin: 0 0 1.4rem; }
+.pn-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 1.2rem; }
+.pn-steps li { counter-increment: step; position: relative; display: flex; flex-direction: column; padding: 0.2rem 0 0.2rem 3.4rem; min-height: 2.6rem; }
+.pn-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--accent); font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--dark); display: flex; align-items: center; justify-content: center; }
+.pn-step-title { font-weight: 700; color: var(--dark); font-size: 1.05rem; }
+.pn-step-desc { color: var(--text-light); font-size: 0.95rem; }
+.pn-two { display: grid; grid-template-columns: 1fr; gap: 2.5rem; max-width: 960px; }
+.pn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.pn-list li { position: relative; padding-left: 1.5rem; line-height: 1.6; color: var(--text); }
+.pn-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.pn-fine { font-size: 0.8rem; color: var(--text-light); margin: 1rem 0 0; }
+.pn-band { background: linear-gradient(160deg, #102842 0%, #0a1628 100%); padding: 3rem 0; text-align: center; }
+.pn-band p { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.3rem, 4vw, 1.9rem); color: #fff; margin: 0; }
+.pn-faq { margin: 0; display: grid; gap: 1.4rem; }
+.pn-faq dt { font-weight: 700; color: var(--dark); margin-bottom: 0.3rem; }
+.pn-faq dd { margin: 0; line-height: 1.7; color: var(--text); }
+.pn-form-wrap { max-width: 680px; }
+.pn-intro { color: var(--text-light); font-size: 0.95rem; line-height: 1.6; margin: -0.6rem 0 1.75rem; }
+.pn-row { display: grid; grid-template-columns: 1fr; gap: 0; }
+.pn-field { margin-bottom: 1.1rem; }
+.pn-field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--dark); margin-bottom: 0.4rem; }
+.pn-field input[type="text"], .pn-field input[type="email"], .pn-field input[type="tel"], .pn-field select, .pn-field textarea { width: 100%; min-height: 44px; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem; background: #fff; color: var(--text); outline: none; }
+.pn-field input:focus, .pn-field select:focus, .pn-field textarea:focus { border-color: var(--accent); }
+.pn-field textarea { resize: vertical; min-height: 90px; }
+.pn-radios { border: 0; padding: 0; min-width: 0; }
+.pn-radios legend { display: block; padding: 0; font-size: 0.85rem; font-weight: 600; color: var(--dark); margin-bottom: 0.6rem; line-height: 1.5; }
+.pn-opts { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+.pn-radios .pn-opt { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; font-size: 1rem; font-weight: 400; margin: 0; padding: 0.6rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; }
+.pn-radios .pn-opt input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+.pn-req { color: #c0392b; font-weight: 700; }
+.pn-err { display: block; color: #c0392b; font-size: 0.82rem; margin-top: 0.3rem; }
+.pn-err:empty { display: none; }
+.pn-bad input, .pn-bad select, .pn-bad .pn-opt { border-color: #e74c3c; }
+.pn-missing { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; font-weight: 700; color: #c0392b; text-align: center; background: rgba(231, 76, 60, 0.08); border: 1px solid #e74c3c; border-radius: 8px; }
+.pn-missing:empty { display: none; }
+.pn-submit { width: 100%; margin-top: 0.5rem; }
+.pn-form-error { color: #c0392b; font-size: 0.95rem; margin: 0.9rem 0 0; text-align: center; }
+.pn-success { text-align: center; padding: 2.5rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 14px; background: #fff; }
+.pn-success h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; line-height: 1.5; color: var(--dark); margin: 0; }
+.pn-fine-band { background: var(--bg-soft); border-top: 1px solid var(--border); padding: 1.75rem 0; }
+.pn-fine-band p { font-size: 0.8rem; color: var(--text-light); line-height: 1.7; margin: 0; }
+@media (min-width: 640px) {
+  .pn-row { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pn-steps { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
+}
+@media (min-width: 900px) {
+  .pn-hero { padding: 10rem 0 5.5rem; }
+  .pn-section { padding: 5rem 0; }
+  .pn-two { grid-template-columns: 1fr 1fr; gap: 4rem; }
+}
+.pn-text { line-height: 1.7; color: var(--text); margin: 0 0 2rem; }
+</style>

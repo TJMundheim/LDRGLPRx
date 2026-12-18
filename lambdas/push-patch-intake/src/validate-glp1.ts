@@ -10,6 +10,8 @@ export interface Glp1Health {
 export interface Glp1PreIntakeBody {
   email: string; firstName: string; lastName: string; phone: string; skuId: string; autoShip: boolean;
   screening: unknown; health: Glp1Health; consentName: string; testToken?: unknown;
+  /** Optional care coordinator call after approval; absent = no call. */
+  followUpCall: boolean;
 }
 export type Glp1Result = { ok: true; body: Glp1PreIntakeBody } | { ok: false; error: string };
 
@@ -30,6 +32,7 @@ export function validateGlp1PreIntake(raw: unknown): Glp1Result {
   const skuId = str(r.skuId, 80);
   if (!skuId || !isGlp1Sku(skuId)) return { ok: false, error: 'skuId must be a GLP-1 product' };
   if (typeof r.autoShip !== 'boolean') return { ok: false, error: 'autoShip must be true or false' };
+  if (r.followUpCall !== undefined && typeof r.followUpCall !== 'boolean') return { ok: false, error: 'followUpCall must be true or false' };
   if (!r.screening || typeof r.screening !== 'object') return { ok: false, error: 'screening required' };
   const consentName = str(r.signature?.typedName);
   if (!consentName) return { ok: false, error: 'signature required' };
@@ -53,5 +56,5 @@ export function validateGlp1PreIntake(raw: unknown): Glp1Result {
     conditions, safetyHistory, priorGlp1: h.priorGlp1, ...(drug ? { priorGlp1Drug: drug } : {}), ...(dose ? { priorGlp1Dose: dose } : {}),
     interactingMeds, otherMeds, allergies,
   };
-  return { ok: true, body: { email, firstName, lastName, phone, skuId, autoShip: r.autoShip, screening: r.screening, health, consentName, ...(r.t === undefined ? {} : { testToken: r.t }) } };
+  return { ok: true, body: { email, firstName, lastName, phone, skuId, autoShip: r.autoShip, screening: r.screening, health, consentName, followUpCall: r.followUpCall === true, ...(r.t === undefined ? {} : { testToken: r.t }) } };
 }

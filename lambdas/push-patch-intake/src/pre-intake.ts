@@ -12,7 +12,7 @@ import { captureContact } from './contact';
 import { reply } from './http';
 import { parseAttribution, withAttribution } from './attribution';
 import { parseHeard, withHeard } from './heard';
-import { lookupPartnerPromo } from './partner-ref';
+import { lookupPartnerPromo, PARTNER_RETRY, type PartnerPromo } from './partner-ref';
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntake(event: APIGatewayProxyEventV2, origin?: string): Promise<APIGatewayProxyResultV2> {
@@ -43,7 +43,8 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
     if (!a.ok) return reply(a.status, { error: a.error }, origin);
     params = a.params; approvalStripe = a.stripe;
   } else {
-    const partner = await lookupPartnerPromo(getStripeClient, (raw as { ref?: unknown }).ref);
+    let partner: PartnerPromo | undefined;
+    try { partner = await lookupPartnerPromo(getStripeClient, (raw as { ref?: unknown }).ref); } catch { return reply(503, { error: PARTNER_RETRY }, origin); }
     params = buildPushPatchSessionParams({
       skuId, mode: process.env['STRIPE_MODE'] === 'live' ? 'live' : 'test', contactId, intakeId, screenMeta: screened.metadata,
       email, firstName, phone: health.phone, testPrice: await resolveTestPrice(skuId, testToken), ...partner,

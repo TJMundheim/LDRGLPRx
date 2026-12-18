@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { resolvePromo, promoLine } from './promo.js';
+import { resolvePromo, promoLine, sessionCredit } from './promo.js';
 
 const retrieve = vi.fn();
 const stripe = { promotionCodes: { retrieve } } as never;
@@ -33,12 +33,12 @@ describe('resolvePromo', () => {
 
   it('falls back to the id when the retrieve fails, logging only the error name', async () => {
     retrieve.mockRejectedValue(Object.assign(new Error('boom a@b.co'), { name: 'StripeError' }));
-    expect(await resolvePromo(stripe, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150 });
+    expect(await resolvePromo(stripe, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150, partnerCreditPending: true });
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('a@b.co');
   });
 
   it('tolerates a Stripe client with no promotionCodes resource', async () => {
-    expect(await resolvePromo({} as never, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150 });
+    expect(await resolvePromo({} as never, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150, partnerCreditPending: true });
   });
 });
 
@@ -61,10 +61,27 @@ describe('resolvePromo partner attribution', () => {
     retrieve.mockResolvedValue({ code: 'x', metadata: { partner: 'true', commission: 'abc' } });
     expect(await resolvePromo(stripe, withDiscount())).toMatchObject({ partnerCode: 'X', partnerCommissionUSD: 0 });
   });
-  it('retrieve failure yields no partner fields and does not throw', async () => {
+  it('retrieve failure flags the credit as pending and does not throw', async () => {
     retrieve.mockRejectedValue(new Error('down'));
-    expect(await resolvePromo(stripe, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150 });
+    expect(await resolvePromo(stripe, withDiscount())).toEqual({ promoCode: 'promo_1', discountUSD: 150, partnerCreditPending: true });
   });
+});
+
+describe('sessionCredit (checkout-era sessions)', () => {
+  const list = vi.fn();
+  const st = { promotionCodes: { retrieve, list } } as never;
+  const HERITAGE = { code: 'HERITAGE', active: true, metadata: { partner: 'true', clientDiscount: '0', commission: '200', email: 'h@x.com' } };
+  it('a ref-only session (no discount) credits the partner', async () => {
+    list.mockResolvedValue({ data: [HERITAGE] });
+    expect(await sessionCredit(st, { metadata: { partnerRef: 'HERITAGE', skuIds: 'push-patch-glow' } }, 'p@x.com')).toEqual({ partnerRef: 'HERITAGE', partnerCode: 'HERITAGE', partnerCommissionUSD: 200 });
+  });
+  it('GLP sku uses commissionGlp1 and an own order earns 0', async () => {
+    retrieve.mockResolvedValue({ code: 'amb1', metadata: { partner: 'true', commission: '100', commissionGlp1: '50', email: 'amb@x.com' } });
+    const s = withDiscount({ metadata: { skuIds: 'glp1-sema' } });
+    expect(await resolvePromo(stripe, s, 'p@x.com')).toMatchObject({ partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+    expect(await resolvePromo(stripe, s, 'AMB@x.com')).toMatchObject({ partnerCode: 'AMB1', partnerCommissionUSD: 0 });
+  });
+  it('no ref: nothing', async () => expect(await sessionCredit(st, { metadata: {} }, 'p@x.com')).toEqual({}));
 });
 
 describe('promoLine', () => {

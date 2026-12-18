@@ -1,4 +1,5 @@
-// GLP-1 lane of POST /api/push-patch-pre-intake: same flow as Push Patch, no partner/promo lookup.
+// GLP-1 lane of POST /api/push-patch-pre-intake: same flow as Push Patch. A partner ref is credit only; no promo codes.
+// The first-order offer and the ref apply in the charge-on-approval flow (approval-session.ts), not in the pay-first fallback.
 import { randomUUID } from 'node:crypto';
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { deriveContactId } from '@my4mlife/contact-id';
@@ -10,12 +11,13 @@ import { captureContact } from './contact';
 import { reply } from './http';
 import { parseAttribution, withAttribution } from './attribution';
 import { parseHeard, withHeard } from './heard';
+import { GLP1_CONSENT_KEY_V3 } from './record';
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown, origin?: string): Promise<APIGatewayProxyResultV2> {
   const v = validateGlp1PreIntake(raw);
   if (!v.ok) return reply(v.error === 'not eligible' ? 403 : 400, { error: v.error }, origin);
-  const { email, firstName, lastName, phone, skuId, autoShip, screening, health, consentName, testToken } = v.body;
+  const { email, firstName, lastName, phone, skuId, autoShip, screening, health, consentName, testToken, followUpCall } = v.body;
   const screened = evaluateScreening(screening, 'glp1');
   if (!screened.ok) return reply(screened.reason === 'not eligible' ? 403 : 400, { error: screened.reason }, origin);
 
@@ -50,6 +52,8 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
     await putPending({
       contactId, intakeId, email, firstName, lastName, skuId, lane: 'glp1', autoShip,
       dob: health.dob, sex: health.sex, phone, consentName, privacyAck: true, signedAt,
+      ...(followUpCall ? { followUpCall: true } : {}),
+      ...(flow.flow === 'charge-on-approval' ? { consentVersion: GLP1_CONSENT_KEY_V3 } : {}),
       medications: [...health.interactingMeds, ...(health.otherMeds.toLowerCase() === 'none' ? [] : [health.otherMeds])],
       allergies: health.allergies.toLowerCase() === 'none' ? [] : [health.allergies], conditions: health.conditions,
       glp1: { health, screening: { version: screened.metadata['screen_v'] as string, at: screened.metadata['screen_at'] as string } },

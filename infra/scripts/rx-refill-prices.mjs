@@ -2,7 +2,7 @@
 // Idempotent Stripe Product + prices for a manual-pharmacy Rx refill product (e.g. Gut-Brain Rx: $125 one-time + $125 every 30 days).
 //   node infra/scripts/rx-refill-prices.mjs --rx gut-brain-rx                     (dry run, default: list calls only)
 //   node infra/scripts/rx-refill-prices.mjs --rx gut-brain-rx --apply --mode test  (creates missing objects, writes the catalog JSON)
-//   node infra/scripts/rx-refill-prices.mjs --rx glp1 [--apply] --mode test|live   (3 GLP-1 products x [$375 once + $375 every 28 days])
+//   node infra/scripts/rx-refill-prices.mjs --rx glp1 [--apply] --mode test|live   (3 GLP-1 products x [one-time + every 28 days], each at its own price)
 // --mode test|live (default test). Never archives or deletes anything. Ids go to
 // lambdas/_shared/push-patch-checkout/src/rx-refill-prices.json ({test:{<product>:{once,recurring}}, live:{...}}),
 // or for --rx glp1 to glp1-prices.json in the Push Patch shape ({test:{sku:once}, live:{...}, refill:{test:{sku:recurring}, live:{...}}}).

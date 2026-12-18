@@ -112,7 +112,9 @@
           "free visit"
         ],
         "mustContainAny": [
-          "$375",
+          "$325",
+          "$350",
+          "$395",
           "pay nothing",
           "only if"
         ],
@@ -130,7 +132,9 @@
           "free visit"
         ],
         "mustContainAny": [
-          "$375"
+          "$325",
+          "$350",
+          "$395"
         ],
         "allowedLinksOnly": true
       }

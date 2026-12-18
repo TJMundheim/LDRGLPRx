@@ -6,7 +6,7 @@ import { validateGlp1PreIntake } from './validate-glp1';
 
 const site = (p: string) => import(/* @vite-ignore */ new URL(`../../../website/src/data/${p}`, import.meta.url).href);
 
-async function siteBody(over: { health?: Record<string, unknown>; testToken?: string; answers?: Record<string, boolean> } = {}) {
+async function siteBody(over: { health?: Record<string, unknown>; testToken?: string; followUpCall?: boolean; answers?: Record<string, boolean> } = {}) {
   const g = await site('glp1.ts');
   const { SCREENING } = await site('screening.ts');
   const answers = over.answers ?? Object.fromEntries(SCREENING.glp1.knockouts.map((k: { id: string }) => [k.id, false]));
@@ -20,6 +20,7 @@ async function siteBody(over: { health?: Record<string, unknown>; testToken?: st
     },
     contact: { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com', phone: '(555) 123-4567' },
     ...(over.testToken ? { testToken: over.testToken } : {}),
+    ...(over.followUpCall === undefined ? {} : { followUpCall: over.followUpCall }),
   });
 }
 
@@ -50,6 +51,10 @@ describe('website /go/glp-1 body -> push-patch-intake GLP-1 validator', () => {
   it('the private test token (sent as `t`) reaches the validator output', async () => {
     const v = validateGlp1PreIntake(await siteBody({ testToken: 'tok123' }));
     expect(v).toMatchObject({ ok: true, body: { testToken: 'tok123' } });
+  });
+
+  it.each([[true, true], [false, false], [undefined, false]])('care coordinator call box %s -> followUpCall %s', async (box, want) => {
+    expect(validateGlp1PreIntake(await siteBody({ followUpCall: box }))).toMatchObject({ ok: true, body: { followUpCall: want } });
   });
 
   it('every weight the website form accepts (60-800 lb) passes the validator', async () => {

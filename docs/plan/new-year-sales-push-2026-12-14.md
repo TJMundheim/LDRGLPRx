@@ -2,18 +2,18 @@
 
 **Goal:** real orders from Dec 26 to Jan 31. **Sell:** GLP ($375/month, any dose) and Push Patch. **Books = credibility,** not the product.
 
-## What Stephanie taught us
-- A stranger bought GLP in about 10 minutes from **one personal Facebook post by Kyla in a local moms group.** No ad, no discount, no new page.
+## What our first local customer taught us
+- A stranger bought GLP in about 10 minutes from **one personal Facebook post by our first ambassador in a local moms group.** No ad, no discount, no new page.
 - The formula: **trusted local person + real story + one link + an order page that works.** We have the last two. January is about multiplying the first two.
-- You are the authority (doctor, author of three books). Other people are the messengers. You don't need to hawk on social media; you need 20 Kylas.
+- You are the authority (doctor, author of three books). Other people are the messengers. You don't need to hawk on social media; you need 20 more like our first ambassador.
 
 ## The plan
-1. **Recruit 20 messengers by Jan 1** (the big lever). Kyla, current customers, Heritage, friends in Colleyville / Southlake / Keller / Grapevine groups, church, gyms. Each gets a tagged link from /link-maker (e.g. `kyla-colleyville-moms`), so the order alert names who drove each sale.
+1. **Recruit 20 messengers by Jan 1** (the big lever). our first ambassador, current customers, Heritage, friends in Colleyville / Southlake / Keller / Grapevine groups, church, gyms. Each gets a tagged link from /link-maker (e.g. `kyla-colleyville-moms`), so the order alert names who drove each sale.
 2. **Give them words, not homework.** Three paste-ready posts they personalize: (a) "Here's what I'm doing this January" (personal, "my husband's company" stated plainly — that's trust); (b) Push Patch: "no needle, one patch a week"; (c) GLP price honesty: $375 a month at any dose, physician-reviewed, compounded, shipped to your door. Link goes in the first comment.
-3. **Kyla posts again** on Jan 2 and Jan 8 (Quitter's Day, the second Friday of January), same group, new angle: "A few of you asked me…"
+3. **our first ambassador posts again** on Jan 2 and Jan 8 (Quitter's Day, the second Friday of January), same group, new angle: "A few of you asked me…"
 4. **You post as the author, not the salesman.** LinkedIn and your Facebook profile, 3 times a week, Dec 28 to Jan 15. Count Yourself Skinny for resolutions ("Stop counting calories."). The Uninsured Decade on LinkedIn (the money frame, for whoever holds the family's documents). Each post ends with one line: "Rather have help? Our physicians can prescribe GLP or the Push Patch: my4mlife.com." Pull lines from the books and the talk deck; write nothing from scratch.
-5. **Video: one afternoon, a phone, 6 clips max,** vertical, 30–45 seconds, auto-captions. Kyla putting on a Push Patch (the demo sells it). You: "Why your resolution fails by January 8." You: "What $375 a month gets you." You holding the books. Post each clip on Facebook, Instagram Reels, LinkedIn and YouTube Shorts.
-6. **Speed to lead.** Answer every comment and DM within 15 minutes during 10–4. Stephanie bought in 10 minutes; interest cools within the hour.
+5. **Video: one afternoon, a phone, 6 clips max,** vertical, 30–45 seconds, auto-captions. our first ambassador putting on a Push Patch (the demo sells it). You: "Why your resolution fails by January 8." You: "What $375 a month gets you." You holding the books. Post each clip on Facebook, Instagram Reels, LinkedIn and YouTube Shorts.
+6. **Speed to lead.** Answer every comment and DM within 15 minutes during 10–4. The first local customer bought in 10 minutes; interest cools within the hour.
 7. **Every buyer becomes a messenger.** The thank-you note is automatic; you add the personal ask: "Who else in your life is starting a plan this January?"
 8. **Timing:** Dec 26–31 "starting Monday" planners → Jan 1–8 peak → Jan 8 second wave ("Willpower ran out? Here's help.") → Jan 15–31 early buyers' stories (with their OK).
 

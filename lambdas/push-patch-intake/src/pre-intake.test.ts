@@ -219,10 +219,15 @@ describe('POST /api/push-patch-pre-intake: partner ref', () => {
     expect(promoListMock).not.toHaveBeenCalled();
   });
 
-  it('a lookup error never fails the request and applies no discount', async () => {
+  it('a lookup error is a retryable 503: nothing saved, no checkout at the wrong price', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     promoListMock.mockRejectedValue(new Error('stripe down'));
-    expect((await call({ ...BODY, ref: 'GLOWSPA' })).statusCode).toBe(200);
-    expect(params()).not.toHaveProperty('discounts');
+    const r = await call({ ...BODY, ref: 'GLOWSPA' });
+    expect(r.statusCode).toBe(503);
+    expect(JSON.parse(r.body).error).toMatch(/try again/i);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+    expect(ddbSendMock).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 
   it('does not store ref in the pending intake item', async () => {

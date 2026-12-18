@@ -52,7 +52,7 @@ Two. Testosterone for men is a live audio-visual visit, $249, which includes a h
 ## 17. What is free and what is $249, plainly?
 Free visit: GLP-1 weight loss (async review), Gut-Brain Rx (async review), Tesamorelin GH peptide (async review). $249: Testosterone for men, a live audio-visual visit that includes a hormone panel; and Menopause and HRT for women, a live audio-visual visit that includes a panel. That is the whole list. If you hear a different number anywhere, it did not come from us.
 
-GLP-1 and Push Patch orders (online at /go/glp-1 and /go/push-patch): your card is saved today and charged only if the physician approves your order. If not, you pay nothing. GLP-1 medicine is $375 for one month, any dose, and the charge is never more than the amount shown at checkout.
+GLP-1 and Push Patch orders (online at /go/glp-1 and /go/push-patch): your card is saved today and charged only if the physician approves your order. If not, you pay nothing. For one month at any dose, GLP-1 Sema is $325, GLP-2 Tirzep is $350 and GLP-3 Reta is $395, and the charge is never more than the amount shown at checkout. If you choose auto-ship, each refill is that same monthly price every 4 weeks until you cancel.
 
 ## 18. Does the $249 include labs?
 The testosterone visit includes a hormone panel, and the menopause and HRT visit includes a panel. Yes, the $249 covers your basic labs along with the physician's time. If the physician finds you need additional labs, there may be some additional cost, and your coordinator will tell you before anything extra is ordered.

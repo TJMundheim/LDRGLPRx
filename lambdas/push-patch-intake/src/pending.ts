@@ -18,6 +18,10 @@ export interface PendingIntake extends HealthFields {
   contactId: string; sk: string; intakeId: string;
   email: string; firstName: string; lastName: string; skuId: string;
   lane?: 'glp1'; autoShip?: boolean; glp1?: Glp1Pending;
+  /** GLP-1: the buyer asked for a care coordinator call after approval. */
+  followUpCall?: true;
+  /** Consent wording the buyer signed; absent on older forms (record.ts then picks the version by flow). */
+  consentVersion?: string;
   signedAt: string; ip?: string; userAgent?: string; ttl: number;
 }
 

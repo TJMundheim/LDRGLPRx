@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fillAgreement, parseVersion } from './agreement';
-import { partnerVars } from './handler';
+import { partnerVars } from './documents';
 
 const real = readFileSync(resolve(__dirname, '../../../docs/legal/My_4M_Life_Partner_Agreement.md'), 'utf8');
 const fx = (n: string) => readFileSync(resolve(__dirname, `fixtures/${n}`), 'utf8');

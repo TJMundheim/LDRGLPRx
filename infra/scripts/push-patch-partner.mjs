@@ -1,26 +1,24 @@
-// Partner-program subcommands for push-patch-promo.mjs: partner-coupon, partner, payouts (+ statements, connect-onboard, payouts --pay in sibling modules).
+// Partner-program subcommands for push-patch-promo.mjs: partner-coupon, partner, payouts (+ ambassador, credit-refills, statements, connect-onboard, payouts --pay in sibling modules).
 // Pure helpers are exported for tests; run(ctx) does the Stripe work (dry run unless ctx.apply).
 export const COUPONS = [
   { key: 'push-patch-partner-50', name: 'Push Patch partner $50 off', cents: 5000 },
   { key: 'push-patch-partner-100', name: 'Push Patch partner $100 off', cents: 10000 },
 ];
-import { isPayable, creditsPartner } from './push-patch-partner-month.mjs';
+import { loadPartners, uniquePartners, monthBounds } from './push-patch-partner-month.mjs';
+import { loadOrders, inRange, creditOrders, owed } from './push-patch-partner-orders.mjs';
+import { refundsAfterPayout, warningLines } from './push-patch-partner-refunds.mjs';
 const CODE = /^[A-Z0-9-]{2,30}$/;
 export const parseRef = (s) => { const c = String(s ?? '').trim().toUpperCase(); return CODE.test(c) ? c : undefined; };
 
-const promoId = (d) => (typeof d.promotion_code === 'string' ? d.promotion_code : d.promotion_code?.id);
-
-/** One row per partner code: paid sessions only, fully refunded charges excluded. */
-export function summarizePayouts(partnerCodes, sessions) {
-  const rows = new Map(partnerCodes.map((p) => [p.id, { business: p.metadata?.business ?? '-', code: p.code, orders: 0, gross: 0, commission: 0, per: Number(p.metadata?.commission ?? 100) * 100 }]));
-  for (const s of sessions) {
-    if (!isPayable(s)) continue;
-    const r = (s.discounts ?? []).map((d) => rows.get(promoId(d))).find(Boolean)
-      ?? partnerCodes.filter((p) => creditsPartner(p, s)).map((p) => rows.get(p.id)).find(Boolean);
-    if (!r) continue;
-    r.orders++; r.gross += s.amount_total ?? 0; r.commission += r.per;
+/** One row per partner code from Orders credits: refunded (within 30 days), disputed and $0 orders are not counted. */
+export function summarizePayouts(partners, credits) {
+  const rows = new Map(partners.map((p) => [p.code, { business: p.metadata?.business ?? '-', code: p.code, orders: 0, gross: 0, commission: 0 }]));
+  for (const c of owed(credits)) {
+    const r = rows.get(c.code) ?? { business: '-', code: c.code, orders: 0, gross: 0, commission: 0 };
+    rows.set(c.code, r);
+    r.orders++; r.gross += c.gross; r.commission += c.cents;
   }
-  return [...rows.values()].map(({ per, ...r }) => r);
+  return [...rows.values()];
 }
 
 /** Promotion-code params for a partner. clientDiscount '0' = no client offer: the code sits on the $50 coupon but can never meet its minimum_amount. */
@@ -42,6 +40,8 @@ export async function run(c) {
   const findCoupon = async (key) => {
     for await (const x of stripe.coupons.list({ limit: 100, expand: ['data.applies_to'] })) if (x.metadata?.key === key) return x;
   };
+  if (cmd === 'ambassador') return (await import('./push-patch-partner-ambassador.mjs')).runAmbassador({ ...c, findCoupon });
+  if (cmd === 'credit-refills') return (await import('./push-patch-partner-ambassador.mjs')).runCreditRefills(c);
   if (cmd === 'partner-coupon') {
     const products = await c.pushPatchProducts();
     for (const d of COUPONS) {
@@ -66,23 +66,19 @@ export async function run(c) {
     if (!apply) console.log(`${tag} WOULD create partner code ${code}:\n${JSON.stringify(params, null, 2)}`);
     else { const p = await stripe.promotionCodes.create(params); console.log(`${tag} CREATED ${p.code} (${p.id}) active=${p.active} client ${disc === '0' ? 'pays full price' : `$${disc} off`}, partner earns $${commission}`); }
   } else {
-    const partners = [];
-    for await (const p of stripe.promotionCodes.list({ limit: 100 })) if (p.metadata?.partner === 'true') partners.push(p);
-    const created = {};
-    if (has('--since')) created.gte = chicagoTime(flagVal('--since'), '00:00:00', '--since');
-    if (has('--until')) created.lte = chicagoTime(flagVal('--until'), '23:59:59', '--until');
-    const ids = new Set(partners.map((p) => p.id));
-    const refs = new Set(partners.filter((p) => p.metadata?.clientDiscount === '0').map((p) => p.code));
-    const hits = [];
-    if (partners.length) {
-      for await (const s of stripe.checkout.sessions.list({ ...(Object.keys(created).length ? { created } : {}), limit: 100, expand: ['data.payment_intent.latest_charge'] })) {
-        if ((s.discounts ?? []).some((d) => ids.has(promoId(d))) || (s.metadata?.partnerRef && refs.has(s.metadata.partnerRef))) hits.push(s);
-      }
-    }
-    console.log(`${tag} partner payouts${has('--since') ? ` since ${flagVal('--since')}` : ''}${has('--until') ? ` until ${flagVal('--until')}` : ''} (paid, fully refunded excluded)`);
+    const range = has('--month') ? monthBounds(flagVal('--month')) : {
+      ...(has('--since') ? { gte: chicagoTime(flagVal('--since'), '00:00:00', '--since') } : {}),
+      ...(has('--until') ? { lte: chicagoTime(flagVal('--until'), '23:59:59', '--until') } : {}) };
+    const partners = uniquePartners(await loadPartners(stripe)), orders = await loadOrders({ ddb: c.ddb, mode: c.mode });
+    const credits = await creditOrders({ stripe, partners, orders: inRange(orders, range) });
+    console.log(`${tag} partner payouts${has('--month') ? ` for ${flagVal('--month')}` : ''}${has('--since') ? ` since ${flagVal('--since')}` : ''}${has('--until') ? ` until ${flagVal('--until')}` : ''} (paid ${c.mode} orders; full refunds within 30 days and disputes excluded)`);
+    for (const l of warningLines(credits, await refundsAfterPayout({ stripe, partners, orders }))) console.log(l);
     console.log(['BUSINESS', 'CODE', 'ORDERS', 'GROSS', 'COMMISSION OWED'].join('\t'));
-    const rows = summarizePayouts(partners, hits);
+    const rows = summarizePayouts(partners, credits);
     for (const r of rows) console.log([r.business, r.code, r.orders, usd(r.gross), usd(r.commission)].join('\t'));
     console.log(rows.length ? `TOTAL commission owed: ${usd(rows.reduce((a, r) => a + r.commission, 0))}` : '(no partner codes yet)');
+    const zero = credits.filter((x) => !x.cents && !x.review).length, refunded = credits.filter((x) => x.refunded).length;
+    if (zero) console.log(`${zero} partner order(s) earn $0 (own order, code switched off, or product not covered).`);
+    if (refunded) console.log(`${refunded} partner order(s) refunded within 30 days, not counted.`);
   }
 }

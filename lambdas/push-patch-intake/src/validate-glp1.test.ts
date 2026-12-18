@@ -20,6 +20,11 @@ describe('validateGlp1PreIntake', () => {
     expect(v.body).toMatchObject({ skuId: 'glp1-sema', autoShip: true, email: 'jane@example.com', consentName: 'Jane Q Doe', phone: '+15551234567' });
     expect(v.body.health.heightFt).toBe(5);
   });
+  it('followUpCall is a strict optional boolean; absent means no call', () => {
+    expect((validateGlp1PreIntake(GOOD) as any).body.followUpCall).toBe(false);
+    for (const v of [true, false]) expect((validateGlp1PreIntake({ ...GOOD, followUpCall: v }) as any).body.followUpCall).toBe(v);
+    for (const v of ['true', 'yes', 1, 0, null, {}]) expect(validateGlp1PreIntake({ ...GOOD, followUpCall: v })).toEqual({ ok: false, error: 'followUpCall must be true or false' });
+  });
   it('rejects a non-GLP-1 sku', () => {
     expect((validateGlp1PreIntake({ ...GOOD, skuId: 'push-patch-nad-ghk' }) as any).ok).toBe(false);
   });

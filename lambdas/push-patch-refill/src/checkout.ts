@@ -1,5 +1,6 @@
 import { getStripeClient } from '@my4mlife/stripe-client';
 import { pushPatchEntry, refillPriceId, rxRefillPriceId } from '@my4mlife/push-patch-checkout';
+import type { SpecialPrice } from './special-price';
 
 export type Mode = 'auto' | 'one';
 export const stripeMode = (): 'test' | 'live' => (process.env.STRIPE_MODE === 'live' ? 'live' : 'test');
@@ -12,11 +13,13 @@ const priceFor = (sku: string, mode: Mode, product?: string): string | undefined
 export const hasPrice = (sku: string, mode: Mode, product?: string): boolean => !!priceFor(sku, mode, product);
 
 // product = manual-pharmacy Rx catalog id (e.g. gut-brain-rx); absent = Push Patch.
-export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string }
+export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string; special?: SpecialPrice }
+const specialId = (i: Input): string | undefined => (i.special ? (i.mode === 'auto' ? i.special.recurringId : i.special.onceId) : undefined);
+export const usdLabel = (cents: number): string => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
 /** Stripe Checkout params. Ship-to comes from the parent encounter, so no address collection. Null if the price is not configured. */
 export function buildParams(i: Input): Record<string, unknown> | null {
-  const price = priceFor(i.sku, i.mode, i.product);
+  const price = specialId(i) ?? priceFor(i.sku, i.mode, i.product);
   if (!price) return null;
   const metadata = { kind: 'push-patch-refill', contactId: i.contactId, encounterId: i.encounterId, skuIds: i.sku,
     ...(i.partnerRef ? { partnerRef: i.partnerRef } : {}), changeAnswer: 'no', mode: i.mode,
@@ -36,13 +39,13 @@ export async function priceLabel(sku: string, mode: Mode, product?: string): Pro
   if (!id) return undefined;
   try {
     const cents = (await (await getStripeClient()).prices.retrieve(id)).unit_amount;
-    return cents == null ? undefined : `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+    return cents == null ? undefined : usdLabel(cents);
   } catch { return undefined; }
 }
 
 export async function createCheckout(i: Input, exp: number): Promise<string | null> {
   const params = buildParams(i);
   if (!params) return null;
-  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}` });
+  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}${i.special ? `-${specialId(i)}` : ''}` });
   return s.url ?? null;
 }

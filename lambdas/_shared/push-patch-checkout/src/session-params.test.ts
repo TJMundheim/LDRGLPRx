@@ -227,6 +227,22 @@ describe('buildApprovalSessionParams', () => {
     }
   });
 
+  it('glp1 with an offer: partnerRef kept, first price and full refill price both stated', () => {
+    const q = { ...ppQuote, lane: 'glp1' as const, skuId: 'glp1-sema', listCents: 32500, amountCents: 27500, autoShip: true, offerId: 'ny27-glp-50', couponId: 'ny27-glp-50' };
+    const p = buildApprovalSessionParams(q, { ...input, partnerRef: 'ANN' })!;
+    expect(p.metadata).toMatchObject({ partnerRef: 'ANN', q_offerId: 'ny27-glp-50', q_amountCents: '27500' });
+    expect(Object.keys(p.metadata).length).toBeLessThanOrEqual(40); // Stripe allows 50; src_* and heard add up to 8
+    expect(p.custom_text.submit.message).toContain('$275.00');
+    expect(p.custom_text.submit.message).toContain('$325.00 every 4 weeks');
+    expect(buildApprovalSessionParams({ ...q, autoShip: false }, input)!.custom_text.submit.message).not.toContain('$325.00');
+  });
+
+  it('glp1 auto-ship with no offer still states the refill price (the signed consent says checkout shows it)', () => {
+    const q = { ...ppQuote, lane: 'glp1' as const, skuId: 'glp1-sema', listCents: 32500, amountCents: 32500, autoShip: true };
+    expect(buildApprovalSessionParams(q, input)!.custom_text.submit.message).toContain('Auto-ship refills are $325.00 every 4 weeks.');
+    expect(buildApprovalSessionParams({ ...q, autoShip: false }, input)!.custom_text.submit.message).not.toContain('refills');
+  });
+
   it('returns null when the lane has no entry', () => {
     expect(buildApprovalSessionParams({ ...ppQuote, skuId: 'push-patch-nope' }, input)).toBeNull();
   });

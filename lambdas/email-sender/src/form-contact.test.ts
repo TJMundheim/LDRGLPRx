@@ -35,6 +35,11 @@ describe('captureFormContact', () => {
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'd@glow.com', source: 'form:partner-application', stage: 'lead', firstName: 'Dana', lastName: 'Reyes', tags: ['push-patch-partner'] });
   });
 
+  it('ambassador-application: name split, ambassador tag, no city/state/phone/notes fields', async () => {
+    await captureFormContact(ddb, { formId: 'ambassador-application', fields: { name: 'Robin Sample', email: 'R@x.com', phone: '+15125550100', city: 'Plano', state: 'TX', whereShare: 'gym', notes: 'n' } });
+    expect(upsert.mock.calls[0][1]).toEqual({ email: 'r@x.com', source: 'form:ambassador-application', stage: 'lead', firstName: 'Robin', lastName: 'Sample', tags: ['ambassador'] });
+  });
+
   it('speaking-inquiry: name split, speaking tag, no organization/notes/dates fields', async () => {
     await captureFormContact(ddb, { formId: 'speaking-inquiry', fields: { name: 'Pat Lee', email: 'Pat@Org.com', organization: 'Org', notes: 'n', preferredDates: 'May' } });
     expect(upsert.mock.calls[0][1]).toEqual({ email: 'pat@org.com', source: 'form:speaking-inquiry', stage: 'lead', firstName: 'Pat', lastName: 'Lee', tags: ['speaking'] });

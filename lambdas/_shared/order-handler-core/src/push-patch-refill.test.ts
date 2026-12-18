@@ -4,7 +4,8 @@ const h = vi.hoisted(() => ({
   claim: vi.fn(), getAuth: vi.fn(), setFields: vi.fn(), record: vi.fn(), sendOrder: vi.fn(), stamp: vi.fn(),
   shipped: vi.fn(), notice: vi.fn(), failed: vi.fn(), upsert: vi.fn(), preparing: vi.fn(), buildOrder: vi.fn(),
 }));
-vi.mock('@my4mlife/push-patch-decision-core', () => ({
+vi.mock('@my4mlife/push-patch-decision-core', async () => ({
+  ...(await vi.importActual<object>('../node_modules/@my4mlife/push-patch-decision-core/src/partner-credit')), // the real commission rule
   claimRefillSlot: h.claim, getRefillAuth: h.getAuth, setRefillAuthFields: h.setFields, recordShipment: h.record,
   sendGenesisOrder: h.sendOrder, stampGenesisSent: h.stamp, resolveShip: (s: unknown) => s,
   blendFor: () => ({ name: 'Enhanced Glow' }),
@@ -41,7 +42,9 @@ const ddb = {
   }),
 };
 const subsUpdate = vi.fn().mockResolvedValue({});
-const stripe: any = { subscriptions: { update: subsUpdate } };
+const PARTNER1 = { code: 'PARTNER1', active: true, metadata: { partner: 'true', commission: '150', email: 'owner@x.com' } };
+const promoList = vi.fn();
+const stripe: any = { subscriptions: { update: subsUpdate }, promotionCodes: { list: promoList } };
 const deps = () => ({ stripe, ddb: ddb as any, lambda: { send: lambdaSend } as any, emailFn: 'email-fn', livemode: true });
 
 const meta = { kind: 'push-patch-refill', contactId: 'c1', encounterId: 'pp-cs_1', skuIds: 'push-patch-glow', partnerRef: 'PARTNER1', mode: 'auto' };
@@ -54,6 +57,7 @@ const auth = (o: any = {}) => ({ refillsAuthorized: 8, refillsUsed: 1, sku: 'pus
 
 beforeEach(() => {
   vi.clearAllMocks(); orders.clear(); puts.length = 0;
+  promoList.mockReset().mockResolvedValue({ data: [PARTNER1] });
   h.getAuth.mockResolvedValue({ auth: auth(), encounter: { shipTo: SHIP, sku: 'push-patch-glow', signedByName: 'Dr X' } });
   h.claim.mockResolvedValue({ ok: true, refillNumber: 1, auth: auth() });
   h.sendOrder.mockResolvedValue({ to: 'g@x.com', toGenesis: true });
@@ -75,7 +79,7 @@ describe('invoice.paid', () => {
   it('ships once: order row, child encounter, Genesis, stamp, emails, LTV', async () => {
     await handleRefillInvoice(deps(), 'invoice.paid', invoice());
     const order = puts.find((p) => p.table === 'Orders')!.item;
-    expect(order).toMatchObject({ orderId: 'in_1', contactId: 'c1', amountUSD: 650, sku: 'push-patch-glow', partnerCode: 'PARTNER1', kind: 'push-patch-refill', refill: true });
+    expect(order).toMatchObject({ orderId: 'in_1', contactId: 'c1', amountUSD: 650, sku: 'push-patch-glow', partnerRef: 'PARTNER1', partnerCode: 'PARTNER1', partnerCommissionUSD: 150, kind: 'push-patch-refill', refill: true });
     expect(h.claim).toHaveBeenCalledWith('c1', 'pp-cs_1', expect.any(Date));
     const enc = puts.find((p) => p.table === 'PatientRecords')!.item;
     expect(enc).toMatchObject({ sk: 'encounter#pp-rf-in_1', state: 'script-written', lane: 'push-patch', refillOf: 'pp-cs_1', refillNumber: 1, sku: 'push-patch-glow', shipTo: SHIP, paymentIntentId: 'pi_1' });
@@ -490,5 +494,67 @@ describe('approval-charge invoices (charge on approval)', () => {
     await handleRefillInvoice(deps(), 'invoice.paid', invoice({ billing_reason: 'subscription_cycle', subscription_details: { metadata: acMeta } }));
     expect(h.claim).toHaveBeenCalledWith('c1', 'pp-cs_1', expect.any(Date));
     expect(h.sendOrder).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ambassador credit on refills', () => {
+  const AMB = (o: any = {}, m: any = {}) => ({ code: 'AMB1', active: true, ...o, metadata: { partner: 'true', type: 'ambassador', clientDiscount: '0', commission: '100', commissionGlp1: '50', email: 'amb@x.com', ...m } });
+  // Exactly what lambdas/push-patch-refill/src/checkout.ts writes for an on-demand GLP patient (asserted in its handler.test.ts).
+  const page = (mode: 'one' | 'auto') => ({ kind: 'push-patch-refill', contactId: 'c1', encounterId: 'g1-1', skuIds: 'glp1-reta', partnerRef: 'AMB1', changeAnswer: 'no', mode, fulfillment: 'manual', product: 'glp1-reta' });
+  const box = (o: any = {}) => ({ id: 'cs_7', mode: 'payment', payment_status: 'paid', amount_total: 39500, currency: 'usd', customer: 'cus_1', payment_intent: 'pi_7', customer_details: { email: 'p@example.com' }, metadata: page('one'), ...o });
+  const cycle = (o: any = {}, m: any = {}) => invoice({ amount_paid: 39500, subscription_details: { metadata: { ...page('auto'), ...m } }, ...o });
+  const row = (id = 'in_1') => puts.find((p) => p.table === 'Orders' && p.item.orderId === id)!.item;
+  beforeEach(() => {
+    promoList.mockResolvedValue({ data: [AMB()] });
+    h.getAuth.mockResolvedValue({ auth: auth({ sku: 'glp1-reta', product: 'glp1-reta', fulfillment: 'manual', intervalDays: 28, partnerRef: 'AMB1' }), encounter: { lane: 'glp1', shipTo: SHIP } });
+  });
+
+  it('one-box refill from the refill page: $50', async () => {
+    await handleRefillSession(deps(), box());
+    expect(row('cs_7')).toMatchObject({ partnerRef: 'AMB1', partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+  });
+  it('a patient who switches to auto-ship on the refill page: $50 on the first box and on every renewal', async () => {
+    await handleRefillSession(deps(), box({ mode: 'subscription', subscription: 'sub_1', metadata: page('auto') })); // checkout: no row
+    expect(puts.filter((p) => p.table === 'Orders')).toHaveLength(0);
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_a', billing_reason: 'subscription_create' }));
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_b' }));
+    for (const id of ['in_a', 'in_b']) expect(row(id)).toMatchObject({ partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+  });
+  it('renewal of an approval-charge subscription: $50', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({}, { kind: 'approval-charge', lane: 'glp1' }));
+    expect(row()).toMatchObject({ partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+  });
+  it('checkout metadata without a ref falls back to the ref on the refill authorization', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({}, { partnerRef: undefined }));
+    expect(row()).toMatchObject({ partnerRef: 'AMB1', partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+  });
+  it('patch refill $100; HERITAGE GLP refill $0; inactive code $0; own order $0', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_p' }, { skuIds: 'push-patch-glow' }));
+    promoList.mockResolvedValue({ data: [{ code: 'HERITAGE', active: true, metadata: { partner: 'true', commission: '200', clientDiscount: '0' } }] });
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_h' }, { partnerRef: 'HERITAGE' }));
+    promoList.mockResolvedValue({ data: [AMB({ active: false })] });
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_off' }));
+    promoList.mockResolvedValue({ data: [AMB({}, { email: 'P@Example.com' })] });
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_own' }));
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({ id: 'in_own2', customer_email: null })); // email read from the Contact
+    expect(['in_p', 'in_h', 'in_off', 'in_own', 'in_own2'].map((id) => [row(id).partnerCode, row(id).partnerCommissionUSD])).toEqual([['AMB1', 100], ['HERITAGE', 0], ['AMB1', 0], ['AMB1', 0], ['AMB1', 0]]);
+  });
+  it('a Stripe lookup failure still fulfils, and flags the row', async () => {
+    promoList.mockRejectedValue(new Error('down'));
+    await handleRefillSession(deps(), box());
+    expect(h.claim).toHaveBeenCalledTimes(1);
+    expect(row('cs_7')).toMatchObject({ partnerRef: 'AMB1', partnerCreditPending: true });
+    expect(row('cs_7')).not.toHaveProperty('partnerCode');
+  });
+  it('a replayed event writes one row and one commission', async () => {
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle());
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle());
+    expect(puts.filter((p) => p.table === 'Orders')).toHaveLength(1);
+  });
+  it('no ref anywhere: no partner fields and no Stripe lookup', async () => {
+    h.getAuth.mockResolvedValue({ auth: auth(), encounter: { shipTo: SHIP } });
+    await handleRefillInvoice(deps(), 'invoice.paid', cycle({}, { partnerRef: undefined }));
+    expect(Object.keys(row()).filter((k) => k.startsWith('partner'))).toEqual([]);
+    expect(promoList).not.toHaveBeenCalled();
   });
 });

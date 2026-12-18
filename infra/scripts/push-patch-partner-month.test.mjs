@@ -1,17 +1,15 @@
 // node --test infra/scripts/push-patch-partner*.test.mjs
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthBounds, isPayable, monthRows, partnerCents, parseBlends } from './push-patch-partner-month.mjs';
+import { monthBounds, monthRows, loadBlendNames, uniquePartners, partnerCents, parseBlends } from './push-patch-partner-month.mjs';
 import { renderStatement } from './push-patch-partner-statements.mjs';
+import { run } from './push-patch-partner.mjs';
 import { isConnectDisabled, transferParams, runOnboard, runPay } from './push-patch-partner-connect.mjs';
 
 const partner = { id: 'promo_a', code: 'GLOWSPA', metadata: { partner: 'true', business: 'Glow Spa', email: 'owner@glow.test', commission: '150' } };
 const NAMES = { 'push-patch-nad-motsc-ghk': 'Metabolic', 'push-patch-enhanced-glow': 'Enhanced Glow' };
-const sess = (id, created, sku, extra = {}) => ({
-  id, created, status: 'complete', payment_status: 'paid', amount_total: 20000, metadata: { skuIds: sku },
-  customer_details: { name: 'Jane Client', email: 'jane@client.test' }, customer_email: 'jane@client.test',
-  discounts: [{ promotion_code: 'promo_a' }], payment_intent: { latest_charge: { amount_refunded: 0 } }, ...extra,
-});
+const credit = (orderId, iso, sku, cents = 15000, extra = {}) => ({ code: 'GLOWSPA', orderId, at: Date.parse(iso), sku, cents, gross: 20000, refunded: false, ...extra });
+const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 
 test('monthBounds: America/Chicago month edges, CDT and CST', () => {
   const b = monthBounds('2026-10'); // CDT (UTC-5) all month; ends before the Nov 1 midnight CT
@@ -27,35 +25,32 @@ test('monthBounds rejects bad input', () => {
   for (const m of ['2026-13', '2026-1', 'oct', undefined]) assert.throws(() => monthBounds(m), /YYYY-MM/);
 });
 
-test('isPayable: paid, not refunded', () => {
-  assert.equal(isPayable(sess('cs_1', 1, 'x')), true);
-  assert.equal(isPayable(sess('cs_1', 1, 'x', { payment_status: 'unpaid' })), false);
-  assert.equal(isPayable(sess('cs_1', 1, 'x', { status: 'open' })), false);
-  assert.equal(isPayable(sess('cs_1', 1, 'x', { payment_intent: { latest_charge: { refunded: true, amount_refunded: 20000 } } })), false);
-  assert.equal(isPayable(sess('cs_1', 1, 'x', { payment_intent: { latest_charge: { amount_refunded: 5000 } } })), true);
-});
-
-test('monthRows: only this partner, payable, sorted; date in CT, blend name, id suffix, commission', () => {
-  const t1 = Date.parse('2026-11-01T03:30:00Z') / 1000; // Oct 31 22:30 CT
-  const t2 = Date.parse('2026-10-05T15:00:00Z') / 1000;
+test('monthRows: only this partner, earning, not refunded, sorted; date in CT, product name, id suffix, commission', () => {
   const rows = monthRows(partner, [
-    sess('cs_live_abcdef123456', t1, 'push-patch-enhanced-glow'),
-    sess('cs_live_zzzzzz654321', t2, 'push-patch-nad-motsc-ghk'),
-    sess('cs_other', t2, 'push-patch-nad-motsc-ghk', { discounts: [{ promotion_code: 'promo_b' }] }),
-    sess('cs_unpaid', t2, 'push-patch-nad-motsc-ghk', { payment_status: 'unpaid' }),
-    sess('cs_refunded', t2, 'push-patch-nad-motsc-ghk', { payment_intent: { latest_charge: { refunded: true, amount_refunded: 20000 } } }),
+    credit('cs_live_abcdef123456', '2026-11-01T03:30:00Z', 'push-patch-enhanced-glow'), // Oct 31 22:30 CT
+    credit('in_zzzzzz654321', '2026-10-05T15:00:00Z', 'push-patch-nad-motsc-ghk'),
+    credit('in_other', '2026-10-05T15:00:00Z', 'x', 15000, { code: 'OTHER' }),
+    credit('in_refunded', '2026-10-05T15:00:00Z', 'x', 15000, { refunded: true }),
+    credit('in_disputed', '2026-10-05T15:00:00Z', 'x', 15000, { held: true }),
+    credit('in_zero', '2026-10-05T15:00:00Z', 'x', 0),
   ], NAMES);
   assert.deepEqual(rows, [
     { date: '2026-10-05', blend: 'Metabolic', orderRef: '654321', cents: 15000 },
     { date: '2026-10-31', blend: 'Enhanced Glow', orderRef: '123456', cents: 15000 },
   ]);
   assert.equal(partnerCents(rows), 30000);
+  assert.equal(monthRows(partner, [credit('in_x', '2026-10-05T15:00:00Z', 'mystery')], NAMES)[0].blend, 'My4MLife order');
 });
 
-test('monthRows: unknown sku falls back to "Push Patch"; promotion_code object ok; default commission $100', () => {
-  const p = { ...partner, metadata: { partner: 'true' } };
-  const rows = monthRows(p, [sess('cs_abc123', 1, 'mystery', { discounts: [{ promotion_code: { id: 'promo_a' } }] })], NAMES);
-  assert.deepEqual(rows.map((r) => [r.blend, r.cents]), [['Push Patch', 10000]]);
+test('loadBlendNames covers every GLP as well as the patches', () => {
+  const names = loadBlendNames(ROOT);
+  for (const sku of ['glp1-sema', 'glp1-tirzep', 'glp1-reta', 'push-patch-wolverine', 'push-patch-nad-ghk']) assert.ok(names[sku], sku);
+  assert.equal(names['glp1-reta'], 'GLP-3 · Reta'); // public name only
+});
+
+test('uniquePartners: a reused word appears once, active code first', () => {
+  const p = (id, active) => ({ id, code: 'GLOWSPA', active, metadata: { partner: 'true' } });
+  assert.deepEqual(uniquePartners([p('old', false), p('new', true)]).map((x) => x.id), ['new']);
 });
 
 test('parseBlends reads skuId/name pairs from pushPatch.ts source', () => {
@@ -92,22 +87,24 @@ test('isConnectDisabled recognizes the Stripe signup error only', () => {
 
 test('transferParams: amount, destination, description, metadata, idempotency key', () => {
   const { params, opts } = transferParams(partner, 'acct_123', 30000, '2026-10');
-  assert.deepEqual(params, { amount: 30000, currency: 'usd', destination: 'acct_123', description: 'Push Patch partner commissions 2026-10 (GLOWSPA)', metadata: { code: 'GLOWSPA', month: '2026-10' } });
+  assert.deepEqual(params, { amount: 30000, currency: 'usd', destination: 'acct_123', description: 'My4MLife partner commissions 2026-10 (GLOWSPA)', metadata: { code: 'GLOWSPA', month: '2026-10' } });
   assert.deepEqual(opts, { idempotencyKey: 'GLOWSPA-2026-10' });
 });
 
 // --- flows against a fake Stripe ---
 const list = (items) => ({ [Symbol.asyncIterator]: async function* () { yield* items; } });
 const usd = (c) => `$${(c / 100).toFixed(2)}`;
+const order = (o = {}) => ({ orderId: 'in_x_abcdef', createdAt: '2026-10-05T15:00:00.000Z', paymentStatus: 'paid', skuId: 'push-patch-enhanced-glow', amountUSD: 200, email: 'jane@client.test', partnerCode: 'GLOWSPA', partnerCommissionUSD: 150, ...o });
+const fakeDdb = (Items) => ({ send: async () => ({ Items }) });
 const fake = (over = {}) => {
   const calls = [];
   return { calls, accounts: { create: async (p) => { calls.push(['accounts.create', p]); return { id: 'acct_1' }; } },
     accountLinks: { create: async (p) => { calls.push(['accountLinks.create', p]); return { url: 'https://connect.stripe.test/x' }; } },
     promotionCodes: { list: () => list([partner]), update: async (id, p) => { calls.push(['promotionCodes.update', id, p]); } },
     transfers: { list: () => list([]), create: async (p, o) => { calls.push(['transfers.create', p, o]); return { id: 'tr_1' }; } },
-    checkout: { sessions: { list: () => list([sess('cs_x_abcdef', Date.parse('2026-10-05T15:00:00Z') / 1000, 'push-patch-enhanced-glow')]) } }, ...over };
+    invoices: { retrieve: async () => ({ charge: { id: 'ch_1', amount_refunded: 0 } }) }, ...over };
 };
-const ctx = (stripe, apply, flags = {}) => ({ stripe, tag: '[t]', apply, usd, die: (m) => { throw new Error(m); }, argv: ['connect-onboard', 'glowspa'], root: new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), flagVal: (n) => flags[n], has: (n) => n in flags });
+const ctx = (stripe, apply, flags = {}, orders = [order()]) => ({ stripe, mode: 'live', ddb: fakeDdb(orders), tag: '[t]', apply, usd, die: (m) => { throw new Error(m); }, argv: ['connect-onboard', 'glowspa'], root: new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), flagVal: (n) => flags[n], has: (n) => n in flags });
 
 test('connect-onboard dry run writes nothing; apply creates account, link, saves metadata', async () => {
   const dry = fake(); await runOnboard(ctx(dry, false));
@@ -151,22 +148,26 @@ test('payouts --pay skips a month already transferred', async () => {
   await runPay(ctx(s, true, { '--month': '2026-10' }));
 });
 
-// --- no-discount (metadata-attributed) partner ---
-const heritageP = { id: 'promo_heritage', code: 'HERITAGE', metadata: { partner: 'true', business: 'Heritage Personal Training', email: 'p@heritage.test', commission: '200', clientDiscount: '0' } };
-const metaS = (id, ref, extra = {}) => sess(id, Date.parse('2026-10-05T15:00:00Z') / 1000, 'push-patch-enhanced-glow', { discounts: [], metadata: { skuIds: 'push-patch-enhanced-glow', partnerRef: ref }, ...extra });
-
-test('monthRows: no-discount partner credited by metadata.partnerRef at $200; others and discount partners not', () => {
-  const rows = monthRows(heritageP, [metaS('cs_aaaaaa', 'HERITAGE'), metaS('cs_bbbbbb', 'OTHER'), metaS('cs_cccccc', 'HERITAGE', { payment_status: 'unpaid' })], NAMES);
-  assert.deepEqual(rows.map((r) => [r.orderRef, r.cents]), [['aaaaaa', 20000]]);
-  assert.deepEqual(monthRows(partner, [metaS('cs_dddddd', 'GLOWSPA')], NAMES), []);
+test('payouts --pay: an approval order, a renewal and a one-box refill all pay; month edges are Chicago time', async () => {
+  const s = fake({ promotionCodes: { list: () => list([{ ...partner, metadata: { ...partner.metadata, connectAccountId: 'acct_9' } }]) },
+    checkout: { sessions: { retrieve: async () => ({ payment_intent: { latest_charge: { id: 'ch_2', amount_refunded: 0 } } }) } } });
+  await runPay(ctx(s, true, { '--month': '2026-10' }, [order(), order({ orderId: 'in_renewal', kind: 'push-patch-refill', partnerCommissionUSD: 50 }),
+    order({ orderId: 'cs_onebox', kind: 'push-patch-refill', partnerCommissionUSD: 50, createdAt: '2026-11-01T04:59:59.500Z' }), order({ orderId: 'in_nov', createdAt: '2026-11-01T05:00:00.000Z' })]));
+  assert.equal(s.calls[0][1].amount, 25000);
 });
 
-test('payouts --pay: HERITAGE transfer total from metadata sessions', async () => {
-  const s = fake({
-    promotionCodes: { list: () => list([{ ...heritageP, metadata: { ...heritageP.metadata, connectAccountId: 'acct_c' } }]) },
-    checkout: { sessions: { list: () => list([metaS('cs_aaaaaa', 'HERITAGE'), metaS('cs_bbbbbb', 'HERITAGE')]) } },
-  });
-  await runPay(ctx(s, true, { '--month': '2026-10' }));
-  assert.equal(s.calls[0][1].amount, 40000);
-  assert.equal(s.calls[0][1].destination, 'acct_c');
+test('payouts --pay --apply refuses a month that is not over (one transfer per month)', async () => {
+  const s = fake({ promotionCodes: { list: () => list([{ ...partner, metadata: { ...partner.metadata, connectAccountId: 'acct_9' } }]) } });
+  await assert.rejects(runPay(ctx(s, true, { '--month': '2999-01' })), /not over yet/);
+  assert.deepEqual(s.calls, []);
+});
+
+test('statements and payouts print no client identity', async () => {
+  const log = mock.method(console, 'log', () => {});
+  const c = { ...ctx(fake(), false, { '--month': '2026-10' }), cmd: 'statements', chicagoTime: () => 0 };
+  await run(c); await run({ ...c, cmd: 'payouts' });
+  const out = log.mock.calls.map((x) => x.arguments.join(' ')).join('\n');
+  log.mock.restore();
+  assert.match(out, /Enhanced Glow/); assert.match(out, /TOTAL commission owed: \$150\.00/);
+  assert.doesNotMatch(out, /jane|client\.test/i);
 });

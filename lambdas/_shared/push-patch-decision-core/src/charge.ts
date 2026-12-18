@@ -115,14 +115,20 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
     await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: amount, ...(inv ? { chargeInvoiceId: inv } : {}), ...(sub ? { chargeSubscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) });
     return { kind: 'paid', amountCents: amount, ...(inv ? { invoiceId: inv } : {}), ...(sub ? { subscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) } as ChargeResult;
   };
+  // An offer is a coupon, a promo code a promotion code; the quote carries one or neither. `duration: once` keeps renewals at full price.
+  const discount = quote.offerId ? { coupon: quote.couponId } : quote.promotionCodeId ? { promotion_code: quote.promotionCodeId } : undefined;
+  const discounts = discount ? { discounts: [discount] } : {};
+  const overquote = async (total: number, detail: string): Promise<ChargeResult> => {
+    await alertReview('overquote', `Stripe total ${total} cents exceeds the quote of ${quote.amountCents} cents; ${detail} and nothing was charged.`);
+    return { kind: 'overquote', totalCents: total };
+  };
   // Finalize (if still a draft) and guard against an invoice above the quote. Returns an overquote result or null.
   const guardTotal = async (id: string, draft: boolean): Promise<ChargeResult | null> => {
     const total = draft ? Number((await stripe.invoices.finalizeInvoice(id)).total) : -1;
     if (draft) await set({ chargeInvoiceId: id });
     if (draft && total > quote.amountCents) {
       await stripe.invoices.voidInvoice(id);
-      await alertReview('overquote', `Invoice total ${total} cents exceeds the quote of ${quote.amountCents} cents; the invoice was voided and nothing was charged.`);
-      return { kind: 'overquote', totalCents: total };
+      return overquote(total, 'the invoice was voided');
     }
     return null;
   };
@@ -145,10 +151,15 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
       const old = await stripe.invoices.retrieve(invoiceId);
       if (old.status === 'paid') return markPaid(Number(old.amount_paid ?? old.total), invoiceId, subId);
       if (old.status !== 'open') invoiceId = undefined; // void/uncollectible: replaced below
+      else if (Number(old.total) > quote.amountCents) { await stripe.invoices.voidInvoice(invoiceId); return overquote(Number(old.total), 'the invoice was voided'); }
     }
     if (!invoiceId && quote.autoShip) {
+      // Creating the subscription charges at once, so price the first invoice beforehand. A missing total also refuses.
+      const items = [{ price: quote.priceId }];
+      const total = Number((await stripe.invoices.createPreview({ customer, subscription_details: { items }, ...discounts })).total);
+      if (!(total <= quote.amountCents)) return overquote(total, 'no subscription was created');
       const sub = await stripe.subscriptions.create({
-        customer, items: [{ price: quote.priceId }], default_payment_method: enc.paymentMethodId, off_session: true,
+        customer, items, ...discounts, default_payment_method: enc.paymentMethodId, off_session: true,
         payment_behavior: 'error_if_incomplete', expand: ['latest_invoice'],
         metadata: { ...meta, fulfillment: 'manual', product: quote.skuId, ...(quote.partnerRef ? { partnerRef: quote.partnerRef } : {}) },
       }, idem('subscription'));
@@ -158,7 +169,7 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
       const make = async (withPromo: boolean) => {
         const inv = await stripe.invoices.create({
           customer, collection_method: 'charge_automatically', auto_advance: false, pending_invoice_items_behavior: 'exclude',
-          ...(withPromo && quote.promotionCodeId ? { discounts: [{ promotion_code: quote.promotionCodeId }] } : {}), metadata: meta,
+          ...(withPromo ? discounts : {}), metadata: meta,
         }, idem(withPromo ? 'invoice' : 'invoice-nopromo'));
         await stripe.invoiceItems.create(withPromo
           ? { customer, price: quote.priceId, invoice: inv.id }
@@ -167,7 +178,7 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
         return inv.id as string;
       };
       try { invoiceId = await make(true); } catch (e: any) {
-        if (!(quote.promotionCodeId && isStripeErr(e) && /promotion|coupon/i.test(String(e.message)))) throw e;
+        if (!(discount && isStripeErr(e) && /promotion|coupon/i.test(String(e.message)))) throw e;
         promoHonored = true; invoiceId = await make(false);
       }
       draft = true;

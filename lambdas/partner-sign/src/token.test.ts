@@ -25,6 +25,7 @@ describe('partner token', () => {
 
 describe('link script compatibility', () => {
   it('tokens minted by infra/scripts/partner-sign-link.mjs verify here', async () => {
+    // @ts-expect-error plain .mjs script, no type declarations
     const { makeToken: scriptMake, buildLink } = await import('../../../infra/scripts/partner-sign-link.mjs');
     expect(scriptMake('s', 'GLOW', 'a@b.com', NOW + 5)).toBe(makeToken('s', 'GLOW', 'a@b.com', NOW + 5));
     const link = new URL(buildLink('https://x.lambda-url.us-east-2.on.aws/', 's', 'GLOW', 'a@b.com', 30));

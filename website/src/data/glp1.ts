@@ -5,14 +5,15 @@ import { SCREENING } from './screening';
 
 export const GLP1_LANE = 'glp1';
 export const GLP1_SCREENING_VERSION = 'glp1-screen-v1';
-export const GLP1_PRICE_USD = 375;
+/** Price for one month (4 weeks), any dose, by product. */
+export const GLP1_PRICES_USD: Record<string, number> = { 'glp1-sema': 325, 'glp1-tirzep': 350, 'glp1-reta': 395 };
 
-export type Glp1Product = { skuId: string; name: string; short: string; generic: string };
+export type Glp1Product = { skuId: string; name: string; short: string; generic: string; priceUsd: number };
 
 export const GLP1_PRODUCTS: Glp1Product[] = [
-  { skuId: 'glp1-sema', name: 'GLP-1 · Sema (semaglutide)', short: 'GLP-1', generic: 'Semaglutide' },
-  { skuId: 'glp1-tirzep', name: 'GLP-2 · Tirzep (tirzepatide)', short: 'GLP-2', generic: 'Tirzepatide' },
-  { skuId: 'glp1-reta', name: 'GLP-3 · Reta', short: 'GLP-3', generic: 'Reta' },
+  { skuId: 'glp1-sema', name: 'GLP-1 · Sema (semaglutide)', short: 'GLP-1', generic: 'Semaglutide', priceUsd: GLP1_PRICES_USD['glp1-sema'] },
+  { skuId: 'glp1-tirzep', name: 'GLP-2 · Tirzep (tirzepatide)', short: 'GLP-2', generic: 'Tirzepatide', priceUsd: GLP1_PRICES_USD['glp1-tirzep'] },
+  { skuId: 'glp1-reta', name: 'GLP-3 · Reta', short: 'GLP-3', generic: 'Reta', priceUsd: GLP1_PRICES_USD['glp1-reta'] },
 ];
 
 export type Option = { id: string; label: string };
@@ -76,6 +77,10 @@ export interface Glp1BodyInput {
   testToken?: string;
   /** First-touch attribution (privacy-minimal; see scripts/first-touch.ts). */
   src?: FirstTouch;
+  /** Ambassador ref code (pp-ref), already validated. */
+  ref?: string;
+  /** Optional care coordinator call after approval (unchecked by default). */
+  followUpCall?: boolean;
 }
 
 /** The exact POST body for /api/push-patch-pre-intake (lane glp1). */
@@ -88,12 +93,14 @@ export function buildGlp1Body(i: Glp1BodyInput) {
     health: i.health,
     signature: { typedName: i.typedName },
     contact: i.contact,
+    followUpCall: i.followUpCall === true,
     ...(i.testToken ? { t: i.testToken } : {}),
     ...(i.src ? { src: i.src } : {}),
+    ...(i.ref ? { ref: i.ref } : {}),
   } as {
     lane: string; skuId: string; autoShip: boolean;
     screening: { version: string; answers: Record<string, boolean> };
     health: Glp1Health; signature: { typedName: string };
-    contact: Glp1BodyInput['contact']; t?: string; src?: FirstTouch;
+    contact: Glp1BodyInput['contact']; followUpCall: boolean; t?: string; src?: FirstTouch; ref?: string;
   };
 }

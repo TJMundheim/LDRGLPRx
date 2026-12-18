@@ -6,6 +6,7 @@ import { upsertContact } from '@my4mlife/contact-upsert';
 import {
   claimRefillSlot, getRefillAuth, setRefillAuthFields, recordShipment, sendGenesisOrder, stampGenesisSent, resolveShip, blendFor,
   sendRefillShipped, sendRefillNotice, sendRefillPaymentFailed, sendRefillPreparing, buildManualRefillOrderEmail, rxProduct,
+  laneOfSku, lookupPartnerCredit,
 } from '@my4mlife/push-patch-decision-core';
 
 export const REFILL_KIND = 'push-patch-refill';
@@ -67,12 +68,24 @@ async function replayed(d: RefillDeps, r: Ref, now: Date): Promise<void> {
       : `A paid refill started processing but did not finish. Check encounter pp-rf-${r.id} for contact ${r.contactId} and the Genesis email; ship manually if missing.`);
 }
 
+// Partner credit for this paid refill. The ref comes from the payment's metadata, else from the refill authorization.
+// Best effort: it never throws, and an undecided credit is flagged on the Orders row (partnerCreditPending).
+async function refillCredit(d: RefillDeps, r: Ref, authRef?: string): Promise<Record<string, unknown>> {
+  const partnerRef = r.partnerRef ?? authRef;
+  if (!partnerRef) return {};
+  let buyerEmail = r.email;
+  if (!buyerEmail) { try { buyerEmail = (await contactInfo(d, r.contactId)).email; } catch { return { partnerRef, partnerCreditPending: true }; } }
+  return { partnerRef, ...(await lookupPartnerCredit({ stripe: async () => d.stripe, partnerRef, lane: laneOfSku(r.sku), buyerEmail, refill: true })) };
+}
+
 async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
   const now = new Date();
+  const found = await getRefillAuth(r.contactId, r.parentId); // before the Orders row: a failed read simply retries the event
+  const credit = await refillCredit(d, r, found?.auth.partnerRef);
   try {
     await d.ddb.send(new PutCommand({ TableName: 'Orders', ConditionExpression: 'attribute_not_exists(orderId)', Item: {
       orderId: r.id, contactId: r.contactId, email: r.email ?? '', amountUSD: r.amountCents / 100, currency: r.currency, paymentStatus: 'paid',
-      sku: r.sku, ...(r.partnerRef ? { partnerCode: r.partnerRef } : {}), kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
+      sku: r.sku, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
       mode: d.livemode ? 'live' : 'test', createdAt: now.toISOString() } }));
   } catch (e) { if (isCcf(e)) return replayed(d, r, now); throw e; }
 
@@ -80,7 +93,6 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
   let claimed = false;
   let outcome = 'shipped';
   try {
-    const found = await getRefillAuth(r.contactId, r.parentId);
     // The stored auth decides the lane; with no auth (routed below), fall back to the checkout metadata.
     const manual = found ? found.auth.fulfillment === 'manual' : !!r.manual;
     if (manual) encounterId = `rx-rf-${r.id}`; // the Novo tracking reader scans encounter#pp-, so it ignores these

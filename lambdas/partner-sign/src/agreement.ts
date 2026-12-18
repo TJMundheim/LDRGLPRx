@@ -1,4 +1,4 @@
-// The partner agreement: parse version, fill placeholders, render markdown to HTML, hash.
+// Agreement text (partner or ambassador): parse version, fill placeholders, render markdown to HTML, hash.
 import { createHash } from 'node:crypto';
 import md from 'agreement-md';
 
@@ -7,15 +7,15 @@ export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
 
 export function parseVersion(text: string): string {
-  const m = /Version\s+(PA-[\w-]+)/.exec(text);
-  if (!m) throw new Error('agreement has no "Version PA-..." line');
+  const m = /Version\s+((?:PA|AA)-[\w-]+)/.exec(text);
+  if (!m) throw new Error('agreement has no "Version PA-..." or "Version AA-..." line');
   return m[1];
 }
 
 export type Vars = Record<'BUSINESS' | 'SIGNER_NAME' | 'SIGNER_TITLE' | 'PARTNER_CODE' | 'CLIENT_OFFER' | 'OFFER_NOTE' | 'PARTNER_LINK' | 'COMMISSION' | 'EFFECTIVE_DATE', string>;
 
-export function fillAgreement(text: string, vars: Vars): string {
-  const out = text.replace(/\{\{(\w+)\}\}/g, (m, k: string) => (k in vars ? vars[k as keyof Vars] : m));
+export function fillAgreement(text: string, vars: Record<string, string>): string {
+  const out = text.replace(/\{\{(\w+)\}\}/g, (m, k: string) => (k in vars ? vars[k] : m));
   const left = out.match(/\{\{\w+\}\}/);
   if (left) throw new Error(`unfilled placeholder ${left[0]}`);
   return out;

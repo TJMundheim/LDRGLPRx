@@ -46,10 +46,11 @@ export function fulfillGlp1(c: FulfillCtx): Promise<void>[] {
   const product = rxProduct(sku);
   // Auto-ship = the buyer paid through the recurring (subscription-mode) Checkout session.
   const autoShip = session.mode === 'subscription' || session.metadata?.autoShip === 'true';
+  const followUpCall = enc.followUpCall === true; // optional care coordinator call, asked for on the order form
   return [
-    sendGlp1Welcome(demo.email, demo.firstName ?? '', sku),
+    sendGlp1Welcome(demo.email, demo.firstName ?? '', sku, followUpCall),
     sendGlp1OrderEmail({ firstName: demo.firstName ?? '', lastName: demo.lastName ?? '', dob: demo.dob, productName: product?.name ?? sku, dose: c.dose ?? '', phone: demo.phone ?? '',
-      ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']), autoShip, encounterId: c.encounterId, testMode: enc.stripeMode === 'test' })
+      ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']), autoShip, encounterId: c.encounterId, testMode: enc.stripeMode === 'test', followUpCall })
       .then(async () => {
         await stampGenesisSent(c.contactId, c.encounterId, 'tj', false);
         if (c.granted) { try { await recordShipment(c.contactId, c.encounterId, new Date(), !autoShip, product?.intervalDays); } catch { console.error('[decide] record-shipment-failed'); } }

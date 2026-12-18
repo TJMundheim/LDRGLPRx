@@ -30,7 +30,7 @@ AWS="aws --region $REGION"
 
 log() { echo "==> $*"; }
 
-# ── 1. Build (prebuild fails loudly if docs/legal/My_4M_Life_Partner_Agreement.md is missing) ──
+# ── 1. Build (prebuild fails loudly if either agreement in docs/legal is missing) ──
 log "Installing dependencies..."
 cd "$SCRIPT_DIR"
 pnpm install --frozen-lockfile || pnpm install

@@ -1,10 +1,11 @@
 // Pure order quote: what a patient is quoted at checkout and what is later charged on approval.
 // Price ids come from the price JSON; the JSON carries no amounts, so list cents live in the maps below.
 import { laneEntry } from './lanes';
+import type { Offer } from './offers';
 
 export type QuoteLane = 'push-patch' | 'glp1';
 export interface QuotePromo { promotionCodeId: string; code: string; couponId?: string; amountOffCents?: number; percentOff?: number; attributionOnly?: boolean }
-export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; partnerRef?: string }
+export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string }
 
 // Mirrors infra/scripts/stripe-push-patch-prices.mjs BLENDS (priceUsd * 100). Keep in sync.
 const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
@@ -16,20 +17,19 @@ const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
   'push-patch-wolverine': 65000,
   'push-patch-glutathione-ghk': 55000,
 };
-// Mirrors infra/scripts/rx-refill-prices-lib.mjs: $375 one-time and every 28 days.
-const GLP1_LIST_CENTS = 37500;
+// Mirrors infra/scripts/rx-refill-prices-lib.mjs (a test cross-checks it): same price one-time and every 28 days.
+const GLP1_LIST_CENTS: Record<string, number> = { 'glp1-sema': 32500, 'glp1-tirzep': 35000, 'glp1-reta': 39500 };
 const GLP1_INTERVAL_DAYS = 28;
 
-export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; partnerRef?: string }): OrderQuote | null {
+export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; offer?: Offer | null; partnerRef?: string }): OrderQuote | null {
   const glp1 = i.lane === 'glp1';
   const autoShip = glp1 && i.autoShip === true;
   const entry = laneEntry(i.lane, i.skuId, i.mode, autoShip);
-  const listCents = glp1 ? GLP1_LIST_CENTS : PUSH_PATCH_LIST_CENTS[i.skuId];
+  const listCents = glp1 ? GLP1_LIST_CENTS[i.skuId] : PUSH_PATCH_LIST_CENTS[i.skuId];
   if (!entry || listCents === undefined) return null;
   const q: OrderQuote = { lane: i.lane, skuId: i.skuId, mode: i.mode, priceId: entry.priceId, listCents, amountCents: listCents, autoShip };
   if (autoShip) q.intervalDays = GLP1_INTERVAL_DAYS;
-  if (glp1) return q;
-  const p = i.promo;
+  const p = glp1 ? null : i.promo; // promo codes are Push Patch only
   if (p) {
     if (!p.attributionOnly) {
       let off = p.amountOffCents ?? 0;
@@ -39,6 +39,10 @@ export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test
     q.promotionCodeId = p.promotionCodeId;
     q.promoCode = p.code;
     if (p.couponId) q.couponId = p.couponId;
+  } else if (i.offer) { // never stacks with a promo code
+    q.amountCents = Math.max(0, listCents - i.offer.amountOffCents);
+    q.couponId = i.offer.couponId;
+    q.offerId = i.offer.offerId;
   }
   if (i.partnerRef) q.partnerRef = i.partnerRef;
   return q;
@@ -49,7 +53,7 @@ export function toQuoteMetadata(q: OrderQuote): Record<string, string> {
     q_lane: q.lane, q_skuId: q.skuId, q_mode: q.mode, q_priceId: q.priceId,
     q_listCents: q.listCents, q_amountCents: q.amountCents, q_autoShip: q.autoShip,
     q_intervalDays: q.intervalDays, q_promotionCodeId: q.promotionCodeId, q_promoCode: q.promoCode,
-    q_couponId: q.couponId, q_partnerRef: q.partnerRef,
+    q_couponId: q.couponId, q_offerId: q.offerId, q_partnerRef: q.partnerRef,
   };
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw)) if (v !== undefined) out[k] = String(v);
@@ -71,6 +75,7 @@ export function fromQuoteMetadata(m: Record<string, string> | null | undefined):
   if (m['q_promotionCodeId']) q.promotionCodeId = m['q_promotionCodeId'];
   if (m['q_promoCode']) q.promoCode = m['q_promoCode'];
   if (m['q_couponId']) q.couponId = m['q_couponId'];
+  if (m['q_offerId']) q.offerId = m['q_offerId'];
   if (m['q_partnerRef']) q.partnerRef = m['q_partnerRef'];
   return q;
 }

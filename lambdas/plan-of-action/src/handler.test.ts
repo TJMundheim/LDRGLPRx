@@ -27,7 +27,7 @@ vi.mock('@aws-sdk/client-lambda', () => ({
 
 import { handler } from './handler';
 import { renderPlan, validateLinks } from './render';
-import { DISCLAIMER } from './prompt';
+import { DISCLAIMER, buildPrompt } from './prompt';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -238,5 +238,13 @@ describe('renderPlan', () => {
   it('rejects a link outside the allowlist even under an allowed-prefix-looking path', () => {
     const plan = { ...VALID_PLAN, next_step_cta: { label: 'nope', url: 'https://my4mlife.com/mealsomething' } };
     expect(() => validateLinks(plan as any)).toThrow('link not allowed');
+  });
+});
+
+describe('prompt GLP-1 prices', () => {
+  it('lists the three prices and never $375', () => {
+    const { system } = buildPrompt({ coordinatorNotes: "x" });
+    expect(system).toContain('$325 a month for Sema, $350 for Tirzep and $395 for Reta');
+    expect(system).not.toContain('$375');
   });
 });

@@ -45,7 +45,8 @@ vi.mock('./push-patch-refill.js', async (importOriginal) => ({
   handleRefillInvoice: mockRefillInvoice, handleRefillSession: mockRefillSession,
 }));
 const { mockAlert } = vi.hoisted(() => ({ mockAlert: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('@my4mlife/push-patch-decision-core', () => ({ alertTj: mockAlert }));
+vi.mock('@my4mlife/push-patch-decision-core', async () => ({
+  ...(await vi.importActual<object>('../node_modules/@my4mlife/push-patch-decision-core/src/partner-credit')), alertTj: mockAlert }));
 const { mockCardUpdate } = vi.hoisted(() => ({ mockCardUpdate: vi.fn().mockResolvedValue('paid') }));
 vi.mock('./card-update.js', () => ({ CARD_UPDATE_KIND: 'card-update', handleCardUpdate: mockCardUpdate }));
 
@@ -664,6 +665,15 @@ describe('processEvent', () => {
       expect(input.partnerCode).toBe('GLOWSPA');
       expect(input.tags).toEqual(['promo:GLOWSPA', 'partner:GLOWSPA']);
       expect(pendingItem()).not.toHaveProperty('partnerCode');
+    });
+
+    it('ref-only partner session (no discount): Orders gets partnerRef, partnerCode and commission', async () => {
+      (mockStripe as any).promotionCodes.list = vi.fn().mockResolvedValue({ data: [{ code: 'HERITAGE', active: true, metadata: { partner: 'true', commission: '200' } }] });
+      mockSessionRetrieve.mockResolvedValue({ ...promoSession, discounts: [], metadata: { skuIds: 'push-patch-kpv-nad-ghk', partnerRef: 'HERITAGE' } });
+      await run();
+      expect(ordersItem()).toMatchObject({ partnerRef: 'HERITAGE', partnerCode: 'HERITAGE', partnerCommissionUSD: 200 });
+      expect(ordersItem()).not.toHaveProperty('promoCode');
+      expect(mockUpsert.mock.calls[0][1]).toMatchObject({ partnerCode: 'HERITAGE', tags: ['partner:HERITAGE'] });
     });
 
     it('non-partner code: no partner fields on Orders or the upsert', async () => {

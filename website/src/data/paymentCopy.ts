@@ -5,15 +5,13 @@
 //         2026-12-03; attorney (TJ's sister-in-law) reviews by walking the test-mode flow as a patient.
 // Turn it on ONLY in the same deploy as the new payment flow. Brief: docs/plan/charge-on-approval-brief-2026-12-03.md
 import { CHARGE_ON_APPROVAL } from '../lib/siteMode';
-import { GLP1_PRICE_USD } from './glp1';
 
 /** Date printed on /refund-policy once the switch is on. Set it to the go-live date when the switch flips. */
-export const CHARGE_ON_APPROVAL_EFFECTIVE = '2026-12-03';
+export const CHARGE_ON_APPROVAL_EFFECTIVE = '2026-12-18';
 
 export interface RefundPolicySection { heading: string; paragraphs: string[] }
 
 export function paymentCopy(on: boolean) {
-  const P = GLP1_PRICE_USD;
   if (!on) {
     return {
       glp1HeroSub: 'Choose your medicine, answer a short health form, and one of our network’s licensed physicians reviews it. If you are approved, your medicine is prepared for you. If not, you are refunded.',
@@ -43,11 +41,11 @@ export function paymentCopy(on: boolean) {
   }
   return {
     glp1HeroSub: 'Choose your medicine, answer a short health form, and save a card. One of our network’s licensed physicians reviews your answers. Your card is charged only if you are approved. If you are not, you pay nothing.',
-    glp1AutoShip: `Auto-ship every 4 weeks. Starts only if you are approved, then $${P} every 4 weeks. Skip or cancel any time, at least 48 hours before the next billing date, by writing to support@my4mlife.com.`,
-    glp1Fine: `Prescription medicine is provided only if one of our network’s licensed physicians decides it is right for you. Your card is saved at checkout and charged only if you are approved, $${P} and never more. If you are not cleared, nothing is charged.`,
+    glp1AutoShip: `Auto-ship every 4 weeks. Starts only if you are approved. Your first order is charged at the amount shown at checkout. After that, each refill is charged at that medicine’s full monthly price, also shown at checkout, every 4 weeks until you cancel. Skip or cancel any time, at least 48 hours before the next billing date, by writing to support@my4mlife.com.`,
+    glp1Fine: `Prescription medicine is provided only if one of our network’s licensed physicians decides it is right for you. Your card is saved at checkout and charged only if you are approved, for the amount shown at checkout and never more. If you are not cleared, nothing is charged.`,
     glp1HealthIntro: 'About 3 minutes. Next you save a card at secure checkout. Nothing is charged then. One of our network’s licensed physicians reviews your answers during business hours, 9 a.m. to 5 p.m. Central, and your card is charged only if you are approved.',
-    glp1ConsentPayment: 'I understand my card is saved at checkout and charged only if the physician approves my order, for no more than the amount shown at checkout. If I am not cleared, I am not charged. If I chose auto-ship, it begins only after approval, bills the amount shown every 4 weeks, and continues until I cancel. Once my medicine has been ordered from the pharmacy, it cannot be returned or refunded.',
-    glp1ThanksNotCleared: `If the physician approves it, they choose your dose, your card is charged $${P}, and we email you a receipt and let you know when your medicine is on its way. If you are not cleared, nothing is charged.`,
+    glp1ConsentPayment: 'I understand my card is saved at checkout and charged only if the physician approves my order. The first order is charged at the amount shown at checkout, and never more. If I am not cleared, I am not charged. If I chose auto-ship, it begins only after approval, and each refill is then charged at that medicine’s full monthly price, also shown at checkout, every 4 weeks until I cancel. Once my medicine has been ordered from the pharmacy, it cannot be returned or refunded.',
+    glp1ThanksNotCleared: `If the physician approves it, they choose your dose, your card is charged the amount shown at checkout, and we email you a receipt and let you know when your medicine is on its way. If you are not cleared, nothing is charged.`,
     payButton: 'Continue to secure checkout',
     cardSavedH1: 'Card saved.',
     cardSavedLine: 'Card saved. You\u2019re charged only if the physician approves.',
@@ -70,7 +68,7 @@ export function paymentCopy(on: boolean) {
         'For prescription orders reviewed by one of our network’s licensed physicians without a live visit (such as GLP-1 and the Push Patch), you save a card at checkout. Nothing is charged at checkout. Your card is charged only if the physician approves your order, and never more than the amount shown at checkout. The review itself is free.',
         'If the physician says no, nothing is charged.',
         'If your card cannot be charged after approval, we email you a secure link to update it. Nothing is ordered or shipped until the charge goes through.',
-        'If you chose auto-ship, it starts only after approval and renews at the price shown until you cancel. Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.',
+        'If you chose auto-ship for a GLP-1 medicine, it starts only after approval. The first order is charged at the amount shown at checkout. Each refill is then charged at that medicine’s full monthly price, also shown at checkout, every 4 weeks until you cancel. Any other auto-ship renews at the price shown when you chose it, until you cancel. Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.',
         'Once your medicine or kit has been ordered from the pharmacy or has shipped, the charge is final.',
         'Live video visits ($249, such as testosterone and menopause care) are paid when you book. The consult rules below apply to them.',
       ],

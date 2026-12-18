@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ order: vi.fn(), glp: vi.fn() }));
+const h = vi.hoisted(() => ({ order: vi.fn(), glp: vi.fn(), welcome: vi.fn() }));
 vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class {} }));
 vi.mock('@aws-sdk/lib-dynamodb', () => ({ DynamoDBDocumentClient: { from: () => ({ send: async () => ({}) }) }, UpdateCommand: class { constructor(public i: any) {} } }));
-vi.mock('./emails', () => ({ sendWelcome: async () => {}, sendGlp1Welcome: async () => {}, sendGlp1OrderEmail: h.glp }));
+vi.mock('./emails', () => ({ sendWelcome: async () => {}, sendGlp1Welcome: h.welcome, sendGlp1OrderEmail: h.glp }));
 vi.mock('./genesis-order', () => ({ sendGenesisOrder: h.order }));
 vi.mock('./refill-auth', () => ({ recordShipment: async () => {} }));
 
 import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
 
 const base = (enc: any, session: any = {}) => ({ contactId: 'c', encounterId: 'e', enc, demo: { email: 'a@b.c', firstName: 'A', lastName: 'B' }, session, sku: 'push-patch-enhanced-glow', granted: false });
-beforeEach(() => { h.order.mockReset().mockResolvedValue({ to: 'drtj@my4mlife.com', toGenesis: false }); h.glp.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { h.order.mockReset().mockResolvedValue({ to: 'drtj@my4mlife.com', toGenesis: false }); h.glp.mockReset().mockResolvedValue(undefined); h.welcome.mockReset().mockResolvedValue(undefined); });
 
 describe('fulfillPushPatch test mode', () => {
   it('test mode: tjOnly + testOrder', async () => {
@@ -36,5 +36,13 @@ describe('fulfillGlp1 test mode', () => {
     h.glp.mockClear();
     await Promise.all(fulfillGlp1(base({ stripeMode: 'live' })));
     expect(h.glp.mock.calls[0][0].testMode).toBe(false);
+  });
+});
+
+describe('fulfillGlp1 care coordinator call', () => {
+  it.each([[true, true], [false, false], [undefined, false], ['true', false]])('encounter followUpCall %s -> %s in both emails', async (stored, want) => {
+    await Promise.all(fulfillGlp1({ ...base({ ...(stored === undefined ? {} : { followUpCall: stored }) }), sku: 'glp1-sema' }));
+    expect(h.glp.mock.calls[0][0].followUpCall).toBe(want);
+    expect(h.welcome).toHaveBeenCalledWith('a@b.c', 'A', 'glp1-sema', want);
   });
 });

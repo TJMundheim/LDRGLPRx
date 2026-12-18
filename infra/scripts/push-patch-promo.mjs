@@ -11,7 +11,10 @@
 // Partner program (details in push-patch-partner.mjs):
 //   partner-coupon [--mode] [--apply]                      create/find the $50 + $100 partner coupons
 //   partner CODE --name "Biz" --email e --client-discount 0|50|100 [--commission 100] [--link URL] [--note]  (0 = no client offer; --commission required) [--mode] [--apply]
-//   payouts [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--mode]   commission owed per partner (read-only)
+//   ambassador CODE --name "Display Name" --email e [--mode] [--apply]   attribution-only code: $50 per paid GLP order, $100 per patch; prints both links
+//   credit-refills CODE --order ORDER_ID [--mode] [--apply]   credit an existing patient's future refills to a partner (paid orders unchanged)
+//   refill-price --order ORDER_ID --usd 300 [--mode] [--apply]   special refill price for one patient's order (push-patch-refill-price.mjs)
+//   payouts [--month YYYY-MM | --since YYYY-MM-DD --until YYYY-MM-DD] [--mode]   commission owed per partner, from the Orders table (read-only)
 //   statements --month YYYY-MM [--send] [--mode]           per-partner statement emails (preview; --send emails; no client identities)
 //   connect-onboard CODE [--mode] [--apply]                Stripe Connect Express account + onboarding link (exit 3 if Connect is off)
 //   payouts --month YYYY-MM --pay [--mode] [--apply]       Stripe transfers per partner with a Connect account (dry run by default)
@@ -46,7 +49,7 @@ const die = (m) => { console.error(m); process.exit(2); };
 const mode = flagVal('--mode') ?? 'test';
 if (!['live', 'test'].includes(mode)) die('--mode must be live or test');
 const apply = has('--apply');
-if (!['coupon', 'code', 'list', 'report', 'deactivate', 'pullup-coupon', 'partner-coupon', 'partner', 'payouts', 'statements', 'connect-onboard'].includes(cmd)) die('Usage: push-patch-promo.mjs coupon|code WORD|list|report|deactivate WORD|pullup-coupon|partner-coupon|partner CODE|payouts|statements|connect-onboard CODE [--mode live|test] [--apply]');
+if (!['coupon', 'code', 'list', 'report', 'deactivate', 'pullup-coupon', 'partner-coupon', 'partner', 'ambassador', 'credit-refills', 'refill-price', 'payouts', 'statements', 'connect-onboard'].includes(cmd)) die('Usage: push-patch-promo.mjs coupon|code WORD|list|report|deactivate WORD|pullup-coupon|partner-coupon|partner CODE|ambassador CODE|credit-refills CODE|refill-price|payouts|statements|connect-onboard CODE [--mode live|test] [--apply]');
 
 const secret = await new SecretsManagerClient({ region: 'us-east-2' }).send(new GetSecretValueCommand({ SecretId: 'all-stripe-keys' }));
 const key = JSON.parse(secret.SecretString)[`stripe-${mode}-secret`];
@@ -176,7 +179,10 @@ if (cmd === 'coupon') {
   console.log(['CODE', 'ORDERS', 'REFUNDED', 'GROSS', 'DISCOUNT', 'NET'].join('\t'));
   for (const [c, r] of [...rows].sort()) console.log([c, r.orders, r.refunded, usd(r.gross), usd(r.discount), usd(r.gross - r.discount - r.partial)].join('\t'));
   if (!rows.size) console.log('(no paid orders used a code)');
+} else if (cmd === 'refill-price') {
+  const { runRefillPrice } = await import('./push-patch-refill-price.mjs');
+  await runRefillPrice({ stripe, mode, tag, apply, die, flagVal });
 } else {
   const { run } = await import('./push-patch-partner.mjs');
-  await run({ stripe, tag, apply, die, usd, fmt, flagVal, has, argv, cmd, chicagoTime, pushPatchProducts, root });
+  await run({ stripe, mode, tag, apply, die, usd, fmt, flagVal, has, argv, cmd, chicagoTime, pushPatchProducts, root });
 }

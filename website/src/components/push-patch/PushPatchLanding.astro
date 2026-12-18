@@ -16,6 +16,7 @@ import HealthForm from './HealthForm.astro';
 import { SHOW_PP_STUDY, SHOW_PP_V2, CHARGE_ON_APPROVAL } from '../../lib/siteMode';
 import CoaOrderScript from '../coa/CoaOrderScript.astro';
 import { PAY } from '../../data/paymentCopy';
+import { isNewYearOfferOpen, ambassadorLineScript } from '../../lib/newYearOffer';
 
 const description = 'A weekly iontophoresis patch that delivers peptide and NAD+ blends through the skin over 12 hours. No needles, no pills, no IV chair.';
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   partner?: { ref: string; name: string; ownerName?: string; ownerTitle?: string; photo?: string; logo?: string; location?: string };
 }
 const { canonical, robots = 'noindex,follow', partner } = Astro.props;
+// Ambassador link line (?ref=CODE&a=1): display only, never stored. Not on partner pages (/heritage).
+const showAmbassadorLine = !partner && isNewYearOfferOpen();
 const title = partner
   ? `Push Patch · ${partner.name} × My4MLife`
   : 'Push Patch — Needle-Free Peptides Through the Skin — My4MLife';
@@ -126,6 +129,7 @@ const SCREEN_CLIENT = {
     } catch (e) {}
   })();
   </script>
+  {showAmbassadorLine && <script is:inline set:html={ambassadorLineScript()} />}
   {partner && (
     <script is:inline define:vars={{ partnerRef: partner.ref }}>
     (function () {
@@ -390,6 +394,7 @@ const SCREEN_CLIENT = {
       <p class="pp-eyebrow">Choose your blend</p>
       <h2>Seven blends. Six patches each. Six weeks.</h2>
       {/* TJ CONFIRM: "NAD+ Restore is the simplest place to start" is a soft recommendation drafted by the copywriter; approve or delete */}
+      {showAmbassadorLine && <p class="pp-ambassador" id="pp-ambassador" hidden>$100 off is applied at checkout for orders placed by January 10.</p>}
       <p class="pp-lead">Every blend ships as a six-patch set. The two high-dose NAD+ 1300 mg blends are NAD+ Restore at $700 and Metabolic (with MOTS-c) at $795; the other NAD+ blends are $650, and the Glutathione blend has no NAD+ and is $550. Not sure which fits? NAD+ Restore is the simplest place to start.</p>
 
       {/* TJ CONFIRM: all five proposed display names (NAD+ Restore, Repair, Calm Gut, Metabolic, Glutathione Radiance) and every per-blend benefit line */}
@@ -990,6 +995,8 @@ button.pp-cta:disabled { opacity: 0.6; cursor: default; }
 .pp-dark .pp-eyebrow { color: var(--accent); }
 .pp-sec h2 { font-size: clamp(1.5rem, 4.2vw, 2.3rem); font-weight: 800; line-height: 1.15; margin: 0 0 1rem; color: var(--text); text-wrap: balance; }
 .pp-dark h2 { color: #ffffff; }
+.pp-ambassador { margin: 0 0 1rem; padding: .7rem 1rem; border-left: 4px solid var(--accent, #00b894); background: rgba(0,0,0,.04); border-radius: 8px; font-weight: 700; line-height: 1.5; }
+.pp-ambassador[hidden] { display: none; }
 .pp-lead { font-size: 1.05rem; line-height: 1.65; color: var(--muted); max-width: 68ch; margin: 0 0 1.2rem; }
 .pp-fine { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 0.8rem 0 0; }
 .pp-fine-dark { color: var(--on-ink-muted); }

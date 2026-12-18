@@ -13,6 +13,8 @@ export { buildLaneSessionParams } from './session-params';
 export type { LaneSessionInput, LaneSessionParams } from './session-params';
 export { buildOrderQuote, toQuoteMetadata, fromQuoteMetadata } from './order-quote';
 export type { QuoteLane, QuotePromo, OrderQuote } from './order-quote';
+export { offersOpen, resolveOffer } from './offers';
+export type { Offer } from './offers';
 export { lanesFromEnv, resolveFlow, resetWalkthroughCache, isWalkthroughToken } from './approval-flow';
 export type { Flow } from './approval-flow';
 export { buildApprovalSessionParams } from './session-params';

@@ -76,6 +76,13 @@ describe('new flow: approve', () => {
     expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'glp1-sema', 37500, expect.objectContaining({ autoShip: true }));
   });
 
+  it.each([['first-order price', 27500, 32500], ['one price', 32500, 32500], ['older saved quote', 37500, 37500]])('the approval email gets the renewal price from the quote: %s', async (_n, amountCents, listCents) => {
+    seed(encOf({ lane: 'glp1', sku: 'glp1-sema', quote: quote({ lane: 'glp1', skuId: 'glp1-sema', autoShip: true, listCents, amountCents }) }));
+    chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents, invoiceId: 'in_2', subscriptionId: 'sub_9' });
+    await decide({ ...ARGS, action: 'approve', dose: '0.25 mg' });
+    expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'glp1-sema', amountCents, { autoShip: true, intervalDays: 28, renewalCents: listCents });
+  });
+
   it('GLP-1 without a dose: dose-required, no claim, no charge', async () => {
     seed(encOf({ lane: 'glp1', sku: 'glp1-sema' }));
     expect((await decide({ ...ARGS, action: 'approve' })).kind).toBe('dose-required');

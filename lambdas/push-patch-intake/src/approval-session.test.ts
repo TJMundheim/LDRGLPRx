@@ -7,6 +7,7 @@ vi.mock('@aws-sdk/lib-dynamodb', () => ({
   PutCommand: class PutCommand { input: any; constructor(input: any) { this.input = input; } },
   UpdateCommand: class UpdateCommand { input: any; constructor(input: any) { this.input = input; } },
   DeleteCommand: class DeleteCommand { input: any; constructor(input: any) { this.input = input; } },
+  QueryCommand: class QueryCommand { input: any; constructor(input: any) { this.input = input; } },
 }));
 vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class DynamoDBClient { constructor(_: any) {} } }));
 vi.mock('@aws-sdk/client-lambda', () => ({
@@ -35,10 +36,6 @@ vi.mock('@my4mlife/push-patch-checkout', async (orig) => {
     ...real,
     isWalkthroughToken: (...a: any[]) => walkMock(...a),
     resolveTestPrice: async () => null,
-    buildOrderQuote: (i: any) => (i.lane === 'glp1'
-      ? { lane: 'glp1', skuId: i.skuId, mode: i.mode, priceId: 'price_glp', listCents: 37500, amountCents: 37500, autoShip: !!i.autoShip }
-      : real.buildOrderQuote(i)),
-    buildApprovalSessionParams: (q: any, i: any) => (q.lane === 'glp1' ? { mode: 'setup', metadata: { lane: 'glp1', phone: i.phone } } : real.buildApprovalSessionParams(q, i)),
     buildLaneSessionParams: (i: any) => ({ mode: 'payment', metadata: { lane: 'glp1', skuIds: i.skuId } }),
   };
 });
@@ -46,6 +43,8 @@ vi.mock('@my4mlife/push-patch-checkout', async (orig) => {
 import * as checkout from '@my4mlife/push-patch-checkout';
 import { deriveContactId } from '@my4mlife/contact-id';
 import { handler } from './handler';
+
+const TIRZEP_IDS = (['live', 'test'] as const).flatMap((mode) => [true, false].map((autoShip) => checkout.glp1Entry('glp1-tirzep', mode, autoShip)!.priceId));
 
 const EMAIL = 'jane@example.com';
 const BODY: any = {
@@ -65,19 +64,22 @@ const call = async (b: any = BODY) => (await handler({
   rawPath: '/api/push-patch-pre-intake', body: JSON.stringify(b), headers: {},
   requestContext: { http: { method: 'POST', path: '/api/push-patch-pre-intake', sourceIp: '1.1.1.1' } },
 } as any)) as any;
+const queries = () => ddbSendMock.mock.calls.map((c) => c[0]).filter((c) => c.constructor.name === 'QueryCommand').map((c) => c.input);
+const history = (Items: any[]) => ddbSendMock.mockImplementation(async (c: any) => (c.constructor.name === 'QueryCommand' ? { Items } : {}));
 const puts = () => ddbSendMock.mock.calls.map((c) => c[0].input).filter((i) => i.Item);
 const partnerRow = (meta: any) => ({ id: 'promo_h', code: 'HERITAGE', active: true, metadata: meta, coupon: { id: 'co_h', valid: true, amount_off: 5000 } });
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-20T18:00:00Z'));
   process.env['STRIPE_MODE'] = 'live';
   delete process.env['CHARGE_ON_APPROVAL_LANES'];
   ddbSendMock.mockReset(); ddbSendMock.mockResolvedValue({});
   sessionCreateMock.mockReset(); sessionCreateMock.mockResolvedValue({ url: 'https://checkout.stripe.com/c/setup/x' });
   promoListMock.mockReset(); promoListMock.mockResolvedValue({ data: [] });
-  priceRetrieveMock.mockReset(); priceRetrieveMock.mockImplementation(async (id: string) => ({ unit_amount: id === 'price_glp' ? 37500 : 70000, product: 'prod_1' }));
+  priceRetrieveMock.mockReset(); priceRetrieveMock.mockImplementation(async (id: string) => ({ unit_amount: TIRZEP_IDS.includes(id) ? 35000 : 70000, product: 'prod_1' }));
   getClientMock.mockReset(); walkMock.mockReset(); walkMock.mockResolvedValue(false);
 });
-afterEach(() => { delete process.env['CHARGE_ON_APPROVAL_LANES']; });
+afterEach(() => { vi.useRealTimers(); delete process.env['CHARGE_ON_APPROVAL_LANES']; });
 
 describe('pay-first (switch off)', () => {
   it('params equal the legacy builder output; walkthrough token never consulted without body.w', async () => {
@@ -184,6 +186,59 @@ describe('charge-on-approval (push-patch)', () => {
     expect(m).toMatchObject({ q_amountCents: '70000', q_partnerRef: 'HERITAGE' });
     expect(m.q_promotionCodeId).toBeUndefined();
   });
+  const AMB = { partner: 'true', type: 'ambassador', clientDiscount: '0', commission: '100', commissionGlp1: '50' };
+  it('ambassador ref: $100 off by coupon, partnerRef kept, no promotion code', async () => {
+    promoListMock.mockResolvedValue({ data: [partnerRow(AMB)] });
+    await call({ ...BODY, ref: 'ann' });
+    const m = sessionCreateMock.mock.calls[0][0].metadata;
+    expect(m).toMatchObject({ q_listCents: '70000', q_amountCents: '60000', q_offerId: 'ny27-patch-100', q_couponId: 'ny27-patch-100', q_partnerRef: 'ANN', partnerRef: 'ANN' });
+    expect(m.q_promotionCodeId).toBeUndefined();
+    expect(promoListMock).toHaveBeenCalledTimes(1); // the partner is resolved once
+  });
+  it('ambassador ref after January 10: credit only, list price', async () => {
+    vi.setSystemTime(new Date('2027-01-11T06:00:00Z'));
+    promoListMock.mockResolvedValue({ data: [partnerRow(AMB)] });
+    await call({ ...BODY, ref: 'ANN' });
+    const m = sessionCreateMock.mock.calls[0][0].metadata;
+    expect(m).toMatchObject({ q_amountCents: '70000', q_partnerRef: 'ANN' });
+    expect(m.q_offerId).toBeUndefined();
+  });
+  it('a typed code beats the ambassador offer; they never stack', async () => {
+    promoListMock.mockResolvedValue({ data: [{ id: 'promo_1', code: 'SAVE50', active: true, coupon: { id: 'co_1', valid: true, amount_off: 5000 } }] });
+    await call({ ...BODY, promoCode: 'SAVE50', ref: 'ANN' });
+    const m = sessionCreateMock.mock.calls[0][0].metadata;
+    expect(m).toMatchObject({ q_amountCents: '65000', q_promotionCodeId: 'promo_1' });
+    expect(m.q_offerId).toBeUndefined();
+  });
+  it.each([['HERITAGE (no client discount)', { partner: 'true', clientDiscount: '0' }], ['not a partner', { type: 'ambassador' }]])('no offer: %s', async (_n, meta) => {
+    promoListMock.mockResolvedValue({ data: [partnerRow(meta)] });
+    await call({ ...BODY, ref: 'HERITAGE' });
+    const m = sessionCreateMock.mock.calls[0][0].metadata;
+    expect(m.q_amountCents).toBe('70000');
+    expect(m.q_offerId).toBeUndefined();
+  });
+  it.each([['the partner lookup', 1], ['the partner discount check', 2]])('Stripe error in %s: retryable 503, nothing written, no session', async (_n, failOn) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let n = 0;
+    promoListMock.mockImplementation(async () => { if (++n === failOn) throw new Error('stripe down'); return { data: [partnerRow({ partner: 'true' })] }; });
+    const r = await call({ ...BODY, ref: 'ANN' });
+    expect(r.statusCode).toBe(503);
+    expect(JSON.parse(r.body).error).toMatch(/try again/i);
+    expect(ddbSendMock).not.toHaveBeenCalled();
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it.each([['unknown or inactive code', 'NOBODY'], ['malformed ref', '!!']])('%s proceeds at list price with no partner', async (_n, ref) => {
+    const r = await call({ ...BODY, ref });
+    expect(r.statusCode).toBe(200);
+    const m = sessionCreateMock.mock.calls[0][0].metadata;
+    expect(m.q_amountCents).toBe('70000');
+    expect(m.q_partnerRef).toBeUndefined();
+  });
+  it('patch orders never read the order history', async () => {
+    await call();
+    expect(queries()).toHaveLength(0);
+  });
   it('a valid walkthrough token forces test mode and /walkthrough URLs, even with the switch off', async () => {
     delete process.env['CHARGE_ON_APPROVAL_LANES'];
     walkMock.mockResolvedValue(true);
@@ -201,11 +256,91 @@ describe('charge-on-approval (push-patch)', () => {
 
 describe('charge-on-approval (glp1)', () => {
   beforeEach(() => { process.env['CHARGE_ON_APPROVAL_LANES'] = 'glp1'; });
-  it('setup session, no promo or partner lookup', async () => {
-    const r = await call({ ...GLP, promoCode: 'SAVE50', ref: 'HERITAGE' });
+  const meta = () => sessionCreateMock.mock.calls[0][0].metadata;
+  it('first GLP order: $50 off by coupon, no link needed; typed codes are ignored on this lane', async () => {
+    const r = await call({ ...GLP, promoCode: 'SAVE50' });
     expect(r.statusCode).toBe(200);
     expect(sessionCreateMock.mock.calls[0][0].mode).toBe('setup');
     expect(promoListMock).not.toHaveBeenCalled();
+    expect(meta()).toMatchObject({ q_listCents: '35000', q_amountCents: '30000', q_offerId: 'ny27-glp-50', q_couponId: 'ny27-glp-50' });
+    expect(queries()[0]).toMatchObject({ TableName: 'PatientRecords', ExpressionAttributeValues: { ':c': deriveContactId(EMAIL), ':p': 'encounter#' } });
+  });
+  it.each([
+    ['paid', { paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }],
+    ['awaiting approval (already holds the $50)', { paymentFlow: 'charge-on-approval', chargeStatus: 'awaiting-approval', stripeMode: 'live' }],
+    ['older pay-first order', { state: 'script-written' }],
+  ])('returning GLP patient pays list price: %s', async (_n, e) => {
+    history([{ lane: 'glp1', ...e }]);
+    await call(GLP);
+    expect(meta().q_amountCents).toBe('35000');
+    expect(meta().q_offerId).toBeUndefined();
+  });
+  it.each([
+    ['declined, never charged', { lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'not-charged', stripeMode: 'live' }],
+    ['card failed', { lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'failed', stripeMode: 'live' }],
+    ['closed unpaid', { lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'closed', stripeMode: 'live' }],
+    ['pay-first, declined and refunded', { lane: 'glp1', state: 'declined' }],
+    ['test-mode walkthrough', { lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'test' }],
+    ['$2 test order', { lane: 'glp1', testOrder: true, state: 'script-written' }],
+    ['patch order', { lane: 'push-patch', paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }],
+  ])('still a first order after: %s', async (_n, e) => {
+    history([e]);
+    await call(GLP);
+    expect(meta().q_amountCents).toBe('30000');
+  });
+  it('reads every page of the history', async () => {
+    ddbSendMock.mockImplementation(async (c: any) => (c.constructor.name !== 'QueryCommand' ? {}
+      : c.input.ExclusiveStartKey ? { Items: [{ lane: 'glp1', state: 'script-written' }] } : { Items: [], LastEvaluatedKey: { contactId: 'c', sk: 's' } }));
+    await call(GLP);
+    expect(meta().q_amountCents).toBe('35000');
+  });
+  it('history read failure: retryable 503, nothing written, no session', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    ddbSendMock.mockRejectedValue(new Error('denied'));
+    const r = await call(GLP);
+    expect(r.statusCode).toBe(503);
+    expect(JSON.parse(r.body).error).toMatch(/try again/i);
+    expect(puts()).toHaveLength(0);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it('after January 10: list price, history not read', async () => {
+    vi.setSystemTime(new Date('2027-01-11T06:00:00Z'));
+    await call(GLP);
+    expect(meta().q_amountCents).toBe('35000');
+    expect(queries()).toHaveLength(0);
+  });
+  it.each([
+    ['ambassador', { partner: 'true', type: 'ambassador', clientDiscount: '0' }],
+    ['HERITAGE', { partner: 'true', clientDiscount: '0' }],
+    ['a partner with a patch discount', { partner: 'true' }],
+  ])('ref gives credit only, the price stays the GLP offer price: %s', async (_n, m) => {
+    promoListMock.mockResolvedValue({ data: [partnerRow(m)] });
+    await call({ ...GLP, ref: 'heritage' });
+    expect(meta()).toMatchObject({ partnerRef: 'HERITAGE', q_partnerRef: 'HERITAGE', q_amountCents: '30000', q_offerId: 'ny27-glp-50' });
+    expect(meta().q_promotionCodeId).toBeUndefined();
+    expect(promoListMock).toHaveBeenCalledTimes(1);
+  });
+  it('Stripe error in the partner lookup: retryable 503, nothing written', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    promoListMock.mockRejectedValue(new Error('stripe down'));
+    const r = await call({ ...GLP, ref: 'ANN' });
+    expect(r.statusCode).toBe(503);
+    expect(JSON.parse(r.body).error).toMatch(/try again/i);
+    expect(puts()).toHaveLength(0);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it('the signed consent version is saved with the pending form', async () => {
+    await call(GLP);
+    expect(puts()[0].Item.consentVersion).toBe('consent-telehealth-glp1-v3');
+  });
+  it('503 when the Stripe price still differs from the GLP quote', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    priceRetrieveMock.mockResolvedValue({ unit_amount: 37500, product: 'prod_1' });
+    expect((await call(GLP)).statusCode).toBe(503);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
   it('400 on a short phone', async () => {
     const r = await call({ ...GLP, contact: { ...GLP.contact, phone: '12345' } });

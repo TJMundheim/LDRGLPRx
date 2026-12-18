@@ -8,7 +8,7 @@ import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { handlePushPatchOrder } from './push-patch-order.js';
-import { resolvePromo } from './promo.js';
+import { resolvePromo, sessionCredit } from './promo.js';
 import { handleApprovalSetup } from './approval-setup.js';
 import { handleCardUpdate, CARD_UPDATE_KIND } from './card-update.js';
 import { handleRefillInvoice, handleRefillSession, REFILL_KIND } from './push-patch-refill.js';
@@ -166,7 +166,9 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
   }
 
   const amountUSD = (session.amount_total ?? 0) / 100;
-  const promo = await resolvePromo(stripe, session);
+  const promo = await resolvePromo(stripe, session, email);
+  const credit = promo?.partnerCode ? {} : await sessionCredit(stripe, session, email); // ?ref= link with no partner discount
+  const partnerCode = promo?.partnerCode ?? credit.partnerCode;
 
   // 1. Orders insert FIRST — keyed by session ID, idempotent via condition.
   // We use the success of this insert as the "this is a new order" signal so
@@ -184,6 +186,7 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
           currency: session.currency,
           paymentStatus: session.payment_status,
           ...(promo ?? {}),
+          ...credit,
           mode,
           createdAt: now,
         },
@@ -225,8 +228,8 @@ export async function processEvent(e: { id: string; type: string; livemode: bool
       ...(purchasedSku ? { skus: [purchasedSku] } : {}),
       ...(isNewOrder ? { amountUSD } : {}),
       ...(stripeCustomerId ? { stripeCustomerId } : {}),
-      ...(promo ? { tags: [`promo:${promo.promoCode}`, ...(promo.partnerCode ? [`partner:${promo.partnerCode}`] : [])] } : {}),
-      ...(promo?.partnerCode ? { partnerCode: promo.partnerCode } : {}),
+      ...(promo || partnerCode ? { tags: [...(promo ? [`promo:${promo.promoCode}`] : []), ...(partnerCode ? [`partner:${partnerCode}`] : [])] } : {}),
+      ...(partnerCode ? { partnerCode } : {}),
       ...(marketingConsent ? { marketingConsent } : {}),
       stage: 'customer',
       event: { type: 'purchase' },

@@ -44,6 +44,7 @@ beforeEach(() => {
       voidInvoice: vi.fn(async () => ({})),
       retrieve: vi.fn(async () => ({ id: 'in_old', status: 'open', total: 45000 })),
       list: vi.fn(async () => ({ data: [] })),
+      createPreview: vi.fn(async () => ({ total: 37500 })),
     },
     invoiceItems: { create: vi.fn(async () => ({ id: 'ii_1' })) },
     subscriptions: { list: vi.fn(async () => ({ data: [] })), create: vi.fn(async () => ({ id: 'sub_1', status: 'active', latest_invoice: { id: 'in_s', amount_paid: 37500 } })) },
@@ -136,6 +137,83 @@ describe('chargeApprovedOrder', () => {
     expect(stripe.invoices.create).not.toHaveBeenCalled();
   });
 
+  // ---- first-order offers (coupon on the quote) ----
+  const COUPON = [{ coupon: 'ny27-glp-50' }];
+  const glOffer = { ...glQuote, skuId: 'glp1-sema', listCents: 32500, amountCents: 27500, offerId: 'ny27-glp-50', couponId: 'ny27-glp-50', partnerRef: 'ANN' };
+  const ppOffer = { lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'test', priceId: 'price_pp', listCents: 70000, amountCents: 60000, autoShip: false, offerId: 'ny27-patch-100', couponId: 'ny27-patch-100', partnerRef: 'ANN' };
+  const reviewed = () => {
+    const vals = updates.filter((u) => !u.ConditionExpression).flatMap((u) => Object.values(u.ExpressionAttributeValues ?? {}));
+    expect(vals).toContain('needs-review'); expect(vals).not.toContain('paid'); expect(alertTj).toHaveBeenCalled();
+  };
+  const paidSub = () => {
+    stripe.invoices.createPreview.mockResolvedValue({ total: 27500 });
+    stripe.subscriptions.create.mockResolvedValue({ id: 'sub_1', status: 'active', latest_invoice: { id: 'in_s', amount_paid: 27500 } });
+  };
+
+  it('offer on auto-ship: the coupon once, previewed first, amount equals the quote, partnerRef kept for renewals', async () => {
+    item = enc({ quote: glOffer }); paidSub();
+    expect(await run()).toMatchObject({ kind: 'paid', amountCents: 27500, subscriptionId: 'sub_1' });
+    expect(stripe.invoices.createPreview).toHaveBeenCalledWith({ customer: 'cus_1', subscription_details: { items: [{ price: 'price_gl' }] }, discounts: COUPON });
+    expect(stripe.invoices.createPreview.mock.invocationCallOrder[0]).toBeLessThan(stripe.subscriptions.create.mock.invocationCallOrder[0]);
+    const p = stripe.subscriptions.create.mock.calls[0][0];
+    expect(p.discounts).toEqual(COUPON);
+    expect(p.items).toEqual([{ price: 'price_gl' }]); // full recurring price: only the once-coupon lowers the first invoice
+    expect(p.metadata.partnerRef).toBe('ANN');
+  });
+  it('offer on a one-time order: the coupon once on the invoice, amount equals the quote', async () => {
+    item = enc({ quote: ppOffer });
+    stripe.invoices.finalizeInvoice.mockResolvedValue({ id: 'in_1', total: 60000 });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_1', status: 'paid', amount_paid: 60000 });
+    expect(await run()).toEqual({ kind: 'paid', amountCents: 60000, invoiceId: 'in_1' });
+    expect(stripe.invoices.create.mock.calls[0][0].discounts).toEqual([{ coupon: 'ny27-patch-100' }]);
+    expect(stripe.invoiceItems.create.mock.calls[0][0].discounts).toBeUndefined();
+  });
+  it.each([['auto-ship', glOffer, 27500], ['one-time', { ...glOffer, autoShip: false }, 27500]])('approval after January 10 still honors the saved offer (%s)', async (_n, quote, cents) => {
+    item = enc({ quote }); paidSub();
+    stripe.invoices.finalizeInvoice.mockResolvedValue({ id: 'in_1', total: cents });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_1', status: 'paid', amount_paid: cents });
+    expect(await run({ now: () => new Date('2027-01-20T12:00:00Z') })).toMatchObject({ kind: 'paid', amountCents: cents });
+    const made = quote.autoShip ? stripe.subscriptions.create : stripe.invoices.create;
+    expect(made.mock.calls[0][0].discounts).toEqual(COUPON);
+  });
+  it('one-time: a rejected coupon falls back to the flat quoted amount', async () => {
+    item = enc({ quote: ppOffer });
+    stripe.invoices.create.mockRejectedValueOnce(stripeErr('resource_missing', 'StripeInvalidRequestError', "No such coupon: 'ny27-patch-100'"));
+    stripe.invoices.finalizeInvoice.mockResolvedValue({ id: 'in_1', total: 60000 });
+    stripe.invoices.pay.mockResolvedValue({ id: 'in_1', status: 'paid', amount_paid: 60000 });
+    expect(await run()).toMatchObject({ kind: 'paid', amountCents: 60000, promoHonored: true });
+    expect(stripe.invoices.create.mock.calls[1][0].discounts).toBeUndefined();
+    expect(stripe.invoiceItems.create.mock.calls[0][0]).toMatchObject({ amount: 60000, currency: 'usd' });
+  });
+  it.each(['createPreview', 'create'])('auto-ship: a coupon rejected at %s goes to needs-review, never full price', async (step) => {
+    item = enc({ quote: glOffer }); paidSub();
+    const err = stripeErr('resource_missing', 'StripeInvalidRequestError', "No such coupon: 'ny27-glp-50'");
+    (step === 'create' ? stripe.subscriptions.create : stripe.invoices.createPreview).mockRejectedValue(err);
+    expect(await run()).toMatchObject({ kind: 'needs-review' });
+    expect(stripe.subscriptions.create).toHaveBeenCalledTimes(step === 'create' ? 1 : 0);
+    reviewed();
+  });
+  it.each([['coupon silently not applied', { total: 32500 }, 32500], ['no total returned', {}, NaN]])('auto-ship: %s -> no subscription, needs-review', async (_n, preview, totalCents) => {
+    item = enc({ quote: glOffer }); stripe.invoices.createPreview.mockResolvedValue(preview);
+    expect(await run()).toEqual({ kind: 'overquote', totalCents });
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
+    reviewed();
+  });
+  it('auto-ship: a reused open invoice above the quote is voided, not paid', async () => {
+    item = enc({ quote: glOffer });
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_i', status: 'incomplete', metadata: { kind: 'approval-charge', encounterId: 'e1' }, latest_invoice: { id: 'in_i', status: 'open', total: 32500 } }] });
+    stripe.invoices.retrieve.mockResolvedValue({ id: 'in_i', status: 'open', total: 32500 });
+    expect(await run()).toEqual({ kind: 'overquote', totalCents: 32500 });
+    expect(stripe.invoices.voidInvoice).toHaveBeenCalledWith('in_i');
+    expect(stripe.invoices.pay).not.toHaveBeenCalled();
+    reviewed();
+  });
+  it('auto-ship without an offer carries no discounts', async () => {
+    item = enc({ quote: glQuote });
+    await run();
+    expect(stripe.subscriptions.create.mock.calls[0][0]).not.toHaveProperty('discounts');
+  });
+
   it.each([
     ['card_declined', 'card_declined'],
     ['invoice_payment_intent_requires_action', 'requires_action'],
@@ -192,6 +270,7 @@ describe('chargeApprovedOrder', () => {
   it('GLP-1: an incomplete subscription of this encounter gets its latest invoice paid with the current card', async () => {
     item = enc({ quote: glQuote, chargeStatus: 'failed', chargeAttempt: 1 });
     stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_i', status: 'incomplete', metadata: subMeta, latest_invoice: { id: 'in_i', status: 'open', total: 37500 } }] });
+    stripe.invoices.retrieve.mockResolvedValue({ id: 'in_i', status: 'open', total: 37500 });
     stripe.invoices.pay.mockResolvedValue({ id: 'in_i', status: 'paid', amount_paid: 37500 });
     const r = await run();
     expect(stripe.subscriptions.create).not.toHaveBeenCalled();

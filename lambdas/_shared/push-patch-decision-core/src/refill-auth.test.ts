@@ -147,6 +147,11 @@ describe('partnerRefFromSession', () => {
     const retrieve = vi.fn().mockRejectedValue(new Error('down'));
     expect(await partnerRefFromSession({ discounts: [{ promotion_code: 'promo_1' }] }, { promotionCodes: { retrieve } })).toBeUndefined();
   });
+  it('approval (setup) sessions: a typed partner code is found from the quote metadata, so refills credit it too', async () => {
+    const retrieve = vi.fn().mockResolvedValue({ code: 'glow', metadata: { partner: 'true' } });
+    expect(await partnerRefFromSession({ metadata: { q_promotionCodeId: 'promo_7' } }, { promotionCodes: { retrieve } })).toBe('GLOW');
+    expect(await partnerRefFromSession({ metadata: { q_partnerRef: 'AMB1' } })).toBe('AMB1');
+  });
   it('undefined otherwise', async () => {
     expect(await partnerRefFromSession({ discounts: [{ promotion_code: { code: 'X', metadata: {} } }] } as any)).toBeUndefined();
     expect(await partnerRefFromSession({} as any)).toBeUndefined();

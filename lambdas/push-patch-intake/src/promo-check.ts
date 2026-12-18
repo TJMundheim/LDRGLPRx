@@ -1,5 +1,5 @@
 // Validate a customer-typed promotion code against Stripe for the charge-on-approval quote.
-// Never throws: any Stripe problem or failed rule = null (the caller says "isn't valid").
+// A failed rule = null (the caller says "isn't valid"). A Stripe error is also null, unless `rethrow` (partner links) is set.
 import type { QuotePromo } from '@my4mlife/push-patch-checkout';
 
 const CODE = /^[A-Z0-9_-]{2,40}$/;
@@ -8,7 +8,7 @@ type Restrictions = { minimum_amount?: number | null; minimum_amount_currency?: 
 type PromoRow = { id: string; code: string; active?: boolean; metadata?: Record<string, string> | null; restrictions?: Restrictions | null; expires_at?: number | null; max_redemptions?: number | null; times_redeemed?: number; coupon: Coupon };
 type PromoLister = { promotionCodes: { list: (p: { code: string; active: true; expand: string[] }) => Promise<{ data: PromoRow[] }> } };
 
-export async function checkPromo(stripe: unknown, raw: unknown, productId: string, listCents: number): Promise<QuotePromo | null> {
+export async function checkPromo(stripe: unknown, raw: unknown, productId: string, listCents: number, rethrow = false): Promise<QuotePromo | null> {
   const code = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
   if (!CODE.test(code)) return null;
   try {
@@ -33,6 +33,7 @@ export async function checkPromo(stripe: unknown, raw: unknown, productId: strin
     };
   } catch (e) {
     console.error('[push-patch-intake] promo check failed', { error: (e as { name?: string })?.name ?? 'Error' });
+    if (rethrow) throw e;
     return null;
   }
 }

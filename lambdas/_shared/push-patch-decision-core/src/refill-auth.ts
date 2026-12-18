@@ -8,6 +8,7 @@ export interface RefillAuth { refillsAuthorized: number; refillsUsed: number; sk
   expiresAt: string; authorizedBy: string; signedByProviderId?: string; authorizedAt: string; partnerRef?: string;
   mode: 'auto' | 'on-demand'; subscriptionId?: string; status: 'active' | 'paused' | 'exhausted' | 'cancelled';
   lastShippedAt?: string; remindersSent?: number; reReviewSentAt?: string;
+  specialPrice?: { amountCents: number; onceId: string; recurringId: string }; // this patient's refill price; absent = list price
   shipTo?: RefillShipTo; shipToUpdatedAt?: string }
 // Same shape as the parent encounter's shipTo, so resolveShip() reads it directly.
 export interface RefillShipTo { name: string; line1: string; line2: string; city: string; state: string; postalCode: string }
@@ -125,9 +126,11 @@ export async function setRefillShipTo(contactId: string, encounterId: string, sh
 // Never throws: attribution is best effort and must not block an approval.
 type PromoLookup = { promotionCodes: { retrieve: (id: string) => Promise<{ code?: string; metadata?: Record<string, string> | null }> } };
 export async function partnerRefFromSession(session: any, stripe?: PromoLookup): Promise<string | undefined> {
-  const ref = session?.metadata?.partnerRef;
+  // Approval sessions are setup-mode (no discounts): the quote metadata (q_*) carries the ref or the typed code.
+  const ref = session?.metadata?.partnerRef ?? session?.metadata?.q_partnerRef;
   if (ref) return String(ref);
-  for (const d of session?.discounts ?? []) {
+  const typed = session?.metadata?.q_promotionCodeId;
+  for (const d of [...(session?.discounts ?? []), ...(typed ? [{ promotion_code: typed }] : [])]) {
     let pc = d?.promotion_code;
     if (typeof pc === 'string' && stripe) { try { pc = await stripe.promotionCodes.retrieve(pc); } catch { console.error('[refill] promo-lookup-failed'); continue; } }
     if (pc && typeof pc === 'object' && pc.metadata?.partner === 'true' && pc.code) return String(pc.code).toUpperCase();

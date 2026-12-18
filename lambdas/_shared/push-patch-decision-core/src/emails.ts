@@ -1,8 +1,9 @@
 // Patient + fulfillment emails. Copy source: docs/launch/push-patch/async-visit-copy.md (sections 2 and 3).
 // Customer copy never names the pharmacy/fulfillment partner and never carries a formula, dose or reason.
+import { deliveryLine } from './dfw-zip';
 import { blendFor, esc } from './blends';
 import { send } from './mailer';
-import { rxProduct } from './rx-products';
+import { rxProduct, RX_PRODUCTS } from './rx-products';
 
 const TAGLINE = "Don't lose your identity and your dignity while you still have a choice.";
 const BRAND_URL = 'https://my4mlife.com/?utm_source=push-patch&utm_medium=email&utm_campaign=welcome';
@@ -141,17 +142,20 @@ export function buildManualRefillOrderEmail(a: { productName: string; firstName:
   const addr = s?.line1
     ? [s.name || full, s.line1, s.line2, `${s.city ?? ''}, ${s.state ?? ''} ${s.postalCode ?? ''}`.trim()].filter(Boolean).join('\n')
     : 'NO ADDRESS ON FILE: get the shipping address from the patient before ordering.';
-  const text = `Place the pharmacy order for this paid refill.\n\nProduct: ${a.productName}\n${a.dose ? `Dose: ${a.dose} (as approved)\n` : ''}Refill: ${a.refillNumber} of ${a.refillsAuthorized}\nPatient: ${full}\nPhone: ${a.phone || '(none on file)'}\n\nShip to:\n${addr}\n\nRef: ${a.ref}\n\nThe patient has been told we are preparing the refill. No tracking is promised.`;
+  const text = `Place the pharmacy order for this paid refill.\n\nProduct: ${a.productName}\n${GLP_NAMES.has(a.productName) ? `Delivery: ${deliveryLine(s?.postalCode)}\n` : ''}${a.dose ? `Dose: ${a.dose} (as approved)\n` : ''}Refill: ${a.refillNumber} of ${a.refillsAuthorized}\nPatient: ${full}\nPhone: ${a.phone || '(none on file)'}\n\nShip to:\n${addr}\n\nRef: ${a.ref}\n\nThe patient has been told we are preparing the refill. No tracking is promised.`;
   return { subject: `[ACTION NEEDED] Place pharmacy order: ${a.firstName.trim()}${initial}, ${a.productName} refill ${a.refillNumber} of ${a.refillsAuthorized}`, text, html: toHtml(text) };
 }
 
 // ---- GLP-1 lane (Sema / Tirzep / Reta): approved by the physician network, TJ places the pharmacy order by hand. ----
 const GLP1_FOOTER = `My4MLife\nMy4MLIFE LLC, operating as My4MLife, 1205 Hall Johnson Rd, Colleyville, TX 76034\n\nYou received this email because you placed a GLP-1 order at my4mlife.com. Your health information is handled under our Privacy Policy: https://my4mlife.com/privacy`;
 const glp1Name = (sku: string) => rxProduct(sku)?.name ?? 'GLP-1';
+const GLP_NAMES = new Set(Object.entries(RX_PRODUCTS).filter(([k]) => k.startsWith('glp1')).map(([, v]) => v.name));
 
-export function sendGlp1Welcome(to: string, firstName: string, sku: string): Promise<void> {
+// followUpCall: the patient checked the optional care coordinator box on the order form. First approval only, never on refills.
+export function sendGlp1Welcome(to: string, firstName: string, sku: string, followUpCall = false): Promise<void> {
+  const call = followUpCall ? 'You asked for a call. A care coordinator will call you within one business day, between 10 a.m. and 4 p.m. Central.\n\n' : '';
   const text = `Hi ${firstName},\n\nOne of our network's licensed physicians has reviewed your answers and approved your ${glp1Name(sku)}. Your payment stands and there is nothing more to do today.\n\n` +
-    `What happens next\nYour medication ships after the pharmacy fills it. We are placing the order for you now, and it goes to the shipping address you confirmed. We'll email you tracking as soon as it ships.\n\n` +
+    `What happens next\nYour medication ships after the pharmacy fills it. We are placing the order for you now, and it goes to the shipping address you confirmed. We'll email you tracking as soon as it ships.\n\n${call}` +
     `Questions? Reply to this email or write to support@my4mlife.com. A real person reads it.\n\nWelcome aboard.\n\nThe My4MLife team\n\n${GLP1_FOOTER}`;
   return mail(to, 'Welcome: your GLP-1 is approved', text);
 }
@@ -165,14 +169,14 @@ export function sendGlp1Declined(to: string, firstName: string, sku: string): Pr
 }
 
 // TJ only: everything needed to place the pharmacy order by hand. Pure builder.
-export function buildGlp1OrderEmail(a: { firstName: string; lastName: string; dob?: string; productName: string; dose: string; phone: string; ship?: { name?: string | null; address?: Record<string, string | null> | null } | null; autoShip: boolean; encounterId: string; testMode?: boolean }): { subject: string; text: string; html: string } {
+export function buildGlp1OrderEmail(a: { firstName: string; lastName: string; dob?: string; productName: string; dose: string; phone: string; ship?: { name?: string | null; address?: Record<string, string | null> | null } | null; autoShip: boolean; encounterId: string; testMode?: boolean; followUpCall?: boolean }): { subject: string; text: string; html: string } {
   const full = `${a.firstName} ${a.lastName}`.trim();
   const initial = a.lastName ? ` ${a.lastName.trim().charAt(0).toUpperCase()}.` : '';
   const ad = a.ship?.address ?? {};
   const addr = ad['line1']
     ? [a.ship?.name || full, ad['line1'], ad['line2'], `${ad['city'] ?? ''}, ${ad['state'] ?? ''} ${ad['postal_code'] ?? ''}`.trim()].filter(Boolean).join('\n')
     : 'NO ADDRESS ON FILE: get the shipping address from the patient before ordering.';
-  const text = `Place the pharmacy order for this approved GLP-1 patient. Nothing has been sent to any pharmacy.\n\nPatient: ${full}\nDOB: ${a.dob || '(none on file)'}\nProduct: ${a.productName}\nDose: ${a.dose}\nPhone: ${a.phone || '(none on file)'}\nAuto-ship: ${a.autoShip ? 'yes (every 4 weeks)' : 'no'}\n\nShip to:\n${addr}\n\nEncounter: ${a.encounterId}`;
+  const text = `Place the pharmacy order for this approved GLP-1 patient. Nothing has been sent to any pharmacy.\n\n${a.followUpCall ? `CALL REQUESTED: care coordinator call within one business day, ${a.phone || '(none on file)'}\n\n` : ''}Patient: ${full}\nDOB: ${a.dob || '(none on file)'}\nProduct: ${a.productName}\nDose: ${a.dose}\nDelivery: ${deliveryLine(ad['postal_code'])}\nPhone: ${a.phone || '(none on file)'}\nAuto-ship: ${a.autoShip ? 'yes (every 4 weeks)' : 'no'}\n\nShip to:\n${addr}\n\nEncounter: ${a.encounterId}`;
   return { subject: `${a.testMode ? '[TEST] ' : ''}[ACTION NEEDED] Place pharmacy order: ${a.firstName.trim()}${initial} · ${a.productName} · ${a.dose}`, text, html: toHtml(text) };
 }
 export const sendGlp1OrderEmail = (a: Parameters<typeof buildGlp1OrderEmail>[0]): Promise<void> => {
@@ -194,13 +198,14 @@ const linkButton = (url: string, label: string) => `<p><a href="${esc(url)}" sty
 const withUpdateLink = (to: string, subject: string, text: string, url: string) =>
   mail(to, subject, text, toHtml(text.replace(`Update your card: ${url}\n\n`, '')).replace(/<p>Once|<p>This link/, (m) => `${linkButton(url, 'Update your card')}${m}`));
 
-export function sendApprovedCharged(to: string, firstName: string, sku: string, amountCents: number, opts: { autoShip: boolean; intervalDays: number }): Promise<void> {
+// amountCents = what was charged today; renewalCents = the full price each auto-ship refill bills (a first-order offer lowers only the first charge).
+export function sendApprovedCharged(to: string, firstName: string, sku: string, amountCents: number, opts: { autoShip: boolean; intervalDays: number; renewalCents: number }): Promise<void> {
   const amt = usd(amountCents);
   const ship = isGlp1(sku)
     ? `Your medication ships after the pharmacy fills it. We are placing the order for you now, and it goes to the shipping address you confirmed. We'll email you tracking as soon as it ships.`
     : `Your kit ships direct. Our pharmacy partner ships your six-patch set straight to the address you confirmed. Your kit is prepared within 1–3 business days and ships by ground; delivery typically takes 3–5 business days after it ships. You will get a shipping confirmation email with tracking.`;
   const renew = opts.autoShip
-    ? `Your next order ships every ${opts.intervalDays} days at ${amt} until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.\n\n`
+    ? `Your next order ships every ${opts.intervalDays} days at ${usd(opts.renewalCents)}${opts.renewalCents === amountCents ? '' : ', the full monthly price,'} until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.\n\n`
     : '';
   const text = `Hi ${firstName},\n\nOne of our network's licensed physicians has reviewed your answers and approved your ${laneProduct(sku)}. Your card was charged ${amt} today.\n\n` +
     `What happens next\n${ship}\n\n${renew}${HELP}\n\n${SIGN}\n\n${laneFooter(sku)}`;

@@ -1,5 +1,6 @@
 // HTML for the partner e-sign pages. No frameworks, inline CSS (same look as consent-sign).
 import { esc } from './agreement';
+import type { Kind } from './documents';
 
 const CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#0f172a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 56px}
@@ -31,16 +32,17 @@ export const renderError = (title: string, msg: string) =>
 const field = (label: string, name: string, value: string, extra = '', hint = '') =>
   `<div class="field"><label>${label}</label><input type="text" name="${name}" value="${esc(value)}" ${extra}>${hint}</div>`;
 
-export function renderForm(o: { docHtml: string; business: string; query: string; error?: string; legalName?: string; title?: string }): string {
-  return page('Sign your partner agreement', `
-<h1>Partner agreement</h1>
+export function renderForm(o: { kind: Kind; docHtml: string; business: string; query: string; error?: string; legalName?: string; title?: string }): string {
+  const partner = o.kind === 'partner';
+  return page(`Sign your ${o.kind} agreement`, `
+<h1>${partner ? 'Partner' : 'Ambassador'} agreement</h1>
 <p>Please read the agreement below, then sign at the bottom. &mdash; Dr. TJ</p>
 <div class="card"><div class="doc">${o.docHtml}</div></div>
 ${o.error ? `<div class="err">${esc(o.error)}</div>` : ''}
 <form method="post" action="?${esc(o.query)}"><div class="card">
 ${field('Your full legal name', 'legalName', o.legalName ?? '', 'autocomplete="name"')}
-${field('Your title', 'title', o.title ?? '', 'autocomplete="organization-title"')}
-${field('Business name', 'business', o.business, 'autocomplete="organization"')}
+${partner ? `${field('Your title', 'title', o.title ?? '', 'autocomplete="organization-title"')}
+${field('Business name', 'business', o.business, 'autocomplete="organization"')}` : ''}
 ${field('Typed signature', 'typedSignature', '', 'autocomplete="off"', '<div class="legend">Type your full legal name again. It must match.</div>')}
 <label class="check"><input type="checkbox" name="agree" value="on">
 <span>I agree to sign electronically and that my typed name is my signature.</span></label>
