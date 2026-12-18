@@ -11,14 +11,13 @@ TJ is pushing GLP-1 weight loss in greater DFW for January, carried by ambassado
 
 - $50 off the first GLP purchase only; full price after that.
 - Ambassador earns $50 on every paid GLP order, refills included.
-- Push Patch through January 10: $100 off, ambassador earns $100.
+- Push Patch through January 10: $100 off through an ambassador link only, ambassador earns $100.
 - Commissions are paid on patches and GLPs only.
 - The pharmacy fills and labels the syringes. Greater DFW only.
 - No price protection rule. One existing patient gets a special price (amount from TJ).
 
 ### Assumed (change on TJ's word)
 - The GLP discount goes to anyone, no link needed, and ends 11:59 p.m. Central, Sunday, January 10, 2027. The order date counts, not the approval date.
-- The $100 patch discount applies only through an ambassador link, so Heritage's full-price deal still works.
 - Heritage earns nothing on GLPs unless TJ adds it.
 - Ambassadors earn nothing on their own orders.
 
@@ -27,6 +26,17 @@ TJ is pushing GLP-1 weight loss in greater DFW for January, carried by ambassado
 2. **No-discount partners lose their credit.** `record-sale.ts` saves `partnerRef` for HERITAGE but no `partnerCode` or commission.
 3. **The GLP lane ignores ref links and discounts** in intake, in the quote and in the auto-ship subscription.
 4. Auto-ship renewals do create the next pharmacy order. No fix needed.
+
+## Build contract (locked 2026-12-18; TJ: "start building", $100 patch discount on ambassador links only)
+- **List cents:** glp1-sema 32500, glp1-tirzep 35000, glp1-reta 39500, one-time and every 28 days.
+- **Offer window:** orders placed up to and including 2027-01-10 23:59:59 America/Chicago (`2027-01-11T06:00:00Z` is the first closed instant). Server decides; the page only displays.
+- **Offers:** `ny27-glp-50` ($50 off, GLP lane, first GLP order for that contact, no link needed) and `ny27-patch-100` ($100 off, push-patch lane, only with an active ambassador ref). These are also the literal Stripe coupon ids in test and live: `duration: once`, no `redeem_by`, limited to the right products.
+- **Quote:** an offer sets `amountCents`, `couponId` and a new `offerId` (metadata `q_offerId`). It never sets `promotionCodeId`. A typed promo code and an offer never stack; the typed code wins.
+- **Charge:** `offerId` present means `discounts: [{ coupon: couponId }]` on the invoice or the subscription. A saved quote is honored after the window closes. Never charge more than `quote.amountCents`.
+- **Ambassador code (Stripe promotion code metadata):** `partner: 'true'`, `type: 'ambassador'`, `clientDiscount: '0'` (attribution only), `commission: '100'` (patch), `commissionGlp1: '50'`, `email`, `business` (display name).
+- **Commission:** GLP lane uses `commissionGlp1` (missing = 0), patch lane uses `commission`. Own order (ambassador email equals order email, case-insensitive) = 0. First orders are credited from the quote; renewals and one-box refills need the code to still be active. Stored on every `Orders` row as `partnerCode` + `partnerCommissionUSD`.
+- **Links:** `/go/glp-1?ref=CODE` and `/go/push-patch?ref=CODE&a=1`. `a=1` only changes displayed text. Storage key and 90-day life match the existing `pp-ref`.
+- **Payouts:** read live `Orders` rows with a `partnerCode`; skip fully refunded orders (checked in Stripe).
 
 ## Tasks
 
@@ -112,7 +122,7 @@ model: opus
 Orders already in progress keep the price they were quoted.
 
 ## Still needed from TJ
-- The special price for the first ambassador.
+- The special price for the one existing Reta patient.
 - Which days DFW deliveries go out, and who drives.
 - Whether the $100, $125 and $150 medicine costs hold at the highest doses.
 - The attorney's read of the ambassador agreement.
