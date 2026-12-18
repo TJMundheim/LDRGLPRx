@@ -142,7 +142,7 @@ model: opus
 
 ✓ DONE WHEN: every checklist item is checked and the work is committed to main (this repo uses no PRs).
 
-## Result (2026-12-17, built, NOT deployed)
+## Result (built 2026-12-17, deployed 2026-12-18 except the HR report, step 5)
 Built test-first by subagents, reviewed by Opus. Tests: weight-season 29/29, challenge-board 73/73, team-board 12/12, hr-report 24/24, race-weekly 12/12, points-scorer 9/9, cdk 163/163, app 757 pass + the 7 known flakes; app, lambda and website builds OK.
 
 Review fixes:
