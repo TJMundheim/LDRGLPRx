@@ -21,11 +21,12 @@ describe('new year offer window', () => {
   });
   // Runs the real browser script against a fake page and reports whether the $100 line became visible.
   const shows = (search: string, now = '2026-12-20T12:00:00Z') => {
-    const el = { hidden: true };
-    const doc = { addEventListener: (_: string, f: () => void) => f(), getElementById: () => el };
+    const els = [{ hidden: true }, { hidden: true }]; // hero line + the one above the blends
+    const doc = { addEventListener: (_: string, f: () => void) => f(), querySelectorAll: (q: string) => (q === '[data-pp-ambassador]' ? els : []) };
     class FakeDate extends Date { static now() { return Date.parse(now); } }
     new Function('location', 'document', 'Date', ambassadorLineScript())({ search }, doc, FakeDate);
-    return !el.hidden;
+    expect(els[0]!.hidden).toBe(els[1]!.hidden);
+    return !els[0]!.hidden;
   };
   it('the $100 line needs a=1 and a well-formed ref', () => {
     expect(shows('?ref=ROBIN-1&a=1')).toBe(true);

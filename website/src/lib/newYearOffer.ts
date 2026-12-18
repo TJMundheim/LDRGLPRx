@@ -9,11 +9,11 @@ export function isNewYearOfferOpen(now: Date = new Date()): boolean {
 }
 
 /**
- * Inline browser script: shows the $100 line (#pp-ambassador) only for ?a=1 with a well-formed ?ref= (same rule as the stored
+ * Inline browser script: shows the $100 line ([data-pp-ambassador], in the hero and above the blends) only for ?a=1 with a well-formed ?ref= (same rule as the stored
  * pp-ref) while the window is open. Display only; never stored. Without a ref the server gives no discount, so the line stays hidden.
  */
 export function ambassadorLineScript(): string {
-  return `(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||'').trim().toUpperCase();if(q.get('a')!=='1'||!/^[A-Z0-9-]{2,30}$/.test(r)||Date.now()>=Date.parse('${NY_OFFER_END_ISO}'))return;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('pp-ambassador');if(e)e.hidden=false;});}catch(e){}})();`;
+  return `(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||'').trim().toUpperCase();if(q.get('a')!=='1'||!/^[A-Z0-9-]{2,30}$/.test(r)||Date.now()>=Date.parse('${NY_OFFER_END_ISO}'))return;document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-pp-ambassador]').forEach(function(e){e.hidden=false;});});}catch(e){}})();`;
 }
 
 /** Inline browser script: hides every [data-ny-offer] element once the window has closed. */

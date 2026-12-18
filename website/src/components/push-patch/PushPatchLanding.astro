@@ -195,6 +195,7 @@ const SCREEN_CLIENT = {
             <li>Lab-tested ingredients</li>
             <li>No needle, one patch a week</li>
           </ul>
+          {showAmbassadorLine && <p class="pp-ambassador pp-ambassador-hero" data-pp-ambassador hidden>$100 off is applied at checkout for orders placed by January 10.</p>}
           <div class="pp-ctas">
             <a class="pp-cta" href="#blends" onclick="window.posthog && posthog.capture('lp_patch_cta_hero')">Choose your blend</a>
             <a class="pp-cta pp-cta-2" href={PP_COORD_HREF} data-pp-coord="hero" onclick={`window.posthog && posthog.capture('pp_coordinator_click', {src: 'hero', page: '${PP_COORD_SRC}'})`}>{PP_COORD_LABEL}</a>
@@ -394,7 +395,7 @@ const SCREEN_CLIENT = {
       <p class="pp-eyebrow">Choose your blend</p>
       <h2>Seven blends. Six patches each. Six weeks.</h2>
       {/* TJ CONFIRM: "NAD+ Restore is the simplest place to start" is a soft recommendation drafted by the copywriter; approve or delete */}
-      {showAmbassadorLine && <p class="pp-ambassador" id="pp-ambassador" hidden>$100 off is applied at checkout for orders placed by January 10.</p>}
+      {showAmbassadorLine && <p class="pp-ambassador" data-pp-ambassador hidden>$100 off is applied at checkout for orders placed by January 10.</p>}
       <p class="pp-lead">Every blend ships as a six-patch set. The two high-dose NAD+ 1300 mg blends are NAD+ Restore at $700 and Metabolic (with MOTS-c) at $795; the other NAD+ blends are $650, and the Glutathione blend has no NAD+ and is $550. Not sure which fits? NAD+ Restore is the simplest place to start.</p>
 
       {/* TJ CONFIRM: all five proposed display names (NAD+ Restore, Repair, Calm Gut, Metabolic, Glutathione Radiance) and every per-blend benefit line */}
@@ -996,6 +997,7 @@ button.pp-cta:disabled { opacity: 0.6; cursor: default; }
 .pp-sec h2 { font-size: clamp(1.5rem, 4.2vw, 2.3rem); font-weight: 800; line-height: 1.15; margin: 0 0 1rem; color: var(--text); text-wrap: balance; }
 .pp-dark h2 { color: #ffffff; }
 .pp-ambassador { margin: 0 0 1rem; padding: .7rem 1rem; border-left: 4px solid var(--accent, #00b894); background: rgba(0,0,0,.04); border-radius: 8px; font-weight: 700; line-height: 1.5; }
+.pp-ambassador-hero { max-width: 34rem; margin: 0 auto 1.4rem; background: rgba(102,209,235,.12); border: 1px solid var(--accent, #66d1eb); color: #fff; text-align: center; }
 .pp-ambassador[hidden] { display: none; }
 .pp-lead { font-size: 1.05rem; line-height: 1.65; color: var(--muted); max-width: 68ch; margin: 0 0 1.2rem; }
 .pp-fine { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 0.8rem 0 0; }

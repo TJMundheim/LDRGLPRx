@@ -64,6 +64,7 @@ describe('GLP page and patch page', () => {
   });
   it('patch page line is gated by the tested script (a=1, a ref and the deadline), and not stored', () => {
     expect(pp).toContain('ambassadorLineScript()');
+    expect(pp.match(/data-pp-ambassador hidden>\$100 off is applied/g)).toHaveLength(2); // hero and above the blends
     expect(pp).not.toMatch(/setItem\([^)]*'a'/);
   });
 });
