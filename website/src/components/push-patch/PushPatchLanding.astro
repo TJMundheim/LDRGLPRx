@@ -17,6 +17,7 @@ import { SHOW_PP_STUDY, SHOW_PP_V2, CHARGE_ON_APPROVAL } from '../../lib/siteMod
 import CoaOrderScript from '../coa/CoaOrderScript.astro';
 import { PAY } from '../../data/paymentCopy';
 import { isNewYearOfferOpen, ambassadorLineScript } from '../../lib/newYearOffer';
+import { orderQuoteScript } from '../../lib/orderQuote';
 
 const description = 'A weekly iontophoresis patch that delivers peptide and NAD+ blends through the skin over 12 hours. No needles, no pills, no IV chair.';
 interface Props {
@@ -412,7 +413,7 @@ const SCREEN_CLIENT = {
             </div>
             <p class="pp-card-benefit">{BENEFITS[b.skuId]}</p>
             <p class="pp-card-formula">{b.formula}</p>
-            <button type="button" class="pp-cta pp-buy" data-sku={b.skuId} data-label={`Buy — $${b.priceUsd}`}>Buy — ${b.priceUsd}</button>
+            <button type="button" class="pp-cta pp-buy" data-sku={b.skuId} data-name={b.name} data-price-cents={Math.round(b.priceUsd * 100)} data-label={`Buy — $${b.priceUsd}`}>Buy — ${b.priceUsd}</button>
             <p class="pp-error" role="alert" hidden></p>
           </article>
         ))}
@@ -550,6 +551,26 @@ const SCREEN_CLIENT = {
       <form id="pp-screen-health" class="pp-modal-form" novalidate hidden>
         <div class="pp-modal-scroll">
           <h2 id="pp-health-title" class="pp-health-title" tabindex="-1">Your health questions</h2>
+          {CHARGE_ON_APPROVAL && (
+            <div class="coa-summary" id="coa-summary">
+              <div class="coa-sum-blend"><span id="coa-sum-name"></span><span id="coa-sum-blendprice"></span></div>
+              <div class="hf-field" id="coa-promo-wrap">
+                <label for="coa-promo">{PAY.promoCodeLabel}</label>
+                <div class="coa-promo-row">
+                  <input type="text" id="coa-promo" autocomplete="off" autocapitalize="characters" maxlength="30" />
+                  <button type="button" class="coa-apply" id="coa-promo-apply">{PAY.promoApplyButton}</button>
+                </div>
+              </div>
+              <div class="coa-sum-result" id="coa-sum-result" aria-live="polite">
+                <p class="coa-sum-msg" id="coa-sum-msg"></p>
+                <dl class="coa-sum-rows" id="coa-sum-rows" hidden>
+                  <div><dt>Price</dt><dd id="coa-sum-price"></dd></div>
+                  <div id="coa-sum-disc-row"><dt>Discount</dt><dd id="coa-sum-disc"></dd></div>
+                  <div class="coa-sum-total"><dt>Total</dt><dd id="coa-sum-total"></dd></div>
+                </dl>
+              </div>
+            </div>
+          )}
           <p class="pp-health-intro">{PAY.ppHealthIntro}</p>
           <p class="pp-health-count">9 short questions, then your signature.</p>
           <HealthForm identity={true} />
@@ -557,13 +578,15 @@ const SCREEN_CLIENT = {
             <div class="hf-field hf-check-field">
               <label><input type="checkbox" id="coa-marketing" /> <span>{PAY.marketingConsentLabel}</span></label>
             </div>
-            <div class="hf-field" id="coa-promo-wrap">
-              <label for="coa-promo">{PAY.promoCodeLabel}</label>
-              <input type="text" id="coa-promo" autocomplete="off" autocapitalize="characters" maxlength="30" />
-            </div>
           )}
         </div>
         <div class="pp-modal-foot pp-modal-foot-flow">
+          {CHARGE_ON_APPROVAL && (
+            <div class="coa-notcharged" id="coa-notcharged">
+              <p class="coa-nc-bold">{PAY.notChargedBold}</p>
+              <p class="coa-nc-body" id="coa-nc-body" data-tpl={PAY.notChargedBody} data-tpl-unknown={PAY.notChargedBodyUnknown}></p>
+            </div>
+          )}
           <p class="pp-health-missing" id="pp-health-missing" role="alert"></p>
           <p class="pp-health-err" id="pp-health-err" role="alert"></p>
           <button type="submit" class="pp-cta pp-modal-go" id="pp-health-go">{PAY.payButton}</button>
@@ -584,7 +607,8 @@ const SCREEN_CLIENT = {
 </BaseLayout>
 
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="pp" errId="pp-health-err" />}
-<script is:inline define:vars={{ API_BASE, SCREEN_CLIENT, PAY_LABEL_TEXT: PAY.payButton }}>
+{CHARGE_ON_APPROVAL && <script is:inline set:html={orderQuoteScript()} />}
+<script is:inline define:vars={{ API_BASE, SCREEN_CLIENT, PAY_LABEL_TEXT: PAY.payButton, COA_ON: CHARGE_ON_APPROVAL, COA_APPLIED: PAY.promoApplied, COA_FAIL: PAY.promoCheckFailed, COA_REF_FAIL: PAY.promoRefCheckFailed }}>
 (function () {
   var grid = document.getElementById('patch-grid');
   var dlg = document.getElementById('pp-screen');
@@ -694,14 +718,73 @@ const SCREEN_CLIENT = {
     catch (e) { dlg.scrollTop = Math.max(0, top); }
   }
 
+  // Stored partner/ambassador ref (localStorage first, then this tab's sessionStorage). Shared by the quote and the submit.
+  function storedRef() {
+    var ok = function (raw) { try { var o = JSON.parse(raw); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? o.ref : ''; } catch (e) { return ''; } };
+    var ls = '', ss = '';
+    try { ls = ok(localStorage.getItem('pp-ref')); } catch (e) {}
+    try { ss = ok(sessionStorage.getItem('pp-ref')); } catch (e) {}
+    return ls || ss || '';
+  }
+
+  // ---- Order summary + code box (charge-on-approval only) ----
+  var quote = null, promo = null, promoWrap = null;
+  if (COA_ON && window.PPQuote && document.getElementById('coa-promo')) (function () {
+    promo = document.getElementById('coa-promo');
+    promoWrap = document.getElementById('coa-promo-wrap');
+    var applyBtn = document.getElementById('coa-promo-apply');
+    var elName = document.getElementById('coa-sum-name'), elBP = document.getElementById('coa-sum-blendprice');
+    var elMsg = document.getElementById('coa-sum-msg'), elRows = document.getElementById('coa-sum-rows');
+    var elPrice = document.getElementById('coa-sum-price'), elDisc = document.getElementById('coa-sum-disc'), elTotal = document.getElementById('coa-sum-total');
+    var elDiscRow = document.getElementById('coa-sum-disc-row'), elNc = document.getElementById('coa-nc-body');
+    var tpl = elNc ? elNc.getAttribute('data-tpl') : '', tplU = elNc ? elNc.getAttribute('data-tpl-unknown') : '';
+    var F = window.PPQuote.fmt;
+    function render(v) {
+      elName.textContent = cur ? (cur.name || '') : '';
+      elBP.textContent = v.listCents ? F(v.listCents) : '';
+      var msg = '', rows = false;
+      if (v.status === 'applied') { msg = COA_APPLIED.replace('{code}', v.appliedCode); rows = true; }
+      else if (v.status === 'refquote') rows = true;
+      else if (v.status === 'rejected') msg = v.error;
+      else if (v.status === 'failed') msg = COA_FAIL;
+      else if (v.status === 'refquote-failed') msg = COA_REF_FAIL;
+      elMsg.textContent = msg;
+      elMsg.className = 'coa-sum-msg' + (v.status === 'rejected' || v.status === 'failed' || v.status === 'refquote-failed' ? ' coa-sum-bad' : '');
+      elRows.hidden = !rows;
+      if (rows) { elPrice.textContent = F(v.listCents); elDisc.textContent = '\u2212' + F(v.discountCents); elTotal.textContent = F(v.totalCents); elDiscRow.hidden = v.discountCents <= 0; }
+      var unresolved = v.status === 'failed' || v.status === 'refquote-failed';
+      if (elNc) elNc.textContent = v.listCents ? (unresolved ? tplU : tpl.replace('{total}', F(v.totalCents))) : '';
+    }
+    quote = window.PPQuote.create({
+      getRef: storedRef,
+      getW: function () { return window.__coa && window.__coa.w ? window.__coa.w() : ''; },
+      onChange: render,
+      post: function (body) {
+        return Promise.race([new Promise(function (_, no) { setTimeout(no, 8000); }), fetch(API_BASE + '/api/push-patch-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }, function () { return { status: r.status, json: null }; }); })]);
+      },
+    });
+    function typed() { return promoWrap.hidden ? '' : promo.value.trim().toUpperCase(); }
+    function apply(ev) { if (promoWrap.hidden) return; var c = typed(); var v = quote.view(); if (c === v.checkedCode && (v.pending || !c || v.status === 'applied' || (v.status !== 'none' && !(ev && (ev.type === 'click' || ev.type === 'keydown'))))) return; quote.check(c, !!storedRef() && !c); }
+    applyBtn.addEventListener('click', apply);
+    promo.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); apply(ev); } });
+    promo.addEventListener('change', apply);
+    promo.addEventListener('blur', apply);
+    window.__ppQuoteTyped = typed;
+    window.__ppQuoteOpen = function () { quote.reset(cur.skuId, cur.priceCents); if (cur) elName.textContent = cur.name || ''; };
+    window.__ppQuoteRef = function () { if (storedRef()) quote.check('', true); };
+  })();
+
   function openModal(btn) {
-    cur = { btn: btn, skuId: btn.getAttribute('data-sku'), label: btn.getAttribute('data-label') };
+    cur = { btn: btn, skuId: btn.getAttribute('data-sku'), label: btn.getAttribute('data-label'), name: btn.getAttribute('data-name') || '', priceCents: parseInt(btn.getAttribute('data-price-cents') || '0', 10) || 0 };
     detail.reset();
     health.reset();
     if (window.PPHealth) window.PPHealth.clearHealthErrors();
     healthErr.textContent = '';
     healthMissing.textContent = '';
     setHealthBusy(false);
+    if (promo) promo.value = '';
+    if (quote) window.__ppQuoteOpen();
     var fsAll = detail.querySelectorAll('.pp-q');
     for (var q = 0; q < fsAll.length; q++) delete fsAll[q].dataset.answered;
     var flagged = detail.querySelectorAll('.pp-q-missing, .pp-q-miss');
@@ -774,6 +857,7 @@ const SCREEN_CLIENT = {
     track('lp_patch_screen_pass', { skuId: cur.skuId, path: 'detailed' });
     show('health');
     healthTitle.focus();
+    if (quote) window.__ppQuoteRef();
   }
 
   // Editing any field clears the "still missing" message.
@@ -804,17 +888,35 @@ const SCREEN_CLIENT = {
       dlg.scrollTop = Math.max(0, target);
       try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
     } })) return;
+    // A typed code that has not been checked yet (or was rejected) is never skipped silently.
+    if (quote && quote.needsApply(window.__ppQuoteTyped())) {
+      setHealthBusy(true);
+      var mine = cur;
+      quote.ensure(window.__ppQuoteTyped()).then(function (res) {
+        if (cur !== mine) return;
+        setHealthBusy(false);
+        if (!dlg.open) return;
+        if (res === 'rejected') {
+          var pr = promo.getBoundingClientRect(), dr2 = dlg.getBoundingClientRect();
+          dlg.scrollTop = Math.max(0, dlg.scrollTop + (pr.top - dr2.top) - 96);
+          try { promo.focus({ preventScroll: true }); } catch (e) { promo.focus(); }
+          return;
+        }
+        sendHealth();
+      });
+      return;
+    }
+    sendHealth();
+  });
+
+  function sendHealth() {
+    if (busy || !cur || !cur.answers) return;
+    var H = window.PPHealth;
     var payload = H.collectHealth();
     payload.skuId = cur.skuId;
     payload.screening = { version: C.version, answers: cur.answers };
     payload.testToken = window.__ppT || undefined;
-    (function () {
-      var ok = function (raw) { try { var o = JSON.parse(raw); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? o.ref : ''; } catch (e) { return ''; } };
-      var ls = '', ss = '';
-      try { ls = ok(localStorage.getItem('pp-ref')); } catch (e) {}
-      try { ss = ok(sessionStorage.getItem('pp-ref')); } catch (e) {}
-      payload.ref = ls || ss || undefined;
-    })();
+    payload.ref = storedRef() || undefined;
     (function () {
       var how = document.getElementById('f-heard-how'), who = document.getElementById('f-heard-who'), em = document.getElementById('f-heard-email');
       var h = {};
@@ -859,7 +961,7 @@ const SCREEN_CLIENT = {
     }).catch(function () {
       healthFail('We could not open checkout. Please check your connection and try again.');
     });
-  });
+  }
 
   detail.addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1140,6 +1242,23 @@ button.pp-cta:disabled { opacity: 0.6; cursor: default; }
 .pp-health-err { margin: 0 0 0.7rem; font-size: 0.9rem; line-height: 1.45; font-weight: 600; color: #fca5a5; text-align: center; }
 .pp-health-err:empty { display: none; }
 .pp-modal-foot.pp-modal-foot-flow { position: static; }
+.coa-summary { margin: 0 0 1.1rem; padding: 0.9rem 1rem; border: 1px solid var(--ink-line); border-radius: 10px; background: rgba(34, 211, 238, 0.06); color: var(--on-ink); }
+.coa-sum-blend { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; }
+.coa-promo-row { display: flex; gap: 0.5rem; }
+.coa-promo-row input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--on-ink); background: var(--ink-2); border: 1px solid var(--ink-line); border-radius: 8px; padding: 0.5rem 0.8rem; color-scheme: dark; text-transform: uppercase; }
+.coa-promo-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.coa-summary label { display: block; font-size: 0.95rem; font-weight: 600; color: #fff; margin: 0 0 0.4rem; }
+.coa-apply { min-height: 44px; min-width: 5rem; padding: 0 1rem; font-size: 1rem; font-weight: 700; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.coa-sum-msg { margin: 0.5rem 0 0; font-size: 0.92rem; line-height: 1.45; font-weight: 600; }
+.coa-sum-msg:empty { display: none; }
+.coa-sum-bad { color: #fca5a5; }
+.coa-sum-rows { margin: 0.6rem 0 0; }
+.coa-sum-rows > div { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.2rem 0; font-size: 0.95rem; }
+.coa-sum-rows dt, .coa-sum-rows dd { margin: 0; }
+.coa-sum-total { border-top: 1px solid var(--ink-line); margin-top: 0.3rem; padding-top: 0.4rem !important; font-weight: 800; font-size: 1.05rem !important; }
+.coa-notcharged { margin: 0 0 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid var(--accent); border-left-width: 4px; border-radius: 8px; background: rgba(34, 211, 238, 0.1); color: var(--on-ink); }
+.coa-nc-bold { margin: 0 0 0.3rem; font-weight: 800; font-size: 1rem; line-height: 1.4; }
+.coa-nc-body { margin: 0; font-size: 0.95rem; line-height: 1.5; }
 .pp-health-count { margin: 0 0 1.1rem; font-size: 0.8rem; line-height: 1.5; color: var(--on-ink-muted); }
 .pp-health-missing { margin: 0 0 0.8rem; padding: 0.7rem 0.9rem; font-size: 1.05rem; line-height: 1.4; font-weight: 700; color: #fecaca; text-align: center; background: rgba(248, 113, 113, 0.14); border: 1px solid #f87171; border-radius: 8px; }
 .pp-health-missing:empty { display: none; }

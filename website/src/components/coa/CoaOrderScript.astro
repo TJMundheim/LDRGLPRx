@@ -22,6 +22,7 @@ const { lane, errId } = Astro.props;
     try { if (ok(sessionStorage.getItem('pp-ref'))) return true; } catch (e) {}
     return false;
   }
+  window.__coa = { w: function () { return w; } };
   var promoWrap = document.getElementById('coa-promo-wrap');
   if (promoWrap && partnerRef()) promoWrap.hidden = true;
 
