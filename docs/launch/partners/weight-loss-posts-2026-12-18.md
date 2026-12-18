@@ -7,29 +7,24 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 - **Make it yours.** Fill in the [brackets] with what's true for you, and cut any line that isn't.
 - **Always keep the line that says you earn a commission.** It's honest, it's required, and people trust you more for it.
 - **Never** promise a number of pounds, give medical advice, or share anyone's name, story or health information. That includes telling people who your customers are.
-- Say "compounded." Never say "FDA-approved." The third medicine is always "GLP-3 · Reta."
+- **Say "GLP weight loss meds." Never name a specific one**, in a post, a comment or a message (TJ, 2026-12-18). People see the choices when they get to the site.
+- Say "compounded." Never say "FDA-approved."
 - **Pharmacy-filled syringes and home delivery are for greater DFW only.** Everyone else gets standard shipping.
 - **Check the group's rules.** If links or business posts aren't allowed, use Post 3.
 - Put your link in the first comment, not in the post.
 - **After January 10:** use Post 6, and delete the January 10 line from any other post.
 
-| | Every 4 weeks | First order, through January 10 |
-|---|---|---|
-| Semaglutide | $325 | $275 |
-| Tirzepatide | $350 | $300 |
-| GLP-3 · Reta | $395 | $345 |
-
-Any dose, same price. The $50 off is for someone's first GLP order with us.
+**Prices you can say:** from $325 a month, any dose, and $50 off someone's first GLP order through January 10. The site shows the price of each one.
 
 ## Post 1: Moms group (DFW)
 
 > Anybody else making the "this is the year" promise again? 🙋‍♀️
 >
-> If a GLP-1 has crossed your mind but the needles and measuring scared you off, this might help. With My4MLife, the pharmacy fills each syringe to the dose you're prescribed. No vial, no measuring, no math. Here in DFW, it comes to your door.
+> If GLP weight loss meds have crossed your mind but the needles and measuring scared you off, this might help. With My4MLife, the pharmacy fills each syringe to the dose you're prescribed. No vial, no measuring, no math. Here in DFW, it comes to your door.
 >
 > Full disclosure: I'm an ambassador, so I earn a commission if you order.
 >
-> Semaglutide is $325 a month, and your first order is $275 if you order by January 10. The online physician review is free. A licensed physician decides if it's right for you, and if it's not, you don't pay. It's compounded, and it's not for everybody.
+> It starts at $325 a month, and your first order is $50 off if you order by January 10. The online physician review is free. A licensed physician decides if it's right for you, and if it's not, you don't pay. It's compounded, and it's not for everybody.
 >
 > Link's in the comments. Ask me anything, and if I don't know, I'll find out.
 
@@ -37,7 +32,7 @@ Any dose, same price. The $50 off is for someone's first GLP order with us.
 
 ## Post 2: Gym or trainer
 
-> Something I wish more people heard before starting a GLP-1: some of the weight you lose can be muscle.
+> Something I wish more people heard before starting GLP weight loss meds: some of the weight you lose can be muscle.
 >
 > So if you're on one, or thinking about it, don't just eat less. Get your protein in first. Keep lifting. Keep walking. You want to be smaller AND stronger.
 >
@@ -57,7 +52,7 @@ Any dose, same price. The $50 off is for someone's first GLP order with us.
 >
 > Who's in with me? What's the one thing you're going to do for yourself?
 
-**If someone asks what you're doing about the weight:** "[I'm looking into a GLP-1 / I'm on a GLP-1] through My4MLife. A physician reviews everything online. I'm an ambassador for them, so I do earn a commission. Want me to send you the link?"
+**If someone asks what you're doing about the weight:** "[I'm looking into / I'm on] GLP weight loss meds through My4MLife. A physician reviews everything online. I'm an ambassador for them, so I do earn a commission. Want me to send you the link?"
 
 ## Post 4: Church friends or small group
 
@@ -77,7 +72,7 @@ Any dose, same price. The $50 off is for someone's first GLP order with us.
 >
 > I kept saying I'd fix it after the holidays. Well, here we are.
 >
-> My4MLife makes the GLP-1 part simple. Fill out a health form on your phone, a licensed physician reviews it for free, and your card isn't charged unless you're approved. In DFW the pharmacy fills the syringes and they come to your house. From $325 a month, $50 off your first order through January 10.
+> My4MLife makes GLP weight loss meds simple. Fill out a health form on your phone, a licensed physician reviews it for free, and your card isn't charged unless you're approved. In DFW the pharmacy fills the syringes and they come to your house. From $325 a month, $50 off your first order through January 10.
 >
 > It's compounded medicine and it's not for everybody. And I'm an ambassador, so I earn a commission.
 >
@@ -93,7 +88,7 @@ Any dose, same price. The $50 off is for someone's first GLP order with us.
 >
 > Try one thing today: protein first at your next meal, then a 10-minute walk.
 >
-> And if you've been fighting your weight for years, it may be worth asking a physician whether a GLP-1 makes sense for you. My4MLife does that review online for free. I'm an ambassador, so I earn a commission if you order. The medicine is compounded, and it's not for everybody.
+> And if you've been fighting your weight for years, it may be worth asking a physician whether GLP weight loss meds make sense for you. My4MLife does that review online for free. I'm an ambassador, so I earn a commission if you order. The medicine is compounded, and it's not for everybody.
 >
 > Link's in the comments. What's your one thing today?
 
@@ -116,13 +111,13 @@ Any dose, same price. The $50 off is for someone's first GLP order with us.
 ## Comment replies
 
 **"How much is it?"**
-> Semaglutide is $325 a month, tirzepatide is $350, and GLP-3 · Reta is $395. Same price at any dose. First order is $50 less through January 10.
+> It starts at $325 a month, and the price stays the same at any dose. The site shows each option. Your first order is $50 less through January 10.
 
 **"Is it safe?" or "Can I take it with my medicine?"**
 > That's a question for the physician, not me. List everything you take on the health form and they'll look at it before anything is ordered.
 
-**"Is this the same as Ozempic?"**
-> No. It's compounded, so a pharmacy prepares it from a prescription. It isn't a brand name and it isn't FDA-approved. The physician can tell you if it makes sense for you.
+**"Which one is it?" or "Is this the same as Ozempic?"**
+> It's compounded, so a pharmacy prepares it from a prescription. It isn't a brand name and it isn't FDA-approved. You'll see the choices on the site, and the physician decides what makes sense for you.
 
 **"I can get it cheaper online."**
 > You probably can! What I like about this one is the pharmacy fills the syringes for you and it's delivered here in DFW.

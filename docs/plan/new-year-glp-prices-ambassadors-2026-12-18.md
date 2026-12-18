@@ -122,7 +122,8 @@ model: opus
 Orders already in progress keep the price they were quoted.
 
 ## Still needed from TJ
-- The special price for the one existing Reta patient.
+- The special price for the one existing Reta patient. **Needed before 2027-01-03**, when that patient's reorder reminder goes out; otherwise the refill page shows the new list price.
+- (Decided 2026-12-18) The first ambassador earns $50 on that patient's future refills: run `credit-refills` after the ambassador's code exists.
 - Which days DFW deliveries go out, and who drives.
 - Whether the $100, $125 and $150 medicine costs hold at the highest doses.
 - The attorney's read of the ambassador agreement.
