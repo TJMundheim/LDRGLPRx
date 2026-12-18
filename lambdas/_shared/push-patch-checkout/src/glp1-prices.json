@@ -5,9 +5,9 @@
     "glp1-reta": "price_1Uo6mkBSbDAyoIVy0kkh32F3"
   },
   "live": {
-    "glp1-sema": "price_1Uf54aBSbDAyoIVyjCJMDcRp",
-    "glp1-tirzep": "price_1Uf54bBSbDAyoIVy4am665mw",
-    "glp1-reta": "price_1Uf54cBSbDAyoIVyrD6qv1za"
+    "glp1-sema": "price_1Uo7FPBSbDAyoIVyNfjH5qs7",
+    "glp1-tirzep": "price_1Uo7FQBSbDAyoIVy9vxyRoLJ",
+    "glp1-reta": "price_1Uo7FRBSbDAyoIVyM7sdpI0M"
   },
   "refill": {
     "test": {
@@ -16,9 +16,9 @@
       "glp1-reta": "price_1Uo6mkBSbDAyoIVysvG3YnEF"
     },
     "live": {
-      "glp1-sema": "price_1Uf54aBSbDAyoIVylalhpg2E",
-      "glp1-tirzep": "price_1Uf54bBSbDAyoIVyNotVFJBg",
-      "glp1-reta": "price_1Uf54dBSbDAyoIVyTFxFZG1T"
+      "glp1-sema": "price_1Uo7FQBSbDAyoIVyD3at4BP2",
+      "glp1-tirzep": "price_1Uo7FQBSbDAyoIVyXee30mWZ",
+      "glp1-reta": "price_1Uo7FRBSbDAyoIVyYQFD04pa"
     }
   }
 }
