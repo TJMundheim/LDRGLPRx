@@ -129,9 +129,31 @@ describe('new flow: approve', () => {
     expect(chargeApprovedOrder).not.toHaveBeenCalled();
   });
 
-  it('a recordSale failure never blocks fulfilment', async () => {
-    seed(encOf());
+  it('recordSale fails twice: one retry, an alert with ids only, and fulfilment continues', async () => {
+    seed(encOf({ stripeMode: 'live' }));
     recordSale.mockRejectedValue(new Error('boom'));
+    expect(await decide({ ...ARGS, action: 'approve' })).toEqual({ kind: 'approved', mailOk: true, charge: 'paid' });
+    expect(recordSale).toHaveBeenCalledTimes(2);
+    expect(fulfillPushPatch).toHaveBeenCalled(); expect(m.sendApprovedCharged).toHaveBeenCalledTimes(1);
+    expect(m.alertTj).toHaveBeenCalledTimes(1);
+    const [subject, text, testMode] = m.alertTj.mock.calls[0];
+    expect(subject).toMatch(/ACTION NEEDED.*not recorded/);
+    for (const id of ['Contact: c1', 'Encounter: pp-cs_1', 'Invoice: in_1', 'record-order --contact c1 --encounter pp-cs_1 --mode live --apply']) expect(text).toContain(id);
+    expect(`${subject}${text}`).not.toMatch(/Jane|example\.com/);
+    expect(testMode).toBe(false);
+  });
+
+  it('recordSale works on the second try: no alert', async () => {
+    seed(encOf());
+    recordSale.mockRejectedValueOnce(new Error('blip'));
+    await decide({ ...ARGS, action: 'approve' });
+    expect(recordSale).toHaveBeenCalledTimes(2); expect(recordSale.mock.calls[1]).toEqual(recordSale.mock.calls[0]);
+    expect(m.alertTj).not.toHaveBeenCalled();
+  });
+
+  it('a failing record alert never blocks fulfilment either', async () => {
+    seed(encOf());
+    recordSale.mockRejectedValue(new Error('boom')); m.alertTj.mockRejectedValue(new Error('mail down'));
     expect(await decide({ ...ARGS, action: 'approve' })).toMatchObject({ kind: 'approved', charge: 'paid' });
     expect(fulfillPushPatch).toHaveBeenCalled();
   });

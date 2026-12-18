@@ -26,10 +26,16 @@ test('buildAuth: one year, active, optional fields', () => {
   assert.equal(buildAuth({ refills: 1, sku: 's', authorizedBy: 'x', providerId: 'p' }).signedByProviderId, 'p');
 });
 
-test('partnerRefFromSession: metadata wins, then partner promo code', () => {
-  assert.equal(partnerRefFromSession({ metadata: { partnerRef: 'AB' } }), 'AB');
-  assert.equal(partnerRefFromSession({ discounts: [{ promotion_code: { code: 'GLOW', metadata: { partner: 'true' } } }] }), 'GLOW');
-  assert.equal(partnerRefFromSession({ discounts: [{ promotion_code: { code: 'X', metadata: {} } }, { promotion_code: 'promo_1' }] }), undefined);
+test('partnerRefFromSession: metadata, quote metadata, discount code, then the typed code in q_promotionCodeId', async () => {
+  const codes = { promo_glow: { code: 'glow', metadata: { partner: 'true' } }, promo_x: { code: 'X', metadata: {} } };
+  const stripe = { promotionCodes: { retrieve: async (id) => { if (!codes[id]) throw new Error('No such promotion code'); return codes[id]; } } };
+  assert.equal(await partnerRefFromSession({ metadata: { partnerRef: 'AB' } }, stripe), 'AB');
+  assert.equal(await partnerRefFromSession({ metadata: { q_partnerRef: 'AMB1' } }, stripe), 'AMB1');
+  assert.equal(await partnerRefFromSession({ discounts: [{ promotion_code: codes.promo_glow }] }, stripe), 'GLOW');
+  assert.equal(await partnerRefFromSession({ discounts: [{ promotion_code: 'promo_x' }, { promotion_code: 'promo_glow' }] }, stripe), 'GLOW');
+  assert.equal(await partnerRefFromSession({ metadata: { q_promotionCodeId: 'promo_glow' } }, stripe), 'GLOW');
+  assert.equal(await partnerRefFromSession({ metadata: { q_promotionCodeId: 'promo_x' } }, stripe), undefined);
+  await assert.rejects(partnerRefFromSession({ metadata: { q_promotionCodeId: 'promo_gone' } }, stripe), /No such/); // loud: never drop a credit silently
 });
 
 test('grantProblem mirrors grantRefills rules', () => {
@@ -62,10 +68,10 @@ test('buildAuth with --product: manual fulfillment, catalog interval, sku = prod
   assert.throws(() => buildAuth({ refills: 2, authorizedBy: 'x', product: 'nope', now }), /unknown product/);
 });
 
-test('catalog mirrors decision-core rx-products.ts', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ts = readFileSync(new URL('../../lambdas/_shared/push-patch-decision-core/src/rx-products.ts', import.meta.url), 'utf8');
-  assert.ok(ts.includes(RX_PRODUCTS['gut-brain-rx'].name) && ts.includes('intervalDays: 30'));
+test('catalog is the decision-core one, GLPs included', async () => {
+  const core = await import('../../lambdas/_shared/push-patch-decision-core/src/rx-products.ts');
+  assert.equal(RX_PRODUCTS, core.RX_PRODUCTS);
+  for (const id of ['gut-brain-rx', 'glp1-sema', 'glp1-tirzep', 'glp1-reta']) assert.equal(parseArgs(['grant', '--contact', 'c', '--encounter', 'e', '--refills', '2', '--product', id, '--authorized-by', 'x']).flags.product, id);
 });
 
 test('grantProblem for a manual product: any non-push-patch lane, fulfilled or script-written, no refund, shipTo not required', () => {
@@ -94,4 +100,14 @@ test('parseArgs: --product accepted on grant, refuses unknown, ignored need for 
 test('buildAuth --expires overrides the one-year default', () => {
   const a = buildAuth({ refills: 2, authorizedBy: 'x', product: 'gut-brain-rx', expires: '2027-06-30', now: new Date('2026-11-18T00:00:00Z') });
   assert.equal(a.expiresAt, '2027-06-30T23:59:59.000Z');
+});
+
+test('grantProblem for a GLP: only the medicine the physician approved on that GLP order', () => {
+  const ok = { lane: 'glp1', sku: 'glp1-reta', state: 'script-written' };
+  assert.equal(grantProblem(ok, 'glp1-reta'), null); assert.equal(grantProblem({ ...ok, state: 'fulfilled' }, 'glp1-reta'), null);
+  assert.match(grantProblem({ ...ok, sku: 'glp1-sema' }, 'glp1-reta'), /approved for glp1-sema/);
+  assert.match(grantProblem({ ...ok, lane: 'leaky-gut' }, 'glp1-reta'), /not a GLP/);
+  for (const state of ['sent-to-provider', 'declined']) assert.match(grantProblem({ ...ok, state }, 'glp1-reta'), /not fulfilled or script-written/);
+  assert.match(grantProblem({ ...ok, refundStatus: 'refunded' }, 'glp1-reta'), /refund/);
+  assert.match(grantProblem({ ...ok, refillOf: 'x' }, 'glp1-reta'), /refill/);
 });

@@ -43,9 +43,10 @@ export async function priceLabel(sku: string, mode: Mode, product?: string): Pro
   } catch { return undefined; }
 }
 
+// The key must change whenever the params do (price, partner ref), or Stripe rejects the second click.
 export async function createCheckout(i: Input, exp: number): Promise<string | null> {
   const params = buildParams(i);
   if (!params) return null;
-  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}${i.special ? `-${specialId(i)}` : ''}` });
+  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}${i.special ? `-${specialId(i)}` : ''}${i.partnerRef ? `-${i.partnerRef}` : ''}` });
   return s.url ?? null;
 }

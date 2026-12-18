@@ -280,12 +280,15 @@ describe('GLP on demand: ambassador ref and special price', () => {
     expect(sent.create.mock.calls.map((c) => [c[0].mode, c[0].line_items])).toEqual([['payment', [{ price: 'price_sp_once', quantity: 1 }]], ['subscription', [{ price: 'price_sp_rec', quantity: 1 }]]]);
     expect(sent.create.mock.calls[0][1].idempotencyKey).toContain('price_sp_once'); // an earlier click at list price cannot collide
   });
-  it('no special price: list price, list ids and the same idempotency key as before', async () => {
+  it('no special price: list price and list ids; the partner ref is part of the idempotency key', async () => {
     auth.value = glp();
     expect((await get(link())).body).toContain('$395 every 28 days');
     await post({ ...link(), mode: 'one', ...answers });
     expect(sent.create.mock.calls[0][0].line_items[0].price).toBe('price_rx_glp1-reta_once');
-    expect(sent.create.mock.calls[0][1].idempotencyKey).toBe(`refill-pp-1-${future}-one`);
+    expect(sent.create.mock.calls[0][1].idempotencyKey).toBe(`refill-pp-1-${future}-one-AMB1`);
+    auth.value = glp({ partnerRef: undefined }); // credit-refills ran between two clicks: the params differ, so the key must too
+    await post({ ...link(), mode: 'one', ...answers });
+    expect(sent.create.mock.calls[1][1].idempotencyKey).toBe(`refill-pp-1-${future}-one`);
   });
   it.each([
     ['null', null, {}], ['not an object', 300, {}], ['no amount', { ...SP, amountCents: undefined }, {}], ['dollars typed as text', { ...SP, amountCents: '30000' }, {}], ['zero', { ...SP, amountCents: 0 }, {}],

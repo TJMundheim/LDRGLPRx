@@ -6,7 +6,7 @@ import { getStripeClient } from '@my4mlife/stripe-client';
 import { sendApprovedCharged, sendCardFailed, sendDeclinedNothingCharged, alertTj } from './emails';
 import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
 import { chargeApprovedOrder } from './charge';
-import { recordSale } from './record-sale';
+import { recordSaleSafely } from './record-sale-safely';
 import { buildCardUpdateUrl } from './card-update-link';
 import { pickProvider } from './signing-provider';
 import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
@@ -97,8 +97,7 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   const providerName = a.provider?.name ?? enc.signedByName;
   const providerId = a.provider?.id ?? enc.signedByProviderId;
   const dose = a.dose ?? enc.dose;
-  try { await recordSale({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); }
-  catch { console.error('[decide] record-sale-failed'); } // the charge stands; never block fulfilment
+  await recordSaleSafely({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); // never throws: the charge stands
   const refills = clampRefills(a.refills ?? (typeof enc.approvedRefills === 'number' ? enc.approvedRefills : undefined));
   let granted = !!enc.refillAuth;
   if (refills > 0 && !granted) {

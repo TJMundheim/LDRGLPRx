@@ -50,7 +50,14 @@ export const fullyRefunded = (ch, amountCents) => !!ch?.refunded || (amountCents
 /** Newest `created` (unix seconds) in a Stripe list, 0 when empty. */
 export async function newest(items) { let t = 0; for await (const x of items) t = Math.max(t, x.created ?? 0); return t; }
 
-/** One credit per partner order. `refunded` = full refund inside the window, `held` = disputed: neither is owed. `review` = a person should look. */
+/** Every dispute on the charge is closed as won, so the money stayed with us. */
+async function disputesWon(stripe, charge) {
+  let n = 0;
+  for await (const d of stripe.disputes.list({ charge, limit: 100 })) { if (d.status !== 'won') return false; n++; }
+  return n > 0;
+}
+
+/** One credit per partner order. `refunded` = full refund inside the window, `held` = disputed and not won: neither is owed. `review` = a person should look. */
 export async function creditOrders({ stripe, partners, orders }) {
   const out = [];
   for (const o of orders) {
@@ -84,7 +91,7 @@ export async function creditOrders({ stripe, partners, orders }) {
       credit.refunded = credit.refundedAt <= (ch.created ?? credit.at / 1000) + REFUND_WINDOW_S;
       if (!credit.refunded) notes.push('refunded in full more than 30 days after payment, so the commission stands');
     }
-    if (ch?.disputed) { credit.held = true; notes.push('the charge is disputed (chargeback); decide by hand'); }
+    if (ch?.disputed && !(await disputesWon(stripe, ch.id))) { credit.held = true; notes.push('the charge is disputed (chargeback); decide by hand'); }
     out.push({ refunded: false, ...credit, chargeId: ch?.id, ...(notes.length ? { review: notes.join('; ') } : {}) });
   }
   return out;

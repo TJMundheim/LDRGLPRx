@@ -117,6 +117,28 @@ test('a disputed charge is listed for review and not counted until a person deci
   assert.match(warningLines(c).join('\n'), /order \.\.\.aaaaaa {2}\$50\.00 {2}NOT counted: .*dispute/);
 });
 
+test('a won dispute is payable again; pending, lost, mixed or unreadable ones stay held', async () => {
+  const disputes = (...statuses) => ({ disputes: { list: () => list(statuses.map((status) => ({ status }))) } });
+  const held = { ...ok, disputed: true };
+  const won = await credits([row()], fake({ charge: held, ...disputes('won') }));
+  assert.equal(owed(won).length, 1); assert.equal(won[0].review, undefined);
+  for (const d of [['lost'], ['needs_response'], ['won', 'lost'], []]) assert.equal(owed(await credits([row()], fake({ charge: held, ...disputes(...d) }))).length, 0, d.join());
+});
+
+test('after a payout: a clawback already subtracted or waived is not reported again; subtracted then won is paid back', async () => {
+  const now = Date.parse('2027-03-20T00:00:00Z');
+  const jan = { amount: 5000, metadata: { code: 'AMB1', month: '2027-01' }, created: PAID + 20 * DAY };
+  const feb = (meta) => ({ amount: 5000, metadata: { code: 'AMB1', month: '2027-02', gross: '100.00', subtracted: '50.00', ...meta }, created: PAID + 50 * DAY });
+  const ask = (over, meta) => refundsAfterPayout({ stripe: fake({ transfers: { list: () => list([feb(meta), jan]) }, ...over }), partners, orders: [row()], now });
+  const refunded = { charge: refundedCharge, ...refundsAt(25) };
+  assert.deepEqual(warningLines([], await ask(refunded, { subtracted_order_1: 'in_aaaaaa' })), []);
+  assert.deepEqual(warningLines([], await ask(refunded, { waived_order_1: 'in_aaaaaa' })), []);
+  assert.match(warningLines([], await ask(refunded, {})).join('\n'), /aaaaaa {2}\$50\.00 {2}paid in 2027-01, then refunded/);
+  const won = { charge: { ...ok, disputed: true }, disputes: { list: () => list([{ status: 'won', created: PAID + 25 * DAY }]) } };
+  assert.match(warningLines([], await ask(won, { subtracted_order_1: 'in_aaaaaa' })).join('\n'), /PAY BACK[\s\S]*aaaaaa {2}\$50\.00/);
+  assert.deepEqual(await ask(won, {}), []);
+});
+
 test('after a payout: refunds within 30 days and disputes are reported; earlier or late refunds are not', async () => {
   const now = Date.parse('2027-02-20T00:00:00Z'), paidAt = PAID + 20 * DAY; // transfer 20 days after the order
   const s = (over) => fake({ charge: refundedCharge, transfers: { list: () => list([{ metadata: { code: 'AMB1', month: '2027-01' }, created: paidAt }]) }, ...over });
