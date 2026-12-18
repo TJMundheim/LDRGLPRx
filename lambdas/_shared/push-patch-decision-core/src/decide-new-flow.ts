@@ -113,7 +113,7 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   if (!(await claimFulfilment(a.contactId, a.encounterId))) return lostFulfilClaim(a.contactId, a.encounterId);
   const ctx = { contactId: a.contactId, encounterId: a.encounterId, enc, demo, session, sku, granted, providerName, dose };
   const mailOk = await allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
-    sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42, renewalCents: Number(enc.quote?.listCents ?? a.charge.amountCents) })]);
+    sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42, renewalCents: Number(enc.quote?.renewalCents ?? enc.quote?.listCents ?? a.charge.amountCents), autoShipPrice: autoShip && enc.quote?.renewalCents !== undefined })]);
   let fulfilled = false;
   try { fulfilled = !!(await load(a.contactId, a.encounterId)).enc.genesisOrderSentAt; } catch { /* treated as not fulfilled */ }
   if (!mailOk || !fulfilled) {

@@ -40,13 +40,13 @@ export async function quoteOrder(a: QuoteArgs): Promise<Quoted> {
   const partnerRef = partner?.partnerRef;
   const now = new Date();
   let hasPrior = false;
-  if (!patch && offersOpen(now)) {
+  if (!patch && a.autoShip !== true && offersOpen(now)) { // auto-ship always gets the $50: no history read, so no 503 from it
     try { hasPrior = await hasPriorGlp1Order(a.contactId, a.mode); } catch (e) {
       console.error('[push-patch-intake] order history read failed; refusing to guess the price', { error: (e as { name?: string })?.name ?? 'Error' });
       return fail(503, 'We could not confirm your price just now. Please try again in a minute.');
     }
   }
-  const offer = resolveOffer({ lane: a.lane, now, hasPriorGlp1Order: hasPrior, ambassador: partner?.ambassador === true });
+  const offer = resolveOffer({ lane: a.lane, now, hasPriorGlp1Order: hasPrior, ambassador: partner?.ambassador === true, autoShip: a.autoShip === true });
   const quote = buildOrderQuote({ ...base, promo, offer, partnerRef });
   return quote ? { ok: true, quote, stripe, partnerRef } : fail(503, 'product not yet available');
 }

@@ -260,6 +260,12 @@ describe('charge-on-approval emails', () => {
     forbidden(m);
   });
 
+  it('auto-ship $50: renewal at the auto-ship price, worded as such, never "full monthly price"', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', 'glp1-sema', 27500, { autoShip: true, intervalDays: 28, renewalCents: 27500, autoShipPrice: true });
+    expect(sent[0].text).toContain('Your next order ships every 28 days at $275.00, your auto-ship price, until you cancel.');
+    expect(sent[0].text).not.toContain('full monthly price');
+  });
+
   it('auto-ship at one price reads exactly as before', async () => {
     await sendApprovedCharged('j@example.com', 'Jane', 'glp1-sema', 32500, { autoShip: true, intervalDays: 28, renewalCents: 32500 });
     expect(sent[0].text).toContain('Your next order ships every 28 days at $325.00 until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.');

@@ -307,18 +307,27 @@ describe('glp1 exit', () => {
     expect(FORMAT_RULES).toContain('/go/glp-1');
     expect(COORDINATOR_RULE).toContain('/go/glp-1');
     expect(GLP1_RULE).toContain('See your GLP options');
-    expect(new Set(GLP1_RULE.match(/\$\s?\d+/g) ?? [])).toEqual(new Set(['$325', '$350', '$395']));
+    expect(new Set(GLP1_RULE.match(/\$\s?\d+/g) ?? [])).toEqual(new Set(['$325', '$350', '$395', '$275', '$300', '$345', '$50']));
     expect(GLP1_RULE).toMatch(/never state a dose/i);
     expect(GLP1_RULE).toMatch(/never call it a free visit/i);
     expect(guard('Sema is $325 a month, any dose. /go/glp-1').blocked).toBe(false);
     expect(guard('Tirzep is $350 and Reta is $395. /go/glp-1').blocked).toBe(false);
-    for (const bad of ['$375', '$399', '$275', '$50 off', '$300']) expect(guard(`GLP-1 is ${bad} a month. /go/glp-1`).blocked).toBe(true);
+    for (const bad of ['$375', '$399', '$250', '$50 off', '$50', '$400']) expect(guard(`GLP-1 is ${bad} a month. /go/glp-1`).blocked).toBe(true);
+    expect(guard('Auto-ship is $275 for Sema, $300 for Tirzep and $345 for Reta every 4 weeks. /go/glp-1').blocked).toBe(false);
+    expect(guard('With auto-ship you keep $50 off every order. /go/glp-1').blocked).toBe(false);
+    expect(guard('Auto-ship saves you $50 on every order. /go/glp-1').blocked).toBe(false);
+    expect(guard('Take $50 off your first month. You can also choose auto-ship. /go/glp-1').blocked).toBe(true);
+    expect(guard('Auto-ship takes $50 off your first order. /go/glp-1').blocked).toBe(true);
+    expect(guard('Take $50 off your first month. /go/glp-1').blocked).toBe(true); // not the auto-ship sense
+    expect(guard('Auto-ship is $275, plus $60 off. /go/glp-1').blocked).toBe(true);
+    expect(guard('Auto-ship is $50 a month. /go/glp-1').blocked).toBe(true); // a price, not a discount
     expect(GLP1_RULE).toMatch(/retatrutide/i);
   });
   it('New Year offer questions go to /go/glp-1 without quoting the discount', () => {
     expect(GLP1_RULE).toMatch(/New Year|offer|discount|deal/i);
     expect(GLP1_RULE).toMatch(/never quote (the|any) (discount|offer)/i);
     expect(LANE_TEXT).toContain('$325');
+    expect(LANE_TEXT).toContain('$275 for Sema, $300 for Tirzep and $345 for Reta');
     expect(LANE_TEXT).not.toContain('$375');
   });
 });

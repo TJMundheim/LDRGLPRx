@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Idempotent Stripe coupons for the New Year first-order offers (ids and amounts mirror push-patch-checkout/src/offers.ts).
+// Idempotent Stripe coupons for the New Year first-order offers and the GLP auto-ship $50 (ids and amounts mirror push-patch-checkout/src/offers.ts).
 //   node infra/scripts/new-year-coupons.mjs                          (dry run, default: read calls only)
 //   node infra/scripts/new-year-coupons.mjs --apply --mode test|live  (creates the missing coupons)
-// duration once, limited to the right products, no expiry: our code enforces the January 10 date, so a saved quote still works
-// at approval. An existing coupon that differs is reported and left alone (exit 1). Never edits, archives or deletes anything.
+// New Year coupons: duration once, limited to the right products, no expiry: our code enforces the January 10 date, so a saved quote still works
+// at approval. glp-autoship-50 (2026-12-18) is duration FOREVER, GLP products only: it sits on the subscription, so every refill is $50 off.
+// The charge code refuses to charge when it is not forever. An existing coupon that differs is reported and left alone (exit 1). Never edits, archives or deletes anything.
 // Keys: Secrets Manager `all-stripe-keys` (us-east-2), same names as @my4mlife/stripe-client.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +12,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const COUPONS = {
-  'ny27-glp-50': { name: 'New Year: $50 off first GLP order', amountOffCents: 5000 },
-  'ny27-patch-100': { name: 'New Year: $100 off Push Patch', amountOffCents: 10000 },
+  'ny27-glp-50': { name: 'New Year: $50 off first GLP order', amountOffCents: 5000, duration: 'once', kind: 'new-year-2027' },
+  'ny27-patch-100': { name: 'New Year: $100 off Push Patch', amountOffCents: 10000, duration: 'once', kind: 'new-year-2027' },
+  'glp-autoship-50': { name: 'GLP auto-ship: $50 off every order', amountOffCents: 5000, duration: 'forever', kind: 'glp-autoship' },
 };
 const sorted = (a) => [...new Set(a)].sort();
 
@@ -20,7 +22,7 @@ export function couponParams(id, products) {
   const c = Object.hasOwn(COUPONS, id) ? COUPONS[id] : undefined;
   if (!c) throw new Error(`unknown coupon ${id}`);
   if (!products.length) throw new Error(`no products for ${id}`); // an unlimited coupon would discount everything
-  return { id, name: c.name, amount_off: c.amountOffCents, currency: 'usd', duration: 'once', applies_to: { products: sorted(products) }, metadata: { kind: 'new-year-2027' } };
+  return { id, name: c.name, amount_off: c.amountOffCents, currency: 'usd', duration: c.duration, applies_to: { products: sorted(products) }, metadata: { kind: c.kind } };
 }
 
 /** existing: Stripe coupon (retrieved with applies_to expanded) or undefined. */
@@ -36,7 +38,7 @@ export function planCoupon(id, products, existing) {
 }
 
 /** Catalog price ids whose products the coupon covers. */
-export const couponPriceIds = (id, mode, { glp, patch }) => (id === 'ny27-glp-50'
+export const couponPriceIds = (id, mode, { glp, patch }) => (id.includes('glp')
   ? [...Object.values(glp[mode]), ...Object.values(glp.refill[mode])] : Object.values(patch[mode]));
 
 export function parseArgs(argv) {
@@ -72,7 +74,7 @@ async function main(o) {
     let existing;
     try { existing = await stripe.coupons.retrieve(id, { expand: ['applies_to'] }); } catch (e) { if (e.code !== 'resource_missing') throw e; }
     const plan = planCoupon(id, params.applies_to.products, existing);
-    const what = `$${params.amount_off / 100} off once, ${params.applies_to.products.length} products`;
+    const what = `$${params.amount_off / 100} off ${params.duration}, ${params.applies_to.products.length} products`;
     if (plan.action === 'exists') console.log(`${tag}: EXISTS (${what}) - no action`);
     else if (plan.action === 'mismatch') { console.error(`${tag}: MISMATCH on ${plan.fields.join(', ')} - left alone, needs a person`); process.exitCode = 1; }
     else if (!o.apply) console.log(`${tag}: WOULD create ${what}`);

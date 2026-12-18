@@ -5,7 +5,7 @@ import type { Offer } from './offers';
 
 export type QuoteLane = 'push-patch' | 'glp1';
 export interface QuotePromo { promotionCodeId: string; code: string; couponId?: string; amountOffCents?: number; percentOff?: number; attributionOnly?: boolean }
-export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string }
+export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; renewalCents?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string }
 
 // Mirrors infra/scripts/stripe-push-patch-prices.mjs BLENDS (priceUsd * 100). Keep in sync.
 const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
@@ -43,6 +43,7 @@ export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test
     q.amountCents = Math.max(0, listCents - i.offer.amountOffCents);
     q.couponId = i.offer.couponId;
     q.offerId = i.offer.offerId;
+    if (autoShip && i.offer.recurring) q.renewalCents = q.amountCents; // forever coupon: every refill is discounted
   }
   if (i.partnerRef) q.partnerRef = i.partnerRef;
   return q;
@@ -52,7 +53,7 @@ export function toQuoteMetadata(q: OrderQuote): Record<string, string> {
   const raw: Record<string, string | number | boolean | undefined> = {
     q_lane: q.lane, q_skuId: q.skuId, q_mode: q.mode, q_priceId: q.priceId,
     q_listCents: q.listCents, q_amountCents: q.amountCents, q_autoShip: q.autoShip,
-    q_intervalDays: q.intervalDays, q_promotionCodeId: q.promotionCodeId, q_promoCode: q.promoCode,
+    q_intervalDays: q.intervalDays, q_renewalCents: q.renewalCents, q_promotionCodeId: q.promotionCodeId, q_promoCode: q.promoCode,
     q_couponId: q.couponId, q_offerId: q.offerId, q_partnerRef: q.partnerRef,
   };
   const out: Record<string, string> = {};
@@ -72,6 +73,7 @@ export function fromQuoteMetadata(m: Record<string, string> | null | undefined):
   if (m['q_autoShip'] !== 'true' && m['q_autoShip'] !== 'false') return null;
   const q: OrderQuote = { lane, skuId: m['q_skuId'], mode, priceId: m['q_priceId'], listCents, amountCents, autoShip: m['q_autoShip'] === 'true' };
   if (m['q_intervalDays']) q.intervalDays = Number(m['q_intervalDays']);
+  if (m['q_renewalCents'] && Number.isFinite(Number(m['q_renewalCents']))) q.renewalCents = Number(m['q_renewalCents']);
   if (m['q_promotionCodeId']) q.promotionCodeId = m['q_promotionCodeId'];
   if (m['q_promoCode']) q.promoCode = m['q_promoCode'];
   if (m['q_couponId']) q.couponId = m['q_couponId'];

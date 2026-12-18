@@ -3,7 +3,7 @@
 // + typed signature → POST /api/push-patch-pre-intake {lane:'glp1'} → Stripe Checkout. Captures ?ref= for partner/ambassador attribution.
 // Data: src/data/glp1.ts, src/data/screening.ts. Private $2 test link (?t=<token>) handled below.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { GLP1_PRODUCTS, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS } from '../../data/glp1';
+import { GLP1_PRODUCTS, GLP1_AUTOSHIP_OFF_USD, GLP1_CONSENT_VERSION, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS } from '../../data/glp1';
 import { SCREENING } from '../../data/screening';
 import { PAY } from '../../data/paymentCopy';
 import { CHARGE_ON_APPROVAL } from '../../lib/siteMode';
@@ -11,7 +11,7 @@ import CoaOrderScript from '../coa/CoaOrderScript.astro';
 import { isNewYearOfferOpen, offerHideScript, GLP1_FIRST_ORDER_OFF_USD } from '../../lib/newYearOffer';
 
 const title = 'Lose weight with a GLP-1 — My4MLife';
-const description = 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. From $325 for one month, any dose.';
+const description = 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. From $275 a month on auto-ship, or $325 for one month, any dose.';
 const canonical = 'https://www.my4mlife.com/go/glp-1';
 const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
 const SCREEN = SCREENING['glp1'];
@@ -56,39 +56,47 @@ const BENEFITS: Record<string, string> = {
   </script>
 </Fragment>
 
-<div class="g1" id="g1-root" data-api={API_BASE}>
+<div class="g1" id="g1-root" data-api={API_BASE} data-plan-pick={PAY.glp1PlanPick || undefined}>
   <header class="g1-top"><a class="g1-mark" href="/">My<b>4M</b>Life</a></header>
 
   <section class="g1-hero">
     <div class="g1-wrap">
       <h1>Lose the weight with a GLP-1. <span>Prescribed by our network&rsquo;s licensed physicians.</span></h1>
       <p class="g1-sub">{PAY.glp1HeroSub}</p>
-      <ul class="g1-chips"><li>From $325 a month, any dose</li><li>Physician-reviewed</li><li>No visit to a clinic</li></ul>
+      <ul class="g1-chips"><li>From $275 a month on auto-ship</li><li>Physician-reviewed</li><li>No visit to a clinic</li></ul>
     </div>
   </section>
 
   <section class="g1-sec" id="products">
     <div class="g1-wrap">
       <h2>Choose your GLP-1</h2>
-      <p class="g1-lead">One price per medicine for one month, at any dose. Your physician picks the dose that fits you.</p>
+      <p class="g1-lead">One price per medicine at any dose. Your physician picks the dose that fits you. Auto-ship is the best price, $50 off every order.</p>
       {offerOpen && (
-        <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first GLP order, when you order by January 10. Refills are full price.</p>
+        <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 10. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.</p>
       )}
       <p class="g1-dfw">In greater Dallas&ndash;Fort Worth, the pharmacy fills each syringe to the dose your physician prescribes and it is delivered to your home. This is for greater DFW only. Everywhere else, your medicine ships by standard shipping. The physician review is free.</p>
       <p class="g1-call">Want a real person? Check the box on the form and a care coordinator will call you after you&rsquo;re approved. No call unless you ask.</p>
-      <div class="g1-auto">
-        <label class="g1-check"><input type="checkbox" id="g1-autoship" /> <span>{PAY.glp1AutoShip}</span></label>
-      </div>
-      <div class="g1-cards" id="g1-grid">
+      <fieldset class="g1-plan" id="g1-plan" aria-describedby="g1-plan-terms g1-plan-err">
+        <legend>How would you like to order?</legend>
+        <label class="g1-pick" for="g1-autoship"><input type="radio" name="g1-plan" id="g1-autoship" value="auto" /> <span><strong>Auto-ship every 4 weeks: ${GLP1_AUTOSHIP_OFF_USD} off every order</strong><small>Best price. Stays ${GLP1_AUTOSHIP_OFF_USD} off while auto-ship stays on.</small></span></label>
+        <label class="g1-pick" for="g1-once"><input type="radio" name="g1-plan" id="g1-once" value="once" /> <span><strong>One month only</strong><small>One order, no repeat charges.</small></span></label>
+        <p class="g1-plan-terms" id="g1-plan-terms">{PAY.glp1AutoShipTerms}</p>
+        <p class="g1-plan-err" id="g1-plan-err" role="alert"></p>
+      </fieldset>
+      <div class="g1-cards" id="g1-grid" data-plan="">
         {GLP1_PRODUCTS.map((p) => (
           <article class="g1-card">
-            <div class="g1-card-top"><h3>{p.name}</h3><span class="g1-price">${p.priceUsd}</span></div>
+            <div class="g1-card-top"><h3>{p.name}</h3></div>
+            <div class="g1-prices">
+              <button type="button" class="g1-pr g1-pr-auto" data-pick="auto" aria-pressed="false"><span>Auto-ship</span> <strong>${p.autoShipUsd}</strong> <em>every 4 weeks</em></button>
+              <button type="button" class="g1-pr g1-pr-once" data-pick="once" aria-pressed="false"><span>One month</span> <strong>${p.priceUsd}</strong></button>
+            </div>
             {offerOpen && (
-              <p class="g1-first" data-ny-offer>First order: <strong>${p.priceUsd - GLP1_FIRST_ORDER_OFF_USD}</strong> <span>(${GLP1_FIRST_ORDER_OFF_USD} off, first GLP order only, order by January 10). Refills ${p.priceUsd}.</span></p>
+              <p class="g1-first" data-ny-offer>First one-month order: <strong>${p.priceUsd - GLP1_FIRST_ORDER_OFF_USD}</strong> through January 10.</p>
             )}
             <p class="g1-benefit">{BENEFITS[p.skuId]}</p>
             <p class="g1-term">1 month, any dose</p>
-            <button type="button" class="g1-cta g1-buy" data-sku={p.skuId} data-label={p.name}>Buy {p.short}</button>
+            <button type="button" class="g1-cta g1-buy" data-sku={p.skuId} data-label={p.name} data-list={p.priceUsd} data-auto={p.autoShipUsd}>Buy {p.short}</button>
           </article>
         ))}
       </div>
@@ -193,6 +201,12 @@ const BENEFITS: Record<string, string> = {
           {CHARGE_ON_APPROVAL && <div class="g1-f"><label class="g1-check"><input type="checkbox" id="coa-marketing" /> <span>{PAY.marketingConsentLabel}</span></label></div>}
         </div>
         <div class="g1-foot-bar">
+          {CHARGE_ON_APPROVAL && (
+            <div class="g1-notcharged" id="g1-notcharged">
+              <p class="g1-nc-bold">{PAY.notChargedBold}</p>
+              <p class="g1-nc-body" id="g1-nc-body" data-tpl-auto={PAY.glp1NotChargedAuto} data-tpl={PAY.notChargedBody} data-tpl-unknown={PAY.notChargedBodyUnknown}></p>
+            </div>
+          )}
           <p class="g1-missing" id="g1-missing" role="alert"></p>
           <p class="g1-err" id="g1-health-err" role="alert"></p>
           <button type="submit" class="g1-cta g1-go" id="g1-pay" data-idle={PAY.payButton}>{PAY.payButton}</button>
@@ -212,7 +226,8 @@ const BENEFITS: Record<string, string> = {
 {offerOpen && <script is:inline set:html={offerHideScript()} />}
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="glp1" errId="g1-health-err" />}
 <script>
-  import { failedKnockouts, buildGlp1Body, GLP1_LANE } from '../../data/glp1';
+  import { failedKnockouts, buildGlp1Body, GLP1_LANE, GLP1_CONSENT_VERSION } from '../../data/glp1';
+  import { NY_OFFER_END_ISO } from '../../lib/newYearOffer';
   import { readFirstTouch } from '../../scripts/first-touch';
   import type { Glp1Health } from '../../data/glp1';
 
@@ -223,6 +238,7 @@ const BENEFITS: Record<string, string> = {
   const screen = $<HTMLFormElement>('g1-screen');
   const health = $<HTMLFormElement>('g1-health');
   const stop = $('g1-stop');
+  const PLAN_PICK = root.dataset.planPick || 'Please choose auto-ship or one month only before you buy.';
   const GENERIC = 'We could not open checkout. Please try again in a moment.';
   let cur: { btn: HTMLElement; skuId: string } | null = null;
   let answers: Record<string, boolean> | null = null;
@@ -255,6 +271,33 @@ const BENEFITS: Record<string, string> = {
   const dob = $<HTMLInputElement>('g1-dob');
   { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); dob.max = t.toISOString().slice(0, 10); }
 
+  const OFFER_END = Date.parse(NY_OFFER_END_ISO); // display only; the server decides
+  const plan = (): 'auto' | 'once' | '' => ($<HTMLInputElement>('g1-autoship').checked ? 'auto' : $<HTMLInputElement>('g1-once').checked ? 'once' : '');
+  const usd = (n: number) => '$' + n;
+  const syncPlan = () => {
+    const p = plan(); $('g1-grid').dataset.plan = p; $('g1-plan-err').textContent = '';
+    document.querySelectorAll<HTMLElement>('.g1-pr').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === p)));
+  };
+  $('g1-plan').addEventListener('change', syncPlan);
+  window.addEventListener('pageshow', syncPlan); // browser Back can restore a radio with no highlight
+  // The price rows in each card are another way to choose: they set the same radios.
+  $('g1-grid').addEventListener('click', (e) => {
+    const r = (e.target as HTMLElement).closest('.g1-pr') as HTMLElement | null;
+    if (!r) return;
+    $<HTMLInputElement>(r.dataset.pick === 'auto' ? 'g1-autoship' : 'g1-once').checked = true;
+    syncPlan();
+  });
+
+  // The accent box above the submit button: auto-ship states the exact price now and every 4 weeks; a one-month order
+  // during the offer window never promises an exact amount (the server decides the first-order discount).
+  function fillNotCharged(btn: HTMLElement) {
+    const el = document.getElementById('g1-nc-body'); if (!el) return;
+    const list = Number(btn.dataset.list), auto = Number(btn.dataset.auto);
+    if (plan() === 'auto') el.textContent = (el.dataset.tplAuto || '').split('{price}').join(usd(auto));
+    else if (Date.now() < OFFER_END) el.textContent = el.dataset.tplUnknown || '';
+    else el.textContent = (el.dataset.tpl || '').replace('{total}', usd(list));
+  }
+
   function open(btn: HTMLElement) {
     cur = { btn, skuId: btn.dataset.sku as string };
     screen.reset(); health.reset(); answers = null; busy = false;
@@ -265,7 +308,8 @@ const BENEFITS: Record<string, string> = {
     show('screen');
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     document.body.style.overflow = 'hidden';
-    track('lp_glp1_screen_open', { skuId: cur.skuId });
+    fillNotCharged(btn);
+    track('lp_glp1_screen_open', { skuId: cur.skuId, plan: plan() });
   }
   dlg.addEventListener('close', () => { document.body.style.overflow = ''; try { cur?.btn.focus(); } catch { /* */ } });
   const close = () => { if (dlg.open) dlg.close(); else dlg.removeAttribute('open'); };
@@ -273,7 +317,14 @@ const BENEFITS: Record<string, string> = {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   $('g1-grid').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('.g1-buy') as HTMLElement | null;
-    if (b) open(b);
+    if (!b) return;
+    if (!plan()) {
+      $('g1-plan-err').textContent = PLAN_PICK;
+      const f = $('g1-autoship'); $('g1-plan').scrollIntoView({ block: 'center' });
+      try { f.focus({ preventScroll: true }); } catch { f.focus(); }
+      return;
+    }
+    open(b);
   });
   $('g1-stop-back').addEventListener('click', () => show('screen'));
   $('g1-back').addEventListener('click', () => { if (!busy) show('screen'); });
@@ -364,11 +415,11 @@ const BENEFITS: Record<string, string> = {
     const h = validate();
     if (!h) return;
     const body = buildGlp1Body({
-      skuId: cur.skuId, autoShip: $<HTMLInputElement>('g1-autoship').checked, answers, health: h,
+      skuId: cur.skuId, autoShip: plan() === 'auto', answers, health: h,
       typedName: val('g1-sign'),
       contact: { firstName: val('g1-first'), lastName: val('g1-last'), email: val('g1-email'), phone: val('g1-phone') },
       followUpCall: $<HTMLInputElement>('g1-call').checked,
-      consentVersion: 'consent-telehealth-glp1-v3', // the wording on THIS page; bump with the consent text
+      consentVersion: GLP1_CONSENT_VERSION, // the wording on THIS page; bump with the consent text
       testToken: (window as any).__ppT || undefined,
       ref: ((): string | undefined => {
         const ok = (raw: string | null) => { try { const o = JSON.parse(raw || 'null'); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? (o.ref as string) : ''; } catch { return ''; } };
@@ -419,7 +470,27 @@ const BENEFITS: Record<string, string> = {
 .g1-sec { background:var(--paper); color:var(--text); padding:3rem 0; }
 .g1-sec h2 { font-size:clamp(1.5rem,4.2vw,2.2rem); font-weight:800; margin:0 0 .6rem; }
 .g1-lead { color:var(--tmuted); font-size:1.05rem; margin:0 0 1rem; }
-.g1-auto { margin:0 0 1.2rem; padding:.7rem 1rem; background:#fff; border:1px solid var(--tline); border-radius:8px; }
+.g1-plan { margin:0 0 1.2rem; padding:.8rem 1rem 1rem; background:#fff; border:1px solid var(--tline); border-radius:8px; min-width:0; }
+.g1-plan legend { padding:0 .3rem; font-weight:800; font-size:1rem; color:var(--text); }
+.g1-pick { display:flex; gap:.7rem; align-items:center; min-height:44px; padding:.5rem .6rem; margin:.3rem 0; border:2px solid var(--tline); border-radius:8px; cursor:pointer; color:var(--text); }
+.g1-pick:has(input:checked) { border-color:var(--deep); background:#ecfeff; }
+.g1-pick:has(input:focus-visible) { outline:3px solid var(--deep); outline-offset:2px; }
+.g1-pick input { flex:none; width:1.4rem; height:1.4rem; accent-color:var(--deep); }
+.g1-pick span { display:block; min-width:0; font-size:1rem; line-height:1.4; }
+.g1-pick small { display:block; font-size:.85rem; color:var(--tmuted); }
+.g1-plan-terms { margin:.6rem 0 0; font-size:.88rem; line-height:1.55; color:var(--tmuted); }
+.g1-plan-err { margin:.5rem 0 0; font-size:.95rem; font-weight:700; color:#b91c1c; }
+.g1-plan-err:empty { display:none; }
+.g1-prices { display:grid; gap:.35rem; }
+.g1-pr { font:inherit; text-align:left; cursor:pointer; background:#fff; min-height:44px; margin:0; display:flex; flex-wrap:wrap; gap:.3rem .5rem; align-items:baseline; padding:.45rem .6rem; border:2px solid var(--tline); border-radius:8px; font-size:.95rem; color:var(--text); }
+.g1-pr strong { font-size:1.15rem; color:var(--deep); }
+.g1-pr:focus-visible { outline:3px solid var(--deep); outline-offset:2px; }
+.g1-pr em { font-style:normal; color:var(--tmuted); font-size:.85rem; }
+.g1-cards[data-plan="auto"] .g1-pr-auto, .g1-cards[data-plan="once"] .g1-pr-once { border-color:var(--deep); background:#ecfeff; }
+.g1-cards[data-plan="auto"] .g1-pr-once, .g1-cards[data-plan="once"] .g1-pr-auto { opacity:.6; }
+.g1-notcharged { margin:0 0 .9rem; padding:.8rem .9rem; border:1px solid var(--accent); border-left-width:4px; border-radius:8px; background:rgba(34,211,238,.1); color:var(--on); }
+.g1-nc-bold { margin:0 0 .3rem; font-weight:800; font-size:1rem; line-height:1.4; }
+.g1-nc-body { margin:0; font-size:.95rem; line-height:1.5; }
 .g1-cards { display:grid; grid-template-columns:1fr; gap:.9rem; }
 @media (min-width:760px) { .g1-cards { grid-template-columns:repeat(3,1fr); } }
 .g1-card { display:flex; flex-direction:column; gap:.5rem; background:#fff; border:2px solid var(--tline); border-radius:10px; padding:1.1rem; min-width:0; }

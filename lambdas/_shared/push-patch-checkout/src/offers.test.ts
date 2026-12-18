@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { offersOpen, resolveOffer } from './offers';
+import { offersOpen, resolveOffer, isRecurringCoupon } from './offers';
 
 const OPEN = new Date('2026-12-20T12:00:00Z');
 const LAST = new Date('2027-01-11T05:59:59Z'); // 2027-01-10 23:59:59 Central
@@ -32,5 +32,25 @@ describe('resolveOffer', () => {
   it('offersOpen matches the same boundary', () => {
     expect(offersOpen(LAST)).toBe(true);
     expect(offersOpen(CLOSED)).toBe(false);
+  });
+
+  const AS = { ...GLP, autoShip: true };
+  const AUTO = { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true };
+  it('GLP auto-ship: always the $50 forever offer, any date, prior order or link', () => {
+    expect(resolveOffer(AS)).toEqual(AUTO);
+    expect(resolveOffer({ ...AS, now: CLOSED, hasPriorGlp1Order: true, ambassador: true })).toEqual(AUTO);
+    expect(resolveOffer({ ...AS, now: new Date('2028-06-01T00:00:00Z') })).toEqual(AUTO);
+  });
+  it('GLP one month and patch rules are unchanged by autoShip false/undefined', () => {
+    expect(resolveOffer({ ...GLP, autoShip: false })?.offerId).toBe('ny27-glp-50');
+    expect(resolveOffer({ ...GLP, now: CLOSED })).toBeNull();
+    expect(resolveOffer({ ...PATCH, autoShip: true })?.offerId).toBe('ny27-patch-100');
+  });
+});
+describe('isRecurringCoupon', () => {
+  const ok = { duration: 'forever', valid: true, amount_off: 5000, currency: 'usd' };
+  it('accepts only a valid forever coupon of exactly the amount', () => {
+    expect(isRecurringCoupon(ok, 5000)).toBe(true);
+    for (const bad of [{ ...ok, duration: 'once' }, { ...ok, valid: false }, { ...ok, amount_off: 4000 }, { ...ok, currency: 'cad' }, null, undefined]) expect(isRecurringCoupon(bad as never, 5000)).toBe(false);
   });
 });

@@ -11,7 +11,13 @@ import { captureContact } from './contact';
 import { reply } from './http';
 import { parseAttribution, withAttribution } from './attribution';
 import { parseHeard, withHeard } from './heard';
-import { GLP1_CONSENT_KEY_V3 } from './record';
+import { GLP1_CONSENT_KEY_V3, GLP1_CONSENT_KEY_V4 } from './record';
+
+// Only a version the page actually showed is recorded; anything else (older cached pages, junk) falls back to the pay-first/v2 keys.
+const pageVersion = (raw: unknown): string | undefined => {
+  const v = (raw as { consentVersion?: unknown } | null)?.consentVersion;
+  return v === GLP1_CONSENT_KEY_V4 || v === GLP1_CONSENT_KEY_V3 ? v : undefined;
+};
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown, origin?: string): Promise<APIGatewayProxyResultV2> {
@@ -54,7 +60,7 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
       dob: health.dob, sex: health.sex, phone, consentName, privacyAck: true, signedAt,
       ...(followUpCall ? { followUpCall: true } : {}),
       // Only when the page says so: a page cached before 2026-12-18 showed the v2 wording, and submit.ts then records v2.
-      ...(flow.flow === 'charge-on-approval' && (raw as { consentVersion?: unknown }).consentVersion === GLP1_CONSENT_KEY_V3 ? { consentVersion: GLP1_CONSENT_KEY_V3 } : {}),
+      ...(flow.flow === 'charge-on-approval' && pageVersion(raw) ? { consentVersion: pageVersion(raw) } : {}),
       medications: [...health.interactingMeds, ...(health.otherMeds.toLowerCase() === 'none' ? [] : [health.otherMeds])],
       allergies: health.allergies.toLowerCase() === 'none' ? [] : [health.allergies], conditions: health.conditions,
       glp1: { health, screening: { version: screened.metadata['screen_v'] as string, at: screened.metadata['screen_at'] as string } },

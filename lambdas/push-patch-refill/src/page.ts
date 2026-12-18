@@ -21,6 +21,8 @@ export interface Choice {
   form?: Record<string, string>; error?: string; // POST re-render: keep the patient's answers
   // Manual-pharmacy Rx product (e.g. Gut-Brain Rx). needAddress = nothing on file, so the address is required.
   rx?: { intervalDays: number; needAddress: boolean };
+  // GLP reorder: both prices shown, nothing pre-selected on a fresh choice. off = the auto-ship discount label ('' for a special price, which has no coupon).
+  glp?: { one?: string; auto?: string; off?: string };
 }
 
 const radio = (name: string, value: string, label: string, form: Record<string, string>, dflt = false) =>
@@ -50,14 +52,17 @@ export const choose = (a: Choice): string => {
   const err = a.error ? `<p role="alert" style="color:#b00020;font-weight:700">${esc(a.error)}</p>` : '';
   const health = `<fieldset><legend>Any changes to your health or medications since your last order?</legend>` + radio('change', 'no', 'No', f) + radio('change', 'yes', 'Yes', f) + `</fieldset>`;
   if (rx) {
-    const line = `<p>${esc(a.blend)}${a.price ? ` · ${esc(a.price)} every ${rx.intervalDays} days` : ''}</p>`;
+    const g = a.glp;
+    const line = `<p>${esc(a.blend)}${a.price && !g ? ` · ${esc(a.price)} every ${rx.intervalDays} days` : ''}</p>`;
+    const autoLabel = g ? `Auto-ship${g.auto ? `: ${esc(g.auto)}` : ''} every ${rx.intervalDays} days${g.off ? ` (${esc(g.off)} off every order)` : ''}` : `Auto-ship every ${rx.intervalDays} days (recommended)`;
+    const oneLabel = g ? `Just one fill${g.one ? `: ${esc(g.one)}` : ''}` : 'Just one fill';
     const addr = rx.needAddress
       ? `<fieldset><legend>Where should we ship it?</legend>${addressBlock(f, true)}</fieldset>`
       : `<fieldset><legend>Has your shipping address changed since your last order?</legend>` + radio('addr', 'no', 'No', f) + `<p><small>We'll ship to ${where}.</small></p>` + radio('addr', 'yes', 'Yes', f) + addressBlock(f) + `</fieldset>`;
     return page(`Your next ${a.blend} fill`, err + line + `<form method="post" action="">${hidden}` +
       `<fieldset><legend>How would you like it?</legend>` +
-      (a.hasAuto ? radio('mode', 'auto', `Auto-ship every ${rx.intervalDays} days (recommended)`, f, true) : '') +
-      radio('mode', 'one', 'Just one fill', f, !a.hasAuto) + `</fieldset>` + health + addr +
+      (a.hasAuto ? radio('mode', 'auto', autoLabel, f, !g) : '') +
+      radio('mode', 'one', oneLabel, f, !a.hasAuto) + `</fieldset>` + health + addr +
       `<button type="submit">Continue to secure checkout</button></form><p><small>Cancel anytime: reply to any email from us.</small></p>${rx.needAddress ? '' : TOGGLE}`);
   }
   return page(`Your next ${a.blend} box`,

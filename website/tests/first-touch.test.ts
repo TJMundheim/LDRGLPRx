@@ -78,7 +78,7 @@ describe('readFirstTouch / recordFirstTouch', () => {
 describe('glp1 body src', () => {
   it('includes src when present, omits when absent', async () => {
     const { buildGlp1Body } = await import('../src/data/glp1');
-    const base = { skuId: 's', autoShip: true, answers: {}, health: {} as never, typedName: 'a', contact: { firstName: 'a', lastName: 'b', email: 'e', phone: 'p' } };
+    const base = { skuId: 's', autoShip: true, answers: {}, health: {} as never, typedName: 'a', contact: { firstName: 'a', lastName: 'b', email: 'e', phone: 'p' }, consentVersion: 'v' };
     const src = buildFirstTouch('https://x.com/', '', NOW);
     expect(buildGlp1Body({ ...base, src }).src).toEqual(src);
     expect('src' in buildGlp1Body(base)).toBe(false);

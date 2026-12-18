@@ -81,6 +81,19 @@ describe('buildOrderQuote', () => {
   });
 });
 
+describe('auto-ship renewal price', () => {
+  const auto = { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true } as const;
+  it.each([['glp1-sema', 27500], ['glp1-tirzep', 30000], ['glp1-reta', 34500]])('%s: first and renewal are %i', (skuId, cents) => {
+    const q = buildOrderQuote({ lane: 'glp1', skuId, mode: 'live', autoShip: true, offer: auto })!;
+    expect(q).toMatchObject({ amountCents: cents, renewalCents: cents, listCents: cents + 5000, offerId: 'glp-autoship-50' });
+    expect(fromQuoteMetadata(toQuoteMetadata(q))).toEqual(q);
+    expect(toQuoteMetadata(q)['q_renewalCents']).toBe(String(cents));
+  });
+  it('one-month and no-offer quotes carry no renewalCents', () => {
+    expect(buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live', autoShip: false, offer: { ...auto } })!.renewalCents).toBeUndefined();
+    expect(buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live', autoShip: true })!.renewalCents).toBeUndefined();
+  });
+});
 describe('quote metadata', () => {
   const cases = [
     buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'live', partnerRef: 'heritage', promo: { promotionCodeId: 'p', code: 'C', couponId: 'co', amountOffCents: 25000 } })!,

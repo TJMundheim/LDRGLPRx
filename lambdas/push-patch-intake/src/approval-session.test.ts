@@ -55,11 +55,12 @@ const BODY: any = {
 };
 const KO = ['pancreatitis', 'mtc-men2', 'pregnancy', 'type1-diabetes', 'under-18', 'gastroparesis', 'eating-disorder'];
 const GLP: any = {
-  lane: 'glp1', skuId: 'glp1-tirzep', autoShip: true,
+  lane: 'glp1', skuId: 'glp1-tirzep', autoShip: false, // one month; GLPA below is auto-ship
   screening: { version: 'glp1-screen-v1', answers: Object.fromEntries(KO.map((k) => [k, false])) },
   health: { dob: '1980-05-02', sex: 'female', heightFt: 5, heightIn: 6, weightLb: 200, conditions: [], safetyHistory: [], priorGlp1: 'never', interactingMeds: [], otherMeds: 'none', allergies: 'none' },
   signature: { typedName: 'Jane Q Doe' }, contact: { firstName: 'Jane', lastName: 'Doe', email: EMAIL, phone: '+15551234567' },
 };
+const GLPA: any = { ...GLP, autoShip: true };
 const call = async (b: any = BODY) => (await handler({
   rawPath: '/api/push-patch-pre-intake', body: JSON.stringify(b), headers: {},
   requestContext: { http: { method: 'POST', path: '/api/push-patch-pre-intake', sourceIp: '1.1.1.1' } },
@@ -265,6 +266,27 @@ describe('charge-on-approval (glp1)', () => {
     expect(meta()).toMatchObject({ q_listCents: '35000', q_amountCents: '30000', q_offerId: 'ny27-glp-50', q_couponId: 'ny27-glp-50' });
     expect(queries()[0]).toMatchObject({ TableName: 'PatientRecords', ExpressionAttributeValues: { ':c': deriveContactId(EMAIL), ':p': 'encounter#' } });
   });
+  it('auto-ship: $50 off every order, even after January 10 and with a prior order; no history read', async () => {
+    vi.setSystemTime(new Date('2027-02-01T06:00:00Z'));
+    history([{ lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }]);
+    const r = await call(GLPA);
+    expect(r.statusCode).toBe(200);
+    expect(meta()).toMatchObject({ q_listCents: '35000', q_amountCents: '30000', q_renewalCents: '30000', q_offerId: 'glp-autoship-50', q_couponId: 'glp-autoship-50' });
+    expect(sessionCreateMock.mock.calls[0][0].custom_text.submit.message).toContain('Auto-ship refills are $300.00 every 4 weeks.');
+    expect(queries()).toHaveLength(0);
+  });
+  it('auto-ship never stacks with the New Year offer and works when the history table is unreadable', async () => {
+    ddbSendMock.mockImplementation(async (c: any) => { if (c.constructor.name === 'QueryCommand') throw new Error('denied'); return {}; });
+    const r = await call(GLPA);
+    expect(r.statusCode).toBe(200);
+    expect(meta().q_amountCents).toBe('30000');
+    expect(meta().q_offerId).toBe('glp-autoship-50');
+  });
+  it('one month is unchanged: no renewalCents in the quote', async () => {
+    await call(GLP);
+    expect(meta().q_renewalCents).toBeUndefined();
+    expect(meta().q_offerId).toBe('ny27-glp-50');
+  });
   it.each([
     ['paid', { paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }],
     ['awaiting approval (already holds the $50)', { paymentFlow: 'charge-on-approval', chargeStatus: 'awaiting-approval', stripeMode: 'live' }],
@@ -331,11 +353,15 @@ describe('charge-on-approval (glp1)', () => {
     expect(sessionCreateMock).not.toHaveBeenCalled();
     spy.mockRestore();
   });
+  it('v4 is recorded only when the page sends v4', async () => {
+    await call({ ...GLP, consentVersion: 'consent-telehealth-glp1-v4' });
+    expect(puts()[0].Item.consentVersion).toBe('consent-telehealth-glp1-v4');
+  });
   it('the signed consent version is saved with the pending form, and only the one the page showed', async () => {
     await call({ ...GLP, consentVersion: 'consent-telehealth-glp1-v3' });
     expect(puts()[0].Item.consentVersion).toBe('consent-telehealth-glp1-v3');
   });
-  it.each([undefined, 'consent-telehealth-glp1-v2', 'made-up', 3])('old or unknown page version %s is never recorded as v3', async (consentVersion) => {
+  it.each([undefined, 'consent-telehealth-glp1-v2', 'made-up', 3])('old or unknown page version %s is never recorded as v3 or v4', async (consentVersion) => {
     await call({ ...GLP, consentVersion });
     expect(puts()[0].Item.consentVersion).toBeUndefined();
   });

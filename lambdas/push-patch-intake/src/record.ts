@@ -12,6 +12,8 @@ export const CONSENT_KEY_V2 = 'consent-telehealth-push-patch-v2';
 export const GLP1_CONSENT_KEY_V2 = 'consent-telehealth-glp1-v2';
 // v3 (2026-12-18): auto-ship refills are charged at the medicine's full monthly price, also shown at checkout.
 export const GLP1_CONSENT_KEY_V3 = 'consent-telehealth-glp1-v3';
+// v4 (2026-12-18): auto-ship refills are charged at the medicine's auto-ship price ($50 off every order), also shown at checkout.
+export const GLP1_CONSENT_KEY_V4 = 'consent-telehealth-glp1-v4';
 export type IntakeLane = 'push-patch' | 'glp1';
 export const laneOf = (s: { metadata?: Record<string, string> | null }): IntakeLane => (s.metadata?.['lane'] === 'glp1' ? 'glp1' : 'push-patch');
 

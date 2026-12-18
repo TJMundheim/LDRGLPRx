@@ -47,11 +47,12 @@ describe('payment copy, switch ON (card saved, charged only if approved)', () =>
     expect(on.glp1AutoShip).toMatch(/cancel/i);
     expect(on.glp1ConsentPayment).toMatch(/auto-ship.*begins only after approval/i);
   });
-  it('consent, auto-ship line and refund policy all say refills bill at the full monthly price', () => {
+  it('consent, auto-ship line and refund policy all say refills bill at the auto-ship price', () => {
     const refund = on.refundPolicySection!.paragraphs.find((p) => /GLP-1 medicine/.test(p) && /auto-ship/.test(p))!;
     for (const [k, t] of Object.entries({ consent: on.glp1ConsentPayment, autoShip: on.glp1AutoShip, refund })) {
       expect(t, k).toMatch(/first order is charged at the amount shown at checkout/i);
-      expect(t, k).toMatch(/each refill is (then )?charged at that medicine’s full monthly price, also shown at checkout, every 4 weeks until (I|you) cancel/i);
+      expect(t, k).toMatch(/each refill is (then )?charged at that medicine['’]s auto-ship price, .*every 4 weeks until (I|you) cancel/i);
+      expect(t, k).not.toMatch(/full monthly price/i);
       expect(t, k).not.toMatch(/bills the amount shown|renews at the price shown until/);
     }
     expect(on.ppConsentPayment).toBe('I understand my card is saved at checkout and charged only if the physician approves my order, for no more than the amount shown at checkout. If I am not cleared, I am not charged.');

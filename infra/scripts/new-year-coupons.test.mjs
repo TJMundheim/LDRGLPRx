@@ -9,11 +9,11 @@ const made = (id, products, over = {}) => ({ ...couponParams(id, products), vali
 
 test('ids and amounts match offers.ts', () => {
   const ts = read('offers.ts');
-  assert.deepEqual(Object.keys(COUPONS), ['ny27-glp-50', 'ny27-patch-100']);
+  assert.deepEqual(Object.keys(COUPONS), ['ny27-glp-50', 'ny27-patch-100', 'glp-autoship-50']);
   for (const [id, c] of Object.entries(COUPONS)) assert.match(ts, new RegExp(`'${id}'[^\\n]*amountOffCents: ${c.amountOffCents}\\b`));
 });
 
-test('couponParams: literal id, duration once, product-limited, no expiry', () => {
+test('couponParams: New Year ids, duration once, product-limited, no expiry', () => {
   assert.deepEqual(couponParams('ny27-glp-50', ['b', 'a']), {
     id: 'ny27-glp-50', name: COUPONS['ny27-glp-50'].name, amount_off: 5000, currency: 'usd', duration: 'once',
     applies_to: { products: ['a', 'b'] }, metadata: { kind: 'new-year-2027' },
@@ -22,6 +22,17 @@ test('couponParams: literal id, duration once, product-limited, no expiry', () =
   for (const c of Object.values(COUPONS)) assert.ok(c.name.length <= 40); // Stripe limit
   assert.throws(() => couponParams('ny27-glp-50', []), /products/);
   assert.throws(() => couponParams('nope', ['p']), /unknown/);
+});
+
+test('glp-autoship-50: forever, $50, GLP products only, same offer id and amount as offers.ts', () => {
+  const p = couponParams('glp-autoship-50', ['b', 'a']);
+  assert.deepEqual(p, { id: 'glp-autoship-50', name: COUPONS['glp-autoship-50'].name, amount_off: 5000, currency: 'usd', duration: 'forever', applies_to: { products: ['a', 'b'] }, metadata: { kind: 'glp-autoship' } });
+  assert.equal(couponParams('ny27-glp-50', ['a']).duration, 'once'); // the New Year coupons stay once
+  assert.match(read('offers.ts'), /AUTOSHIP: Offer = \{ offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true \}/);
+  const glp = JSON.parse(read('glp1-prices.json')), patch = JSON.parse(read('push-patch-prices.json'));
+  assert.deepEqual(couponPriceIds('glp-autoship-50', 'live', { glp, patch }).sort(), [...Object.values(glp.live), ...Object.values(glp.refill.live)].sort());
+  assert.deepEqual(planCoupon('glp-autoship-50', ['a'], made('glp-autoship-50', ['a'])), { action: 'exists' });
+  assert.deepEqual(planCoupon('glp-autoship-50', ['a'], made('glp-autoship-50', ['a'], { duration: 'once' })), { action: 'mismatch', fields: ['duration'] });
 });
 
 test('planCoupon: create, exists (any product order), or mismatch with the differing fields', () => {

@@ -1,5 +1,5 @@
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { pushPatchEntry, refillPriceId, rxRefillPriceId } from '@my4mlife/push-patch-checkout';
+import { pushPatchEntry, refillPriceId, rxRefillPriceId, isGlp1Sku, GLP_AUTOSHIP_OFFER, isRecurringCoupon } from '@my4mlife/push-patch-checkout';
 import type { SpecialPrice } from './special-price';
 
 export type Mode = 'auto' | 'one';
@@ -15,6 +15,13 @@ export const hasPrice = (sku: string, mode: Mode, product?: string): boolean => 
 // product = manual-pharmacy Rx catalog id (e.g. gut-brain-rx); absent = Push Patch.
 export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string; special?: SpecialPrice }
 const specialId = (i: Input): string | undefined => (i.special ? (i.mode === 'auto' ? i.special.recurringId : i.special.onceId) : undefined);
+/** GLP auto-ship at list price (no special price) carries the $50 forever coupon on the subscription, so every refill is discounted. */
+export const autoshipCoupon = (i: Pick<Input, 'mode' | 'product' | 'special'>): string | undefined =>
+  i.mode === 'auto' && !i.special && isGlp1Sku(i.product ?? '') ? GLP_AUTOSHIP_OFFER.couponId : undefined;
+/** The coupon must really be a valid forever coupon of the shared amount, or no checkout is created (never a full-price subscription). */
+export async function autoshipCouponOk(): Promise<boolean> {
+  try { return isRecurringCoupon(await (await getStripeClient()).coupons.retrieve(GLP_AUTOSHIP_OFFER.couponId), GLP_AUTOSHIP_OFFER.amountOffCents); } catch { return false; }
+}
 export const usdLabel = (cents: number): string => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
 /** Stripe Checkout params. Ship-to comes from the parent encounter, so no address collection. Null if the price is not configured. */
@@ -28,25 +35,28 @@ export function buildParams(i: Input): Record<string, unknown> | null {
     mode: i.mode === 'auto' ? 'subscription' : 'payment',
     line_items: [{ price, quantity: 1 }],
     customer_email: i.email, metadata,
+    ...(autoshipCoupon(i) ? { discounts: [{ coupon: autoshipCoupon(i) }] } : {}),
     success_url: `${base()}?done=1${i.product ? '&rx=1' : ''}`, cancel_url: `${base()}?done=0`,
     ...(i.mode === 'auto' ? { subscription_data: { metadata } } : { customer_creation: 'always', payment_intent_data: { receipt_email: i.email } }),
   };
 }
 
-/** Per-box price label like "$650", from the Stripe price amount. Undefined on any failure. */
-export async function priceLabel(sku: string, mode: Mode, product?: string): Promise<string | undefined> {
+/** Per-box price in cents from the Stripe price amount. Undefined on any failure. */
+export async function priceCents(sku: string, mode: Mode, product?: string): Promise<number | undefined> {
   const id = priceFor(sku, mode, product);
   if (!id) return undefined;
-  try {
-    const cents = (await (await getStripeClient()).prices.retrieve(id)).unit_amount;
-    return cents == null ? undefined : usdLabel(cents);
-  } catch { return undefined; }
+  try { return (await (await getStripeClient()).prices.retrieve(id)).unit_amount ?? undefined; } catch { return undefined; }
+}
+/** Per-box price label like "$650". */
+export async function priceLabel(sku: string, mode: Mode, product?: string): Promise<string | undefined> {
+  const cents = await priceCents(sku, mode, product);
+  return cents === undefined ? undefined : usdLabel(cents);
 }
 
 // The key must change whenever the params do (price, partner ref), or Stripe rejects the second click.
 export async function createCheckout(i: Input, exp: number): Promise<string | null> {
   const params = buildParams(i);
   if (!params) return null;
-  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}${i.special ? `-${specialId(i)}` : ''}${i.partnerRef ? `-${i.partnerRef}` : ''}` });
+  const s = await (await getStripeClient()).checkout.sessions.create(params as never, { idempotencyKey: `refill-${i.encounterId}-${exp}-${i.mode}${i.special ? `-${specialId(i)}` : ''}${autoshipCoupon(i) ? `-${autoshipCoupon(i)}` : ''}${i.partnerRef ? `-${i.partnerRef}` : ''}` });
   return s.url ?? null;
 }

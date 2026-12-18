@@ -1,6 +1,7 @@
 import { pushPatchEntry } from './push-patch';
 import { laneEntry, type Lane } from './lanes';
 import type { TestPriceData } from './test-price';
+import { GLP_AUTOSHIP_OFFER } from './offers';
 import { toQuoteMetadata, type OrderQuote } from './order-quote';
 
 export interface PushPatchSessionInput {
@@ -75,9 +76,10 @@ export interface LaneSessionInput extends Omit<PushPatchSessionInput, 'skuId'> {
   lane?: Lane; // default 'push-patch'
   autoShip?: boolean; // glp1: 28-day recurring price (subscription mode)
 }
-export type LaneSessionParams = Omit<PushPatchSessionParams, 'mode'> & {
+export type LaneSessionParams = Omit<PushPatchSessionParams, 'mode' | 'discounts'> & {
   mode: 'payment' | 'subscription';
   subscription_data?: { metadata: Record<string, string> };
+  discounts?: Array<{ promotion_code: string } | { coupon: string }>;
 };
 
 // Lane-aware builder. push-patch -> exactly buildPushPatchSessionParams. glp1 -> no wear, `lane` metadata,
@@ -110,7 +112,8 @@ export function buildLaneSessionParams(i: LaneSessionInput): LaneSessionParams |
     customer_email: i.email || undefined,
     payment_intent_data: i.email && mode === 'payment' ? { receipt_email: i.email } : undefined,
     metadata,
-    ...(mode === 'subscription' ? { subscription_data: { metadata } } : {}),
+    // Pay-first GLP auto-ship also gets the forever $50 coupon (a missing coupon makes Stripe refuse the session: fail closed).
+    ...(mode === 'subscription' ? { subscription_data: { metadata }, discounts: [{ coupon: GLP_AUTOSHIP_OFFER.couponId }] } : {}),
     phone_number_collection: i.phone ? undefined : { enabled: true },
     shipping_address_collection: { allowed_countries: ['US'] },
   };
@@ -150,8 +153,8 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
   const sku = encodeURIComponent(quote.skuId);
   const wt = (u: string) => (i.walkthrough ? u.replace(/^(https?:\/\/[^/]+)/, '$1/walkthrough') : u);
   const usd = (cents: number) => '$' + (cents / 100).toFixed(2);
-  // The signed consent says the refill price is shown at checkout, so auto-ship always states it (an offer lowers only the first charge).
-  const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.listCents)} every 4 weeks.` : '';
+  // The signed consent says the refill price is shown at checkout, so auto-ship always states it (renewalCents when the quote has one, else list).
+  const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.renewalCents ?? quote.listCents)} every 4 weeks.` : '';
   const metadata: Record<string, string> = {
     contactId: i.contactId,
     intakeId: i.intakeId,

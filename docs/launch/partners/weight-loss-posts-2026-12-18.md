@@ -12,9 +12,9 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 - **Pharmacy-filled syringes and home delivery are for greater DFW only.** Everyone else gets standard shipping.
 - **Check the group's rules.** If links or business posts aren't allowed, use Post 3.
 - Put your link in the first comment, not in the post.
-- **After January 10:** use Post 6, and delete the January 10 line from any other post.
+- **After January 10:** use Post 6, and delete the January 10 line from any other post. The auto-ship price ($275 a month) has no end date, so keep that part.
 
-**Prices you can say:** from $325 a month, any dose, and $50 off someone's first GLP order through January 10. The site shows the price of each one.
+**Prices you can say:** from $275 a month on auto-ship (that's $50 off every order, no end date), or from $325 for one month. Any dose. A first one-month order is also $50 off through January 10, and it doesn't add to the auto-ship price. The site shows the price of each one.
 
 ## Post 1: Moms group (DFW)
 
@@ -24,7 +24,7 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 >
 > Full disclosure: I'm an ambassador, so I earn a commission if you order.
 >
-> It starts at $325 a month, and your first order is $50 off if you order by January 10. The online physician review is free. A licensed physician decides if it's right for you, and if it's not, you don't pay. It's compounded, and it's not for everybody.
+> It starts at $275 a month on auto-ship, or $325 for one month, and a first one-month order is $50 off if you order by January 10. The online physician review is free. A licensed physician decides if it's right for you, and if it's not, you don't pay. It's compounded, and it's not for everybody.
 >
 > Link's in the comments. Ask me anything, and if I don't know, I'll find out.
 
@@ -36,7 +36,7 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 >
 > So if you're on one, or thinking about it, don't just eat less. Get your protein in first. Keep lifting. Keep walking. You want to be smaller AND stronger.
 >
-> If you want a place to start, look at My4MLife. A licensed physician reviews your health form for free, and you don't pay unless you're approved. It's compounded medicine, from $325 a month, with $50 off your first order through January 10. In DFW, the syringes come already filled by the pharmacy.
+> If you want a place to start, look at My4MLife. A licensed physician reviews your health form for free, and you don't pay unless you're approved. It's compounded medicine, from $275 a month on auto-ship or $325 for one month, with $50 off a first one-month order through January 10. In DFW, the syringes come already filled by the pharmacy.
 >
 > I'm an ambassador, so I earn a commission if you order. I'd tell you to eat your protein either way.
 
@@ -72,7 +72,7 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 >
 > I kept saying I'd fix it after the holidays. Well, here we are.
 >
-> My4MLife makes GLP weight loss meds simple. Fill out a health form on your phone, a licensed physician reviews it for free, and your card isn't charged unless you're approved. In DFW the pharmacy fills the syringes and they come to your house. From $325 a month, $50 off your first order through January 10.
+> My4MLife makes GLP weight loss meds simple. Fill out a health form on your phone, a licensed physician reviews it for free, and your card isn't charged unless you're approved. In DFW the pharmacy fills the syringes and they come to your house. From $275 a month on auto-ship or $325 for one month, and $50 off a first one-month order through January 10.
 >
 > It's compounded medicine and it's not for everybody. And I'm an ambassador, so I earn a commission.
 >
@@ -111,7 +111,7 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 ## Comment replies
 
 **"How much is it?"**
-> It starts at $325 a month, and the price stays the same at any dose. The site shows each option. Your first order is $50 less through January 10.
+> It starts at $275 a month if you choose auto-ship, which is $50 off every order. One month is $325. The price stays the same at any dose, and the site shows each option. A first one-month order is also $50 less through January 10.
 
 **"Is it safe?" or "Can I take it with my medicine?"**
 > That's a question for the physician, not me. List everything you take on the health form and they'll look at it before anything is ordered.
@@ -140,7 +140,7 @@ _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand t
 > Hey [name]! Thanks for reaching out. Here's my link: [YOUR LINK]. You pick the medicine, answer the health questions, and a licensed physician reviews it. Your card isn't charged unless you're approved. Please don't send me your health details, put those on the form so they stay private. I do earn a commission if you order.
 
 **They looked but didn't order (send once, then stop)**
-> Hi [name], just checking in once. The $50 off a first GLP order ends January 10, if you were still thinking about it. No pressure at all, and I'm glad to answer questions.
+> Hi [name], just checking in once. The $50 off a first one-month GLP order ends January 10 (auto-ship stays $50 off every order), if you were still thinking about it. No pressure at all, and I'm glad to answer questions.
 
 **They weren't approved**
 > I'm sorry, I know that's disappointing. The physician's job is to keep you safe, and you weren't charged. If you have questions about why, email support@my4mlife.com.

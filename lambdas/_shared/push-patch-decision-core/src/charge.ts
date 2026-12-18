@@ -115,7 +115,8 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
     await set({ chargeStatus: 'paid', chargedAt: nowIso, chargedCents: amount, ...(inv ? { chargeInvoiceId: inv } : {}), ...(sub ? { chargeSubscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) });
     return { kind: 'paid', amountCents: amount, ...(inv ? { invoiceId: inv } : {}), ...(sub ? { subscriptionId: sub } : {}), ...(promoHonored ? { promoHonored: true } : {}) } as ChargeResult;
   };
-  // An offer is a coupon, a promo code a promotion code; the quote carries one or neither. `duration: once` keeps renewals at full price.
+  // An offer is a coupon, a promo code a promotion code; the quote carries one or neither. A quote with renewalCents (glp-autoship-50) uses a `forever` coupon on the subscription, so every refill is discounted;
+  // an older `once` offer (ny27-glp-50) discounts only the first invoice and renews at list, as those quotes said.
   const discount = quote.offerId ? { coupon: quote.couponId } : quote.promotionCodeId ? { promotion_code: quote.promotionCodeId } : undefined;
   const discounts = discount ? { discounts: [discount] } : {};
   const overquote = async (total: number, detail: string): Promise<ChargeResult> => {
@@ -156,6 +157,11 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
     if (!invoiceId && quote.autoShip) {
       // Creating the subscription charges at once, so price the first invoice beforehand. A missing total also refuses.
       const items = [{ price: quote.priceId }];
+      if (quote.renewalCents !== undefined) { // the quote promised discounted refills: the coupon must really repeat, or refuse before any charge
+        const c = await stripe.coupons.retrieve(quote.couponId);
+        if (c?.duration !== 'forever' || c?.valid === false || Number(c?.amount_off) !== Number(quote.listCents) - Number(quote.renewalCents))
+          return alertReview('coupon-not-recurring', `Coupon ${quote.couponId} is not a valid forever coupon for the ${quote.renewalCents}-cent renewal price; no subscription was created.`);
+      }
       const total = Number((await stripe.invoices.createPreview({ customer, subscription_details: { items }, ...discounts })).total);
       if (!(total <= quote.amountCents)) return overquote(total, 'no subscription was created');
       const sub = await stripe.subscriptions.create({

@@ -227,6 +227,15 @@ describe('buildApprovalSessionParams', () => {
     }
   });
 
+  it('pay-first glp1 auto-ship carries the forever $50 coupon; one-time and $2 test price do not', () => {
+    setGlp1PricesForTest({ test: { 'glp1-sema': 'price_once' }, refill: { test: { 'glp1-sema': 'price_28' } } });
+    try {
+      const mk = (o: object) => buildLaneSessionParams({ ...base, skuId: 'glp1-sema', lane: 'glp1', email: 'a@b.co', ...o })!;
+      expect(mk({ autoShip: true }).discounts).toEqual([{ coupon: 'glp-autoship-50' }]);
+      expect(mk({ autoShip: false }).discounts).toBeUndefined();
+    } finally { setGlp1PricesForTest(undefined); }
+  });
+
   it('glp1 with an offer: partnerRef kept, first price and full refill price both stated', () => {
     const q = { ...ppQuote, lane: 'glp1' as const, skuId: 'glp1-sema', listCents: 32500, amountCents: 27500, autoShip: true, offerId: 'ny27-glp-50', couponId: 'ny27-glp-50' };
     const p = buildApprovalSessionParams(q, { ...input, partnerRef: 'ANN' })!;
@@ -241,6 +250,13 @@ describe('buildApprovalSessionParams', () => {
     const q = { ...ppQuote, lane: 'glp1' as const, skuId: 'glp1-sema', listCents: 32500, amountCents: 32500, autoShip: true };
     expect(buildApprovalSessionParams(q, input)!.custom_text.submit.message).toContain('Auto-ship refills are $325.00 every 4 weeks.');
     expect(buildApprovalSessionParams({ ...q, autoShip: false }, input)!.custom_text.submit.message).not.toContain('refills');
+  });
+
+  it('glp1 auto-ship with a renewal price states that price, not list', () => {
+    const q = { ...ppQuote, lane: 'glp1' as const, skuId: 'glp1-sema', listCents: 32500, amountCents: 27500, renewalCents: 27500, autoShip: true, offerId: 'glp-autoship-50', couponId: 'glp-autoship-50' };
+    const m = buildApprovalSessionParams(q, input)!.custom_text.submit.message;
+    expect(m).toContain('Auto-ship refills are $275.00 every 4 weeks.');
+    expect(m).not.toContain('$325.00');
   });
 
   it('returns null when the lane has no entry', () => {

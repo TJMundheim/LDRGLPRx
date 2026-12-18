@@ -46,6 +46,7 @@ beforeEach(() => {
       list: vi.fn(async () => ({ data: [] })),
       createPreview: vi.fn(async () => ({ total: 37500 })),
     },
+    coupons: { retrieve: vi.fn(async () => ({ id: 'glp-autoship-50', duration: 'forever', valid: true, amount_off: 5000 })) },
     invoiceItems: { create: vi.fn(async () => ({ id: 'ii_1' })) },
     subscriptions: { list: vi.fn(async () => ({ data: [] })), create: vi.fn(async () => ({ id: 'sub_1', status: 'active', latest_invoice: { id: 'in_s', amount_paid: 37500 } })) },
   };
@@ -206,6 +207,28 @@ describe('chargeApprovedOrder', () => {
     expect(await run()).toEqual({ kind: 'overquote', totalCents: 32500 });
     expect(stripe.invoices.voidInvoice).toHaveBeenCalledWith('in_i');
     expect(stripe.invoices.pay).not.toHaveBeenCalled();
+    reviewed();
+  });
+  const glAuto = { ...glOffer, offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountCents: 27500, renewalCents: 27500 };
+  it('auto-ship $50 forever: coupon on the subscription itself, previewed, renewalCents verified against the coupon', async () => {
+    item = enc({ quote: glAuto }); paidSub();
+    expect(await run()).toMatchObject({ kind: 'paid', amountCents: 27500, subscriptionId: 'sub_1' });
+    expect(stripe.coupons.retrieve).toHaveBeenCalledWith('glp-autoship-50');
+    expect(stripe.subscriptions.create.mock.calls[0][0].discounts).toEqual([{ coupon: 'glp-autoship-50' }]);
+    expect(stripe.invoices.createPreview).toHaveBeenCalledWith(expect.objectContaining({ discounts: [{ coupon: 'glp-autoship-50' }] }));
+  });
+  it.each([['not forever', { duration: 'once', valid: true, amount_off: 5000 }], ['wrong amount', { duration: 'forever', valid: true, amount_off: 10000 }], ['invalid', { duration: 'forever', valid: false, amount_off: 5000 }]])('auto-ship $50: a coupon that is %s goes to needs-review before any preview or charge', async (_n, c) => {
+    item = enc({ quote: glAuto }); paidSub(); stripe.coupons.retrieve.mockResolvedValue(c);
+    expect(await run()).toMatchObject({ kind: 'needs-review' });
+    expect(stripe.invoices.createPreview).not.toHaveBeenCalled();
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
+    reviewed();
+  });
+  it('auto-ship $50: a missing coupon goes to needs-review, never full price', async () => {
+    item = enc({ quote: glAuto }); paidSub();
+    stripe.coupons.retrieve.mockRejectedValue(stripeErr('resource_missing', 'StripeInvalidRequestError', "No such coupon: 'glp-autoship-50'"));
+    expect(await run()).toMatchObject({ kind: 'needs-review' });
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
     reviewed();
   });
   it('auto-ship without an offer carries no discounts', async () => {

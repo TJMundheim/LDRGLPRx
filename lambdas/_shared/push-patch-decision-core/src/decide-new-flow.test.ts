@@ -80,7 +80,13 @@ describe('new flow: approve', () => {
     seed(encOf({ lane: 'glp1', sku: 'glp1-sema', quote: quote({ lane: 'glp1', skuId: 'glp1-sema', autoShip: true, listCents, amountCents }) }));
     chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents, invoiceId: 'in_2', subscriptionId: 'sub_9' });
     await decide({ ...ARGS, action: 'approve', dose: '0.25 mg' });
-    expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'glp1-sema', amountCents, { autoShip: true, intervalDays: 28, renewalCents: listCents });
+    expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'glp1-sema', amountCents, { autoShip: true, intervalDays: 28, renewalCents: listCents, autoShipPrice: false });
+  });
+  it('a $50 auto-ship quote: the email gets its renewal price and says auto-ship price', async () => {
+    seed(encOf({ lane: 'glp1', sku: 'glp1-sema', quote: quote({ lane: 'glp1', skuId: 'glp1-sema', autoShip: true, listCents: 32500, amountCents: 27500, renewalCents: 27500 }) }));
+    chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents: 27500, invoiceId: 'in_2', subscriptionId: 'sub_9' });
+    await decide({ ...ARGS, action: 'approve', dose: '0.25 mg' });
+    expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'glp1-sema', 27500, { autoShip: true, intervalDays: 28, renewalCents: 27500, autoShipPrice: true });
   });
 
   it('GLP-1 without a dose: dose-required, no claim, no charge', async () => {
