@@ -1,9 +1,15 @@
 # ===================================================================
 # COMPLETE PROJECT HANDOFF — My4MLife (repo: LDRGLPRx)
-# Last updated: 2026-12-05 · START HERE block below, then dated changelog
+# Last updated: 2026-12-18 · START HERE block below, then dated changelog
 # ===================================================================
 
-## ▶ START HERE (as of 2026-12-03)
+## ▶ START HERE (as of 2026-12-18)
+
+**NEXT SESSION: WEIGHT LOSS MESSAGES FOR AFFILIATES + AMBASSADORS (TJ 2026-12-18):** TJ wants ready-to-post messages that affiliates/ambassadors can put in local groups (moms groups etc.), pushing hard on weight loss into January. A single personal post in a local moms group produced a GLP-1 patient in about 10 minutes; copy that formula: trusted local person + real story + one link + an order page that works. Start from docs/plan/new-year-sales-push-2026-12-14.md (step 2 already calls for three paste-ready posts; its "Don't" list still binds: build nothing new until Jan 31), docs/launch/partners/partner-kit.md, docs/launch/mass-market/day1-content-pack-2026-10-31.md. Pages: /go/glp-1, /go/push-patch, /go/lose-the-belly, /link-maker (tagged link per person + group). NOT STARTED.
+
+**AT WORK STATUS:** race, team, weight season and app access fix are all live. Waiting on TJ's phone retest at /work/try. TJ will then text four beta testers himself (texts are in TJ's Gmail; names are kept in memory, not here). Testers join the demo company; move them to their own group before Matt/Paula are invited in January. Waiting on the ConnectedMind link (TJ sends the Gmail draft).
+
+## Earlier start-here notes (as of 2026-12-03)
 
 **At Work red/green (2026-12-06, TJ "Yes, fix them" + "Yes, deploy"):** review in docs/at-work/review/red-green-2026-12-06.md. Every non-decision red/yellow fixed and DEPLOYED 2026-12-06 (AppSync recordAdherence, audit-complete, work-hr-report-monthly [rule still DISABLED, SEND_ENABLED=false], work-org-signup, app, website). Walked live at 402px as employee, spouse and consumer. Test 3 invitation sent to tjshcacs@gmail.com (suggests tjshcacs+test3@ for a fresh employee). OPEN for TJ: the six D items in the review doc, (7) RESOLVED 2026-12-07 TJ 'Yes, switch them': existing accounts arriving via company/partner link switch to work track + workStartedAt (commit 8eddecb7, deployed); Kyla's account moved to work/partner by hand 2026-12-07; also fixed audit-complete IAM (Users GetItem, WorkOrg Scan) that broke profile seeding after the 12-06 deploy; consumer nurture SQS queue my4mlife-nurture-queue does not exist (possibly intentional, outreach hold), (8) no public org-code→company-name lookup for the join page greeting. App home screen after sign-in was verified by tests/code review only (no live sign-in without a real code email).
 
