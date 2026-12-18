@@ -24,6 +24,17 @@ describe('LeadCaptureStack', () => {
     expect(routeKeys).toContain('POST /api/request-otp');
   });
 
+  // The app calls JWT routes on this API (challenge-board, team-board, family-link,
+  // weight-season, customer-portal-session). Without these the browser's preflight fails.
+  it('lets our own sites make signed-in GET and POST calls', () => {
+    const api = Object.values(buildTemplate().findResources('AWS::ApiGatewayV2::Api'))[0] as any;
+    const cors = api.Properties.CorsConfiguration;
+    expect(cors.AllowMethods).toEqual(expect.arrayContaining(['GET', 'POST', 'OPTIONS']));
+    expect(cors.AllowHeaders.map((h: string) => h.toLowerCase())).toEqual(expect.arrayContaining(['content-type', 'authorization']));
+    expect(cors.AllowOrigins).toContain('https://app.my4mlife.com');
+    expect(cors.AllowOrigins).not.toContain('*');
+  });
+
   it('creates two Lambda functions', () => {
     const template = buildTemplate();
     template.resourceCountIs('AWS::Lambda::Function', 2);

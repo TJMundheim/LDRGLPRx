@@ -96,8 +96,8 @@ export class LeadCaptureStack extends cdk.Stack {
           'http://localhost:4321',
           'http://localhost:5173',
         ],
-        allowMethods: [apigwv2.CorsHttpMethod.POST, apigwv2.CorsHttpMethod.OPTIONS],
-        allowHeaders: ['Content-Type'],
+        allowMethods: [apigwv2.CorsHttpMethod.GET, apigwv2.CorsHttpMethod.POST, apigwv2.CorsHttpMethod.OPTIONS],
+        allowHeaders: ['Content-Type', 'Authorization'],
       },
     });
 
