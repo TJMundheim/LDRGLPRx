@@ -92,3 +92,24 @@ Needs before posting: the ambassador's written OK to use the pictures; both are 
 > Link's in the comments. Ask me anything, and if I don't know, I'll find out.
 
 Every fact about the ambassador above is a placeholder until they confirm it.
+
+This one is for GLP-only results: the "after" picture must be from before anything was added to the GLP. Say "first one-month order," not "first order," for the $50 off.
+
+## Combo launch post with pictures (draft, 2026-12-19; DO NOT USE until the combo is live)
+Same checks as above, plus: each picture's dates and what was being taken at the time. No pounds, no medicine names, no promise of filled syringes for the second medicine.
+
+> Same me, three pictures. 📸
+>
+> 1️⃣ Before
+> 2️⃣ After [TIME] on GLP weight loss meds
+> 3️⃣ After [TIME] with a second prescription peptide added
+>
+> [One sentence in their own words.]
+>
+> You can now ask for both in one order through My4MLife. Fill out a health form on your phone, and a licensed physician reviews it for free and decides if it's right for you. You only pay if you're approved. Through my link, it starts at $524 for one month.
+>
+> This is my experience, and everybody's is different. Both are compounded medicines, they haven't been studied together, and they're not for everybody. I'm an ambassador, so I earn a commission if you order.
+>
+> Link's in the comments. Ask me anything!
+
+**First comment:** Here's my link: [YOUR LINK]. Pick your GLP, then choose the add-on.
