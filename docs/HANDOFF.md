@@ -4,13 +4,22 @@
 # ===================================================================
 
 
+## 2026-12-18 — GLP auto-ship is $50 off EVERY order (LIVE, TJ: "Yes, deploy auto-ship once the review passes")
+- Any customer, any date, with or without a link: Sema $275, Tirzep $300, Reta $345 every 4 weeks. One month stays $325 / $350 / $395; the New Year $50 off a first one-month order still ends Jan 10. Never stacks. Ambassador $50 per paid GLP order unchanged.
+- Stripe coupon `glp-autoship-50` (forever, GLP products, test + live). Quotes carry `renewalCents`; a missing or wrong coupon sends the order to needs-review, never a full-price charge. Orders quoted before this keep their old terms.
+- Order page: auto-ship or one month must be picked, nothing pre-selected. Signed reorder page (push-patch-refill) also gives the $50 off and no longer pre-selects auto-ship for GLPs; special refill prices are untouched.
+- Consent `consent-telehealth-glp1-v4` is now really sent by the page (v3 never was; no GLP orders came in meanwhile).
+- Proof: Stripe test clock, first order + two refills for all three medicines, all $50 off. Live page walked at 402px; live chat answers with the new prices. No live order was placed.
+- Do not roll back order-handler, stripe-events-retry, push-patch-decision, push-patch-decide-admin, push-patch-reminder or push-patch-refill past 8806350d while push-patch-intake is live.
+- NEXT: Push Patch auto-ship, $100 off every order for everyone (TJ 2026-12-18), spec docs/plan/patch-autoship-100-off-2026-12-18.md. NOT deployed.
+
 ## 2026-12-18 — Push Patch order form: code box at the top + "not charged" line (LIVE, checked in the browser)
 - A customer could not find the code box and thought saving the card was the payment. The box now sits in an order summary at the top of the health questions with Apply and a live total; a bold line above the checkout button says the card is charged only if a physician approves, with the total.
 - Total comes from the read-only `POST /api/push-patch-intake` `{quote:true, skuId, promoCode?, ref?, w?}` (lambdas/push-patch-intake/src/quote.ts), same code path as the real order. Page logic: website/src/lib/orderQuote.ts.
 - DEPLOY ORDER: push-patch-intake before website. Never roll the Lambda back past bb235fc8 while this page is live (typed codes would block orders).
 - The code box stays hidden for anyone who arrived by a partner/ambassador link (codes and links never stack).
 - Also fixed earlier the same day: /reorder now accepts GLP order ids.
-- QUEUED (TJ 2026-12-18): auto-ship keeps $50 off GLPs and $100 off patches on every refill; patch auto-ship does not exist yet; three questions open with TJ.
+
 ## ▶ START HERE (as of 2026-12-18)
 
 **NEW YEAR GLP PRICES + AMBASSADORS — LIVE 2026-12-18 ~2pm CT (TJ: "Yes, deploy"):** GLP $325 / $350 / $395, $50 off first GLP order and $100 off patches via ambassador links through Jan 10, ambassador pay ($50 per paid GLP order incl. refills, $100 per patch), /ambassadors, agreement AA-2026-12, DFW alerts, optional care coordinator call. All 15 Lambdas, website and walkthrough deployed with env unchanged. Checked in a real browser to the card screen: $275 then $325, $300, $345 then $395, patch $450; practice checkouts expired. First ambassador's code KYLA is live; existing Reta patient set to $300 per refill with refills credited to KYLA. Do NOT roll back push-patch-decision, push-patch-decide-admin, order-handler or stripe-events-retry while intake is live. **Next:** TJ sends the sign link (attorney read first); after signing run `connect-onboard KYLA --apply` and send that link within one business day (first time Stripe Connect is used; confirm it is enabled). December commissions: `payouts --month 2026-12 --pay` after Jan 1, paid by Jan 15. Offers end by themselves at midnight CT Jan 10; take the January 10 line out of posts then.

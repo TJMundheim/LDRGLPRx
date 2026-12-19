@@ -1,7 +1,7 @@
 {
   "model": "amazon.titan-embed-text-v2:0",
   "dims": 1024,
-  "builtAt": "2026-12-18T19:34:44.630Z",
+  "builtAt": "2026-12-19T00:00:55.256Z",
   "chunks": [
     {
       "id": "book#0",
@@ -3298,7 +3298,7 @@
       "source": "faq",
       "title": "17. What is free and what is $249, plainly?",
       "url": null,
-      "text": "17. What is free and what is $249, plainly?\n\nFree visit: GLP-1 weight loss (async review), Gut-Brain Rx (async review), Tesamorelin GH peptide (async review). $249: Testosterone for men, a live audio-visual visit that includes a hormone panel; and Menopause and HRT for women, a live audio-visual visit that includes a panel. That is the whole list. If you hear a different number anywhere, it did not come from us.\n\nGLP-1 and Push Patch orders (online at /go/glp-1 and /go/push-patch): your card is saved today and charged only if the physician approves your order. If not, you pay nothing. For one month at any dose, GLP-1 Sema is $325, GLP-2 Tirzep is $350 and GLP-3 Reta is $395, and the charge is never more than the amount shown at checkout. If you choose auto-ship, each refill is that same monthly price every 4 weeks until you cancel."
+      "text": "17. What is free and what is $249, plainly?\n\nFree visit: GLP-1 weight loss (async review), Gut-Brain Rx (async review), Tesamorelin GH peptide (async review). $249: Testosterone for men, a live audio-visual visit that includes a hormone panel; and Menopause and HRT for women, a live audio-visual visit that includes a panel. That is the whole list. If you hear a different number anywhere, it did not come from us.\n\nGLP-1 and Push Patch orders (online at /go/glp-1 and /go/push-patch): your card is saved today and charged only if the physician approves your order. If not, you pay nothing. For one month at any dose, GLP-1 Sema is $325, GLP-2 Tirzep is $350 and GLP-3 Reta is $395, and the charge is never more than the amount shown at checkout. If you choose auto-ship, every GLP order is $50 off, the first one and each refill: Sema $275, Tirzep $300 and Reta $345 every 4 weeks, at any dose, until you cancel. The $50 off stays for as long as auto-ship stays on. To cancel auto-ship, write support@my4mlife.com at least 48 hours before the next billing date. There is no pause option; you cancel, and you can start again later."
     },
     {
       "id": "faq#17",
