@@ -4,6 +4,12 @@
 # ===================================================================
 
 
+## 2026-12-18 (night) — Two live faults found, fixes committed, NOT DEPLOYED (waiting on TJ's OK)
+- GLP packet: every plain GLP packet printed seizures / pacemaker / pregnant = true, though never asked. Fixed in 09c67dcd. Deploy: `bash lambdas/export-clinical-packet/infra/deploy.sh`. The approval email was always right. One real order was affected (already approved).
+- Analytics: the live site sends PostHog (no BAA) assessment answers, session replays, failed health-question ids, and addresses holding a treatment or an email. Fixed in 557ad432 on site + app. Deploy app first (`bash apps/clientportal/deploy.sh`), then `bash website/deploy.sh` (stack pages stay hidden). Data already in PostHog remains: after the deploy, inventory it and ask TJ about deletion.
+- GLP stacks: built and dark (79b23158 + 557ad432), practice orders over 12 weeks pass in Stripe test mode, two independent reviews done, fixes in progress. Deploy order is in the money review: tracking + ship-admin, order-handler + stripe-events-retry, decision + decide-admin + reminder + order-referral-notify, app, push-patch-refill, push-patch-intake, then live prices and coupons, commissionTesa, website flag last.
+- Practice clutter in live tables, all mode=test: 8 Orders rows and 8 PatientRecords rows with contactId `proof`, plus Contact stack-proof@example.com. Delete only with TJ's OK. For future test-clock runs, clear contactId + encounterId from the subscription metadata first, or the live order-handler picks the renewals up.
+
 ## 2026-12-18 — Push Patch auto-ship is $100 off EVERY order (LIVE, TJ: "Yes, deploy") + next steps
 - Every customer, every 6 weeks: Metabolic $695, NAD+ Restore $600, Repair / Enhanced Glow / Wolverine / Calm Gut $550, Glutathione Radiance $450. Nothing pre-selected; no stacking with codes or links. Auto-ship is OFF for non-ambassador partners (Heritage) until TJ decides.
 - Same release: auto-ship (GLP and patch) ends once the last authorized refill is claimed, and never starts with zero refills.
