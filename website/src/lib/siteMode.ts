@@ -81,6 +81,13 @@ export const SHOW_SPEAKING = SPEAKING_APPROVED || import.meta.env.PUBLIC_SHOW_SP
 const CHARGE_ON_APPROVAL_LIVE = true; // TJ go-live 2026-12-03 ('Yes, fix and switch'), both lanes
 export const CHARGE_ON_APPROVAL = CHARGE_ON_APPROVAL_LIVE || import.meta.env.PUBLIC_CHARGE_ON_APPROVAL === '1';
 
+// GLP stacks (docs/plan/glp-packages-2026-12-18.md): the "Add tesamorelin" option on /go/glp-1 and the unlisted
+// Super Stack page /go/glp-super. OFF until TJ approves and the live prices exist on the server. While false,
+// /go/glp-1 is unchanged and /go/glp-super redirects to it. To go live set GLP_STACKS_APPROVED = true.
+// To preview without editing: build or dev with PUBLIC_SHOW_GLP_STACKS=1. Needs CHARGE_ON_APPROVAL (the server refuses a stack without it).
+const GLP_STACKS_APPROVED = false;
+export const SHOW_GLP_STACKS = CHARGE_ON_APPROVAL && (GLP_STACKS_APPROVED || import.meta.env.PUBLIC_SHOW_GLP_STACKS === '1');
+
 // Branded employee join page (/work/join?org=code shows "<Company> is offering this free" + logo).
 // OFF (TJ 2026-12-08): Fidelity may not want it white-labeled; the code in the link is for tracking only and
 // employees land on the plain My4MLife at Work page. While false the page never calls the lookup.

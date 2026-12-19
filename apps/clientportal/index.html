@@ -16,6 +16,44 @@
       // The Care Console renders PHI and PostHog is NOT a HIPAA BA, so:
       // no session recording, no autocapture (element text could carry PHI),
       // pageviews + explicitly-named events only. Do not loosen without a BAA.
+      // The flags call would send the first address unfiltered, and we use no flags.
+      // address-filter:start  Same code in website/src/layouts/BaseLayout.astro and apps/clientportal/index.html; a test keeps them equal.
+      // Page addresses can hold an email, a treatment or a health answer. Before any event is sent, every address in it
+      // loses its #fragment and every query value except the campaign tags below. If this code fails, the event is dropped.
+      function isCampaignTag(key, value) {
+        if (/^utm_[a-z]+$/.test(key)) return /^[\w.-]{1,60}$/.test(value);
+        if (key === 'ref') return /^[a-z0-9-]{2,30}$/i.test(value); // partner code
+        return key === 'src' && /^(talk|advisor|ud|book|work|pullup|demo)(-[a-z0-9-]{1,40})?$/i.test(value);
+      }
+      function cleanAddress(address) {
+        if (/^(mailto|tel|sms):/i.test(address)) return address.split(':')[0] + ':';
+        var parts = /^([^?#]*)(?:\?([^#]*))?/.exec(address), tags = [];
+        new URLSearchParams(parts[2] || '').forEach(function (value, key) { if (isCampaignTag(key, value)) tags.push(key + '=' + value); });
+        return parts[1] + (tags.length ? '?' + tags.join('&') : '');
+      }
+      function cleanText(text) {
+        if (/^([a-z][\w+.-]*:\/\/|[\/?#]|mailto:|tel:|sms:)/i.test(text)) return cleanAddress(text);
+        return text // addresses inside longer text, such as the record of a clicked link
+          .replace(/(href=")((?:\\.|[^"\\])*)/g, function (_, start, address) { return start + cleanAddress(address); })
+          .replace(/(?:[a-z][\w+.-]*:\/\/|\/|mailto:|tel:|sms:)[^\s"'<>]*/gi, cleanAddress);
+      }
+      function cleanValue(value) {
+        if (typeof value === 'string') return cleanText(value);
+        if (Array.isArray(value)) return value.map(cleanValue);
+        if (Object.prototype.toString.call(value) !== '[object Object]') return value;
+        var out = {};
+        Object.keys(value).forEach(function (key) {
+          var utm = /^(?:\$initial_|\$session_entry_)?(utm_[a-z]+)$/.exec(key), v = value[key];
+          if (utm && typeof v === 'string' && !isCampaignTag(utm[1], v)) return;
+          if (/(clk?id|clsrc|braid|fat_id|igshid|rdt_cid|epik|s[cs]cid|oppref|bfcid|_kx|mc_cid|gad_source|ph_keyword)$/i.test(key)) return; // ad-click ids, search words
+          out[key] = cleanValue(v);
+        });
+        return out;
+      }
+      function cleanEvent(event) {
+        try { return event ? cleanValue(event) : null; } catch (e) { return null; }
+      }
+      // address-filter:end
       !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture identify reset register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing get_distinct_id alias people.set people.set_once set_config startSessionRecording stopSessionRecording".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
       posthog.init('phc_qZQbqDfKqxUFtSpb79Ex967RkMHdmx7axp8mzFABEYbY', {
         api_host: 'https://us.i.posthog.com',
@@ -23,7 +61,10 @@
         capture_pageview: true,
         capture_pageleave: true,
         autocapture: false,
-        disable_session_recording: true
+        disable_session_recording: true,
+        capture_heatmaps: false,
+        advanced_disable_flags: true,
+        before_send: cleanEvent
       });
     </script>
   </head>

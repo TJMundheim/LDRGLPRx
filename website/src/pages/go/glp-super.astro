@@ -1,0 +1,8 @@
+---
+// Super Stack (a GLP + tesamorelin + the Metabolic Push Patch). Unlisted: the care coordinator sends the link.
+// noindex,nofollow, not in the sitemap, linked from nowhere. Off = redirect to /go/glp-1 (SHOW_GLP_STACKS in siteMode.ts).
+import Glp1Landing from '../../components/glp1/Glp1Landing.astro';
+import { SHOW_GLP_STACKS } from '../../lib/siteMode';
+if (!SHOW_GLP_STACKS) return Astro.redirect('/go/glp-1');
+---
+<Glp1Landing stack="super" />

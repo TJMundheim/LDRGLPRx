@@ -17,9 +17,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Unlinked direct-buy questionnaires stay out of search (audit 2026-11-01).
+      // /go/glp-super is unlisted: sent by link only, never in search (or a redirect while SHOW_GLP_STACKS is false).
       // /pullup is hidden (redirects) while SHOW_PULLUP is false (see src/lib/siteMode.ts).
       filter: (page) =>
         !/\/reorder\/?$/.test(page) && !/\/link-maker\/?$/.test(page) && !/\/ambassadors\/?$/.test(page) &&
+        !/\/go\/glp-super\/?$/.test(page) &&
         !/\/rx\/[^/]+\/questionnaire\/?$/.test(page) && (SHOW_PULLUP || !/\/pullup\/?$/.test(page)) &&
         (SHOW_HERITAGE || !/\/heritage\/?$/.test(page)),
     }),

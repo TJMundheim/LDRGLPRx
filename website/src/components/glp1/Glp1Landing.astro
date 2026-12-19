@@ -6,24 +6,72 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GLP1_PRODUCTS, GLP1_AUTOSHIP_OFF_USD, GLP1_CONSENT_VERSION, GLP1_CONDITIONS, GLP1_SAFETY_HISTORY, GLP1_INTERACTING_MEDS } from '../../data/glp1';
 import { SCREENING } from '../../data/screening';
 import { PAY } from '../../data/paymentCopy';
-import { CHARGE_ON_APPROVAL } from '../../lib/siteMode';
+import { CHARGE_ON_APPROVAL, SHOW_GLP_STACKS } from '../../lib/siteMode';
+import { STACK_COPY as SC, STACK_BOXES, STACK_OFFERS, STACK_QUESTIONS, stackConsent, stackPriceText } from '../../data/glpStacks';
 import CoaOrderScript from '../coa/CoaOrderScript.astro';
 import { isNewYearOfferOpen, offerHideScript, GLP1_FIRST_ORDER_OFF_USD } from '../../lib/newYearOffer';
 
-const title = 'Lose weight with a GLP-1 — My4MLife';
-const description = 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. From $275 a month on auto-ship, or $325 for one month, any dose.';
-const canonical = 'https://www.my4mlife.com/go/glp-1';
+// GLP stacks (src/data/glpStacks.ts). stack="super" = the unlisted /go/glp-super page. Without it this is /go/glp-1,
+// where SHOW_GLP_STACKS adds the optional tesamorelin box to the order window. Flag off = no stack markup, script or styles.
+interface Props { stack?: 'super' }
+const SUPER = SHOW_GLP_STACKS && Astro.props.stack === 'super';
+const STACK_KIND = SUPER ? 'super' as const : 'tesa' as const;
+
+const title = SUPER ? SC.superTitle : 'Lose weight with a GLP-1 — My4MLife';
+const description = SUPER ? SC.superDescription : 'Semaglutide, tirzepatide or GLP-3 (Reta), prescribed after review by our network’s licensed physicians. From $275 a month on auto-ship, or $325 for one month, any dose.';
+const canonical = SUPER ? 'https://www.my4mlife.com/go/glp-super' : 'https://www.my4mlife.com/go/glp-1';
 const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
 const SCREEN = SCREENING['glp1'];
 // Display only; the server decides the real discount. Hides itself at build time and in the browser after Jan 10.
-const offerOpen = isNewYearOfferOpen();
+const offerOpen = isNewYearOfferOpen() && !SUPER; // the offer never applies to a stack
 const BENEFITS: Record<string, string> = {
   'glp1-sema': 'The most widely used GLP-1. Weekly injection that helps quiet appetite and slow the urge to snack.',
   'glp1-tirzep': 'A dual-action GLP-1 and GIP medicine, taken weekly, studied for larger average weight loss.',
   'glp1-reta': 'A triple-action medicine, taken weekly, that physicians are watching closely for weight loss.',
 };
+const CARDS = GLP1_PRODUCTS.map((p) => {
+  const o = STACK_OFFERS.super[p.skuId];
+  return SUPER ? { ...p, skuId: o.skuId, priceUsd: o.listUsd, autoShipUsd: o.autoUsd, benefit: BENEFITS[p.skuId].replace('helps quiet', 'may help quiet') } : { ...p, benefit: BENEFITS[p.skuId] };
+});
+const money = (n: number) => (SUPER ? stackPriceText(n).slice(1) : n); // thousands separator; the $ is in the markup
+// Extra safety questions, shown after the GLP ones. Both groups show at all times on the super page.
+const EXTRA = SHOW_GLP_STACKS ? STACK_QUESTIONS[STACK_KIND] : [];
+const TESA_IDS = STACK_QUESTIONS.tesa.map((q) => q.id);
+const EXTRA_GROUPS = [
+  { title: SC.groupTesa, note: undefined, items: EXTRA.filter((q) => TESA_IDS.includes(q.id)) },
+  { title: SC.groupPatch, note: SCREENING['push-patch'].siteNote, items: EXTRA.filter((q) => !TESA_IDS.includes(q.id)) },
+].filter((g) => g.items.length);
+const CONSENT = stackConsent(STACK_KIND, PAY.glp1ConsentPayment);
+const fillGlp = (t: string) => t.split('{glp}').join('the GLP I chose'); // the script puts the medicine's name in
+// Plain global rules (class names are only used here), so the page's own stylesheet does not change while the flag is off.
+const STACK_CSS = `
+.g1-order{margin:0 3rem .8rem 0;font-size:.95rem;line-height:1.45;color:var(--muted)}
+.g1-order strong{color:#fff}
+.g1-add{margin:0 0 1.4rem;padding:.5rem .9rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--ink)}
+.g1-add:has(#g1-tesa:checked){border-color:var(--accent)}
+.g1-add input:focus-visible,.g1-x2 input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g1-add p,.g1-x2-note{margin:.35rem 0 0;font-size:.9rem;line-height:1.5;color:var(--on)}
+.g1-add strong{color:#fff}
+.g1-x2-h{margin:1.2rem 0 .5rem;font-size:1rem;font-weight:700;color:#fff}
+.g1-x2-note{margin:0 0 .7rem}
+.g1-x2-yes{margin:0 0 .6rem;font-size:.92rem;font-weight:600;color:var(--accent)}
+.g1-x2 .g1-x2-sub{margin:.9rem 0 .1rem;font-size:.95rem;line-height:1.45;color:var(--on)}
+.g1-consent .g1-cs p{margin:0 0 .7rem}
+.g1-consent .g1-cs ul{margin:0 0 .7rem;padding-left:1.2rem;list-style:disc}
+.g1-consent .g1-cs li{margin:0 0 .2rem}
+.g1-stop .g1-cta{margin:0 0 .2rem;text-decoration:none}
+.g1[data-stack-on] [data-ny-offer]{visibility:hidden}
+.g1-what{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.7rem}
+.g1-what li{padding:.9rem 1rem;background:#fff;border:1px solid var(--tline);border-radius:8px;font-size:.95rem;line-height:1.55;color:var(--tmuted)}
+.g1-what strong{display:block;font-size:1.02rem;color:var(--text)}
+.g1-what em{font-style:normal;font-weight:600;font-size:.88rem;color:var(--deep)}
+@media (min-width:760px){.g1-what{grid-template-columns:repeat(3,1fr)}}
+.g1-honest{margin:0 0 2rem;padding:.8rem 1rem;background:#fff;border:1px solid var(--tline);border-left:4px solid var(--deep);border-radius:8px;font-weight:600;font-size:.95rem;line-height:1.55;color:var(--text)}
+.g1-p{margin:0 0 1rem;font-size:.95rem;line-height:1.6;color:var(--tmuted)}
+.g1-p-end{margin-bottom:2.2rem}
+`;
 ---
-<BaseLayout title={title} description={description} canonical={canonical} robots="noindex,follow" hideChrome={true}>
+<BaseLayout title={title} description={description} canonical={canonical} robots={SUPER ? 'noindex,nofollow' : 'noindex,follow'} hideChrome={true}>
 
 <Fragment slot="head">
   {/* Ambassador ?ref=CODE: same rule as the Push Patch page. Last touch wins, kept 90 days in localStorage (and this tab's sessionStorage); the server applies it at checkout. */}
@@ -60,9 +108,10 @@ const BENEFITS: Record<string, string> = {
   </script>
 </Fragment>
 
-<div class="g1" id="g1-root" data-api={API_BASE} data-plan-pick={PAY.glp1PlanPick || undefined}>
+<div class="g1" id="g1-root" data-api={API_BASE} data-plan-pick={PAY.glp1PlanPick || undefined} data-stack={SUPER ? 'super' : undefined}>
   <header class="g1-top"><a class="g1-mark" href="/">My<b>4M</b>Life</a></header>
 
+  {!SUPER && (
   <section class="g1-hero">
     <div class="g1-wrap">
       <h1>Lose the weight with a GLP-1. <span>Prescribed by our network&rsquo;s licensed physicians.</span></h1>
@@ -70,37 +119,62 @@ const BENEFITS: Record<string, string> = {
       <ul class="g1-chips"><li>From $275 a month on auto-ship</li><li>Physician-reviewed</li><li>No visit to a clinic</li></ul>
     </div>
   </section>
+  )}
+  {SUPER && (
+  <section class="g1-hero">
+    <div class="g1-wrap">
+      <h1>{SC.superH1} <span>{SC.superH1Sub}</span></h1>
+      <p class="g1-sub">{PAY.glp1HeroSub}</p>
+      <ul class="g1-chips">{SC.superChips.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </section>
+  )}
 
   <section class="g1-sec" id="products">
     <div class="g1-wrap">
-      <h2>Choose your GLP-1</h2>
-      <p class="g1-lead">One price per medicine at any dose. Your physician picks the dose that fits you. Auto-ship is the best price, $50 off every order.</p>
+      {SUPER && (
+        <>
+          <h2>{SC.whatH}</h2>
+          <ul class="g1-what">{SC.what.map((w) => <li><strong>{w.name}</strong>{w.text}</li>)}</ul>
+          <p class="g1-honest">{SC.honest}</p>
+          <h2>{SC.whenH}</h2>
+          <p class="g1-lead">{SC.whenLead}</p>
+          <ol class="g1-what">{STACK_BOXES.map((b) => <li><strong>{b.title}</strong><em>{b.when}</em><br />{b.text}</li>)}</ol>
+          <p class="g1-p">{SC.whenAfter}</p>
+          <p class="g1-p g1-p-end">{SC.whenOnce}</p>
+          <h2>{SC.chooseH}</h2>
+          <p class="g1-lead">{SC.chooseLead}</p>
+          <p class="g1-dfw">{SC.superDfw}</p>
+        </>
+      )}
+      {!SUPER && <h2>Choose your GLP-1</h2>}
+      {!SUPER && <p class="g1-lead">One price per medicine at any dose. Your physician picks the dose that fits you. Auto-ship is the best price, $50 off every order.</p>}
       {offerOpen && (
         <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 10. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.</p>
       )}
-      <p class="g1-dfw">In greater Dallas&ndash;Fort Worth, the pharmacy fills each syringe to the dose your physician prescribes and it is delivered to your home. This is for greater DFW only. Everywhere else, your medicine ships by standard shipping. The physician review is free.</p>
+      {!SUPER && <p class="g1-dfw">In greater Dallas&ndash;Fort Worth, the pharmacy fills each syringe to the dose your physician prescribes and it is delivered to your home. This is for greater DFW only. Everywhere else, your medicine ships by standard shipping. The physician review is free.</p>}
       <p class="g1-call">Want a real person? Check the box on the form and a care coordinator will call you after you&rsquo;re approved. No call unless you ask.</p>
       <fieldset class="g1-plan" id="g1-plan" aria-describedby="g1-plan-terms g1-plan-err">
         <legend>How would you like to order?</legend>
-        <label class="g1-pick" for="g1-autoship"><input type="radio" name="g1-plan" id="g1-autoship" value="auto" /> <span><strong>Auto-ship every 4 weeks: ${GLP1_AUTOSHIP_OFF_USD} off every order</strong><small>Best price. Stays ${GLP1_AUTOSHIP_OFF_USD} off while auto-ship stays on.</small></span></label>
-        <label class="g1-pick" for="g1-once"><input type="radio" name="g1-plan" id="g1-once" value="once" /> <span><strong>One month only</strong><small>One order, no repeat charges.</small></span></label>
-        <p class="g1-plan-terms" id="g1-plan-terms">{PAY.glp1AutoShipTerms}</p>
+        <label class="g1-pick" for="g1-autoship"><input type="radio" name="g1-plan" id="g1-autoship" value="auto" /> <span><strong>{SUPER ? SC.planAuto : `Auto-ship every 4 weeks: $${GLP1_AUTOSHIP_OFF_USD} off every order`}</strong><small>{SUPER ? SC.planAutoSmall : `Best price. Stays $${GLP1_AUTOSHIP_OFF_USD} off while auto-ship stays on.`}</small></span></label>
+        <label class="g1-pick" for="g1-once"><input type="radio" name="g1-plan" id="g1-once" value="once" /> <span><strong>One month only</strong><small>{SUPER ? SC.planOnceSmall : 'One order, no repeat charges.'}</small></span></label>
+        <p class="g1-plan-terms" id="g1-plan-terms">{SUPER ? PAY.glp1AutoShipTerms.replace('The $50 off', 'The $100 off') : PAY.glp1AutoShipTerms}</p>
         <p class="g1-plan-err" id="g1-plan-err" role="alert"></p>
       </fieldset>
       <div class="g1-cards" id="g1-grid" data-plan="">
-        {GLP1_PRODUCTS.map((p) => (
+        {CARDS.map((p) => (
           <article class="g1-card">
             <div class="g1-card-top"><h3>{p.name}</h3></div>
             <div class="g1-prices">
-              <button type="button" class="g1-pr g1-pr-auto" data-pick="auto" aria-pressed="false"><span>Auto-ship</span> <strong>${p.autoShipUsd}</strong> <em>every 4 weeks</em></button>
-              <button type="button" class="g1-pr g1-pr-once" data-pick="once" aria-pressed="false"><span>One month</span> <strong>${p.priceUsd}</strong></button>
+              <button type="button" class="g1-pr g1-pr-auto" data-pick="auto" aria-pressed="false"><span>Auto-ship</span> <strong>${money(p.autoShipUsd)}</strong> <em>every 4 weeks</em></button>
+              <button type="button" class="g1-pr g1-pr-once" data-pick="once" aria-pressed="false"><span>One month</span> <strong>${money(p.priceUsd)}</strong></button>
             </div>
             {offerOpen && (
               <p class="g1-first" data-ny-offer>First one-month order: <strong>${p.priceUsd - GLP1_FIRST_ORDER_OFF_USD}</strong> through January 10.</p>
             )}
-            <p class="g1-benefit">{BENEFITS[p.skuId]}</p>
-            <p class="g1-term">1 month, any dose</p>
-            <button type="button" class="g1-cta g1-buy" data-sku={p.skuId} data-label={p.name} data-list={p.priceUsd} data-auto={p.autoShipUsd}>Buy {p.short}</button>
+            <p class="g1-benefit">{p.benefit}</p>
+            <p class="g1-term">{SUPER ? SC.superTerm : '1 month, any dose'}</p>
+            <button type="button" class="g1-cta g1-buy" data-sku={p.skuId} data-label={p.name} data-list={p.priceUsd} data-auto={p.autoShipUsd}>{SUPER ? SC.superBuy : 'Buy'} {p.short}</button>
           </article>
         ))}
       </div>
@@ -114,14 +188,27 @@ const BENEFITS: Record<string, string> = {
     </div>
   </footer>
 
-  <dialog class="g1-modal" id="g1-dlg" aria-labelledby="g1-screen-title">
+  <dialog class="g1-modal ph-no-capture" id="g1-dlg" aria-labelledby="g1-screen-title">
     <div class="g1-box">
       <button type="button" class="g1-x" id="g1-x" aria-label="Close">&times;</button>
 
       <form id="g1-screen" class="g1-form" novalidate>
         <div class="g1-scroll">
+          {SHOW_GLP_STACKS && <p class="g1-order">{SC.orderLabel} <strong id="g1-order-name"></strong></p>}
+          {SHOW_GLP_STACKS && !SUPER && (
+            <div class="g1-add" id="g1-add">
+              <label class="g1-check" for="g1-tesa"><input type="checkbox" id="g1-tesa" aria-describedby="g1-add-text g1-add-total" /> <span><strong>{SC.addLabel}</strong> {SC.addOptional}</span></label>
+              <p id="g1-add-text">{SC.addText}</p>
+              <p id="g1-add-total" aria-live="polite"><span id="g1-add-lead">{SC.addTotal}</span> <strong id="g1-add-price"></strong> <span id="g1-add-after"></span></p>
+              <div id="g1-add-more" hidden>
+                <p id="g1-add-plan" data-auto={SC.addAuto} data-once={SC.addOnce}></p>
+                <p id="g1-add-ny" hidden>{SC.addNoNewYear}</p>
+                <p>{SC.addMore}</p>
+              </div>
+            </div>
+          )}
           <h2 id="g1-screen-title">Quick safety check</h2>
-          <p class="g1-intro">Answer all {SCREEN.knockouts.length} questions. It takes about 30 seconds.</p>
+          <p class="g1-intro">Answer all {SCREEN.knockouts.length + (SUPER ? EXTRA.length : 0)} questions. It takes about {SUPER ? 'a minute' : '30 seconds'}.</p>
           {SCREEN.siteNote && <p class="g1-note">{SCREEN.siteNote}</p>}
           {SCREEN.knockouts.map((q, i) => (
             <fieldset class="g1-q" data-id={q.id}>
@@ -132,6 +219,26 @@ const BENEFITS: Record<string, string> = {
               </div>
             </fieldset>
           ))}
+          {SHOW_GLP_STACKS && (
+            <div class="g1-x2" id="g1-extra-q" hidden={!SUPER}>
+              {EXTRA_GROUPS.map((g) => (
+                <div role="group" aria-label={g.title}>
+                  <h3 class="g1-x2-h">{g.title}</h3>
+                  {g.note && <p class="g1-x2-note">{g.note}</p>}
+                  {g.items.map((q) => (
+                    <fieldset class="g1-q" data-id={q.id}>
+                      <legend><span class="g1-qn">{SCREEN.knockouts.length + EXTRA.indexOf(q) + 1}.</span> {q.question}</legend>
+                      <div class="g1-opts">
+                        <label><input type="radio" name={`g1-${q.id}`} value="yes" /> Yes</label>
+                        <label><input type="radio" name={`g1-${q.id}`} value="no" /> No</label>
+                      </div>
+                      {q.ifYes && <p class="g1-x2-yes" role="status">{/* filled on Yes */}<span data-if-yes={q.id} hidden>{q.ifYes}</span></p>}
+                    </fieldset>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div class="g1-foot-bar">
           <p class="g1-err" id="g1-screen-err" role="alert"></p>
@@ -187,6 +294,22 @@ const BENEFITS: Record<string, string> = {
             {GLP1_INTERACTING_MEDS.map((o) => <label class="g1-check"><input type="checkbox" value={o.id} /> <span>{o.label}</span></label>)}
             <p class="g1-fe" data-e="meds"></p></fieldset>
 
+          {SHOW_GLP_STACKS && (
+            <fieldset class="g1-grp g1-x2" id="g1-extra-h" hidden={!SUPER}><legend>{SC.healthLegend}</legend>
+              <p class="g1-help">{SC.healthHelp}</p>
+              {[{ id: 'sugar', q: SC.sugarQ }, { id: 'gh', q: SC.ghQ }, { id: 'past', q: SC.pastQ }].map((x) => (
+                <div role="radiogroup" aria-labelledby={`g1-${x.id}-q`} aria-describedby={`g1-${x.id}-e`}>
+                  <p class="g1-x2-sub" id={`g1-${x.id}-q`}>{x.q}</p>
+                  <div class="g1-opts">
+                    <label><input type="radio" name={`g1-${x.id}`} id={`g1-${x.id}-yes`} value="yes" /> Yes</label>
+                    <label><input type="radio" name={`g1-${x.id}`} value="no" /> No</label>
+                  </div>
+                  <p class="g1-fe" data-e={x.id} id={`g1-${x.id}-e`}></p>
+                </div>
+              ))}
+            </fieldset>
+          )}
+
           <div class="g1-f"><label for="g1-other">Other medications and supplements</label><textarea id="g1-other" rows="2"></textarea><p class="g1-help">Write &ldquo;None&rdquo; if none.</p><p class="g1-fe" data-e="other"></p></div>
           <div class="g1-f"><label for="g1-allergies">Allergies</label><textarea id="g1-allergies" rows="2"></textarea><p class="g1-help">Write &ldquo;None&rdquo; if none.</p><p class="g1-fe" data-e="allergies"></p></div>
 
@@ -197,7 +320,14 @@ const BENEFITS: Record<string, string> = {
 
           <h3>Telehealth consent</h3>
           <div class="g1-consent" tabindex="0" role="region" aria-label="Telehealth consent text">
-            <p>By signing below, I consent to an asynchronous telehealth review of my order. One of our network&rsquo;s licensed physicians will review the health information I submit here, without a live video or phone visit, and decide whether a GLP-1 medicine is appropriate for me. I understand this review cannot include a physical exam, depends on my answers being complete and truthful, and that the physician may decide I am not cleared. {PAY.glp1ConsentPayment} I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network&rsquo;s licensed physicians to share my name, shipping address and phone number with the pharmacy partner that fills my order. I am of legal adult age and a resident of the United States.</p>
+            {!SUPER && <p>By signing below, I consent to an asynchronous telehealth review of my order. One of our network&rsquo;s licensed physicians will review the health information I submit here, without a live video or phone visit, and decide whether a GLP-1 medicine is appropriate for me. I understand this review cannot include a physical exam, depends on my answers being complete and truthful, and that the physician may decide I am not cleared. {PAY.glp1ConsentPayment} I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network&rsquo;s licensed physicians to share my name, shipping address and phone number with the pharmacy partner that fills my order. I am of legal adult age and a resident of the United States.</p>}
+            {SHOW_GLP_STACKS && (
+              <div class="g1-cs" id="g1-cs" hidden={!SUPER}>
+                {CONSENT.before.map((t) => <p data-glp-tpl={t}>{fillGlp(t)}</p>)}
+                <ul>{CONSENT.risks.map((t) => <li>{t}</li>)}</ul>
+                {CONSENT.after.map((t) => <p>{t}</p>)}
+              </div>
+            )}
           </div>
           <p class="g1-help">Read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
           <div class="g1-f"><label class="g1-check"><input type="checkbox" id="g1-privacy" /> <span>I acknowledge the <a href="/legal/privacy-notice" target="_blank" rel="noopener">Notice of Privacy Practices</a> and sign the <a href="/legal/authorization" target="_blank" rel="noopener">Authorization</a> to share my health information with our network&rsquo;s licensed physicians and pharmacy partner.</span></label><p class="g1-fe" data-e="privacy"></p></div>
@@ -213,6 +343,7 @@ const BENEFITS: Record<string, string> = {
           )}
           <p class="g1-missing" id="g1-missing" role="alert"></p>
           <p class="g1-err" id="g1-health-err" role="alert"></p>
+          {SHOW_GLP_STACKS && <p class="g1-err" id="g1-stack-err" role="alert"></p>}
           <button type="submit" class="g1-cta g1-go" id="g1-pay" data-idle={PAY.payButton}>{PAY.payButton}</button>
           <button type="button" class="g1-link" id="g1-back">Back to safety check</button>
         </div>
@@ -223,10 +354,23 @@ const BENEFITS: Record<string, string> = {
         <p>Based on your answers, we can&rsquo;t offer this medicine online. Please talk with your own doctor about the best options for you.</p>
         <button type="button" class="g1-link" id="g1-stop-back">Change my answers</button>
       </div>
+
+      {SHOW_GLP_STACKS && (
+        <div id="g1-fit" class="g1-stop" hidden>
+          <h2 id="g1-fit-title" tabindex="-1">{SUPER ? SC.fitSuperTitle : SC.fitTitle}</h2>
+          <p data-glp-tpl={SUPER ? undefined : SC.fitText}>{SUPER ? SC.fitSuperText : SC.fitText}</p>
+          {!SUPER && <p id="g1-fit-seen">{SC.fitSeen}</p>}
+          {SUPER
+            ? <a class="g1-cta g1-go" href="/go/glp-1">{SC.fitSuperGo}</a>
+            : <button type="button" class="g1-cta g1-go" id="g1-fit-go" data-glp-tpl={SC.fitGo}>{SC.fitGo}</button>}
+          <button type="button" class="g1-link" id="g1-fit-back">{SC.fitBack}</button>
+        </div>
+      )}
     </div>
   </dialog>
 </div>
 
+{SHOW_GLP_STACKS && <style is:inline set:html={STACK_CSS} />}
 {offerOpen && <script is:inline set:html={offerHideScript()} />}
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="glp1" errId="g1-health-err" />}
 <script>
@@ -234,6 +378,11 @@ const BENEFITS: Record<string, string> = {
   import { NY_OFFER_END_ISO } from '../../lib/newYearOffer';
   import { readFirstTouch } from '../../scripts/first-touch';
   import type { Glp1Health } from '../../data/glp1';
+  // Stack code sits behind STACKS, a build-time constant, so none of it ships while the flag is off.
+  import { SHOW_GLP_STACKS as STACKS } from '../../lib/siteMode';
+  import { GLP1_PRODUCTS } from '../../data/glp1';
+  import { STACK_COPY, STACK_MESSAGES, STACK_QUESTIONS, buildStackBody, declinedAddOn, stackNotCharged, stackOffer, stackPlanPrice, stackScreenResult } from '../../data/glpStacks';
+  import type { StackKind, StackOffer, TesaHealth } from '../../data/glpStacks';
 
   const root = document.getElementById('g1-root') as HTMLElement;
   const API = root.dataset.api as string;
@@ -247,12 +396,14 @@ const BENEFITS: Record<string, string> = {
   let cur: { btn: HTMLElement; skuId: string } | null = null;
   let answers: Record<string, boolean> | null = null;
   let busy = false;
+  let declined: string[] = []; // tesamorelin answers that ruled the add-on out, until the window is reopened or they pass
 
   const track = (n: string, p?: object) => { try { (window as any).posthog?.capture(n, p); } catch { /* analytics only */ } };
-  track('lp_glp1_view');
+  if (STACKS && root.dataset.stack) track('lp_glp1_view', { stack: root.dataset.stack }); else track('lp_glp1_view');
 
-  const show = (w: 'screen' | 'health' | 'stop') => {
+  const show = (w: 'screen' | 'health' | 'stop' | 'fit') => {
     screen.hidden = w !== 'screen'; health.hidden = w !== 'health'; stop.hidden = w !== 'stop';
+    if (STACKS) $('g1-fit').hidden = w !== 'fit';
     dlg.scrollTop = 0;
   };
   const val = (id: string) => ($<HTMLInputElement>(id).value ?? '').trim();
@@ -296,11 +447,72 @@ const BENEFITS: Record<string, string> = {
   // during the offer window never promises an exact amount (the server decides the first-order discount).
   function fillNotCharged(btn: HTMLElement) {
     const el = document.getElementById('g1-nc-body'); if (!el) return;
+    if (STACKS) { const o = offer(); if (o) { el.textContent = stackNotCharged(o, plan(), el.dataset.tplAuto || ''); return; } }
     const list = Number(btn.dataset.list), auto = Number(btn.dataset.auto);
     if (plan() === 'auto') el.textContent = (el.dataset.tplAuto || '').split('{price}').join(usd(auto));
     else if (Date.now() < OFFER_END) el.textContent = el.dataset.tplUnknown || '';
     else el.textContent = (el.dataset.tpl || '').replace('{total}', usd(list));
   }
+
+  // ---- Stacks: the tesamorelin add-on (/go/glp-1) and the Super Stack page. ----
+  const kind = (): StackKind | null => (!STACKS ? null : root.dataset.stack === 'super' ? 'super' : $<HTMLInputElement>('g1-tesa').checked ? 'tesa' : null);
+  const offer = (): StackOffer | null => { const k = kind(); return k && cur ? stackOffer(k, cur.skuId) : null; };
+  const skuNow = () => offer()?.skuId ?? cur?.skuId;
+  const radio = (name: string) => dlg.querySelector<HTMLInputElement>(`input[name="g1-${name}"]:checked`)?.value;
+  /** Puts the order window in step with the current choice. Called on open and whenever the box changes. */
+  function syncStack() {
+    if (!STACKS || !cur) return;
+    const k = kind(), o = offer(), p = plan();
+    const glp = GLP1_PRODUCTS.find((x) => (cur as { skuId: string }).skuId.startsWith(x.skuId));
+    const glpName = glp?.name ?? '';
+    $('g1-order-name').textContent = o ? o.name : glpName;
+    dlg.querySelectorAll<HTMLElement>('[data-glp-tpl]').forEach((e) => { e.textContent = (e.dataset.glpTpl as string).split('{glp}').join(glpName); });
+    fillNotCharged(cur.btn);
+    if (root.dataset.stack === 'super') return; // that page always asks everything
+    const tesa = stackOffer('tesa', cur.skuId) as StackOffer;
+    $('g1-add-lead').textContent = k ? STACK_COPY.addTotalOn : STACK_COPY.addTotal;
+    $('g1-add-price').textContent = `${stackPlanPrice(tesa, p)}.`;
+    $('g1-add-after').textContent = k ? STACK_COPY.addMoreQuestions : '';
+    root.toggleAttribute('data-stack-on', !!k);
+    for (const id of ['g1-add-more', 'g1-extra-q', 'g1-extra-h', 'g1-cs']) $(id).hidden = !k;
+    (document.querySelector('.g1-consent > p') as HTMLElement).hidden = !!k;
+    const line = $('g1-add-plan'); line.textContent = (p === 'auto' ? line.dataset.auto : line.dataset.once) || '';
+    $('g1-add-ny').hidden = !(p === 'once' && Date.now() < OFFER_END);
+    const n = screen.querySelectorAll('.g1-q').length - (k ? 0 : STACK_QUESTIONS.tesa.length);
+    (screen.querySelector('.g1-intro') as HTMLElement).textContent = `Answer all ${n} questions. It takes about ${k ? 'a minute' : '30 seconds'}.`;
+  }
+  /** Adding or removing tesamorelin changes the order and the consent text, so its answers and any signature start over. */
+  function setTesa(on: boolean) {
+    $<HTMLInputElement>('g1-tesa').checked = on;
+    dlg.querySelectorAll<HTMLInputElement>('#g1-extra-q input, #g1-extra-h input').forEach((i) => { i.checked = false; });
+    dlg.querySelectorAll('#g1-extra-q .g1-q').forEach((q) => q.classList.remove('g1-q-missing'));
+    $<HTMLInputElement>('g1-sign').value = ''; $<HTMLInputElement>('g1-privacy').checked = false;
+    for (const id of ['g1-screen-err', 'g1-health-err', 'g1-stack-err', 'g1-missing']) $(id).textContent = '';
+    syncStack();
+  }
+  if (STACKS) {
+    document.getElementById('g1-tesa')?.addEventListener('change', (e) => setTesa((e.target as HTMLInputElement).checked));
+    screen.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement, note = screen.querySelector<HTMLElement>(`[data-if-yes="${t.name.slice(3)}"]`);
+      if (note) note.hidden = t.value !== 'yes';
+    });
+    $('g1-fit-back').addEventListener('click', () => show('screen'));
+    // The GLP by itself: same GLP answers, none of the stack's.
+    document.getElementById('g1-fit-go')?.addEventListener('click', () => {
+      if (!answers) return;
+      setTesa(false);
+      const glpOnly: Record<string, boolean> = {};
+      screen.querySelectorAll<HTMLElement>('.g1-q').forEach((q) => { const id = q.dataset.id as string; if (!q.closest('#g1-extra-q') && answers) glpOnly[id] = answers[id]; });
+      answers = glpOnly;
+      track('lp_glp1_screen_pass', { skuId: cur?.skuId });
+      show('health');
+      $('g1-health-title').focus();
+    });
+  }
+  const showFit = () => {
+    const seen = document.getElementById('g1-fit-seen'); if (seen) seen.hidden = !declined.length;
+    show('fit'); $('g1-fit-title').focus();
+  };
 
   function open(btn: HTMLElement) {
     cur = { btn, skuId: btn.dataset.sku as string };
@@ -313,8 +525,15 @@ const BENEFITS: Record<string, string> = {
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     document.body.style.overflow = 'hidden';
     fillNotCharged(btn);
+    if (STACKS) {
+      $('g1-stack-err').textContent = ''; declined = [];
+      screen.querySelectorAll('.g1-q-missing').forEach((q) => q.classList.remove('g1-q-missing'));
+      screen.querySelectorAll<HTMLElement>('[data-if-yes]').forEach((n) => { n.hidden = true; });
+      syncStack();
+    }
     track('lp_glp1_screen_open', { skuId: cur.skuId, plan: plan() });
   }
+  if (STACKS) dlg.addEventListener('close', () => root.removeAttribute('data-stack-on'));
   dlg.addEventListener('close', () => { document.body.style.overflow = ''; try { cur?.btn.focus(); } catch { /* */ } });
   const close = () => { if (dlg.open) dlg.close(); else dlg.removeAttribute('open'); };
   $('g1-x').addEventListener('click', close);
@@ -338,6 +557,7 @@ const BENEFITS: Record<string, string> = {
     const a: Record<string, boolean> = {};
     let first: HTMLElement | null = null;
     screen.querySelectorAll<HTMLElement>('.g1-q').forEach((q) => {
+      if (STACKS && q.closest('[hidden]')) return;
       const c = q.querySelector<HTMLInputElement>('input:checked');
       q.classList.toggle('g1-q-missing', !c);
       if (!c && !first) first = q;
@@ -346,9 +566,17 @@ const BENEFITS: Record<string, string> = {
     if (first) { $('g1-screen-err').textContent = 'Please answer every question.'; (first as HTMLElement).scrollIntoView({ block: 'center' }); return; }
     $('g1-screen-err').textContent = '';
     const bad = failedKnockouts(a);
-    if (bad.length) { track('lp_glp1_screen_fail', { skuId: cur?.skuId, ids: bad }); show('stop'); return; }
+    if (bad.length) {
+      track('lp_glp1_screen_fail', { skuId: STACKS ? skuNow() : cur?.skuId }); // never which question: that is a health answer
+      show('stop'); return;
+    }
     answers = a;
-    track('lp_glp1_screen_pass', { skuId: cur?.skuId });
+    if (STACKS) {
+      const k = kind();
+      if (k) declined = declinedAddOn(a);
+      if (k && stackScreenResult(k, a) === 'stack') { track('lp_glp1_screen_fail', { skuId: skuNow() }); showFit(); return; }
+    }
+    track('lp_glp1_screen_pass', { skuId: STACKS ? skuNow() : cur?.skuId });
     show('health');
     $('g1-health-title').focus();
   });
@@ -359,6 +587,8 @@ const BENEFITS: Record<string, string> = {
     b.disabled = on; b.textContent = on ? 'Opening secure checkout…' : (b.dataset.idle || 'Continue to payment');
   }
   const fail = (m: string) => { $('g1-health-err').textContent = m; setBusy(false); };
+  // Own line: CoaOrderScript swaps the text of g1-health-err for the server's raw error.
+  const failStack = (m: string) => { $('g1-stack-err').textContent = m; setBusy(false); };
   const num = (id: string) => Number(val(id));
 
   function validate(): Glp1Health | null {
@@ -391,6 +621,11 @@ const BENEFITS: Record<string, string> = {
       if (!val('g1-pdrug')) bad('pdrug', REQ, 'g1-pdrug');
       if (!val('g1-pdose')) bad('pdose', REQ, 'g1-pdose');
     }
+    if (STACKS && kind()) {
+      if (!radio('sugar')) bad('sugar', 'Please choose Yes or No.', 'g1-sugar-yes');
+      if (!radio('gh')) bad('gh', 'Please choose Yes or No.', 'g1-gh-yes');
+      if (!radio('past')) bad('past', 'Please choose Yes or No.', 'g1-past-yes');
+    }
     if (!val('g1-other')) bad('other', REQ, 'g1-other');
     if (!val('g1-allergies')) bad('allergies', REQ, 'g1-allergies');
     if (!$<HTMLInputElement>('g1-privacy').checked) bad('privacy', 'Please check this box to continue.', 'g1-privacy');
@@ -418,7 +653,8 @@ const BENEFITS: Record<string, string> = {
     $('g1-health-err').textContent = ''; $('g1-missing').textContent = '';
     const h = validate();
     if (!h) return;
-    const body = buildGlp1Body({
+    if (STACKS) $('g1-stack-err').textContent = '';
+    const input = {
       skuId: cur.skuId, autoShip: plan() === 'auto', answers, health: h,
       typedName: val('g1-sign'),
       contact: { firstName: val('g1-first'), lastName: val('g1-last'), email: val('g1-email'), phone: val('g1-phone') },
@@ -433,7 +669,12 @@ const BENEFITS: Record<string, string> = {
         return ls || ss || undefined;
       })(),
       src: ((): any => { try { return readFirstTouch(localStorage, Date.now()) ?? undefined; } catch { return undefined; } })(),
-    });
+    };
+    const k = STACKS ? kind() : null, o = STACKS ? offer() : null;
+    const tesa: TesaHealth = { sugarOrRetinopathy: !!k && radio('sugar') === 'yes', ghUse: !!k && radio('gh') === 'yes', pastCancer: !!k && radio('past') === 'yes' };
+    const body = STACKS && k && o ? buildStackBody({ ...input, kind: k, skuId: o.skuId, tesa }) : buildGlp1Body(input);
+    // A plain GLP order after tesamorelin was ruled out: the physician still sees why.
+    if (STACKS && !k && declined.length) (body.health as Glp1Health & { addOnDeclined?: string[] }).addOnDeclined = declined;
     const heard: { how?: string; who?: string; email?: string } = {};
     if (val('g1-heard-how')) heard.how = val('g1-heard-how');
     if (val('g1-heard-who')) heard.who = val('g1-heard-who').slice(0, 80);
@@ -441,17 +682,22 @@ const BENEFITS: Record<string, string> = {
     if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hEmail)) heard.email = hEmail;
     if (heard.how || heard.who || heard.email) (body as any).heard = heard;
     setBusy(true);
-    track('lp_glp1_checkout', { skuId: cur.skuId, autoShip: body.autoShip, lane: GLP1_LANE });
+    track('lp_glp1_checkout', { skuId: STACKS ? body.skuId : cur.skuId, autoShip: body.autoShip, lane: GLP1_LANE });
     fetch(API + '/api/push-patch-pre-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => {
+        if (STACKS && k && !r.ok) {
+          if (r.status === 403) { setBusy(false); track('lp_glp1_screen_fail', { skuId: body.skuId }); showFit(); }
+          else failStack(r.status === 400 ? STACK_MESSAGES[400] : r.status === 503 ? STACK_MESSAGES[503] : STACK_MESSAGES.other);
+          return null;
+        }
         if (r.status === 400) { fail('Please complete every field and answer every question.'); return null; }
-        if (r.status === 403) { setBusy(false); track('lp_glp1_screen_fail', { skuId: cur?.skuId, ids: ['server'] }); show('stop'); return null; }
+        if (r.status === 403) { setBusy(false); track('lp_glp1_screen_fail', { skuId: cur?.skuId }); show('stop'); return null; }
         if (r.status === 503) { fail("This medicine isn't available yet. Please check back soon."); return null; }
         if (!r.ok) { fail(GENERIC); return null; }
         return r.json();
       })
-      .then((res) => { if (!res) return; if (res.url) window.location.href = res.url; else fail(GENERIC); })
-      .catch(() => fail('We could not open checkout. Please check your connection and try again.'));
+      .then((res) => { if (!res) return; if (STACKS && k && !res.url) { failStack(STACK_MESSAGES.other); return; } if (res.url) window.location.href = res.url; else fail(GENERIC); })
+      .catch(() => (STACKS && k) ? failStack(STACK_MESSAGES.offline) : fail('We could not open checkout. Please check your connection and try again.'));
   });
 </script>
 

@@ -13,8 +13,11 @@ export function buildResultsInput(top3: unknown, sex: unknown): NextStepInput {
   return input;
 }
 
+/** Cards that are the same for everyone. Every other card is picked from a person's results, so its id would reveal them. */
+const PUBLIC_CARD_IDS: readonly string[] = ['hr-lunch-and-learn'];
+
 export function eventProps(card: NextStepCard, org: string | null) {
-  return { surface: card.surface, cardId: card.id, org };
+  return { surface: card.surface, cardId: PUBLIC_CARD_IDS.includes(card.id) ? card.id : 'personal', org };
 }
 
 export function track(

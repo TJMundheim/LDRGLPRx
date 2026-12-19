@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PAY, CHARGE_ON_APPROVAL_EFFECTIVE } from '../data/paymentCopy';
+import { SHOW_GLP_STACKS } from '../lib/siteMode';
+import { STACK_REFUND } from '../data/glpStacks';
+// The stack paragraph follows the GLP and Push Patch auto-ship paragraphs.
+const payParagraphs = (PAY.refundPolicySection?.paragraphs ?? []).flatMap((t) => (SHOW_GLP_STACKS && /auto-ship for the Push Patch/.test(t) ? [t, STACK_REFUND] : [t]));
 const updated = PAY.refundPolicySection ? CHARGE_ON_APPROVAL_EFFECTIVE : '2026-05-18';
 const title = "Refund Policy — My4MLife";
 const description = "My4MLife refund, cancellation, and return policy for subscriptions, consults, supplements, and prescription medications.";
@@ -31,7 +35,7 @@ const robots = "index, follow";
     {PAY.refundPolicySection && (
       <Fragment>
         <h2>{PAY.refundPolicySection.heading}</h2>
-        {PAY.refundPolicySection.paragraphs.map((t) => <p>{t}</p>)}
+        {payParagraphs.map((t) => <p>{t}</p>)}
       </Fragment>
     )}
 

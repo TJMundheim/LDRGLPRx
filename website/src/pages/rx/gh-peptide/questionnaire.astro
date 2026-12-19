@@ -207,8 +207,7 @@ const canonical = 'https://www.my4mlife.com/rx/gh-peptide/questionnaire';
   // ── State ──
   var totalSteps = 6;
   var currentStep = 1;
-  var PH_CAT = 'gh-peptide';
-  function phCapture(ev, props) { try { if (window.posthog && window.posthog.capture) { props = props || {}; props.category = PH_CAT; window.posthog.capture(ev, props); } } catch (err) {} }
+  function phCapture(ev, props) { try { if (window.posthog && window.posthog.capture) { window.posthog.capture(ev, props || {}); } } catch (err) {} }
   var payload = {};
   var stripe = null;
   var elements = null;
@@ -521,7 +520,7 @@ const canonical = 'https://www.my4mlife.com/rx/gh-peptide/questionnaire';
         // one retry — a failed intake after a saved card would orphan the payment
         fetch(API_BASE + '/api/patient-record-intake', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: _intakeBody,
-        }).catch(function(){ try { window.posthog && window.posthog.capture('rx_intake_persist_failed', { category: PH_CAT }); } catch(e){} });
+        }).catch(function(){ try { window.posthog && window.posthog.capture('rx_intake_persist_failed'); } catch(e){} });
       });
       showStep('success');
     } else {

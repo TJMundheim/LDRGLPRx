@@ -540,7 +540,7 @@ const SCREEN_CLIENT = {
   </footer>
 
   {/* PRE-PAYMENT SAFETY CHECK (modal). Opened by every Buy button; copy in src/data/screening.ts. */}
-  <dialog class="pp-modal" id="pp-screen" aria-labelledby="pp-screen-title">
+  <dialog class="pp-modal ph-no-capture" id="pp-screen" aria-labelledby="pp-screen-title">
     <div class="pp-modal-box">
       <button type="button" class="pp-modal-x" id="pp-screen-x" aria-label="Close">&times;</button>
       <h2 id="pp-screen-title" class="pp-screen-title">Quick safety check</h2>
@@ -1075,7 +1075,7 @@ const SCREEN_CLIENT = {
       if (r.status === 400) { healthFail('Please complete every field and answer every question.'); return null; }
       if (r.status === 403) {
         setHealthBusy(false);
-        track('lp_patch_screen_fail', { skuId: cur.skuId, ids: ['server'] });
+        track('lp_patch_screen_fail', { skuId: cur.skuId });
         show('stop');
         var link = stop.querySelector('a');
         if (link) link.focus();
@@ -1106,7 +1106,7 @@ const SCREEN_CLIENT = {
     C.knockoutIds.forEach(function (id) { if (a[id] === true) ids.push(id); });
     if (C.areaId && a[C.areaId] === false) ids.push(C.areaId);
     if (ids.length) {
-      track('lp_patch_screen_fail', { skuId: cur.skuId, ids: ids });
+      track('lp_patch_screen_fail', { skuId: cur.skuId }); // never which question: that is a health answer
       show('stop');
       var link = stop.querySelector('a');
       if (link) link.focus();

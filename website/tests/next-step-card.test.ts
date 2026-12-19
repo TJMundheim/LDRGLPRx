@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   RESULTS_READY_EVENT, buildResultsInput, eventProps, track, ALLOWED_PROP_KEYS,
 } from '../src/lib/nextStepCard';
-import { pickNextStep } from '@my4mlife/next-step';
+import { pickNextStep, NEXT_STEP_RULES } from '@my4mlife/next-step';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const assess = read('../src/pages/assessment.astro');
@@ -58,10 +58,18 @@ describe('nextStepCard helpers', () => {
     expect(buildResultsInput(undefined, undefined).top3).toEqual([]);
   });
 
-  it('eventProps has exactly surface, cardId, org', () => {
+  it('eventProps has exactly surface, cardId, org, and hides a card picked from answers', () => {
     const c = pickNextStep({ surface: 'results', top3: ['sleep'] });
-    expect(eventProps(c, 'acme')).toEqual({ surface: 'results', cardId: c.id, org: 'acme' });
-    expect(eventProps(c, null)).toEqual({ surface: 'results', cardId: c.id, org: null });
+    expect(eventProps(c, 'acme')).toEqual({ surface: 'results', cardId: 'personal', org: 'acme' });
+    expect(eventProps(c, null)).toEqual({ surface: 'results', cardId: 'personal', org: null });
+  });
+
+  it('only the company card keeps its id; every other rule, present or future, is sent as "personal"', () => {
+    for (const r of NEXT_STEP_RULES) {
+      const sent = eventProps({ ...r.card, surface: 'results' }, null).cardId;
+      expect(sent, r.id).toBe(r.id === 'hr-lunch-and-learn' ? 'hr-lunch-and-learn' : 'personal');
+    }
+    expect(eventProps(pickNextStep({ surface: 'results', top3: [] }), null).cardId).toBe('personal'); // keep-it-up
   });
 
   it('track is a no-op without posthog and calls capture with it', () => {
@@ -69,7 +77,7 @@ describe('nextStepCard helpers', () => {
     expect(() => track(undefined, 'next_step_shown', c, null)).not.toThrow();
     const capture = vi.fn();
     track({ capture }, 'next_step_click', c, 'acme');
-    expect(capture).toHaveBeenCalledWith('next_step_click', { surface: 'results', cardId: 'keep-it-up', org: 'acme' });
+    expect(capture).toHaveBeenCalledWith('next_step_click', { surface: 'results', cardId: 'personal', org: 'acme' });
   });
 });
 

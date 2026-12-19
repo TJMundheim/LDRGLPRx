@@ -4,7 +4,8 @@
 // The health form is taken before payment, so there is no post-payment form here.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { PAY } from '../../../data/paymentCopy';
-import { CHARGE_ON_APPROVAL } from '../../../lib/siteMode';
+import { CHARGE_ON_APPROVAL, SHOW_GLP_STACKS } from '../../../lib/siteMode';
+import { STACK_SKUS, STACK_THANKS } from '../../../data/glpStacks';
 import CoaThankYouScript from '../../../components/coa/CoaThankYouScript.astro';
 
 const title = 'Order received — GLP-1 — My4MLife';
@@ -43,6 +44,14 @@ const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8d
 </div>
 
 {CHARGE_ON_APPROVAL && <CoaThankYouScript />}
+{SHOW_GLP_STACKS && <script is:inline define:vars={{ STACK_SKUS, STACK_THANKS }}>
+(function () {
+  if (STACK_SKUS.indexOf(new URLSearchParams(location.search).get('sku') || '') < 0) return;
+  document.title = STACK_THANKS.title;
+  document.querySelector('.g1-kicker').textContent = STACK_THANKS.kicker;
+  document.querySelectorAll('#ty-complete p').forEach(function (p) { p.textContent = p.textContent.replace(STACK_THANKS.dose[0], STACK_THANKS.dose[1]); });
+})();
+</script>}
 <script is:inline define:vars={{ API_BASE }}>
 (function () {
   var qs = new URLSearchParams(window.location.search);
