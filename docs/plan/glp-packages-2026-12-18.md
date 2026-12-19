@@ -20,7 +20,7 @@ TJ: pharmacy supply is settled ("We're good"); cost $58 per 10 mg vial; price $2
 - Excluded: medicine shipping, physician review, labs, syringes.
 
 ## Gate: TJ answers before any build
-1. Dose, and so vials per 4 weeks. This decides whether $200 works.
+1. Dose, and so vials per 4 weeks. This decides whether $200 works. TJ: the minimal dose will be recommended because it is stacked with a GLP; mg and nights per week not given yet (physician sets it). 0.5 mg x 5 nights = 1 vial; 0.5 mg nightly or 1 mg x 5 nights = 2; 1 mg nightly = 3. Also ask how long a mixed vial stays good: one that expires before 4 weeks means more vials.
 2. Vial or pharmacy-filled syringes; supplies cost.
 3. Physician: start together or GLP first; labs (blood sugar, IGF-1) and who pays.
 4. GLP Complete price. Whether the first-purchase $25 ends January 10 like the GLP offer.
