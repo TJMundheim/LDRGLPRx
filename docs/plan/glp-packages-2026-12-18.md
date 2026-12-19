@@ -24,12 +24,12 @@ TJ asked for: profitable at the high end of market retail but not above it; a fu
 - Each vial beyond 2 takes $58 off; all rows stay profitable at 3.
 - Super saves $228 to $240 per 12 weeks at retail, $103 to $115 at the ambassador/auto-ship price, against buying the parts.
 - Semaglutide alone at $325 is above the $299 top of the compounded range in the price indexes; live price, TJ decides.
-- Excluded: physician review, labs, supplies.
+- TJ 2026-12-18: no cost today for physician review; no labs offered now (hormone labs for men and women come later). Only supplies are uncounted. If physician review ever costs money, it comes straight out of "keep".
 
 ## Gate: TJ answers before any build
 1. OK on the price sheet.
 2. Dose, vials per 4 weeks, days a mixed vial stays good, vial or pharmacy-filled syringes.
-3. Physician: start together or GLP first; labs (blood sugar, IGF-1) and who pays.
+3. Physician: start together or GLP first; whether recent blood sugar / IGF-1 results from the patient's own doctor are needed, since My4MLife offers no labs now.
 4. Ambassador agreement AA-2026-12 covers only GLPs and Push Patch; add tesamorelin $25 before paying it.
 
 ## Evidence limits for copy
