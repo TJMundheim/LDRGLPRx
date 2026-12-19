@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLP package pricing</title>
-<meta name="claude:search" content="Owner's decision page for two medicine packages: a GLP with tesamorelin, and a larger one that adds a patch set. Type in vials, a pharmacy cost and prices to see what is left from each payment as colored bars, compare with buying separately, preview the customer cards, and read the open questions. Pricing calculator, margin sheet.">
+<meta name="claude:search" content="Owner's price sheet for GLP medicines, a GLP with tesamorelin stack and a super stack with a patch. Tables show full retail, the ambassador price and what is left after costs, shipping and commission. Change the vial count to see profit move. Pricing calculator, margin sheet.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f2e);--ink:light-dark(#1c2b39,#e8f0f5);--mute:light-dark(#53646f,#a9bcc8);--blue:light-dark(#0f4c75,#8fc7ec);--line:light-dark(#d5dfe5,#274458);--field:light-dark(#edf7f6,#11303f);--keep:#00b894;--med:#0f4c75;--tesa:#4a90c2;--patch:#7a6bb5;--fee:#9aa9b3;--amb:#d98b2b}
@@ -18,63 +18,34 @@ label{display:block;font-size:14px;font-weight:600}
 input{width:100%;height:46px;margin-top:5px;font:700 18px Inter,sans-serif;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 input:focus-visible,a:focus-visible{outline:3px solid #00b894;outline-offset:2px}
 #vials{border-color:#00b894}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:end;margin-top:22px}
-.row b{font-size:24px;line-height:1.1}.row span{font-size:14px;color:var(--mute)}.row .k{text-align:right}
-.bar{grid-column:1/-1;display:flex;height:40px;border-radius:6px;overflow:hidden;background:var(--line);margin-top:6px}.bar i{display:block;height:100%}
-.parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 16px;font-size:14px}.parts i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px;margin-top:22px}
-.card{background:light-dark(#fff,#0b1f2e);border:1px solid var(--line);border-radius:14px;padding:22px}
-.card .p{font:700 38px/1 "Playfair Display",serif;color:var(--blue);margin:12px 0 2px}.card small{color:var(--mute);font-size:14px}.card ul{padding-left:18px}
-table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:14px}
+@media(max-width:480px){table{font-size:14px}th{font-size:13px}}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:14px}
 .scroll{overflow-x:auto}a{color:var(--blue)}
 </style></head><body>
-<header class="band top"><h1>Two packages, ready for your numbers</h1>
-<p>Tesamorelin at $200, or $175 on auto-ship, works if one 10 mg vial covers the 4 weeks. Every extra vial takes $58 off what you keep. At three vials, an auto-ship order through an ambassador loses money.</p></header>
-
-<section class="band"><h2>What you keep from each payment</h2>
-<p>Change the number of vials to match the dose your physician will prescribe.</p><div class="in" id="in"></div><div id="out" aria-live="polite"></div>
-<p><small>Uses your costs: tesamorelin $58 per 10 mg vial, semaglutide $100, tirzepatide $125, Reta $150, Metabolic patch $280 plus $35 shipping. Card fee estimated at 2.9% plus 30 cents. Not included: shipping on the medicine, physician review, labs, or your time. Your GLP costs aren't confirmed at the highest doses.</small></p></section>
-
-<section class="band tint"><h2>What the customer would see</h2>
-<p>Draft wording. Nothing here is on the site.</p>
-<div class="two">
-<article class="card"><h3>GLP Plus</h3><small>Your GLP and tesamorelin, together</small><div class="p" id="c1"></div><small>every 4 weeks on auto-ship, $25 off tesamorelin and $50 off the GLP every time</small>
-<ul><li>Semaglutide, tirzepatide or GLP-3 · Reta</li><li>Tesamorelin, a peptide that prompts your body to release its own growth hormone</li><li>Free online physician review</li><li>A licensed physician decides if both are right for you. If not, you don't pay.</li></ul><small>Compounded medicines are not FDA-approved. Tesamorelin has not been studied together with a GLP.</small></article>
-<article class="card"><h3>GLP Complete</h3><small>Reta, tesamorelin and the Metabolic Push Patch</small><div class="p" id="c2"></div><small>every 4 weeks on auto-ship</small>
-<ul><li>GLP-3 · Reta, any dose</li><li>Tesamorelin</li><li>Metabolic Push Patch: one 6-week set in your first box and one in your second, for 12 weeks of patches</li><li>Care coordinator call after approval, if you want one</li></ul><small>Every 12 weeks: 3 boxes, 2 patch sets. Compounded medicines are not FDA-approved. This combination has not been studied.</small></article>
-</div></section>
-
-<section class="band"><h2>Prices at a glance</h2>
-<div class="scroll"><table><thead><tr><th>Every 4 weeks</th><th>One month</th><th>Auto-ship</th><th>Saves</th></tr></thead><tbody id="cmp"></tbody></table></div>
-<p id="apart"></p>
-<ul><li><b>Vials by dose:</b> 1 mg on 5 nights a week uses 2 vials in 4 weeks. 1 mg every night uses 3. The 2 mg nightly dose from the main trials uses 6.</li>
-<li><b>Other clinics:</b> a price tracker listed tesamorelin alone at about $123 to $300 a month in November and December, mostly without stating the dose.</li>
-<li><b>Ambassador pay:</b> $50 per GLP payment, $25 for tesamorelin, and $100 in each box that carries a patch set. The current agreement covers GLPs and patches only, so tesamorelin has to be added to it.</li>
-<li><b>No stacking:</b> a first order on auto-ship is $25 off tesamorelin, not $50 off.</li></ul></section>
-
-<section class="band tint"><h2>Where to offer them</h2>
-<p>Keep the posts, ads and ambassador messages on one thing through January: GLP weight loss.</p>
-<ul><li><b>GLP Plus:</b> an optional add-on after someone picks their GLP.</li><li><b>GLP Complete:</b> offered on the care coordinator call or to current patients, not in public posts.</li></ul></section>
-
-<section class="band"><h2>Settle these first</h2>
-<ol><li><b>How many vials does each patient get</b> for 4 weeks, at the dose your physician will prescribe?</li>
-<li><b>How will it arrive?</b> The GLP posts promise no vial and no measuring. Ask whether the pharmacy can fill tesamorelin syringes too, and what that and supplies cost.</li>
-<li><b>Will the physician start all of it at once?</b> Tesamorelin's label warns about raised blood sugar and calls for checking blood sugar and IGF-1, a growth hormone marker. It is ruled out with active cancer, pregnancy or certain pituitary problems. Ask whether the GLP should come first.</li>
-<li><b>Who pays for the labs?</b> They aren't in these prices.</li></ol>
-<p><b>On claims:</b> in two trials, tesamorelin lowered deep belly fat by about 14% to 18% over 26 weeks, in adults with HIV. It came back after stopping. The label says it isn't for weight loss, and I found no study of it with a GLP. So "may help" is as far as the wording should go.</p>
-<p><small>Sources: <a href="https://www.fda.gov/media/119229/download">FDA list of deemed biologics</a>, <a href="https://www.fda.gov/drugs/human-drug-compounding/notice-compounders-changes-affect-compounding-march-23-2020">FDA notice to compounders</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=839334d3-8c1d-4c26-9036-2ab524a6ea75">Egrifta WR label</a>, <a href="https://peptidecompare.co/prices/tesamorelin">tesamorelin price tracker</a>, <a href="https://www.perfectb.com/?p=22561">Florida clinic prices</a>. Read December 18, 2026.</small></p></section>
+<header class="band top"><h1>Two prices for every stack</h1>
+<p>Full retail is for a customer who comes on their own. The ambassador price is lower, and the ambassador gets paid out of it. You stay profitable on both, even if a patient needs three vials of tesamorelin.</p></header>
+<section class="band"><h2>Prices and what you keep</h2>
+<p>Every price covers 4 weeks. Two vials is a planning guess until your physician sets the dose.</p>
+<div class="in" id="in"></div><div id="out" aria-live="polite"></div></section>
+<section class="band tint"><h2>What's built in</h2>
+<ul><li><b>Medicine:</b> semaglutide $100, tirzepatide $125, Reta $150, tesamorelin $58 a vial, Metabolic patch set $280.</li>
+<li><b>Shipping and delivery:</b> $15 for a GLP alone or the GLP stack, $50 for the super stack, on every order.</li>
+<li><b>Card fee:</b> about 2.9% plus 30 cents.</li>
+<li><b>Ambassador pay:</b> $50 for the GLP, $25 for tesamorelin, $100 for each patch set.</li>
+<li><b>Not included:</b> labs, physician review, supplies and your time.</li></ul></section>
+<section class="band"><h2>How the super stack works</h2>
+<p>A patch set lasts 6 weeks and a GLP order lasts 4. So the super stack runs 12 weeks: 3 equal payments, 3 boxes, and a patch set in the first two. The profit shown is the average per payment. The first box carries a full patch set and still makes money.</p>
+<h2 style="margin-top:32px">One discount, never two</h2>
+<p>The lower price goes to an ambassador's customer, or to anyone on auto-ship. Nobody gets both. An auto-ship customer who comes on their own pays the lower price, and you keep the ambassador's share.</p></section>
+<section class="band tint"><h2>Against the market</h2>
+<p>Price trackers put the high end near $299 a month for compounded semaglutide, $399 for tirzepatide and $300 for tesamorelin. That makes about $599 for a semaglutide stack and $699 for a tirzepatide stack. I found no reliable market price for Reta or for a stack with a patch. One Florida clinic's single-month prices for tirzepatide and tesamorelin add up to $940.</p>
+<p><small>Sources: <a href="https://peptidecompare.co/prices/tesamorelin">tesamorelin price tracker</a>, <a href="https://www.perfectb.com/glp-1-with-peptides/">Florida clinic prices</a>. GLP ranges are from third-party price indexes checked in December 2026. Proposed prices; nothing here is on the site except the GLP-alone prices.</small></p></section>
 <script>{
-const $=i=>document.getElementById(i),usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
-const F=[['vials','Vials for 4 weeks',1],['cost','Cost per 10 mg vial',58],['price','Tesamorelin price, one month',200],['sup','GLP Complete, every 4 weeks',899]];
-$('in').innerHTML=F.map(f=>`<label for="${f[0]}">${f[1]}<input id="${f[0]}" type="number" inputmode="decimal" min="0" value="${f[2]}"></label>`).join('');
-const G=[['Semaglutide',275,100],['Tirzepatide',300,125],['Reta',345,150]];
-const row=(name,sub,price,parts)=>{const keep=price-parts.reduce((s,p)=>s+p[1],0),all=[...parts,['You keep',keep,'--keep']];
-return `<div class="row"><div><h3>${name}</h3><span>${sub}</span></div><div class="k"><b>${usd(keep)}</b><br><span>you keep of ${usd(price)}</span></div><div class="bar" aria-hidden="true">${all.map(p=>`<i style="width:${price>0?Math.max(0,p[1])/price*100:0}%;background:var(${p[2]})"></i>`).join('')}</div><div class="parts">${all.filter(p=>p[1]).map(p=>`<span><i style="background:var(${p[2]})"></i>${p[0]} ${usd(p[1])}</span>`).join('')}</div></div>`};
-const draw=()=>{const v=i=>Math.max(0,+$(i).value||0),t=v('vials')*v('cost'),a=Math.max(0,v('price')-25),s=v('sup'),m=75,tf=a*.029+.3,fee=p=>p*.029+.3;
-$('out').innerHTML=row('Tesamorelin by itself','every 4 weeks on auto-ship',a,[['Tesamorelin',t,'--tesa'],['Card fee',tf,'--fee'],['Ambassador',25,'--amb']])+G.map(g=>row('GLP Plus with '+g[0],'every 4 weeks',g[1]+a,[['Medicine',g[2],'--med'],['Tesamorelin',t,'--tesa'],['Card fee',fee(g[1]+a),'--fee'],['Ambassador',m,'--amb']])).join('')+
-row('GLP Complete, 12 weeks','3 payments, 3 boxes, 2 patch sets',s*3,[['Reta',450,'--med'],['Tesamorelin',t*3,'--tesa'],['Patches',630,'--patch'],['Card fees',fee(s)*3,'--fee'],['Ambassador',m*3+200,'--amb']]);
-$('c1').textContent='from '+usd(275+a);$('c2').textContent=usd(s);
-$('cmp').innerHTML=[['Tesamorelin alone',a+25,a],...G.map(g=>['GLP Plus, '+g[0],g[1]+50+a+25,g[1]+a])].map(r=>`<tr><td>${r[0]}</td><td>${usd(r[1])}</td><td><b>${usd(r[2])}</b></td><td>${usd(r[1]-r[2])}</td></tr>`).join('');const ap=1035+3*a+1390,d=ap-s*3;$('apart').textContent=`GLP Complete costs ${usd(s*3)} for 12 weeks. The same items bought separately on auto-ship cost ${usd(ap)}, so the package ${d>0?'saves '+usd(d):'saves nothing'}.`};
+const $=i=>document.getElementById(i),usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US'),fee=p=>p*.029+.3;
+$('in').innerHTML='<label for="vials">Tesamorelin vials for 4 weeks<input id="vials" type="number" inputmode="numeric" min="0" max="8" value="2"></label>';
+const G=[['Semaglutide',100,325,599,1049],['Tirzepatide',125,350,649,1099],['Reta',150,395,695,1149]];
+const draw=()=>{const t=58*Math.max(0,+$('vials').value||0);
+const T=[['GLP alone','on the site today',2,50,g=>g[1]+15,50],['GLP + tesamorelin stack','proposed',3,75,g=>g[1]+15+t,75],['Super stack','GLP + tesamorelin + Metabolic patch, proposed, per payment',4,100,g=>g[1]+50+t+560/3,425/3]];
+$('out').innerHTML=T.map(x=>`<h3 style="margin-top:26px">${x[0]}</h3><small>${x[1]}</small><div class="scroll"><table><thead><tr><th>GLP</th><th>Full retail</th><th>You keep</th><th>Ambassador price</th><th>You keep</th></tr></thead><tbody>${G.map(g=>{const r=g[x[2]],a=r-x[3],c=x[4](g);return `<tr><td>${g[0]}</td><td><b>${usd(r)}</b></td><td>${usd(r-fee(r)-c)}</td><td><b>${usd(a)}</b></td><td>${usd(a-fee(a)-c-x[5])}</td></tr>`}).join('')}</tbody></table></div>`).join('')};
 $('in').addEventListener('input',draw);draw();
 }</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

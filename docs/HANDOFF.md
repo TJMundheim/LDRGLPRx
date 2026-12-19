@@ -12,7 +12,7 @@
 - Chat now says auto-ship can be canceled, not paused (support@, 48 hours).
 - First ambassador's onboarding email SENT 2026-12-18 from TJ's inbox (TJ asked). After signing: `node infra/scripts/push-patch-promo.mjs connect-onboard <CODE> --mode live --apply` within one business day, then send links + first post (with before/after pictures once TJ has them; draft and what to confirm first are in docs/plan/glp-packages-2026-12-18.md).
 - FOCUS through January 31, 2027 (TJ): GLP weight loss only in marketing; patches stay available but are not promoted.
-- NEXT (morning 2026-12-19): GLP + tesamorelin and Reta + tesamorelin + Metabolic packages. TJ set tesamorelin at $200, $25 off auto-ship and first purchase, $25 ambassador pay; cost $58 per 10 mg vial; supply settled. Plan docs/plan/glp-packages-2026-12-18.md, calculator docs/plan/glp-packages/index.html. Nothing built; waiting on vials per 4 weeks (loses money at 3).
+- NEXT (morning 2026-12-19): GLP + tesamorelin stack and super stack (adds the Metabolic patch), any GLP. Price sheet proposed, full retail and ambassador, awaiting the OK from TJ: docs/plan/glp-packages-2026-12-18.md, page docs/plan/glp-packages/index.html. Nothing built; dose and vials per 4 weeks still needed.
 
 ## 2026-12-18 — GLP auto-ship is $50 off EVERY order (LIVE, TJ: "Yes, deploy auto-ship once the review passes")
 - Any customer, any date, with or without a link: Sema $275, Tirzep $300, Reta $345 every 4 weeks. One month stays $325 / $350 / $395; the New Year $50 off a first one-month order still ends Jan 10. Never stacks. Ambassador $50 per paid GLP order unchanged.

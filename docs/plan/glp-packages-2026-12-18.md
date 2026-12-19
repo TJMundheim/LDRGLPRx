@@ -3,28 +3,34 @@
 ## Context
 TJ 2026-12-18: tee up (1) a GLP + tesamorelin package and (2) a super package of Reta + tesamorelin + Metabolic Push Patch for the morning of 2026-12-19. Review page with a cost calculator: `docs/plan/glp-packages/index.html`. Names and prices below are Claude's recommendations, not TJ's decisions. Marketing stays GLP-only through January 31, 2027; packages are an add-on, not a headline.
 
-## Offer (TJ's tesamorelin numbers; package prices follow from them)
-TJ: pharmacy supply is settled ("We're good"); cost $58 per 10 mg vial; price $200; $25 off for auto-ship and for a first purchase; $25 ambassador pay on every purchase. Discounts don't stack (first auto-ship order = $175).
+## Price sheet (PROPOSED to TJ 2026-12-18; replaces all earlier drafts)
+TJ asked for: profitable at the high end of market retail but not above it; a full-retail customer and an ambassador customer (discount + commission); $15 shipping on a GLP or GLP stack, $50 on the super stack; any GLP in either stack. Supply is settled. Cost $58 per 10 mg vial. "You keep" assumes 2 vials per 4 weeks.
 
-| Every 4 weeks | One month | Auto-ship |
-|---|---|---|
-| Tesamorelin | $200 | $175 |
-| GLP Plus, semaglutide | $525 | $450 |
-| GLP Plus, tirzepatide | $550 | $475 |
-| GLP Plus, Reta | $595 | $520 |
-| GLP Complete (proposed) | auto-ship only | $899; patch set in boxes 1 and 2 of every 3 |
+| Every 4 weeks | Retail | Keep | Ambassador | Keep |
+|---|---|---|---|---|
+| Semaglutide alone (live) | $325 | $200 | $275 | $102 |
+| Tirzepatide alone (live) | $350 | $200 | $300 | $101 |
+| Reta alone (live) | $395 | $218 | $345 | $120 |
+| Semaglutide stack | $599 | $350 | $524 | $203 |
+| Tirzepatide stack | $649 | $374 | $574 | $226 |
+| Reta stack | $695 | $394 | $620 | $246 |
+| Super, semaglutide | $1,049 | $566 | $949 | $327 |
+| Super, tirzepatide | $1,099 | $589 | $999 | $350 |
+| Super, Reta | $1,149 | $613 | $1,049 | $374 |
 
-- Tesamorelin alone on auto-ship, after card fee and $25 ambassador pay: 1 vial +$87, 2 vials +$29, 3 vials -$29, 6 vials -$203.
-- To keep about $87 at the same terms: list $200 for 1 vial, $260 for 2, $320 for 3.
-- GLP Complete was $999 in the first draft. At $175 tesamorelin the parts cost $2,950 per 12 weeks on auto-ship, so $999 ($2,997) would cost MORE than buying apart. $899 ($2,697) saves $253.
-- Excluded: medicine shipping, physician review, labs, syringes.
+- Super stack = 12 weeks, 3 equal payments, 3 boxes, patch set in boxes 1 and 2; keep = average per payment. Box 1 alone still keeps $200 to $247 (ambassador, 2 vials).
+- Commission: $50 GLP + $25 tesamorelin + $100 per patch set ($425 per 12 weeks on the super stack).
+- One discount, never two: ambassador customer OR auto-ship.
+- Each vial beyond 2 takes $58 off; all rows stay profitable at 3.
+- Super saves $228 to $240 per 12 weeks at retail, $103 to $115 at the ambassador/auto-ship price, against buying the parts.
+- Semaglutide alone at $325 is above the $299 top of the compounded range in the price indexes; live price, TJ decides.
+- Excluded: physician review, labs, supplies.
 
 ## Gate: TJ answers before any build
-1. Dose, and so vials per 4 weeks. This decides whether $200 works. TJ: the minimal dose will be recommended because it is stacked with a GLP; mg and nights per week not given yet (physician sets it). 0.5 mg x 5 nights = 1 vial; 0.5 mg nightly or 1 mg x 5 nights = 2; 1 mg nightly = 3. Also ask how long a mixed vial stays good: one that expires before 4 weeks means more vials.
-2. Vial or pharmacy-filled syringes; supplies cost.
+1. OK on the price sheet.
+2. Dose, vials per 4 weeks, days a mixed vial stays good, vial or pharmacy-filled syringes.
 3. Physician: start together or GLP first; labs (blood sugar, IGF-1) and who pays.
-4. GLP Complete price. Whether the first-purchase $25 ends January 10 like the GLP offer.
-5. Ambassador agreement AA-2026-12 covers only GLPs and Push Patch; add tesamorelin $25 before paying it.
+4. Ambassador agreement AA-2026-12 covers only GLPs and Push Patch; add tesamorelin $25 before paying it.
 
 ## Evidence limits for copy
 - Egrifta label: for adults with HIV and lipodystrophy; not for weight loss. Visceral fat about -18% and -14% at 26 weeks in two trials; regained after stopping. Warnings: raised glucose and IGF-1, hypersensitivity. Contraindicated: active malignancy, pregnancy, pituitary disruption.
