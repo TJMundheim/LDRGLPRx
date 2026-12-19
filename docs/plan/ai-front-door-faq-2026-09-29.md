@@ -154,7 +154,7 @@ Email refunds@my4mlife.com from the address on your account, include your order 
 Your account is permanently terminated: subscriptions cancelled, app access revoked, no future purchases. That is not us punishing a billing dispute. We will refund any eligible order, every time, if you ask. It is the consequence of going around us instead of giving us the first chance. Email refunds@my4mlife.com first, always.
 
 ## 49. Can I cancel a subscription?
-Yes, any time, through your account dashboard or by emailing refunds@my4mlife.com. Cancelling stops the next billing cycle; we do not pro-rate the current one. If you cancel a new subscription within seven days of your first charge, and no consult has been completed and nothing has shipped, we refund that first month in full.
+For medicine auto-ship (GLP or Push Patch), write support@my4mlife.com at least 48 hours before the next billing date; there is no pause option, so you cancel and can start again later. For a My4MLife membership: yes, any time, through your account dashboard or by emailing refunds@my4mlife.com. Cancelling stops the next billing cycle; we do not pro-rate the current one. If you cancel a new subscription within seven days of your first charge, and no consult has been completed and nothing has shipped, we refund that first month in full.
 
 ## 50. Is my information private?
 Yes, and I will be precise about it. My4MLife is an education and protocol platform, and we hold our practices to HIPAA standards even though we are not ourselves the covered entity. Your assessment and intake answers stay in our systems until you consent to a consult. We do not sell your data. Full policy: https://my4mlife.com/privacy

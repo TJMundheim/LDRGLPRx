@@ -328,6 +328,7 @@ describe('glp1 exit', () => {
     expect(guard('Push Patch auto-ship is $550 every 6 weeks. /go/push-patch').blocked).toBe(true); // no other patch prices
     expect(guard('Push Patch auto-ship is $100 off and $60 off more. /go/push-patch').blocked).toBe(true);
     expect(PATCH_AUTOSHIP_RULE).toContain('$100 off every order, a new set every 6 weeks');
+    expect(PATCH_AUTOSHIP_RULE).toContain('There is no pause');
     expect(guard('Auto-ship is $275, plus $60 off. /go/glp-1').blocked).toBe(true);
     expect(guard('Auto-ship is $50 a month. /go/glp-1').blocked).toBe(true); // a price, not a discount
     expect(GLP1_RULE).toMatch(/retatrutide/i);
