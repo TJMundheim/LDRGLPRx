@@ -4,6 +4,16 @@
 # ===================================================================
 
 
+## 2026-12-18 — Push Patch auto-ship is $100 off EVERY order (LIVE, TJ: "Yes, deploy") + next steps
+- Every customer, every 6 weeks: Metabolic $695, NAD+ Restore $600, Repair / Enhanced Glow / Wolverine / Calm Gut $550, Glutathione Radiance $450. Nothing pre-selected; no stacking with codes or links. Auto-ship is OFF for non-ambassador partners (Heritage) until TJ decides.
+- Same release: auto-ship (GLP and patch) ends once the last authorized refill is claimed, and never starts with zero refills.
+- Stripe coupon `patch-autoship-100` (forever, 7 patch products, test + live). 11 Lambdas, website and chat deployed; function settings unchanged. Live quotes checked for all 7 patches, KYLA (accepted), HERITAGE and typed codes (refused). No live order placed.
+- Do not roll back order-handler, stripe-events-retry, push-patch-decision, push-patch-decide-admin, push-patch-reminder, push-patch-refill or the website past 5eefdfc2 on their own.
+- Chat now says auto-ship can be canceled, not paused (support@, 48 hours).
+- First ambassador's onboarding email SENT 2026-12-18 from TJ's inbox (TJ asked). After signing: `node infra/scripts/push-patch-promo.mjs connect-onboard <CODE> --mode live --apply` within one business day, then send links + first post (with before/after pictures once TJ has them; draft and what to confirm first are in docs/plan/glp-packages-2026-12-18.md).
+- FOCUS through January 31, 2027 (TJ): GLP weight loss only in marketing; patches stay available but are not promoted.
+- NEXT (morning 2026-12-19): GLP + tesamorelin package and Reta + tesamorelin + Metabolic package. Proposal and build plan docs/plan/glp-packages-2026-12-18.md, calculator docs/plan/glp-packages/index.html. Nothing built; needs TJ's pharmacy answers first.
+
 ## 2026-12-18 — GLP auto-ship is $50 off EVERY order (LIVE, TJ: "Yes, deploy auto-ship once the review passes")
 - Any customer, any date, with or without a link: Sema $275, Tirzep $300, Reta $345 every 4 weeks. One month stays $325 / $350 / $395; the New Year $50 off a first one-month order still ends Jan 10. Never stacks. Ambassador $50 per paid GLP order unchanged.
 - Stripe coupon `glp-autoship-50` (forever, GLP products, test + live). Quotes carry `renewalCents`; a missing or wrong coupon sends the order to needs-review, never a full-price charge. Orders quoted before this keep their old terms.
@@ -11,7 +21,6 @@
 - Consent `consent-telehealth-glp1-v4` is now really sent by the page (v3 never was; no GLP orders came in meanwhile).
 - Proof: Stripe test clock, first order + two refills for all three medicines, all $50 off. Live page walked at 402px; live chat answers with the new prices. No live order was placed.
 - Do not roll back order-handler, stripe-events-retry, push-patch-decision, push-patch-decide-admin, push-patch-reminder or push-patch-refill past 8806350d while push-patch-intake is live.
-- NEXT: Push Patch auto-ship, $100 off every order for everyone (TJ 2026-12-18), spec docs/plan/patch-autoship-100-off-2026-12-18.md. NOT deployed.
 
 ## 2026-12-18 — Push Patch order form: code box at the top + "not charged" line (LIVE, checked in the browser)
 - A customer could not find the code box and thought saving the card was the payment. The box now sits in an order summary at the top of the health questions with Apply and a live total; a bold line above the checkout button says the card is charged only if a physician approves, with the total.
