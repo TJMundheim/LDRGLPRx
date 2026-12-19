@@ -35,6 +35,17 @@ describe('segmentContacts', () => {
     expect(names(r, 'marketing-opted-in')).toEqual(['m@x.com']);
     expect(r['all-contacts']).toHaveLength(7);
   });
+  it('at-work: workSince or orgCode people are out of proteges and into at-work', () => {
+    const r = segmentContacts([
+      c({ email: 'p@x.com', protegeSince: '2026-01-01' }),
+      c({ email: 'w@x.com', protegeSince: '2026-01-01', workSince: '2026-02-01', workGroup: 'Acme' }),
+      c({ email: 'o@x.com', lifecycleStage: 'protege', orgCode: 'demo' }),
+      c({ email: 'b@x.com', workSince: '2026-02-01', lifecycleStage: 'banned' }),
+    ]);
+    expect(names(r, 'proteges')).toEqual(['p@x.com']);
+    expect(names(r, 'at-work')).toEqual(['w@x.com', 'o@x.com']);
+    expect(r['all-contacts']).toHaveLength(3);
+  });
   it('captains-table matches plain and form-prefixed coaching-application sources', () => {
     const r = segmentContacts([
       c({ email: 'a@x.com', sources: new Set(['coaching-application']) }),

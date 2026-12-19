@@ -4,6 +4,16 @@
 # ===================================================================
 
 
+## 2026-12-19 — At Work people split from Protégés (BUILT, NOT DEPLOYED, waiting on TJ's OK)
+- TJ: "Build the split". Finishing the assessment labels everyone 'protege', so At Work employees showed in the morning report and the admin list, would be in the Protégé mailing list export, and were in the Monday cohort Zoom invite scan (ops-agent). No invite went out: every run needs TJ's approval and Zoom sign-in has failed (invalid_client) since at least Oct 26.
+- At Work = Contact has `workSince` or `orgCode`. New fields `workSince` (once) + `workGroup` (company, 'Demo company', 'Spouses and partners', 'Book readers') written by audit-complete. protegeSince/lifecycleStage unchanged.
+- Morning report: cohort by name; At Work as a count per group, never names. It now reads all pages, and idle ops runs are counted but not printed (also fixes "undefined" and "[object Object]").
+- A regular Protégé who later uses a company link moves off the Protégé list (their account already moves to the work program).
+- Tests: audit-complete 191, daily-digest 17, backfill 21, ops-agent 10, cdk 165, app admin 99. App full suite 770/777, 7 known environment failures.
+- DEPLOY ORDER after TJ's yes: audit-complete; daily-digest; `pnpm cdk diff` then infra/clientportal/deploy.sh (schema before app); app; ops-agent. Check IAM first. Mailing list export is run by hand, nothing to deploy.
+- PostHog inventory: docs/legal/posthog-inventory-2026-12-19.md. Nothing deleted; attorney should see it before TJ decides on deletion.
+- The 8 false refill emails from the practice run are in TJ's Gmail trash (TJ asked).
+
 ## 2026-12-19 — Packet fix + analytics fix DEPLOYED (TJ: "Yes, deploy both")
 - Deployed export-clinical-packet, then the app, then the website. Stacks still hidden: no add-on on /go/glp-1, /go/glp-super redirects, not in the sitemap.
 - Packet proof: live code hash = this build; every stored GLP order (7: one real, six practice) re-rendered read-only, none shows the false answers, all show a Product row. The stored copy of the real order's old packet was NOT regenerated.

@@ -713,6 +713,8 @@ type Protege {
   phone: String
   createdAt: String!
   daysAsProtege: Int!
+  # My4MLife at Work label (company, 'Demo company', ...). Null = consumer cohort.
+  workGroup: String
 }
 
 type ProtegesPage {

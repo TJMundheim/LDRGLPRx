@@ -624,8 +624,8 @@ describe('audit-complete handler — org tag (My4MLife at Work)', () => {
     expect(orgWrite).toBeDefined();
     expect(orgWrite.Key).toEqual({ contactId: cidFor(email) });
     expect(orgWrite.UpdateExpression).toMatch(/^SET /);
-    expect(orgWrite.UpdateExpression).not.toContain('if_not_exists');
-    expect(Object.values(orgWrite.ExpressionAttributeValues).sort()).toEqual(['test-co', 'test-peo']);
+    expect(orgWrite.UpdateExpression).toContain('#oc = :oc');
+    expect(orgWrite.ExpressionAttributeValues).toMatchObject({ ':oc': 'test-co', ':peo': 'test-peo', ':wg': 'Test Company' });
     expect(JSON.stringify(orgWrite)).not.toMatch(/score|intakeAnswers|auditTop3/);
 
     const u = usersCalls();

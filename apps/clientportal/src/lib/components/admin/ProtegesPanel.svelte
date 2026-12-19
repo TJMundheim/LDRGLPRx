@@ -1,25 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { listProteges, type Protege } from '../../api/operations.js';
+  import { FILTERS, applyFilter, badgeCount, emptyText, programLabel, type ProgramFilter } from './protegeFilter.js';
 
   let items = $state<Protege[]>([]);
   let nextToken = $state<string | null | undefined>(null);
   let loading = $state(false);
   let error = $state('');
   let search = $state('');
+  let filter = $state<ProgramFilter>('proteges');
   let sortCol = $state<keyof Protege>('createdAt');
   let sortAsc = $state(false);
 
-  const filtered = $derived(
-    items.filter((p) => {
-      const q = search.toLowerCase();
-      return (
-        !q ||
-        (p.firstName ?? '').toLowerCase().includes(q) ||
-        p.email.toLowerCase().includes(q)
-      );
-    }),
-  );
+  const filtered = $derived(applyFilter(items, filter, search));
+  const badge = $derived(badgeCount(items, filter));
 
   const sorted = $derived(
     [...filtered].sort((a, b) => {
@@ -77,7 +71,7 @@
   <div class="panel-header">
     <h3 class="panel-title">
       Protégés
-      <span class="badge">{items.length}{nextToken ? '+' : ''}</span>
+      <span class="badge">{badge}{nextToken ? '+' : ''}</span>
     </h3>
     <input
       class="search"
@@ -85,6 +79,11 @@
       placeholder="Search by name or email…"
       bind:value={search}
     />
+    <div class="filters" role="group" aria-label="Program filter">
+      {#each FILTERS as f (f.id)}
+        <button type="button" class="filter-btn" aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>{f.label}</button>
+      {/each}
+    </div>
   </div>
 
   {#if loading && items.length === 0}
@@ -97,6 +96,7 @@
         <thead>
           <tr>
             <th onclick={() => toggleSort('firstName')}>Name{sortIndicator('firstName')}</th>
+            <th onclick={() => toggleSort('workGroup')}>Program{sortIndicator('workGroup')}</th>
             <th onclick={() => toggleSort('email')}>Email{sortIndicator('email')}</th>
             <th onclick={() => toggleSort('phone')}>Phone{sortIndicator('phone')}</th>
             <th onclick={() => toggleSort('createdAt')}>Signed up{sortIndicator('createdAt')}</th>
@@ -107,13 +107,14 @@
           {#each sorted as p (p.contactId)}
             <tr>
               <td>{p.firstName ?? '—'}</td>
+              <td class="nowrap">{programLabel(p)}</td>
               <td class="mono">{p.email}</td>
               <td>{p.phone ?? '—'}</td>
               <td>{fmtDate(p.createdAt)}</td>
               <td class="num">{p.daysAsProtege}</td>
             </tr>
           {:else}
-            <tr><td colspan="5" class="empty">No Protégés found.</td></tr>
+            <tr><td colspan="6" class="empty">{emptyText(filter)}{nextToken ? ' Load more to keep looking.' : ''}</td></tr>
           {/each}
         </tbody>
       </table>
@@ -172,6 +173,29 @@
     font-size: 0.85rem;
     outline: none;
     min-width: 220px;
+  }
+
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    background: var(--mc-panel-2);
+    border: 1px solid var(--mc-line);
+    border-radius: 6px;
+    color: var(--mc-ink);
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn[aria-pressed='true'] {
+    background: var(--mc-good-bright);
+    border-color: var(--mc-good-bright);
+    color: var(--mc-on-gold);
+  }
+  .nowrap { white-space: nowrap; }
+
+  @media (max-width: 480px) {
+    .search { margin-left: 0; min-width: 0; width: 100%; box-sizing: border-box; }
+    .panel-header { gap: 10px; }
   }
 
   .search:focus {

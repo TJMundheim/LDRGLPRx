@@ -5,6 +5,10 @@ export type ContactItem = {
   phone?: string;
   lifecycleStage?: string;
   protegeSince?: string;
+  /** My4MLife at Work: workSince, or orgCode on older rows, marks an employee/family/reader, not the consumer cohort. */
+  workSince?: string;
+  workGroup?: string;
+  orgCode?: string;
   sources?: Set<string>;
   tags?: Set<string>;
   skusPurchased?: Set<string>;
@@ -14,7 +18,7 @@ export type ContactItem = {
 };
 
 export const SEGMENTS = [
-  'push-patch-buyers', 'push-patch-started-not-paid', 'proteges',
+  'push-patch-buyers', 'push-patch-started-not-paid', 'proteges', 'at-work',
   'consult-leads', 'captains-table', 'marketing-opted-in', 'all-contacts',
 ] as const;
 export type SegmentName = (typeof SEGMENTS)[number];
@@ -43,7 +47,9 @@ export function segmentContacts(items: ContactItem[]): Record<SegmentName, Conta
       || sources.some((s) => s === 'push-patch-intake' || s.startsWith('purchase:push-patch')); // intake source is written only after payment
     if (bought) out['push-patch-buyers'].push(i);
     else if (sources.includes('push-patch-form')) out['push-patch-started-not-paid'].push(i);
-    if (i.protegeSince || i.lifecycleStage === 'protege') out.proteges.push(i);
+    const atWork = !!(i.workSince || i.orgCode);
+    if (atWork) out['at-work'].push(i);
+    else if (i.protegeSince || i.lifecycleStage === 'protege') out.proteges.push(i);
     if (sources.some((s) => s.startsWith('consult-intake:'))) out['consult-leads'].push(i);
     if (asList(i.tags).includes('captains-table') || sources.some((x) => x === 'form:coaching-application' || x === 'coaching-application')) out['captains-table'].push(i);
     if (i.marketingConsent?.status === 'opted_in') out['marketing-opted-in'].push(i);

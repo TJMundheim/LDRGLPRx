@@ -314,6 +314,8 @@ export interface Protege {
   phone: string | null;
   createdAt: string;
   daysAsProtege: number;
+  /** At Work group label; null for the consumer cohort. */
+  workGroup?: string | null;
 }
 
 export interface ProtegesPage {
@@ -331,7 +333,7 @@ export async function listProteges(
       query ListProteges($limit: Int, $nextToken: String) {
         listProteges(limit: $limit, nextToken: $nextToken) {
           nextToken
-          items { contactId email firstName phone createdAt daysAsProtege }
+          items { contactId email firstName phone createdAt daysAsProtege workGroup }
         }
       }
     `,

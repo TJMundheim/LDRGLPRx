@@ -95,7 +95,7 @@ describe('AdminDashboard group gating', () => {
     await waitFor(() => {
       // The dashboard renders a tab button for each admin section.
       // Target buttons specifically — panel content can also contain these words.
-      expect(screen.getByRole('button', { name: /prot/i })).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: /prot/i })[0]).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /events/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /patients/i })).toBeInTheDocument();
     });

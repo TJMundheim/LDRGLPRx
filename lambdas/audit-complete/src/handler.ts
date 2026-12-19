@@ -443,7 +443,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
   await recordAssessmentContact({
     ddb, table: CONTACT_TABLE, contactId, email, firstName, phone, top3,
     src: parsed.src ?? event.queryStringParameters?.src,
-    consent, aiComms: aiCommsConsent, protege: protegeTermsConsent, now: consentAtServer, org,
+    consent, aiComms: aiCommsConsent, protege: protegeTermsConsent, now: consentAtServer, org, workTrack, audience,
   });
 
   // Fire-and-forget: let coordinator-brief regenerate any pre-call brief for

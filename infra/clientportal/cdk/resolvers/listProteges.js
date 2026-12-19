@@ -36,6 +36,13 @@ export function response(ctx) {
       const diff = nowMs - sinceMs;
       daysAsProtege = diff > 0 ? Math.floor(diff / 86400000) : 0;
     }
+    // At Work = workSince or orgCode (older rows have only orgCode). Label: workGroup, else demo/orgCode.
+    let workGroup = null;
+    if (item.workSince || item.orgCode) {
+      if (item.workGroup) workGroup = item.workGroup;
+      else if (item.orgCode === 'demo') workGroup = 'Demo company';
+      else workGroup = item.orgCode ? item.orgCode : 'At Work';
+    }
     return {
       contactId: item.contactId ? item.contactId : '',
       email: item.email ? item.email : '',
@@ -43,6 +50,7 @@ export function response(ctx) {
       phone: item.phone ? item.phone : null,
       createdAt: createdAt,
       daysAsProtege: daysAsProtege,
+      workGroup: workGroup,
     };
   });
   return { items: items, nextToken: ctx.result.nextToken };

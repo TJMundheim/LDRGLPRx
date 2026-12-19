@@ -34,6 +34,20 @@ describe('listProteges resolver', () => {
     expect(req.filter.expressionNames).toEqual({ '#ls': 'lifecycleStage', '#ps': 'protegeSince' });
     expect(req.filter.expressionValues).toEqual({ ':protege': { S: 'protege' }, ':banned': { S: 'banned' } });
   });
+  it('returns workGroup for At Work rows (label, demo fallback, orgCode fallback) and null for cohort', () => {
+    const { items } = load().response({
+      result: {
+        items: [
+          { contactId: 'a', createdAt: '2026-10-01T00:00:00Z', workSince: '2026-10-02T00:00:00Z', workGroup: 'Example Manufacturing' },
+          { contactId: 'b', createdAt: '2026-10-01T00:00:00Z', orgCode: 'demo' },
+          { contactId: 'c', createdAt: '2026-10-01T00:00:00Z', orgCode: 'loman' },
+          { contactId: 'd', createdAt: '2026-10-01T00:00:00Z', workSince: '2026-10-02T00:00:00Z' },
+          { contactId: 'e', createdAt: '2026-10-01T00:00:00Z', protegeSince: '2026-10-02T00:00:00Z' },
+        ],
+      },
+    });
+    expect(items.map((i: any) => i.workGroup)).toEqual(['Example Manufacturing', 'Demo company', 'loman', 'At Work', null]);
+  });
   it('counts days from protegeSince when present, else createdAt', () => {
     const { items } = load().response({
       result: {
