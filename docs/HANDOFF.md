@@ -4,6 +4,10 @@
 # ===================================================================
 
 
+## 2026-12-19 — Practice clutter DELETED (TJ: "Delete the practice orders and test accounts")
+- Deleted: 8 Orders + 8 PatientRecords (contactId `proof`), Contact stack-proof@example.com, and the test@example.com login + Users row. The notes below that list them as open are done.
+- STILL THERE, not on the list TJ approved: 12 Subscriptions + 58 Touchpoints rows, contactId e07f48a8-0f04-57fd-a744-132380782649, all test mode. Delete only with TJ's OK.
+
 ## 2026-12-19 — At Work people split from Protégés (LIVE, TJ: "Yes, deploy the At Work split")
 - TJ: "Build the split". Finishing the assessment labels everyone 'protege', so At Work employees showed in the morning report and the admin list, would be in the Protégé mailing list export, and were in the Monday cohort Zoom invite scan (ops-agent). No invite went out: every run needs TJ's approval and Zoom sign-in has failed (invalid_client) since at least Oct 26.
 - At Work = Contact has `workSince` or `orgCode`. New fields `workSince` (once) + `workGroup` (company, 'Demo company', 'Spouses and partners', 'Book readers') written by audit-complete. protegeSince/lifecycleStage unchanged.
