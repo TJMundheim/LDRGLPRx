@@ -100,4 +100,28 @@ describe('push-patch-ship-admin', () => {
     expect(r.statusCode).toBe(500);
     expect(unstamp).toHaveBeenCalledWith('c1', 'encounter#pp-cs_1', '1Z999AA10123456784');
   });
+
+  describe('patch set from a GLP super stack', () => {
+    const at = { lane: 'glp1', sku: 'glp1-sema-super', patchOrderAt: '2026-12-18T00:00:00Z' };
+    it.each([['encounter#g1-cs_1', 'script-written'], ['encounter#rx-rf-in_1', 'pharmacy-order-pending']])('%s: confirm page says patch set only, POST stamps and emails', async (s, state) => {
+      load.mockResolvedValue(enc({ ...at, state }));
+      const g = await get(params({ s })); expect(g.statusCode).toBe(200); expect(g.body).toContain('patch set from their GLP stack');
+      const r = await post(params({ s })); expect(r.body).toContain('Sent');
+      expect(stamp).toHaveBeenCalledWith('c1', s, '1Z999AA10123456784', 'UPS', expect.any(String));
+      expect(send.mock.calls[0][0].text).toContain('your Metabolic Push Patch set'); expect(send.mock.calls[0][0].text).toContain('This package holds your patch set only.');
+    });
+    it('already sent: the patch number counts, not any other', async () => {
+      load.mockResolvedValue(enc({ ...at, patchTrackingNumber: '1ZPATCH' }));
+      expect((await post(params({ s: 'encounter#g1-cs_1' }))).body).toContain('Already sent: tracking 1ZPATCH'); expect(send).not.toHaveBeenCalled();
+    });
+    it('a GLP order with no patch order, a test order, or another kind of encounter is refused', async () => {
+      for (const [s, o] of [['encounter#g1-cs_1', { ...at, patchOrderAt: undefined }], ['encounter#g1-cs_1', { ...at, testOrder: true }], ['encounter#cc-1', at]] as const) {
+        load.mockResolvedValue(enc(o)); expect((await post(params({ s }))).statusCode).toBe(404);
+      }
+      expect(stamp).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
+    });
+    it('plain Push Patch pages and emails do not mention a stack', async () => {
+      expect((await get(params())).body).not.toContain('stack'); await post(params()); expect(send.mock.calls[0][0].text).not.toContain('patch set only');
+    });
+  });
 });

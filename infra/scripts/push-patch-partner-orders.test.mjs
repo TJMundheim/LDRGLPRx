@@ -153,3 +153,17 @@ test('after a payout: refunds within 30 days and disputes are reported; earlier 
   assert.match(warningLines([], await ask(disputeAt(25))).join('\n'), /disputed/);
   assert.deepEqual(await ask(disputeAt(10)), []);
 });
+
+test('GLP stacks: payouts recompute a missing credit from the stored box number', async () => {
+  const seen = []; await loadOrders({ ddb: { send: async (c) => { seen.push(c.input); return { Items: [] }; } }, mode: 'live' });
+  assert.match(seen[0].ProjectionExpression, /\bboxNumber\b/);
+  const ps = [{ ...AMB, metadata: { ...AMB.metadata, commissionTesa: '25' } }, HERITAGE];
+  const lost = { partnerCode: undefined, partnerCommissionUSD: undefined, partnerCreditPending: true, amountUSD: 949 };
+  const refill = (n, o = {}) => row({ ...lost, orderId: `in_box${n}`, skuId: undefined, sku: 'glp1-sema-super', kind: 'push-patch-refill', boxNumber: n, ...o });
+  const run = (orders) => creditOrders({ stripe: fake(), partners: ps, orders });
+  const c = await run([row({ ...lost, skuId: 'glp1-sema-super', boxNumber: 1 }), ...[2, 3, 4, 5, 6].map((n) => refill(n)), refill(7, { boxNumber: undefined }), row({ ...lost, orderId: 'in_tesa', skuId: 'glp1-reta-tesa', boxNumber: 1 }), row({ ...lost, orderId: 'in_her', partnerRef: 'HERITAGE', skuId: 'glp1-sema-super', boxNumber: 1 })]);
+  assert.deepEqual(c.map((x) => x.cents), [17500, 17500, 7500, 17500, 17500, 7500, 7500, 7500, 0]);
+  assert.match(c[6].review, /no box number/); assert.doesNotMatch(c[5].review, /no box number/);
+  const [stored] = await run([row({ skuId: 'glp1-sema-super', boxNumber: 1, partnerCommissionUSD: 175 })]);
+  assert.equal(stored.cents, 17500); assert.equal(stored.review, undefined);
+});

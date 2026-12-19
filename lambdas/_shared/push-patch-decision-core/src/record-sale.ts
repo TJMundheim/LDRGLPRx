@@ -7,7 +7,7 @@ import { DynamoDBDocumentClient, PutCommand, UpdateCommand } from '@aws-sdk/lib-
 import { deriveContactId } from '@my4mlife/contact-id';
 import { upsertContact } from '@my4mlife/contact-upsert';
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { laneOfSku, lookupPartnerCredit } from './partner-credit';
+import { laneOfSku, isStackSku, lookupPartnerCredit } from './partner-credit';
 
 type Charge = { amountCents: number; invoiceId?: string; subscriptionId?: string; promoHonored?: boolean };
 type Deps = { ddb?: any; stripe?: any; upsert?: (ddb: any, input: any) => Promise<void>; now?: () => Date };
@@ -24,15 +24,16 @@ export async function recordSale(a: { enc: any; contactId: string; encounterId: 
   const mode = enc.stripeMode === 'live' ? 'live' : 'test';
   const amountUSD = charge.amountCents / 100;
   const promoCode = quote.promoCode || quote.promotionCodeId ? String(quote.promoCode ?? quote.promotionCodeId).toUpperCase() : undefined;
+  const box = isStackSku(quote.skuId) ? { boxNumber: 1 } : {}; // a stack's first order; payouts recompute from it
   const credit = await lookupPartnerCredit({ stripe: async () => a.deps?.stripe ?? getStripeClient({ modeOverride: enc.stripeMode }),
-    promotionCodeId: quote.promotionCodeId, partnerRef: quote.partnerRef, lane: quote.lane ?? laneOfSku(quote.skuId), buyerEmail: email, refill: false });
+    promotionCodeId: quote.promotionCodeId, partnerRef: quote.partnerRef, lane: quote.lane ?? laneOfSku(quote.skuId), buyerEmail: email, refill: false, sku: quote.skuId, ...box });
   const discountUSD = promoCode ? Math.max(0, ((quote.listCents ?? charge.amountCents) - charge.amountCents) / 100) : 0;
 
   let newOrder = true;
   try {
     await ddb.send(new PutCommand({ TableName: 'Orders', ConditionExpression: 'attribute_not_exists(orderId)', Item: {
       orderId, contactId: a.contactId, email, amountUSD, currency: 'usd', paymentStatus: 'paid', paymentFlow: 'charge-on-approval',
-      encounterId: a.encounterId, skuId: quote.skuId, mode, createdAt: now,
+      encounterId: a.encounterId, skuId: quote.skuId, ...box, mode, createdAt: now,
       ...(promoCode ? { promoCode, discountUSD, ...(quote.promotionCodeId ? { promoCodeId: quote.promotionCodeId } : {}) } : {}),
       ...credit,
       ...(quote.partnerRef ? { partnerRef: quote.partnerRef } : {}),

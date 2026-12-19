@@ -2,6 +2,7 @@
 // Price ids come from the price JSON; the JSON carries no amounts, so list cents live in the maps below.
 import { laneEntry } from './lanes';
 import { refillPriceId } from './push-patch';
+import { STACK_LIST_CENTS } from './stacks';
 import type { Offer } from './offers';
 
 export type QuoteLane = 'push-patch' | 'glp1';
@@ -20,7 +21,7 @@ const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
   'push-patch-glutathione-ghk': 55000,
 };
 // Mirrors infra/scripts/rx-refill-prices-lib.mjs (a test cross-checks it): same price one-time and every 28 days.
-const GLP1_LIST_CENTS: Record<string, number> = { 'glp1-sema': 32500, 'glp1-tirzep': 35000, 'glp1-reta': 39500 };
+const GLP1_LIST_CENTS: Record<string, number> = { 'glp1-sema': 32500, 'glp1-tirzep': 35000, 'glp1-reta': 39500, ...STACK_LIST_CENTS };
 const GLP1_INTERVAL_DAYS = 28;
 
 export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; offer?: Offer | null; partnerRef?: string }): OrderQuote | null {

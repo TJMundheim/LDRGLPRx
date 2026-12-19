@@ -69,7 +69,8 @@ export const pages = {
   declinedMailFailed: () => page('Declined', 'A refund is queued for admin approval, but the patient email failed to send. Notify the coordinator.'),
   decided: (state: string) => page('Already decided', `Current state: ${state.replace(/[^a-z-]/gi, '')}`),
   badProvider: () => page('Provider not recognized', 'Nothing was changed. Reload the link and choose a provider from the list.'),
-  doseRequired: () => page('Dose required', 'Nothing was changed. Reload the link and choose a dose to approve this GLP-1 order.'),
+  doseRequired: (stack = false) => page('Dose required', stack ? 'Nothing was changed. This stack needs both doses: reload the link, choose the weekly GLP dose and type the tesamorelin dose and schedule.'
+    : 'Nothing was changed. Reload the link and choose a dose to approve this GLP-1 order.'),
   badRefills: () => page('Refills not recognized', 'Nothing was changed. Reload the link and choose 0 to 8 refills.'),
   invalid: () => page('Link invalid', 'This link is not valid. Use the buttons in the original review email.'),
   error: () => page('Something went wrong', 'Nothing was changed. Try again, or contact the coordinator.'),

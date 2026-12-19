@@ -1,5 +1,5 @@
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { pushPatchEntry, refillPriceId, rxRefillPriceId, isGlp1Sku, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER, isRecurringCoupon, type Offer } from '@my4mlife/push-patch-checkout';
+import { pushPatchEntry, refillPriceId, rxRefillPriceId, isGlp1Sku, autoshipOfferFor, PATCH_AUTOSHIP_OFFER, isRecurringCoupon, type Offer } from '@my4mlife/push-patch-checkout';
 import type { SpecialPrice } from './special-price';
 
 export type Mode = 'auto' | 'one';
@@ -15,15 +15,15 @@ export const hasPrice = (sku: string, mode: Mode, product?: string): boolean => 
 // product = manual-pharmacy Rx catalog id (e.g. gut-brain-rx); absent = Push Patch.
 export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string; special?: SpecialPrice; patchDiscount?: boolean }
 const specialId = (i: Input): string | undefined => (i.special ? (i.mode === 'auto' ? i.special.recurringId : i.special.onceId) : undefined);
-/** The auto-ship offer a reorder gets: GLP at list ($50), Push Patch at list when the patient is eligible ($100). Special prices and Gut-Brain Rx get none. */
+/** The auto-ship offer a reorder gets: GLP at list ($50; a stack has its own discount), Push Patch at list when the patient is eligible ($100). Special prices and Gut-Brain Rx get none. */
 export const autoshipOffer = (i: Pick<Input, 'mode' | 'product' | 'special' | 'patchDiscount'>): Offer | undefined =>
-  i.mode !== 'auto' || i.special ? undefined : isGlp1Sku(i.product ?? '') ? GLP_AUTOSHIP_OFFER : !i.product && i.patchDiscount ? PATCH_AUTOSHIP_OFFER : undefined;
+  i.mode !== 'auto' || i.special ? undefined : isGlp1Sku(i.product ?? '') ? autoshipOfferFor('glp1', i.product) : !i.product && i.patchDiscount ? PATCH_AUTOSHIP_OFFER : undefined;
 export const autoshipCoupon = (i: Pick<Input, 'mode' | 'product' | 'special' | 'patchDiscount'>): string | undefined => autoshipOffer(i)?.couponId;
 /** The coupon must really be a valid forever coupon of the shared amount, or no checkout is created (never a full-price subscription). */
 export async function autoshipCouponOk(offer: Offer): Promise<boolean> {
   try { return isRecurringCoupon(await (await getStripeClient()).coupons.retrieve(offer.couponId), offer.amountOffCents); } catch { return false; }
 }
-export const usdLabel = (cents: number): string => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+export const usdLabel = (cents: number): string => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 /** Stripe Checkout params. Ship-to comes from the parent encounter, so no address collection. Null if the price is not configured. */
 export function buildParams(i: Input): Record<string, unknown> | null {

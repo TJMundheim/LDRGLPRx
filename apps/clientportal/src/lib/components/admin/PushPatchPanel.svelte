@@ -3,6 +3,7 @@
   import PushPatchRefund from './PushPatchRefund.svelte';
   import { isPushPatch } from './refund.js';
   import { stateLabel, canDecide, isGlp1Order, glp1Name, GLP1_DOSES, GLP1_REFILL_NOTE, paidLabel, decidedByLabel, when, providerLabel, CONFIRM } from './pushPatch.js';
+  import { stackKind, glpBaseSku, composeStackDose, stackApproveNote, STACK_DECLINE, TESA_MAX } from './pushPatchStack.js';
 
   let { contactId, enc, name, onchanged }: {
     contactId: string; enc: EncounterAdmin; name: string; onchanged: () => void | Promise<void>;
@@ -16,14 +17,18 @@
   let providerId = $state('');
   let loading: Promise<void> | null = null;
   const glp1 = $derived(isGlp1Order(enc));
+  const stack = $derived(glp1 && stackKind(enc.skuId) !== null); // GLP stack: both doses, approved or declined whole
+  const doseList = $derived(enc.skuId ? GLP1_DOSES[glpBaseSku(enc.skuId)] : undefined);
   // Unknown sku: offer every list (the server stays the gate); known sku: only its own.
   const doseGroups = $derived(
-    enc.skuId && GLP1_DOSES[enc.skuId] ? [[null, GLP1_DOSES[enc.skuId]!]] as [string | null, string[]][]
+    doseList ? [[null, doseList]] as [string | null, string[]][]
       : Object.entries(GLP1_DOSES).map(([k, v]) => [glp1Name(k), v] as [string | null, string[]]),
   );
   let doseChoice = $state('');
   let doseOther = $state('');
-  const dose = $derived((doseChoice === 'other' ? doseOther : doseChoice).trim().slice(0, 60));
+  let doseTesa = $state('');
+  const glpDose = $derived((doseChoice === 'other' ? doseOther : doseChoice).trim());
+  const dose = $derived(stack ? composeStackDose(glpDose, doseTesa) : glpDose.slice(0, 60));
   const needDose = $derived(glp1 && pending === 'approve' && !dose);
 
   // Roster is best-effort: on any failure the picker is simply absent and the server default signs.
@@ -82,7 +87,8 @@
         </div>
       {:else}
         <div class="confirm" class:warn={pending === 'decline'}>
-          <p class="cl">{CONFIRM[pending]}</p>
+          <p class="cl">{stack && pending === 'decline' ? STACK_DECLINE : CONFIRM[pending]}</p>
+          {#if stack && pending === 'approve'}<p class="signing">{stackApproveNote(enc.skuId)}</p>{/if}
           {#if pending === 'approve' && providers.length === 1}
             <p class="signing">Signing as: {providerLabel(providers[0])}</p>
           {:else if pending === 'approve' && providers.length > 1}
@@ -104,6 +110,10 @@
             {#if doseChoice === 'other'}
               <label class="signing" for="pp-dose-other-{enc.encounterId}">Type the dose</label>
               <input id="pp-dose-other-{enc.encounterId}" class="psel" type="text" maxlength="60" bind:value={doseOther} disabled={busy} />
+            {/if}
+            {#if stack}
+              <label class="signing" for="pp-dose-tesa-{enc.encounterId}">Tesamorelin dose and schedule</label>
+              <input id="pp-dose-tesa-{enc.encounterId}" class="psel" type="text" maxlength={TESA_MAX} bind:value={doseTesa} disabled={busy} />
             {/if}
           {/if}
           <div class="cacts">

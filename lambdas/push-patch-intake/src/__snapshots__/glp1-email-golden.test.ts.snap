@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`plain GLP email is unchanged 1`] = `
+{
+  "html": "<div style="max-width:560px;font:16px Arial,sans-serif"><p>Product: GLP-1 · Sema (semaglutide)<br>Auto-ship (every 4 weeks): yes<br>Sex: female<br>Height 5&#39;6&quot;, weight 200 lb, goal 160 lb<br>BMI 32.3<br>Conditions: pcos<br>Safety history: none<br>Prior GLP-1: past (Ozempic, 1 mg)<br>Interacting meds: insulin<br>Other meds: none<br>Allergies: none<br>Patient denied: pancreatitis, mtc-men2</p><p>Signed: Jane</p><p><a href="https://s3/p?a=1&amp;b=2">Open the clinical packet</a> (link expires in 7 days).</p><a href="https://v9svm8ds74.execute-api.us-east-2.amazonaws.com/api/push-patch-decision?t=YzEuZzEtZS5hcHByb3ZlLjMyZmRjNjBjZjFmMmE3OTczYzMwYTE4MTcyNzI3OTBjZjQ5ZTVhNzE0MTBiZjIxNmE3NzQyOWRkOWVkMGFjNjI" style="display:block;margin:14px 0;padding:20px 16px;background:#1b7f3b;color:#fff;font:700 20px Arial,sans-serif;text-align:center;text-decoration:none;border-radius:10px">Approve (choose dose)</a><a href="https://v9svm8ds74.execute-api.us-east-2.amazonaws.com/api/push-patch-decision?t=YzEuZzEtZS5kZWNsaW5lLjAzNWZjZDJjNDE4MzBlYzk4OTZhZmIwZWQzOTE5YWY1ZjkzZWNmNGUxOWZhOWRhNzc2YmQzYzhmYzgzOGFlNjg" style="display:block;margin:14px 0;padding:20px 16px;background:#b00020;color:#fff;font:700 20px Arial,sans-serif;text-align:center;text-decoration:none;border-radius:10px">Decline (full refund)</a><p>Reply-all for questions.</p></div>",
+  "kind": "info",
+  "subject": "GLP-1 review: Jane Doe · GLP-1 · Sema (semaglutide)",
+  "text": "Product: GLP-1 · Sema (semaglutide)
+Auto-ship (every 4 weeks): yes
+Sex: female
+Height 5'6", weight 200 lb, goal 160 lb
+BMI 32.3
+Conditions: pcos
+Safety history: none
+Prior GLP-1: past (Ozempic, 1 mg)
+Interacting meds: insulin
+Other meds: none
+Allergies: none
+Patient denied: pancreatitis, mtc-men2
+
+Signed: Jane
+
+Packet: https://s3/p?a=1&b=2
+Approve: https://v9svm8ds74.execute-api.us-east-2.amazonaws.com/api/push-patch-decision?t=YzEuZzEtZS5hcHByb3ZlLjMyZmRjNjBjZjFmMmE3OTczYzMwYTE4MTcyNzI3OTBjZjQ5ZTVhNzE0MTBiZjIxNmE3NzQyOWRkOWVkMGFjNjI
+Decline (full refund): https://v9svm8ds74.execute-api.us-east-2.amazonaws.com/api/push-patch-decision?t=YzEuZzEtZS5kZWNsaW5lLjAzNWZjZDJjNDE4MzBlYzk4OTZhZmIwZWQzOTE5YWY1ZjkzZWNmNGUxOWZhOWRhNzc2YmQzYzhmYzgzOGFlNjg
+
+Reply-all for questions.",
+  "to": "doc@example.com",
+}
+`;

@@ -7,6 +7,8 @@ import { send } from './mail';
 import { confirm, msg } from './pages';
 import { composeOnItsWay } from '@my4mlife/push-patch-decision-core/shipping-emails';
 import { blendFor } from '@my4mlife/push-patch-decision-core/blends';
+import { STACK_PATCH_SKU } from '@my4mlife/push-patch-decision-core/stacks';
+import { isStackPatch } from '@my4mlife/push-patch-decision-core/patch-tracking';
 
 type Res = { statusCode: number; headers: Record<string, string>; body: string };
 type Evt = { queryStringParameters?: Record<string, string | undefined> | null; requestContext?: { http?: { method?: string } }; body?: string | null; isBase64Encoded?: boolean };
@@ -22,18 +24,20 @@ export const handler = async (event: Evt): Promise<Res> => {
     const link = verify(params, await hmacKey());
     if (!link) return bad();
     const { enc, demo } = await load(link.c, link.s);
-    if (!link.s.startsWith('encounter#pp-') || !enc || enc.lane !== 'push-patch' || enc.testOrder) return html(404, msg('Order not found'));
-    if (enc.trackingNumber) return already(String(enc.trackingNumber));
-    if (enc.state !== 'script-written') return html(409, msg('Not ready to ship', 'This order is not in the approved state.'));
+    const stack = isStackPatch(link.s, enc); // the patch set of a GLP super stack: own tracking fields, any state once its order went out
+    if (!enc || enc.testOrder || (!stack && (!link.s.startsWith('encounter#pp-') || enc.lane !== 'push-patch'))) return html(404, msg('Order not found'));
+    const field = stack ? 'patchTrackingNumber' : 'trackingNumber';
+    if (enc[field]) return already(String(enc[field]));
+    if (!stack && enc.state !== 'script-written') return html(409, msg('Not ready to ship', 'This order is not in the approved state.'));
     const first = String(demo.firstName ?? '');
     if (!isPost) {
       const fields = { c: link.c, s: link.s, t: link.t, k: link.k, e: String(link.e), sig: params.get('sig')! };
-      return html(200, confirm(`${first} ${String(demo.lastName ?? '').charAt(0)}.`.trim(), fields, link.t));
+      return html(200, confirm(`${first} ${String(demo.lastName ?? '').charAt(0)}.`.trim(), fields, link.t, stack));
     }
     if (!(await stamp(link.c, link.s, link.t, link.k, new Date().toISOString()))) {
-      return already(String((await load(link.c, link.s)).enc?.trackingNumber ?? link.t));
+      return already(String((await load(link.c, link.s)).enc?.[field] ?? link.t));
     }
-    const mail = composeOnItsWay({ firstName: first, blendName: blendFor(String(enc.sku ?? '')).name, trackingNumber: link.t, carrier: link.k });
+    const mail = composeOnItsWay({ firstName: first, blendName: blendFor(stack ? STACK_PATCH_SKU : String(enc.sku ?? '')).name, trackingNumber: link.t, carrier: link.k, patchSetOnly: stack });
     try {
       await send({ to: String(demo.email), from: 'support', ...mail });
     } catch (e) {

@@ -2,7 +2,13 @@
   "test": {
     "glp1-sema": "price_1Uo6miBSbDAyoIVyj726n8om",
     "glp1-tirzep": "price_1Uo6mjBSbDAyoIVyJSXPuIm3",
-    "glp1-reta": "price_1Uo6mkBSbDAyoIVy0kkh32F3"
+    "glp1-reta": "price_1Uo6mkBSbDAyoIVy0kkh32F3",
+    "glp1-sema-tesa": "price_1UoES6BSbDAyoIVyyyZEaqc3",
+    "glp1-tirzep-tesa": "price_1UoES7BSbDAyoIVyZbs4wC5G",
+    "glp1-reta-tesa": "price_1UoES8BSbDAyoIVyRJtdnvbp",
+    "glp1-sema-super": "price_1UoES9BSbDAyoIVyDz46GaHu",
+    "glp1-tirzep-super": "price_1UoESBBSbDAyoIVyFgFBpQI2",
+    "glp1-reta-super": "price_1UoESCBSbDAyoIVyBbMayrUt"
   },
   "live": {
     "glp1-sema": "price_1Uo7FPBSbDAyoIVyNfjH5qs7",
@@ -13,7 +19,13 @@
     "test": {
       "glp1-sema": "price_1Uo6mjBSbDAyoIVytDqq8X8S",
       "glp1-tirzep": "price_1Uo6mjBSbDAyoIVyuKOkh8u0",
-      "glp1-reta": "price_1Uo6mkBSbDAyoIVysvG3YnEF"
+      "glp1-reta": "price_1Uo6mkBSbDAyoIVysvG3YnEF",
+      "glp1-sema-tesa": "price_1UoES6BSbDAyoIVy4YAoECHo",
+      "glp1-tirzep-tesa": "price_1UoES7BSbDAyoIVyHXzif9RU",
+      "glp1-reta-tesa": "price_1UoES9BSbDAyoIVyh2Wqlvvy",
+      "glp1-sema-super": "price_1UoESABSbDAyoIVyqENxsGA6",
+      "glp1-tirzep-super": "price_1UoESBBSbDAyoIVyT7NHgiON",
+      "glp1-reta-super": "price_1UoESCBSbDAyoIVyxe2nBCVR"
     },
     "live": {
       "glp1-sema": "price_1Uo7FQBSbDAyoIVyD3at4BP2",

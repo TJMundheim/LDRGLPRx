@@ -159,6 +159,12 @@ describe('dispatch', () => {
     expect('dose' in decide.mock.calls[1][0]).toBe(false);
   });
 
+  it('a long stack dose reaches decide() whole', async () => {
+    const dose = `${'y'.repeat(60)} weekly + tesamorelin ${'x'.repeat(120)}`;
+    await handler(ev('approve', ['Admins'], { dose }));
+    expect(decide.mock.calls[0][0].dose).toBe(dose);
+  });
+
   it('dose-required → ok:false code dose_required with the message', async () => {
     decide.mockResolvedValue({ kind: 'dose-required', message: 'A dose is required to approve a GLP-1 order.' });
     expect(await handler(ev())).toMatchObject({ ok: false, code: 'dose_required', error: 'A dose is required to approve a GLP-1 order.' });

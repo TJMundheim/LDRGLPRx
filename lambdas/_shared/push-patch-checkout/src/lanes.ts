@@ -1,15 +1,18 @@
 // Lane registry: `push-patch` (default) and `glp1`. GLP-1 stays dark (entry null -> callers return 503)
 // until glp1-prices.json exists (written by infra/scripts/rx-refill-prices-lib.mjs) with the sku's price.
 import { pushPatchEntry } from './push-patch';
+import { STACK_SKUS, STACK_NAMES, stackKind } from './stacks';
 
 declare const require: ((id: string) => unknown) | undefined;
 
 export type Lane = 'push-patch' | 'glp1';
-export const GLP1_SKUS = ['glp1-sema', 'glp1-tirzep', 'glp1-reta'] as const;
+// The three plain GLPs, then the GLP stacks (stacks.ts): same lane, 28 days, charge on approval.
+export const GLP1_SKUS = ['glp1-sema', 'glp1-tirzep', 'glp1-reta', ...STACK_SKUS] as const;
 export const GLP1_PRODUCT_NAMES: Record<string, string> = {
   'glp1-sema': 'GLP-1 · Sema (semaglutide)',
   'glp1-tirzep': 'GLP-2 · Tirzep (tirzepatide)',
   'glp1-reta': 'GLP-3 · Reta',
+  ...STACK_NAMES,
 };
 // Shape (same as push-patch-prices.json): one-time ids at top level, 28-day recurring ids under `refill`:
 // { test: {sku: id}, live: {sku: id}, refill: { test: {sku: id}, live: {sku: id} } }
@@ -45,7 +48,7 @@ export function glp1Entry(skuId: string, mode: 'test' | 'live', autoShip: boolea
     mode: (autoShip ? 'subscription' : 'payment') as 'payment' | 'subscription',
     shipping: true,
     successUrl: 'https://www.my4mlife.com/go/glp-1/thank-you',
-    cancelUrl: 'https://www.my4mlife.com/go/glp-1',
+    cancelUrl: `https://www.my4mlife.com/go/${stackKind(skuId) === 'super' ? 'glp-super' : 'glp-1'}`, // back to the page that sells it
   };
 }
 

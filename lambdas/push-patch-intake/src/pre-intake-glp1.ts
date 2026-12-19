@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { deriveContactId } from '@my4mlife/contact-id';
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { evaluateScreening, resolveTestPrice, buildLaneSessionParams } from '@my4mlife/push-patch-checkout';
+import { evaluateScreening, glp1ScreenVersion, resolveTestPrice, buildLaneSessionParams, stackKind, STACK_CONSENT_VERSION } from '@my4mlife/push-patch-checkout';
 import { validateGlp1PreIntake } from './validate-glp1';
 import { putPending } from './pending';
 import { captureContact } from './contact';
@@ -14,7 +14,9 @@ import { parseHeard, withHeard } from './heard';
 import { GLP1_CONSENT_KEY_V3, GLP1_CONSENT_KEY_V4 } from './record';
 
 // Only a version the page actually showed is recorded; anything else (older cached pages, junk) falls back to the pay-first/v2 keys.
-const pageVersion = (raw: unknown): string | undefined => {
+// The stack consent belongs to a stack sku only (validate-glp1.ts already refused a stack without it).
+const pageVersion = (raw: unknown, skuId: string): string | undefined => {
+  if (stackKind(skuId)) return STACK_CONSENT_VERSION;
   const v = (raw as { consentVersion?: unknown } | null)?.consentVersion;
   return v === GLP1_CONSENT_KEY_V4 || v === GLP1_CONSENT_KEY_V3 ? v : undefined;
 };
@@ -24,6 +26,8 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
   const v = validateGlp1PreIntake(raw);
   if (!v.ok) return reply(v.error === 'not eligible' ? 403 : 400, { error: v.error }, origin);
   const { email, firstName, lastName, phone, skuId, autoShip, screening, health, consentName, testToken, followUpCall } = v.body;
+  // A stack asks more questions than a plain GLP: each sku takes only its own screening version.
+  if ((screening as { version?: unknown }).version !== glp1ScreenVersion(skuId)) return reply(400, { error: 'screening required' }, origin);
   const screened = evaluateScreening(screening, 'glp1');
   if (!screened.ok) return reply(screened.reason === 'not eligible' ? 403 : 400, { error: screened.reason }, origin);
 
@@ -31,6 +35,7 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
   const intakeId = randomUUID();
   const flow = await resolveRequestFlow(raw, 'glp1');
   if (flow.rejected) return reply(410, { error: WALKTHROUGH_EXPIRED }, origin);
+  if (stackKind(skuId) && flow.flow !== 'charge-on-approval') return reply(503, { error: 'product not yet available' }, origin); // a stack is only ever charged after approval
   let params: unknown;
   let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
   if (flow.flow === 'charge-on-approval') {
@@ -60,7 +65,7 @@ export async function preIntakeGlp1(event: APIGatewayProxyEventV2, raw: unknown,
       dob: health.dob, sex: health.sex, phone, consentName, privacyAck: true, signedAt,
       ...(followUpCall ? { followUpCall: true } : {}),
       // Only when the page says so: a page cached before 2026-12-18 showed the v2 wording, and submit.ts then records v2.
-      ...(flow.flow === 'charge-on-approval' && pageVersion(raw) ? { consentVersion: pageVersion(raw) } : {}),
+      ...(flow.flow === 'charge-on-approval' && pageVersion(raw, skuId) ? { consentVersion: pageVersion(raw, skuId) } : {}),
       medications: [...health.interactingMeds, ...(health.otherMeds.toLowerCase() === 'none' ? [] : [health.otherMeds])],
       allergies: health.allergies.toLowerCase() === 'none' ? [] : [health.allergies], conditions: health.conditions,
       glp1: { health, screening: { version: screened.metadata['screen_v'] as string, at: screened.metadata['screen_at'] as string } },

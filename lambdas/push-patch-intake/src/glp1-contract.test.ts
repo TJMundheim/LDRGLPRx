@@ -1,8 +1,9 @@
 // Contract test: the body the /go/glp-1 page builds (website/src/data/glp1.ts) must pass this lambda's validator
 // and screening. Loaded by path (not a static import) so tsc's rootDir stays src/.
 import { describe, it, expect } from 'vitest';
-import { evaluateScreening } from '@my4mlife/push-patch-checkout';
+import { evaluateScreening, glp1ScreenVersion, stackKind, STACK_CONSENT_VERSION, STACK_SKUS } from '@my4mlife/push-patch-checkout';
 import { validateGlp1PreIntake } from './validate-glp1';
+import { ADD_ON_QUESTIONS } from './stack-review';
 
 const site = (p: string) => import(/* @vite-ignore */ new URL(`../../../website/src/data/${p}`, import.meta.url).href);
 
@@ -66,5 +67,30 @@ describe('website /go/glp-1 body -> push-patch-intake GLP-1 validator', () => {
   it('prior GLP-1 drug + dose from the form are kept', async () => {
     const v = validateGlp1PreIntake(await siteBody({ health: { priorGlp1: 'current', priorGlp1Drug: 'Ozempic', priorGlp1Dose: '1 mg weekly' } }));
     expect(v).toMatchObject({ ok: true, body: { health: { priorGlp1: 'current', priorGlp1Drug: 'Ozempic', priorGlp1Dose: '1 mg weekly' } } });
+  });
+});
+
+describe('website GLP stack body -> push-patch-intake GLP-1 validator', () => {
+  const build = async (kind: 'tesa' | 'super', skuId: string, over: Record<string, boolean> = {}) => {
+    const st = await site('glpStacks.ts'), { SCREENING } = await site('screening.ts');
+    const plain = await siteBody();
+    const answers = { ...Object.fromEntries([...SCREENING.glp1.knockouts, ...st.STACK_QUESTIONS[kind]].map((q: { id: string }) => [q.id, false])), suitableArea: true, ...over };
+    return st.buildStackBody({ kind, skuId, autoShip: true, answers, typedName: 'Jane Q Doe', health: plain.health, tesa: { sugarOrRetinopathy: false, ghUse: true, pastCancer: true }, contact: plain.contact });
+  };
+  it.each([...STACK_SKUS])('%s: accepted, with its own screening version, consent and extra answers', async (skuId) => {
+    const kind = stackKind(skuId)!;
+    const body = await build(kind, skuId, { woundOrScar: true });
+    expect(body.consentVersion).toBe(STACK_CONSENT_VERSION);
+    expect(body.screening.version).toBe(glp1ScreenVersion(skuId));
+    expect(evaluateScreening(body.screening, 'glp1')).toMatchObject({ ok: true });
+    const v: any = validateGlp1PreIntake(body);
+    expect(v).toMatchObject({ ok: true, body: { skuId, health: { tesa: { sugarOrRetinopathy: false, ghUse: true, pastCancer: true } } } });
+    expect(v.body.health.patch).toEqual(kind === 'super' ? { woundOrScar: true } : undefined);
+  });
+  it('a GLP body with the declined add-on answers is accepted, for every question that rules only the add-on out', async () => {
+    const st = await site('glpStacks.ts');
+    const ids = st.STACK_QUESTIONS.tesa.filter((q: { kind: string }) => q.kind === 'knockout').map((q: { id: string }) => q.id);
+    expect(ids).toEqual(Object.keys(ADD_ON_QUESTIONS));
+    expect(validateGlp1PreIntake(await siteBody({ health: { addOnDeclined: ids } }))).toMatchObject({ ok: true, body: { health: { addOnDeclined: ids } } });
   });
 });

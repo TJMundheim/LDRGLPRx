@@ -8,6 +8,7 @@ import {
   sendRefillShipped, sendRefillNotice, sendRefillPaymentFailed, sendRefillPreparing, buildManualRefillOrderEmail, rxProduct,
   laneOfSku, lookupPartnerCredit,
 } from '@my4mlife/push-patch-decision-core';
+import { boxBeforeClaim, packBox, patientStack, patchCheck } from './stack-refill.js';
 
 export const REFILL_KIND = 'push-patch-refill';
 const TJ = 'drtj@my4mlife.com';
@@ -86,28 +87,29 @@ async function replayed(d: RefillDeps, r: Ref, now: Date, auth?: any): Promise<v
   } catch (e) { if (isCcf(e)) { console.log('[refill] replay-skipped'); return; } throw e; }
   console.error('[refill] stuck-alerted');
   await tjMail(d, `[ACTION NEEDED] ${r.manual ? 'Rx' : 'Push Patch'} refill may not have shipped (${r.id})`,
-    r.manual ? `A paid refill started processing but did not finish. Check encounter rx-rf-${r.id} for contact ${r.contactId}; you may not have received the pharmacy-order email, so place the order manually if missing.`
+    r.manual ? `A paid refill started processing but did not finish. Check encounter rx-rf-${r.id} for contact ${r.contactId}; you may not have received the pharmacy-order email, so place the order manually if missing.${patchCheck(r.sku)}`
       : `A paid refill started processing but did not finish. Check encounter pp-rf-${r.id} for contact ${r.contactId} and the Genesis email; ship manually if missing.`);
 }
 
 // Partner credit for this paid refill. The ref comes from the payment's metadata, else from the refill authorization.
 // Best effort: it never throws, and an undecided credit is flagged on the Orders row (partnerCreditPending).
-async function refillCredit(d: RefillDeps, r: Ref, authRef?: string): Promise<Record<string, unknown>> {
+async function refillCredit(d: RefillDeps, r: Ref, box: { boxNumber?: number }, authRef?: string): Promise<Record<string, unknown>> {
   const partnerRef = r.partnerRef ?? authRef;
   if (!partnerRef) return {};
   let buyerEmail = r.email;
   if (!buyerEmail) { try { buyerEmail = (await contactInfo(d, r.contactId)).email; } catch { return { partnerRef, partnerCreditPending: true }; } }
-  return { partnerRef, ...(await lookupPartnerCredit({ stripe: async () => d.stripe, partnerRef, lane: laneOfSku(r.sku), buyerEmail, refill: true })) };
+  return { partnerRef, ...(await lookupPartnerCredit({ stripe: async () => d.stripe, partnerRef, lane: laneOfSku(r.sku), buyerEmail, refill: true, sku: r.sku, ...box })) };
 }
 
 async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
   const now = new Date();
   const found = await getRefillAuth(r.contactId, r.parentId); // before the Orders row: a failed read simply retries the event
-  const credit = await refillCredit(d, r, found?.auth.partnerRef);
+  const box = boxBeforeClaim(r.sku, found?.auth); // GLP stacks only
+  const credit = await refillCredit(d, r, box, found?.auth.partnerRef);
   try {
     await d.ddb.send(new PutCommand({ TableName: 'Orders', ConditionExpression: 'attribute_not_exists(orderId)', Item: {
       orderId: r.id, contactId: r.contactId, email: r.email ?? '', amountUSD: r.amountCents / 100, currency: r.currency, paymentStatus: 'paid',
-      sku: r.sku, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
+      sku: r.sku, ...box, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
       mode: d.livemode ? 'live' : 'test', createdAt: now.toISOString() } }));
   } catch (e) { if (isCcf(e)) return replayed(d, r, now, found?.auth); throw e; }
 
@@ -117,7 +119,7 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
   try {
     // The stored auth decides the lane; with no auth (routed below), fall back to the checkout metadata.
     const manual = found ? found.auth.fulfillment === 'manual' : !!r.manual;
-    if (manual) encounterId = `rx-rf-${r.id}`; // the Novo tracking reader scans encounter#pp-, so it ignores these
+    if (manual) encounterId = `rx-rf-${r.id}`; // the Novo tracking reader skips these unless a stack patch order went out (patchOrderAt)
     const subId = r.subscriptionId ?? found?.auth.subscriptionId;
     if (found && r.subscriptionId) {
       if (r.billingReason === 'subscription_create') await setRefillAuthFields(r.contactId, r.parentId, { subscriptionId: r.subscriptionId, mode: 'auto' });
@@ -147,7 +149,7 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
     if (!claimed) { try { await d.ddb.send(new DeleteCommand({ TableName: 'Orders', Key: { orderId: r.id } })); } catch { /* best effort */ } throw e; }
     outcome = 'post-claim-error';
     console.error('[refill] post-claim-error'); const rxLane = encounterId.startsWith('rx-rf-');
-    await tjMail(d, `[ACTION NEEDED] ${rxLane ? 'Rx' : 'Push Patch'} refill error after payment (${r.id})`, `A refill was paid and a slot claimed but processing failed. Contact ${r.contactId}, encounter ${encounterId}. Check and ${rxLane ? 'place the pharmacy order' : 'ship'} manually.`);
+    await tjMail(d, `[ACTION NEEDED] ${rxLane ? 'Rx' : 'Push Patch'} refill error after payment (${r.id})`, `A refill was paid and a slot claimed but processing failed. Contact ${r.contactId}, encounter ${encounterId}. Check and ${rxLane ? 'place the pharmacy order' : 'ship'} manually.${patchCheck(r.sku)}`);
   }
   try {
     await d.ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId: r.id }, UpdateExpression: 'SET refillStatus = :s, updatedAt = :now',
@@ -182,12 +184,14 @@ async function shipManual(d: RefillDeps, r: Ref, encounterId: string, claim: { r
   if (!product) { await tjMail(d, `[ACTION NEEDED] Rx refill paid, unknown product (${r.id})`, `Refill ${claim.refillNumber} was paid but its product is not in the catalog. Contact ${r.contactId}, encounter ${encounterId}. Place the order manually.`); return 'unknown-product'; }
   const shipTo = newShipTo ?? parent?.shipTo;
   const hasShip = !!shipTo?.line1;
+  // GLP stack: the patch order (when this box has one) goes first, so the email can say whether it went out.
+  const box = await packBox({ livemode: d.livemode, ref: r.id, contactId: r.contactId, encounterId, product: claim.auth.product, auth: claim.auth, refillNumber: claim.refillNumber, info, parent, shipTo });
   const mail = buildManualRefillOrderEmail({ productName: product.name, firstName: info.firstName, lastName: info.lastName, phone: info.phone, refillNumber: claim.refillNumber,
-    refillsAuthorized: claim.auth.refillsAuthorized, ref: r.id, ...(hasShip ? { shipTo } : {}), ...(parent?.dose ? { dose: String(parent.dose) } : {}) }); // GLP-1: physician-approved dose
+    refillsAuthorized: claim.auth.refillsAuthorized, ref: r.id, ...(hasShip ? { shipTo } : {}), ...(parent?.dose ? { dose: String(parent.dose) } : {}), ...box }); // GLP-1: physician-approved dose
   const mailed = await tjMail(d, `${d.livemode ? '' : '[TEST] '}${mail.subject}`, mail.text, mail.html);
   const next = await afterShip(d, r, claim, subId, product.intervalDays);
   if (!hasShip) { console.error('[refill] no-ship-to'); return 'no-ship-to'; }
-  if (info.email) await Promise.allSettled([sendRefillPreparing({ to: info.email, firstName: info.firstName || 'there', productName: product.name, refillNumber: claim.refillNumber, refillsAuthorized: claim.auth.refillsAuthorized, ...(next ? { nextChargeDate: next } : {}) })]);
+  if (info.email) await Promise.allSettled([sendRefillPreparing({ to: info.email, firstName: info.firstName || 'there', productName: product.name, refillNumber: claim.refillNumber, refillsAuthorized: claim.auth.refillsAuthorized, ...(next ? { nextChargeDate: next } : {}), ...patientStack(claim.auth.product, claim.auth, claim.refillNumber) })]);
   console.log('[refill] manual-order-emailed', { refillNumber: claim.refillNumber });
   return mailed ? 'pharmacy-order-pending' : 'tj-mail-failed';
 }

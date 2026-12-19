@@ -5,19 +5,19 @@ const sent = vi.hoisted(() => ({ create: vi.fn(), change: vi.fn(), setShip: vi.f
 vi.mock('@my4mlife/push-patch-decision-core', () => ({
   getRefillAuth: async () => (auth.value ? { auth: auth.value, encounter: auth.enc ?? { shipTo: { name: 'Paul Secret', line1: '123 Hidden Rd', city: 'Austin', state: 'TX', postalCode: '78701' } } } : null),
   rxProduct: (id?: string) => (id === 'gut-brain-rx' ? { name: 'Gut-Brain Rx', intervalDays: 30, fulfillment: 'manual' }
-    : id === 'glp1-reta' ? { name: 'GLP-3 · Reta', intervalDays: 28, fulfillment: 'manual' } : undefined),
+    : id === 'glp1-reta' ? { name: 'GLP-3 · Reta', intervalDays: 28, fulfillment: 'manual' }
+    : id === 'glp1-sema-tesa' ? { name: 'GLP-1 · Sema (semaglutide) + Tesamorelin', intervalDays: 28, fulfillment: 'manual' }
+    : id === 'glp1-reta-super' ? { name: 'Super Stack with GLP-3 · Reta', intervalDays: 28, fulfillment: 'manual' } : undefined),
   setRefillShipTo: sent.setShip,
   sendRefillChangeReported: sent.change,
   blendFor: (s: string) => ({ name: s === 'push-patch-wolverine' ? 'Wolverine' : s, formula: '' }),
 }));
-vi.mock('@my4mlife/push-patch-checkout', () => ({
+// Real offers, skus and box rule; only the price ids are faked.
+vi.mock('@my4mlife/push-patch-checkout', async (orig) => ({
+  ...(await orig<typeof import('@my4mlife/push-patch-checkout')>()),
   refillPriceId: (sku: string) => `price_refill_${sku}`,
   pushPatchEntry: (sku: string) => ({ priceId: `price_one_${sku}` }),
   rxRefillPriceId: (p: string, k: string) => (auth.rxMissing.includes(k) ? undefined : `price_rx_${p}_${k}`),
-  isGlp1Sku: (s: string) => s.startsWith('glp1-'),
-  PATCH_AUTOSHIP_OFFER: { offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true },
-  GLP_AUTOSHIP_OFFER: { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true },
-  isRecurringCoupon: (c: any, n: number) => !!c && c.duration === 'forever' && c.valid !== false && c.amount_off === n,
 }));
 vi.mock('./contact', () => ({ loadContact: async () => ({ email: 'p@example.com', firstName: 'Paul' }) }));
 vi.mock('@my4mlife/stripe-client', () => ({
@@ -438,5 +438,59 @@ describe('Push Patch reorder auto-ship: $100 off every order', () => {
     auth.value = pp({ mode: 'auto', subscriptionId: 'sub_1' });
     const b = (await get(link())).body;
     expect(b).not.toContain('Auto-ship every'); expect(b).toContain('$650 per box');
+  });
+});
+
+describe('GLP stack reorder', () => {
+  const stack = (product: string, o: any = {}) => ({ status: 'active', sku: product, product, fulfillment: 'manual', intervalDays: 28, refillsAuthorized: 8, refillsUsed: 0, expiresAt: '2999-01-01T00:00:00Z', mode: 'on-demand', ...o });
+  const TESA = 'glp1-sema-tesa', SUPER = 'glp1-reta-super';
+  const answers = { change: 'no', addr: 'no' };
+  const coupon = (amount_off: number) => ({ duration: 'forever', valid: true, amount_off });
+  beforeEach(() => {
+    auth.prices = { [`price_rx_${TESA}_once`]: { unit_amount: 59900 }, [`price_rx_${SUPER}_once`]: { unit_amount: 114900 } };
+    sent.create.mockResolvedValue({ url: 'https://checkout.stripe.com/s' });
+  });
+  it.each([[TESA, '$524', '$75', '$599'], [SUPER, '$1,049', '$100', '$1,149']])('%s: both prices with its own discount, nothing pre-selected', async (product, auto, off, one) => {
+    auth.value = stack(product);
+    const b = (await get(link())).body;
+    expect(b).toContain(`Auto-ship: ${auto} every 28 days (${off} off every order)`);
+    expect(b).toContain(`Just one fill: ${one}`);
+    expect(b).not.toMatch(/<input type="radio"[^>]* checked/);
+    expect(b).toContain('compounded, not FDA-approved');
+    expect(b).not.toMatch(/retatrutide|genesis/i);
+  });
+  it.each([[TESA, 7500, 'glp-tesa-autoship-75'], [SUPER, 10000, 'glp-super-autoship-100']])('%s auto-ship: its own forever coupon; one fill has none', async (product, off, id) => {
+    auth.value = stack(product, { partnerRef: 'ANN' }); auth.coupon = coupon(off);
+    await post({ ...link(), mode: 'auto', ...answers }); await post({ ...link(), mode: 'one', ...answers });
+    const [auto, one] = sent.create.mock.calls;
+    expect(auto[0].discounts).toEqual([{ coupon: id }]);
+    expect(auto[0].line_items[0].price).toBe(`price_rx_${product}_recurring`);
+    expect(auto[0].subscription_data.metadata).toMatchObject({ product, skuIds: product, partnerRef: 'ANN' });
+    expect(auto[1].idempotencyKey).toContain(id);
+    expect(one[0].discounts).toBeUndefined();
+  });
+  it('the plain GLP $50 coupon amount is not good enough for a stack: nothing charged', async () => {
+    auth.value = stack(TESA); auth.coupon = coupon(5000);
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect((await post({ ...link(), mode: 'auto', ...answers })).body).toContain('We need to check your refill price');
+    expect(sent.create).not.toHaveBeenCalled(); spy.mockRestore();
+  });
+  // Box 1 was the first order, so the next box is refillsUsed + 2. Patch sets go in boxes 1, 2, 4, 5, 7, 8...
+  it.each([[0, true], [1, false], [2, true], [3, true], [4, false]])('super, %i refills used: patch set in the next box = %s', async (refillsUsed, has) => {
+    auth.value = stack(SUPER, { refillsUsed });
+    const b = (await get(link())).body;
+    expect(b.includes('Your next box: GLP-3 · Reta, tesamorelin and a Metabolic Push Patch set.')).toBe(has);
+    expect(b.includes('Your next box: GLP-3 · Reta and tesamorelin. No patch set in this box: two sets cover 12 weeks.')).toBe(!has);
+  });
+  it('refills granted again: the box count goes on from the earlier ones', async () => {
+    for (const [refillsUsed, has] of [[0, false], [1, true]] as const) { // base 1: boxes 1 and 2 went out, next is 3, then 4
+      auth.value = stack(SUPER, { boxBase: 1, refillsUsed });
+      expect((await get(link())).body.includes('No patch set in this box')).toBe(!has);
+    }
+  });
+  it('no next-box or compounded line on a tesa stack box list, a plain GLP or Gut-Brain Rx', async () => {
+    auth.value = stack(TESA);
+    expect((await get(link())).body).not.toContain('Your next box:');
+    for (const p of ['glp1-reta', 'gut-brain-rx']) { auth.value = stack(p); expect((await get(link())).body).not.toMatch(/Your next box:|compounded/); }
   });
 });

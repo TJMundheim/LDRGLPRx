@@ -1,5 +1,6 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { isStackSk, stackStamp, stackUnstamp } from '@my4mlife/push-patch-decision-core/patch-tracking';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION ?? 'us-east-2' }));
 const TableName = process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
@@ -16,10 +17,12 @@ export async function stamp(contactId: string, sk: string, trackingNumber: strin
   try {
     await ddb.send(new UpdateCommand({
       TableName, Key: { contactId, sk },
-      UpdateExpression: 'SET trackingNumber = :t, carrier = :c, shippedAt = :a, updatedAt = :a',
-      ConditionExpression: 'attribute_not_exists(trackingNumber) AND #st = :s',
-      ExpressionAttributeNames: { '#st': 'state' },
-      ExpressionAttributeValues: { ':t': trackingNumber, ':c': carrier, ':a': shippedAt, ':s': 'script-written' },
+      ...(isStackSk(sk) ? stackStamp(trackingNumber, carrier, shippedAt) : {
+        UpdateExpression: 'SET trackingNumber = :t, carrier = :c, shippedAt = :a, updatedAt = :a',
+        ConditionExpression: 'attribute_not_exists(trackingNumber) AND #st = :s',
+        ExpressionAttributeNames: { '#st': 'state' },
+        ExpressionAttributeValues: { ':t': trackingNumber, ':c': carrier, ':a': shippedAt, ':s': 'script-written' },
+      }),
     }));
     return true;
   } catch (e) {
@@ -33,8 +36,10 @@ export async function unstamp(contactId: string, sk: string, trackingNumber: str
   try {
     await ddb.send(new UpdateCommand({
       TableName, Key: { contactId, sk },
-      UpdateExpression: 'REMOVE trackingNumber, carrier, shippedAt', ConditionExpression: 'trackingNumber = :t',
-      ExpressionAttributeValues: { ':t': trackingNumber },
+      ...(isStackSk(sk) ? stackUnstamp(trackingNumber) : {
+        UpdateExpression: 'REMOVE trackingNumber, carrier, shippedAt', ConditionExpression: 'trackingNumber = :t',
+        ExpressionAttributeValues: { ':t': trackingNumber },
+      }),
     }));
   } catch (e) {
     if ((e as Error).name !== 'ConditionalCheckFailedException') throw e;

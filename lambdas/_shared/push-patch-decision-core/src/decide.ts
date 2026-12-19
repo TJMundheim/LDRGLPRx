@@ -9,6 +9,7 @@ import { fulfillPushPatch, fulfillGlp1, stampGenesisSent } from './fulfill';
 import { addBusinessDays } from './business-days';
 import { pickProvider } from './signing-provider';
 import { approveNewFlow, declineNewFlow } from './decide-new-flow';
+import { doseProblem } from './dose-gate';
 import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
 
 export { stampGenesisSent };
@@ -78,11 +79,12 @@ export async function decide(a: DecideArgs): Promise<Outcome> {
   }
 
   if (a.action === 'approve') {
-    if (glp1 && !dose) return { kind: 'dose-required', message: 'A dose is required to approve a GLP-1 order.' };
+    const noDose = glp1 ? doseProblem(sku, dose) : undefined;
+    if (noDose) return { kind: 'dose-required', message: noDose };
     const stripe = await getStripeClient();
     const session = await stripe.checkout.sessions.retrieve(enc.sessionId, {});
     const prov = await pickProvider(a.providerId); // before the claim: a roster failure leaves the encounter undecided
-    if (!(await transition(a.contactId, a.encounterId, 'script-written', { decidedBy: a.decidedBy, ...(glp1 && { dose }), ...(prov && { signedByProviderId: prov.id, signedByName: prov.name }) }))) return { kind: 'already-decided', state: 'decided' };
+    if (!(await transition(a.contactId, a.encounterId, 'script-written', { decidedBy: a.decidedBy, ...(glp1 && { dose: dose as string }), ...(prov && { signedByProviderId: prov.id, signedByName: prov.name }) }))) return { kind: 'already-decided', state: 'decided' };
     const refills = Math.min(8, Math.max(0, Math.floor(a.refills ?? DEFAULT_REFILLS)));
     let granted = false;
     if (refills > 0) {

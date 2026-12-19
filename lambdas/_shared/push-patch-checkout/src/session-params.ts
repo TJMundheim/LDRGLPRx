@@ -1,7 +1,7 @@
 import { pushPatchEntry } from './push-patch';
 import { laneEntry, type Lane } from './lanes';
 import type { TestPriceData } from './test-price';
-import { GLP_AUTOSHIP_OFFER } from './offers';
+import { autoshipOfferFor } from './offers';
 import { toQuoteMetadata, type OrderQuote } from './order-quote';
 
 export interface PushPatchSessionInput {
@@ -112,8 +112,8 @@ export function buildLaneSessionParams(i: LaneSessionInput): LaneSessionParams |
     customer_email: i.email || undefined,
     payment_intent_data: i.email && mode === 'payment' ? { receipt_email: i.email } : undefined,
     metadata,
-    // Pay-first GLP auto-ship also gets the forever $50 coupon (a missing coupon makes Stripe refuse the session: fail closed).
-    ...(mode === 'subscription' ? { subscription_data: { metadata }, discounts: [{ coupon: GLP_AUTOSHIP_OFFER.couponId }] } : {}),
+    // Pay-first GLP auto-ship also gets the sku's forever coupon ($50; a stack has its own) (a missing coupon makes Stripe refuse the session: fail closed).
+    ...(mode === 'subscription' ? { subscription_data: { metadata }, discounts: [{ coupon: autoshipOfferFor('glp1', i.skuId).couponId }] } : {}),
     phone_number_collection: i.phone ? undefined : { enabled: true },
     shipping_address_collection: { allowed_countries: ['US'] },
   };
@@ -152,7 +152,7 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
   if (!entry) return null;
   const sku = encodeURIComponent(quote.skuId);
   const wt = (u: string) => (i.walkthrough ? u.replace(/^(https?:\/\/[^/]+)/, '$1/walkthrough') : u);
-  const usd = (cents: number) => '$' + (cents / 100).toFixed(2);
+  const usd = (cents: number) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // The signed consent says the refill price is shown at checkout, so auto-ship always states it (renewalCents when the quote has one, else list).
   const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.renewalCents ?? quote.listCents)} every ${(quote.intervalDays ?? 28) / 7} weeks.` : '';
   const metadata: Record<string, string> = {

@@ -1,12 +1,14 @@
 import { simpleParser } from 'mailparser';
 
 export type TrackingResult =
-  | { ok: true; firstName: string; lastName: string; trackingNumber: string; carrier: 'UPS' | 'FedEx'; fromSupplier: true }
+  | { ok: true; firstName: string; lastName: string; trackingNumber: string; carrier: 'UPS' | 'FedEx'; fromSupplier: true; refs?: string[] }
   | { ok: false; reason: string };
 
 const SUPPLIER = /novobioalliance\.com|regenerativekits\.com/i;
 const PREFIX = /^\s*(?:(?:fw|fwd|re)\s*:\s*)*/i;
 const SUBJECT = /^TRACKING\s*[-–—]\s*(.+)$/i;
+// Our order number on the form (Stripe session or invoice id), when the supplier quotes it.
+const ORDER_REF = /\b(?:cs_(?:live|test)_|in_)[A-Za-z0-9]{14,}/g;
 const UPS = /\b1Z[0-9A-Z]{16}\b/i;
 const FEDEX = /\b(\d{15}|\d{12})\b/g;
 
@@ -46,5 +48,6 @@ export async function parseTrackingEmail(raw: string): Promise<TrackingResult> {
   if (!name && !tracking) return { ok: false, reason: 'not-tracking' };
   if (!name) return { ok: false, reason: 'no-name' };
   if (!tracking) return { ok: false, reason: 'no-tracking' };
-  return { ok: true, ...name, ...tracking, fromSupplier: true };
+  const refs = [...new Set(text.match(ORDER_REF) ?? [])];
+  return { ok: true, ...name, ...tracking, fromSupplier: true, ...(refs.length ? { refs } : {}) };
 }

@@ -23,6 +23,8 @@ export interface Choice {
   rx?: { intervalDays: number; needAddress: boolean };
   // GLP reorder: both prices shown, nothing pre-selected on a fresh choice. off = the auto-ship discount label ('' for a special price, which has no coupon).
   glp?: { one?: string; auto?: string; off?: string };
+  // GLP stack only: what the next box holds and the compounded note, one paragraph each.
+  stack?: string[];
   // Push Patch reorder with the auto-ship $100: same idea, nothing pre-selected.
   patch?: { one?: string; auto?: string; off?: string };
 }
@@ -55,7 +57,7 @@ export const choose = (a: Choice): string => {
   const health = `<fieldset><legend>Any changes to your health or medications since your last order?</legend>` + radio('change', 'no', 'No', f) + radio('change', 'yes', 'Yes', f) + `</fieldset>`;
   if (rx) {
     const g = a.glp;
-    const line = `<p>${esc(a.blend)}${a.price && !g ? ` · ${esc(a.price)} every ${rx.intervalDays} days` : ''}</p>`;
+    const line = `<p>${esc(a.blend)}${a.price && !g ? ` · ${esc(a.price)} every ${rx.intervalDays} days` : ''}</p>${(a.stack ?? []).map((l) => `<p>${esc(l)}</p>`).join('')}`;
     const autoLabel = g ? `Auto-ship${g.auto ? `: ${esc(g.auto)}` : ''} every ${rx.intervalDays} days${g.off ? ` (${esc(g.off)} off every order)` : ''}` : `Auto-ship every ${rx.intervalDays} days (recommended)`;
     const oneLabel = g ? `Just one fill${g.one ? `: ${esc(g.one)}` : ''}` : 'Just one fill';
     const addr = rx.needAddress

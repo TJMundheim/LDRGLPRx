@@ -1,5 +1,6 @@
 // Pure helpers for the Push Patch admin panel (PushPatchPanel.svelte).
 import type { EncounterAdmin, PushPatchProvider } from '../../api/operations.js';
+import { STACK_NAMES } from './pushPatchStack.js';
 
 export const stateLabel = (state: string): string =>
   state === 'sent-to-provider' ? 'Awaiting physician review'
@@ -16,6 +17,7 @@ export const GLP1_NAMES: Record<string, string> = {
   'glp1-sema': 'GLP-1 · Sema (semaglutide)',
   'glp1-tirzep': 'GLP-2 · Tirzep (tirzepatide)',
   'glp1-reta': 'GLP-3 · Reta',
+  ...STACK_NAMES,
 };
 /** Weekly mg dose lists, same as the physician email link. */
 export const GLP1_DOSES: Record<string, string[]> = {

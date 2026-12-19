@@ -9,6 +9,7 @@ export interface RefillAuth { refillsAuthorized: number; refillsUsed: number; sk
   mode: 'auto' | 'on-demand'; subscriptionId?: string; status: 'active' | 'paused' | 'exhausted' | 'cancelled';
   lastShippedAt?: string; remindersSent?: number; reReviewSentAt?: string;
   specialPrice?: { amountCents: number; onceId: string; recurringId: string }; // this patient's refill price; absent = list price
+  boxBase?: number; // GLP stacks granted again on the same order: boxes already sent under earlier grants (box-number.ts)
   shipTo?: RefillShipTo; shipToUpdatedAt?: string }
 // Same shape as the parent encounter's shipTo, so resolveShip() reads it directly.
 export interface RefillShipTo { name: string; line1: string; line2: string; city: string; state: string; postalCode: string }

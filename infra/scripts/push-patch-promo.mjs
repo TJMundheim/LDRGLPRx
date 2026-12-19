@@ -12,6 +12,7 @@
 //   partner-coupon [--mode] [--apply]                      create/find the $50 + $100 partner coupons
 //   partner CODE --name "Biz" --email e --client-discount 0|50|100 [--commission 100] [--link URL] [--note]  (0 = no client offer; --commission required) [--mode] [--apply]
 //   ambassador CODE --name "Display Name" --email e [--mode] [--apply]   attribution-only code: $50 per paid GLP order, $100 per patch; prints both links
+//   ambassador-tesa CODE --usd 25 [--mode] [--apply]   existing ambassador code: what the tesamorelin in a GLP stack adds per box (new codes do not get it)
 //   credit-refills CODE --order ORDER_ID [--mode] [--apply]   credit an existing patient's future refills to a partner (paid orders unchanged)
 //   refill-price --order ORDER_ID --usd 300 [--mode] [--apply]   special refill price for one patient's order (push-patch-refill-price.mjs)
 //   record-order --contact ID --encounter ENC [--mode] [--apply]   repair: save a charged order that is missing from the Orders table (push-patch-record-order.mjs)
@@ -51,7 +52,7 @@ const die = (m) => { console.error(m); process.exit(2); };
 const mode = flagVal('--mode') ?? 'test';
 if (!['live', 'test'].includes(mode)) die('--mode must be live or test');
 const apply = has('--apply');
-if (!['coupon', 'code', 'list', 'report', 'deactivate', 'pullup-coupon', 'partner-coupon', 'partner', 'ambassador', 'credit-refills', 'refill-price', 'record-order', 'payouts', 'statements', 'connect-onboard'].includes(cmd)) die('Usage: push-patch-promo.mjs coupon|code WORD|list|report|deactivate WORD|pullup-coupon|partner-coupon|partner CODE|ambassador CODE|credit-refills CODE|refill-price|record-order|payouts|statements|connect-onboard CODE [--mode live|test] [--apply]');
+if (!['coupon', 'code', 'list', 'report', 'deactivate', 'pullup-coupon', 'partner-coupon', 'partner', 'ambassador', 'ambassador-tesa', 'credit-refills', 'refill-price', 'record-order', 'payouts', 'statements', 'connect-onboard'].includes(cmd)) die('Usage: push-patch-promo.mjs coupon|code WORD|list|report|deactivate WORD|pullup-coupon|partner-coupon|partner CODE|ambassador CODE|ambassador-tesa CODE|credit-refills CODE|refill-price|record-order|payouts|statements|connect-onboard CODE [--mode live|test] [--apply]');
 
 const secret = await new SecretsManagerClient({ region: 'us-east-2' }).send(new GetSecretValueCommand({ SecretId: 'all-stripe-keys' }));
 const key = JSON.parse(secret.SecretString)[`stripe-${mode}-secret`];

@@ -41,6 +41,7 @@ export async function run(c) {
     for await (const x of stripe.coupons.list({ limit: 100, expand: ['data.applies_to'] })) if (x.metadata?.key === key) return x;
   };
   if (cmd === 'ambassador') return (await import('./push-patch-partner-ambassador.mjs')).runAmbassador({ ...c, findCoupon });
+  if (cmd === 'ambassador-tesa') return (await import('./push-patch-partner-ambassador.mjs')).runAmbassadorTesa(c);
   if (cmd === 'credit-refills') return (await import('./push-patch-partner-ambassador.mjs')).runCreditRefills(c);
   if (cmd === 'partner-coupon') {
     const products = await c.pushPatchProducts();

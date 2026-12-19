@@ -5,6 +5,8 @@
 //   node infra/scripts/push-patch-refill.mjs grant --contact ID --encounter ENC --refills 2 --product gut-brain-rx --authorized-by "Name" [--expires YYYY-MM-DD] [--mode live] [--apply]
 //     (--product = manual-pharmacy Rx refills: fulfillment 'manual', interval from the catalog; eligible: non-push-patch encounter, state fulfilled or script-written, not refunded)
 //     GLPs: --product glp1-sema|glp1-tirzep|glp1-reta on the patient's approved GLP encounter (same medicine only) authorizes more refills without a new order.
+//     GLP stacks: the same, with --product glp1-{sema,tirzep,reta}-tesa (with tesamorelin) or glp1-{sema,tirzep,reta}-super (with tesamorelin and patch sets).
+//       The box count goes on from the old authorization, so a super stack keeps its patch sets in two boxes of three. A new order through the form starts at box 1.
 //   An existing authorization is replaced: new count, dates and signer. Kept unless overridden: special refill price, partner, auto-ship, shipping address.
 //     overrides: --drop special-price,partner,auto-ship,ship-to (any of them)   --partner-ref CODE
 //   node infra/scripts/push-patch-refill.mjs link  --contact ID --encounter ENC [--days 14]      (prints a signed URL; sends nothing)

@@ -20,7 +20,7 @@ describe('lane registry', () => {
     expect(parseLane('bogus')).toBeNull();
   });
   it('sku helpers', () => {
-    expect(GLP1_SKUS).toEqual(['glp1-sema', 'glp1-tirzep', 'glp1-reta']);
+    expect(GLP1_SKUS.slice(0, 3)).toEqual(['glp1-sema', 'glp1-tirzep', 'glp1-reta']); // the 6 stacks: stacks.test.ts
     expect(isGlp1Sku('glp1-reta')).toBe(true);
     expect(isGlp1Sku('push-patch-wolverine')).toBe(false);
     expect(GLP1_PRODUCT_NAMES['glp1-sema']).toMatch(/Sema/);

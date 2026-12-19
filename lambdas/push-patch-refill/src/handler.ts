@@ -3,11 +3,12 @@
 import { getRefillAuth, setRefillShipTo, sendRefillChangeReported, blendFor, rxProduct } from '@my4mlife/push-patch-decision-core';
 import { hmacKey, verify } from './sig';
 import { loadContact } from './contact';
-import { isGlp1Sku, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER } from '@my4mlife/push-patch-checkout';
+import { isGlp1Sku, autoshipOfferFor, PATCH_AUTOSHIP_OFFER } from '@my4mlife/push-patch-checkout';
 import { autoshipEligible } from './partner-kind';
 import { createCheckout, priceLabel, priceCents, hasPrice, usdLabel, autoshipOffer, autoshipCouponOk, type Mode } from './checkout';
 import { resolveSpecialPrice } from './special-price';
 import { choose, msg, EXPIRED } from './page';
+import { stackLines } from './stack-lines';
 import { parseAddress, ADDR_FIELDS } from './address';
 
 type Res = { statusCode: number; headers: Record<string, string>; body: string };
@@ -51,8 +52,8 @@ export const handler = async (event: Evt): Promise<Res> => {
     const glp = !!rxp && isGlp1Sku(a.product ?? ''); // GLP: both prices shown, auto-ship never pre-selected
     const glpPrices = async () => {
       if (special) return { one: usdLabel(special.amountCents), auto: usdLabel(special.amountCents), off: '' };
-      const list = await priceCents(a.sku, 'one', a.product);
-      return list === undefined ? undefined : { one: usdLabel(list), auto: usdLabel(list - GLP_AUTOSHIP_OFFER.amountOffCents), off: usdLabel(GLP_AUTOSHIP_OFFER.amountOffCents) };
+      const list = await priceCents(a.sku, 'one', a.product), off = autoshipOfferFor('glp1', a.product).amountOffCents; // a stack has its own discount
+      return list === undefined ? undefined : { one: usdLabel(list), auto: usdLabel(list - off), off: usdLabel(off) };
     };
     const patchPrices = async () => {
       const list = await priceCents(a.sku, 'one');
@@ -62,7 +63,7 @@ export const handler = async (event: Evt): Promise<Res> => {
       const fields = { c: link.c, e: link.e, exp: String(link.exp), sig: p.get('sig')! };
       const form = isPost ? Object.fromEntries(['mode', 'change', 'addr', ...ADDR_FIELDS].map((k) => [k, p.get(k) ?? ''])) : undefined;
       return html(status, choose({ blend: rxp ? rxp.name : blendFor(a.sku).name, price: special ? usdLabel(special.amountCents) : await priceLabel(a.sku, hasAuto ? 'auto' : 'one', rxp ? a.product : undefined), fields, hasAuto, city: onFile.city, state: onFile.state, form, error,
-        ...(glp ? { glp: (await glpPrices()) ?? {} } : {}),
+        ...(glp ? { glp: (await glpPrices()) ?? {}, stack: stackLines(a.product, a) } : {}),
         ...(patchDiscount ? { patch: (await patchPrices()) ?? {} } : {}),
         ...(rxp ? { rx: { intervalDays: rxp.intervalDays, needAddress: needAddr } } : {}) }));
     };

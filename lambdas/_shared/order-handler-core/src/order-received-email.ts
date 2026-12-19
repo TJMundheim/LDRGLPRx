@@ -1,4 +1,5 @@
 import { InvokeCommand } from '@aws-sdk/client-lambda';
+import { glpOrderText, glpWord } from './glp-names.js';
 
 // Copy: docs/launch/push-patch/async-visit-copy.md "Order-received email (2026-10-15)".
 // Generic process text only; no PHI (first name + session link, nothing else).
@@ -11,7 +12,6 @@ function esc(s: string): string {
 
 export const RECEIPT_SUBJECT = 'Your Push Patch order is in';
 // GLP-1 lane (skuId glp1-*): own subject/wording, no patch or 6-week language.
-const GLP1_NAMES: Record<string, string> = { 'glp1-sema': 'semaglutide', 'glp1-tirzep': 'tirzepatide', 'glp1-reta': 'GLP-3 · Reta' };
 export const isGlp1 = (skuId?: string): boolean => !!skuId && skuId.startsWith('glp1-');
 export const GLP1_RECEIPT_SUBJECT = 'Your GLP-1 order is in';
 export const GLP1_FINISH_SUBJECT = 'Your GLP-1 order is in — one 2-minute step left';
@@ -28,8 +28,7 @@ const WRAP = '<div style="font-family:system-ui,-apple-system,sans-serif;max-wid
 // Pay-last flow: no action link, no PHI (first name only). Copy: Appendix A of docs/plan/push-patch-pay-last-2026-10-15.md.
 function composeGlp1(sessionId: string, skuId: string, firstName: string | undefined, kind: OrderEmailKind): { subject: string; html: string } {
   const name = firstName?.trim() ? esc(firstName.trim()) : 'there';
-  const drug = GLP1_NAMES[skuId] ? ` (${GLP1_NAMES[skuId]})` : '';
-  const what = `your 1 month GLP-1 order${drug}`;
+  const what = glpOrderText(skuId);
   const link = `${GLP1_BASE}?session_id=${encodeURIComponent(sessionId)}`;
   const body = kind === 'receipt'
     ? `<p>Thank you for ${what}. A licensed physician in our network is reviewing your answers now, usually within an hour during business hours, 9 a.m.&ndash;5 p.m. Central.</p>
@@ -45,7 +44,7 @@ ${body}
 <p>Questions? Reply here.</p>
 <p>The My4MLife team</p>
 ${GLP1_FOOTER}`;
-  return { subject: kind === 'receipt' ? GLP1_RECEIPT_SUBJECT : GLP1_FINISH_SUBJECT, html };
+  return { subject: (kind === 'receipt' ? GLP1_RECEIPT_SUBJECT : GLP1_FINISH_SUBJECT).replace('GLP-1', glpWord(skuId)), html };
 }
 
 function composeReceipt(firstName?: string): { subject: string; html: string } {

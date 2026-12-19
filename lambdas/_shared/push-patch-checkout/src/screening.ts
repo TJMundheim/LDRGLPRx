@@ -1,5 +1,7 @@
-// Pre-payment safety screening. Mirrors website/src/data/screening.ts (push-patch lane).
+// Pre-payment safety screening. Mirrors website/src/data/screening.ts.
 // Add another lane by adding an entry to LANES.
+import { STACK_SCREEN_VERSIONS, stackKind } from './stacks';
+
 type Lane = {
   version: string;
   knockouts: string[]; // must be false
@@ -7,6 +9,10 @@ type Lane = {
   placement: string[]; // informational, either answer allowed
   area?: string; // the "suitable area" id (also in `required`); absent for lanes without one
 };
+
+const GLP1_VERSION = 'glp1-screen-v1';
+const GLP1_KNOCKOUTS = ['pancreatitis', 'mtc-men2', 'pregnancy', 'type1-diabetes', 'under-18', 'gastroparesis', 'eating-disorder'];
+const TESA_KNOCKOUTS = [...GLP1_KNOCKOUTS, 'cancer', 'pituitary', 'tesa-allergy'];
 
 // Each lane lists every accepted screening version (newest first). v1 stays accepted so in-flight pages
 // and already-placed orders keep working; v2 merged the metal-implant question into suitableArea.
@@ -28,13 +34,17 @@ const LANES: Record<string, Lane[]> = {
     },
   ],
   glp1: [
-    {
-      version: 'glp1-screen-v1',
-      knockouts: ['pancreatitis', 'mtc-men2', 'pregnancy', 'type1-diabetes', 'under-18', 'gastroparesis', 'eating-disorder'],
-      required: [],
-      placement: [],
-    },
+    { version: GLP1_VERSION, knockouts: GLP1_KNOCKOUTS, required: [], placement: [] },
+    // GLP stacks. evaluateScreening accepts any of these for the lane; the caller checks glp1ScreenVersion(skuId) first.
+    { version: STACK_SCREEN_VERSIONS.tesa, knockouts: TESA_KNOCKOUTS, required: [], placement: [] },
+    { version: STACK_SCREEN_VERSIONS.super, knockouts: [...TESA_KNOCKOUTS, 'seizures', 'pacemaker'], required: ['suitableArea'], placement: [], area: 'suitableArea' },
   ],
+};
+
+/** The one screening version a GLP sku accepts: a plain GLP and the two stacks ask different questions. */
+export const glp1ScreenVersion = (skuId: string): string => {
+  const kind = stackKind(skuId);
+  return kind ? STACK_SCREEN_VERSIONS[kind] : GLP1_VERSION;
 };
 
 export type ScreenResult =

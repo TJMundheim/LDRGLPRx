@@ -11,7 +11,10 @@
     "./mailer": "./src/mailer.ts",
     "./emails": "./src/emails.ts",
     "./refill-link": "./src/refill-link.ts",
-    "./rx-products": "./src/rx-products.ts"
+    "./rx-products": "./src/rx-products.ts",
+    "./stacks": "./src/stacks.ts",
+    "./box-number": "./src/box-number.ts",
+    "./patch-tracking": "./src/patch-tracking.ts"
   },
   "scripts": {
     "test": "vitest run"

@@ -23,14 +23,14 @@ async function run(event: SesEvent): Promise<void> {
   // Same tracking email delivered twice (e.g. Google copies for info@ and drtj@): already stamped, do nothing.
   if (await isKnownTracking(parsed.trackingNumber)) return void console.log('tracking: duplicate');
   const cands = await findCandidates(parsed.firstName, parsed.lastName);
-  const c = pickAutoSend(cands);
+  const c = pickAutoSend(cands, parsed.refs);
   if (!c) {
     await reviewMail(parsed, cands);
     console.log(`tracking: needs-review candidates=${cands.length}`);
     return;
   }
   if (!(await stampTracking(c, parsed.trackingNumber, parsed.carrier))) return void console.log('tracking: duplicate');
-  const mailBody = composeOnItsWay({ firstName: c.firstName, blendName: blendFor(c.sku).name, trackingNumber: parsed.trackingNumber, carrier: parsed.carrier });
+  const mailBody = composeOnItsWay({ firstName: c.firstName, blendName: blendFor(c.sku).name, trackingNumber: parsed.trackingNumber, carrier: parsed.carrier, patchSetOnly: c.stack });
   try {
     await send({ to: c.email, from: 'support', ...mailBody });
   } catch (e) {
@@ -38,7 +38,7 @@ async function run(event: SesEvent): Promise<void> {
     throw e;
   }
   console.log('tracking: shipped-email-sent');
-  try { await sentMail(c, parsed, blendFor(c.sku).name); } catch { console.log('tracking: fyi-failed'); } // patient email already went out
+  try { await sentMail(c, parsed, `${blendFor(c.sku).name}${c.stack ? ' patch set from a GLP stack; the medicines ship separately' : ''}`); } catch { console.log('tracking: fyi-failed'); } // patient email already went out
 }
 
 export const handler = async (event: SesEvent): Promise<void> => {

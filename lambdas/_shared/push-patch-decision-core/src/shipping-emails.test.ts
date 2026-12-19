@@ -128,3 +128,13 @@ describe('composeOnItsWay', () => {
     expect(() => composeOnItsWay({ firstName: 'R', blendName: 'Repair', trackingNumber: '1', carrier: 'DHL' as any })).toThrow();
   });
 });
+
+describe('composeOnItsWay for a stack patch set', () => {
+  const base = { firstName: 'Jane', blendName: 'Metabolic', trackingNumber: '1Z999AA10123456784', carrier: 'UPS' as const };
+  it('adds only the line that the other medicines are not in this package, right after the first paragraph', () => {
+    const a = composeOnItsWay(base), b = composeOnItsWay({ ...base, patchSetOnly: true });
+    const line = 'This package holds your patch set only. Your other medicines are not in it. They come to you separately.';
+    expect(b.text.replace(`\n\n${line}`, '')).toBe(a.text); expect(b.html.replace(`<p>${line}</p>`, '')).toBe(a.html); expect(b.subject).toBe(a.subject);
+    expect(b.text.indexOf(line)).toBeLessThan(b.text.indexOf('tracking number')); expect(b.text).toContain(line);
+  });
+});

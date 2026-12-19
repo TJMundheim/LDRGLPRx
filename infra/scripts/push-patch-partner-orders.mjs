@@ -2,7 +2,7 @@
 // renewals and one-box refills all write one row per payment, so each order counts exactly once).
 // The commission rule is imported from the Lambda code so there is only one copy. No client identity leaves a credit.
 import { createRequire } from 'node:module';
-import { laneOfSku, commissionUSD, pickPartner } from '../../lambdas/_shared/push-patch-decision-core/src/partner-credit.ts';
+import { laneOfSku, commissionUSD, pickPartner, isStackSku } from '../../lambdas/_shared/push-patch-decision-core/src/partner-credit.ts';
 import { creditsPartner } from './push-patch-partner-month.mjs';
 
 const REFILL = 'push-patch-refill';
@@ -19,7 +19,7 @@ export async function loadOrders({ ddb = makeDdb(), mode }) {
   let ExclusiveStartKey;
   do {
     const r = await ddb.send(new ScanCommand({ TableName: 'Orders', ExclusiveStartKey,
-      ProjectionExpression: 'orderId, createdAt, #m, kind, paymentStatus, skuId, sku, amountUSD, email, partnerCode, partnerRef, partnerCommissionUSD, partnerCreditPending, promoCode, promoCodeId',
+      ProjectionExpression: 'orderId, createdAt, #m, kind, paymentStatus, skuId, sku, boxNumber, amountUSD, email, partnerCode, partnerRef, partnerCommissionUSD, partnerCreditPending, promoCode, promoCodeId',
       FilterExpression: '#m = :m AND paymentStatus = :paid', ExpressionAttributeNames: { '#m': 'mode' }, ExpressionAttributeValues: { ':m': mode, ':paid': 'paid' } }));
     out.push(...(r.Items ?? []));
     ExclusiveStartKey = r.LastEvaluatedKey;
@@ -80,9 +80,10 @@ export async function creditOrders({ stripe, partners, orders }) {
     credit.sku = sku ?? info.sku;
     if (recorded) credit.cents = Math.round(o.partnerCommissionUSD * 100);
     else {
-      credit.cents = partner ? 100 * commissionUSD({ meta: partner.metadata, active: partner.active === true, lane: laneOfSku(credit.sku), buyerEmail: o.email, refill: o.kind === REFILL }) : 0;
+      credit.cents = partner ? 100 * commissionUSD({ meta: partner.metadata, active: partner.active === true, lane: laneOfSku(credit.sku), buyerEmail: o.email, refill: o.kind === REFILL, sku: credit.sku, boxNumber: o.boxNumber }) : 0;
       if (!partner) review = `no partner code ${code} in Stripe`;
       else if (o.partnerCode || o.partnerRef || o.partnerCreditPending) review = 'credit was not recorded when the card was charged; recomputed now';
+      if (partner && o.kind === REFILL && credit.sku?.endsWith('-super') && isStackSku(credit.sku) && o.boxNumber === undefined) review = [review, 'no box number on this super stack refill, so no patch commission was counted'].filter(Boolean).join('; ');
     }
     const ch = info.charge, notes = review ? [review] : [];
     if (!ch && credit.gross > 0) notes.push('no Stripe charge found, so a refund could not be ruled out');

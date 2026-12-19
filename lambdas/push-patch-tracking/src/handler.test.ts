@@ -27,7 +27,7 @@ const sent = () => lamSend.mock.calls.map((c) => JSON.parse(Buffer.from(c[0].inp
 
 function db(encs: any[], recs: Record<string, any>, updateErr?: Error) {
   ddbSend.mockImplementation(async (cmd: any) => {
-    if (cmd.input.FilterExpression !== undefined) return { Items: encs };
+    if (cmd.input.FilterExpression !== undefined) return { Items: cmd.input.ExpressionAttributeNames ? encs.filter((e) => e.sk.startsWith('encounter#pp-')) : encs }; // the order scan is pp- only
     if (cmd.input.UpdateExpression) { if (updateErr) throw updateErr; return {}; }
     return { Item: recs[cmd.input.Key.contactId] };
   });
@@ -205,5 +205,62 @@ describe('push-patch-tracking handler', () => {
     await handler(event as any); await handler(event as any);
     expect(stamped).toHaveLength(1);
     expect(sent().filter((m) => m.from === 'support')).toHaveLength(1);
+  });
+});
+
+describe('patch set from a GLP super stack', () => {
+  const REF = 'cs_live_a1B2c3D4e5F6g7H8i9';
+  const first = (c: string, extra = {}) => ({ contactId: c, sk: `encounter#g1-${REF}`, lane: 'glp1', state: 'script-written', sku: 'glp1-sema-super', decidedAt: daysAgo(6), genesisOrderSentAt: daysAgo(5), patchOrderAt: daysAgo(5), patchOrderRef: REF, ...extra });
+  const refill = (c: string, extra = {}) => ({ contactId: c, sk: 'encounter#rx-rf-in_1AbCdEfGhIjKlMnO', lane: 'glp1', state: 'pharmacy-order-pending', sku: 'glp1-sema-super', patchOrderAt: daysAgo(3), patchOrderRef: 'in_1AbCdEfGhIjKlMnO', ...extra });
+  const people = { c1: rec('Ronda', 'Christian'), c2: rec('Ronda', 'Christian') };
+  const updates = () => ddbSend.mock.calls.map((c) => c[0].input).filter((i) => i.UpdateExpression);
+  const notice = (refs?: string[]) => vi.mocked(parseTrackingEmail).mockResolvedValue({ ...ok, ...(refs ? { refs } : {}) } as any);
+  const review = () => { expect(updates()).toEqual([]); const m = sent(); expect(m).toHaveLength(1); expect(m[0]).toMatchObject({ to: 'drtj@my4mlife.com', subject: 'Tracking needs your click' }); return m[0]; };
+
+  it.each([['first box', first], ['refill box', refill]])('%s: stamps patch-only fields once, emails the patient once, never says the medicine is inside', async (_n, make) => {
+    const e = make('c1'); db([e], people);
+    await handler(event as any);
+    expect(updates()).toHaveLength(1);
+    expect(updates()[0]).toMatchObject({ Key: { contactId: 'c1', sk: e.sk }, ConditionExpression: 'attribute_not_exists(patchTrackingNumber) AND attribute_exists(patchOrderAt)' });
+    expect(updates()[0].UpdateExpression).toBe('SET patchTrackingNumber = :t, patchCarrier = :k, patchShippedAt = :now, updatedAt = :now');
+    const m = sent(); expect(m).toHaveLength(2);
+    expect(m[0]).toMatchObject({ from: 'support', to: 'Ronda@x.test', subject: 'Your Push Patch is on its way' });
+    expect(m[0].text).toContain('your Metabolic Push Patch set is on its way');
+    for (const b of [m[0].text, m[0].html]) { expect(b).toContain('This package holds your patch set only.'); expect(b).not.toMatch(/GLP|semaglutide|tesamorelin|genesis/i); }
+    expect(m[1].text).toContain('patch set from a GLP stack');
+  });
+  it('stack rows that no patch order went out for are never matched', async () => {
+    db([first('c1', { patchOrderAt: undefined }), first('c1', { patchOrderAt: daysAgo(45) }), first('c1', { testOrder: true }), refill('c1', { patchTrackingNumber: '1ZOLD' })], people);
+    await handler(event as any);
+    expect(review().html).not.toContain('sig=');
+  });
+  it('a Push Patch order and a stack patch open for one patient: nothing in the notice tells them apart -> TJ gets both links', async () => {
+    db([enc('c1'), refill('c1')], people); await handler(event as any);
+    const m = review(); expect([...m.text.matchAll(/sig=/g)]).toHaveLength(2);
+    expect(m.text).toContain('Ronda C. (GLP stack patch set, ordered '); expect(m.text).toMatch(/Ronda C\. \(ordered /);
+  });
+  it('the order number in the notice decides between them, both ways', async () => {
+    const plain = enc('c1', { sk: 'encounter#pp-cs_live_PlainPlainPlain1', sessionId: 'cs_live_PlainPlainPlain1' });
+    for (const [ref, sk] of [[REF, `encounter#g1-${REF}`], ['cs_live_PlainPlainPlain1', plain.sk]]) {
+      vi.mocked(ddbSend).mockClear(); lamSend.mockClear(); db([plain, first('c1')], people); notice([ref!]);
+      await handler(event as any);
+      expect(updates().map((u) => u.Key.sk)).toEqual([sk]); expect(sent()[0].text.includes('patch set only')).toBe(sk !== plain.sk);
+    }
+  });
+  it('an order number that is on none of them -> TJ', async () => { db([first('c1')], people); notice(['in_SomethingElse99999']); await handler(event as any); review(); });
+  it('same name, two patients, one with a stack -> TJ', async () => { db([enc('c1'), first('c2')], people); await handler(event as any); review(); });
+  it('repeat delivery: a number already on a stack patch is known', async () => {
+    db([first('c1', { patchTrackingNumber: ok.trackingNumber })], people); await handler(event as any);
+    expect(lamSend).not.toHaveBeenCalled(); expect(updates()).toEqual([]);
+  });
+  it('failed patient email: only the patch fields are cleared', async () => {
+    db([first('c1')], people); lamSend.mockResolvedValue({ FunctionError: 'Unhandled' });
+    await expect(handler(event as any)).rejects.toThrow('push-patch-tracking failed');
+    expect(updates()[1]).toMatchObject({ UpdateExpression: 'REMOVE patchTrackingNumber, patchCarrier, patchShippedAt', ConditionExpression: 'patchTrackingNumber = :t' });
+  });
+  it('plain orders are unchanged: two open Push Patch orders still go oldest first, whatever the notice quotes', async () => {
+    db([enc('c1', { sk: 'encounter#pp-b', genesisOrderSentAt: daysAgo(2) }), enc('c1', { sk: 'encounter#pp-a', genesisOrderSentAt: daysAgo(9) })], people); notice(['in_SomethingElse99999']);
+    await handler(event as any);
+    expect(updates()[0].Key.sk).toBe('encounter#pp-a'); expect(sent()[0].text).not.toContain('patch set only');
   });
 });

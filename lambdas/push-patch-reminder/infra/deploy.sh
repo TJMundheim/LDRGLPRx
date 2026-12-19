@@ -16,7 +16,7 @@ REGION="us-east-2"
 RUNTIME="nodejs24.x"
 HANDLER="handler.handler"
 TIMEOUT=60
-MEMORY=256
+MEMORY=512
 RULE_NAME="push-patch-reminder-every-15min"
 
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"

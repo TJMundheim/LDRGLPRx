@@ -12,7 +12,7 @@ const GLP = { lane: 'glp1', sku: 'glp1-reta', state: 'script-written', sessionId
 
 async function grant(args = [], { enc = GLP, apply = true, sub = { status: 'active' }, session = {}, conflict } = {}) {
   const writes = [], lines = [], log = mock.method(console, 'log', (...a) => lines.push(a.join(' ')));
-  const o = parseArgs(['grant', '--contact', 'c1', '--encounter', 'enc-1', '--refills', '6', '--authorized-by', 'Dr A', ...(enc.lane === 'glp1' ? ['--product', 'glp1-reta'] : []), ...args, ...(apply ? ['--apply'] : [])]);
+  const o = parseArgs(['grant', '--contact', 'c1', '--encounter', 'enc-1', '--refills', '6', '--authorized-by', 'Dr A', ...(enc.lane === 'glp1' ? ['--product', enc.sku] : []), ...args, ...(apply ? ['--apply'] : [])]);
   let mode;
   try {
     await runGrant({ o, die: (m) => { throw new Error(m); },
@@ -69,4 +69,14 @@ test('the special price belongs to one product and is not carried to another', a
 test('refusals: not approved, or changed while running', async () => {
   await assert.rejects(grant([], { enc: { ...GLP, state: 'sent-to-provider' } }), /Refusing/);
   await assert.rejects(grant([], { conflict: true }), /nothing was written/);
+});
+test('a GLP stack keeps counting boxes when refills are granted again; a first grant and other products carry no base', async () => {
+  const stack = (o) => ({ ...GLP, sku: 'glp1-reta-super', refillAuth: { ...OLD, sku: 'glp1-reta-super', product: 'glp1-reta-super', specialPrice: undefined, ...o } });
+  const a = await grant([], { enc: stack({ refillsUsed: 2 }) });
+  assert.deepEqual([a.auth.boxBase, a.auth.refillsUsed], [2, 0]); assert.match(a.out, /next box is 4/);
+  assert.equal((await grant([], { enc: stack({ boxBase: 2, refillsUsed: 3 }) })).auth.boxBase, 5);
+  assert.equal((await grant([], { enc: stack({ boxBase: 2, refillsUsed: 0 }) })).auth.boxBase, 2);
+  assert.equal('boxBase' in (await grant([], { enc: stack({ refillsUsed: 0 }) })).auth, false);
+  assert.equal('boxBase' in (await grant([], { enc: { ...GLP, sku: 'glp1-reta-super', refillAuth: undefined } })).auth, false);
+  assert.equal('boxBase' in (await grant()).auth, false); // plain GLP
 });

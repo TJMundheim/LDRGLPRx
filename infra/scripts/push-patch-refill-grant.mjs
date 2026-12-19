@@ -1,6 +1,8 @@
 // `push-patch-refill.mjs grant`: authorize refills on an approved encounter. Dry run unless --apply. Prints no name or address.
 import { ddbLib } from './push-patch-partner-orders.mjs';
 import { buildAuth, partnerRefFromSession, grantProblem, encId } from './push-patch-refill-lib.mjs';
+import { isStackSku } from '../../lambdas/_shared/push-patch-decision-core/src/partner-credit.ts';
+import { nextBox, nextBoxBase } from '../../lambdas/_shared/push-patch-decision-core/src/box-number.ts';
 import { carryOver, parseDrop } from './push-patch-refill-carry.mjs';
 
 const TABLE = 'PatientRecords';
@@ -33,12 +35,15 @@ export async function runGrant({ ddb, getStripe, o, die }) {
   }
   const fresh = buildAuth({ refills: f.refills, sku: enc.sku, authorizedBy: f['authorized-by'], providerId: f['provider-id'], partnerRef, product: f.product, expires: f.expires });
   const { auth, kept, dropped } = carryOver(old, fresh, { drop, partnerRef: f['partner-ref'] });
+  // A stack's monthly box count goes on across grants (the patch set comes in two boxes of three); refillsUsed restarts at 0.
+  if (isStackSku(auth.sku) && nextBoxBase(old) > 0) auth.boxBase = nextBoxBase(old);
   if (auth.subscriptionId) {
     const sub = await (await getS()).subscriptions.retrieve(auth.subscriptionId);
     if (['canceled', 'incomplete_expired'].includes(sub.status)) die(`Refusing: auto-ship ${auth.subscriptionId} has ended in Stripe, so keeping it would leave the patient unable to start a new one. Run again with --drop auto-ship`);
     if (sub.cancel_at_period_end || sub.cancel_at) console.log(`NOTE: auto-ship ${auth.subscriptionId} is set to end in Stripe. More refills do not restart it: resume it in Stripe, or use --drop auto-ship and send a refill link.`);
   }
   if (old) console.log(`NOTE: replaces the current authorization (${old.status}, ${old.refillsUsed}/${old.refillsAuthorized} used) with ${f.refills} new refills.`);
+  if (auth.boxBase) console.log(`NOTE: the box count goes on: the next box is ${nextBox(auth)}.`);
   if (kept.length) console.log(`KEPT from it: ${kept.join('; ')}`);
   if (dropped.length) console.log(`DROPPED from it: ${dropped.join('; ')}`);
   console.log(JSON.stringify({ ...auth, ...(auth.shipTo ? { shipTo: '(on file)' } : {}) }, null, 2));

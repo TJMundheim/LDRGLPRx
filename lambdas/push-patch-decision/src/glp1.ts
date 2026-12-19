@@ -1,6 +1,8 @@
 // GLP-1 physician dose picker helpers. Dose lists are weekly mg per the plan contract.
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { glpBaseSku } from '@my4mlife/push-patch-decision-core/stacks';
+import { composeStackDose, stackNote, tesaField } from './stack-dose';
 
 export const DOSES: Record<string, string[]> = {
   'glp1-sema': ['0.25', '0.5', '1', '1.7', '2.4'],
@@ -23,15 +25,17 @@ export async function lookupSku(contactId: string, encounterId: string): Promise
 const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const dosePicker = (sku?: string): string => {
   const opt = (d: string) => `<option value="${d} mg">${d} mg</option>`;
-  const body = DOSES[sku ?? '']
-    ? DOSES[sku!]!.map(opt).join('')
+  const list = DOSES[glpBaseSku(sku ?? '')]; // a stack uses its GLP's list
+  const body = list
+    ? list.map(opt).join('')
     : Object.entries(DOSES).map(([k, v]) => `<optgroup label="${esc(k)}">${v.map(opt).join('')}</optgroup>`).join('');
-  return `<p><label>Weekly dose <select name="dose" required><option value="">Choose a dose</option>${body}<option value="other">Other (type it)</option></select></label></p>` +
-    `<p><label>If Other, type the dose <input type="text" name="dose_other" maxlength="60"></label></p>`;
+  return `${stackNote(sku)}<p><label>Weekly dose <select name="dose" required><option value="">Choose a dose</option>${body}<option value="other">Other (type it)</option></select></label></p>` +
+    `<p><label>If Other, type the dose <input type="text" name="dose_other" maxlength="60"></label></p>${tesaField(sku)}`;
 };
 
 // Form → dose string ('' when none chosen). "other" uses the typed text.
 export const doseFromForm = (form: URLSearchParams): string => {
   const v = (form.get('dose') ?? '').trim();
-  return (v === 'other' ? (form.get('dose_other') ?? '') : v).trim().slice(0, 60);
+  const glp = (v === 'other' ? (form.get('dose_other') ?? '') : v).trim();
+  return form.has('dose_tesa') ? composeStackDose(glp, form.get('dose_tesa') ?? '') : glp.slice(0, 60); // the field is only on a stack's page
 };

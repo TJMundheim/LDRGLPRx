@@ -85,7 +85,7 @@ export const handler = async (event: Evt): Promise<Res> => {
     }
     const dose = approve ? doseFromForm(form) : '';
     const out = await decide({ ...claim, decidedBy: 'physician-link', ...(providerId ? { providerId } : {}), ...(refills !== undefined ? { refills } : {}), ...(dose ? { dose } : {}) });
-    if (out.kind === 'dose-required') return html(400, pages.doseRequired());
+    if (out.kind === 'dose-required') return html(400, pages.doseRequired(/tesamorelin/.test(out.message)));
     if (out.kind === 'not-found') return html(403, pages.invalid());
     if (out.kind === 'already-decided') return html(200, pages.decided(out.state));
     if (out.kind === 'approved') return html(200, approvedPage(out.charge, out.mailOk));

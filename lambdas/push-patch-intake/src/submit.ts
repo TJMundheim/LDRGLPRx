@@ -7,6 +7,8 @@ import { markIntakeSubmitted } from './marker';
 import { recordConsents, sendSignedCopy } from './consent';
 import { generatePacket, sendProviderReview } from './provider-email';
 import { sendGlp1Review } from './provider-email-glp1';
+import { plainGlpScreening, stackScreening } from './stack-review';
+import { stackKind } from '@my4mlife/push-patch-checkout';
 import type { Glp1Pending } from './pending';
 import type { HealthFields } from './validate';
 import type { ShipTo } from './ship';
@@ -35,7 +37,7 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
   const ts = new Date().toISOString();
   const parsed = parseScreening(session.metadata);
   const g = lane === 'glp1' ? i.glp1 : undefined;
-  const screening = g ? { ...parsed, health: g.health } : parsed;
+  const screening = !g ? parsed : stackKind(sku) ? stackScreening(parsed, g.health) : plainGlpScreening(parsed, g.health);
   const testOrder = session.metadata?.['test_price'] === 'true';
   const testMode = session.livemode === false || i.approval?.stripeMode === 'test';
   const amountCents = i.approval ? i.approval.quote.amountCents : session.amount_total;

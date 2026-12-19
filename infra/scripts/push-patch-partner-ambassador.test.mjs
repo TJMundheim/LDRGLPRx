@@ -1,7 +1,7 @@
 // node --test infra/scripts/push-patch-partner*.test.mjs
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { runAmbassador, runCreditRefills, ambassadorLinks } from './push-patch-partner-ambassador.mjs';
+import { runAmbassador, runAmbassadorTesa, runCreditRefills, ambassadorLinks } from './push-patch-partner-ambassador.mjs';
 
 const META = { partner: 'true', type: 'ambassador', clientDiscount: '0', commission: '100', commissionGlp1: '50', email: 'amb@x.test', business: 'Amb Name' };
 const die = (m) => { throw new Error(m); };
@@ -81,4 +81,34 @@ test('credit-refills refusals write nothing', async () => {
     await capture(() => assert.rejects(runCreditRefills(c), re));
     assert.deepEqual([c.writes, c.subs], [[], []], String(re));
   }
+});
+
+const TESA = { ...META, commissionTesa: '25' };
+test('credit-refills on a stack says what each kind of box pays', async () => {
+  const go = (sku, metadata = TESA) => capture(() => runCreditRefills(crCtx(false, { auth: { ...AUTH, sku, product: sku }, codes: [{ code: 'AMB1', active: true, metadata }] })));
+  assert.match(await go('glp1-sema-tesa'), /: \$75 per future paid refill\./);
+  assert.match(await go('glp1-sema-super'), /: \$75 per future paid refill, \$175 when the box has a patch set\./);
+  const c = crCtx(true, { auth: { ...AUTH, sku: 'glp1-sema-super' }, codes: [{ code: 'AMB1', active: true, metadata: { partner: 'true', commission: '200' } }] });
+  await capture(() => assert.rejects(runCreditRefills(c), /would earn \$0/)); assert.deepEqual(c.writes, []);
+});
+
+const tesaCtx = (apply, { codes = [{ id: 'promo_1', code: 'AMB1', active: true, metadata: META }], usd = '25', argv = ['ambassador-tesa', 'amb1'] } = {}) => {
+  const updates = [];
+  return { updates, tag: '[t]', apply, argv, die, ...flags({ '--usd': usd }), stripe: { promotionCodes: { list: async () => ({ data: codes }), update: async (id, p) => { updates.push([id, p]); return { id }; } } } };
+};
+test('ambassador-tesa: dry run by default, --apply sets only commissionTesa, a rerun does nothing', async () => {
+  const dry = tesaCtx(false); assert.match(await capture(() => runAmbassadorTesa(dry)), /WOULD set commissionTesa 0 -> 25 on AMB1/); assert.deepEqual(dry.updates, []);
+  const live = tesaCtx(true), out = await capture(() => runAmbassadorTesa(live));
+  assert.deepEqual(live.updates, [['promo_1', { metadata: { commissionTesa: '25' } }]]); assert.match(out, /\$75 per tesamorelin stack box, \$175 per super stack box with a patch set/); assert.doesNotMatch(out, /amb@|Amb Name/);
+  const again = tesaCtx(true, { codes: [{ id: 'promo_1', code: 'AMB1', active: true, metadata: TESA }] }); assert.match(await capture(() => runAmbassadorTesa(again)), /nothing to do/); assert.deepEqual(again.updates, []);
+});
+test('ambassador-tesa: refuses anything that is not an active ambassador code, and bad amounts', async () => {
+  for (const codes of [[], [{ id: 'h', active: true, metadata: { partner: 'true', commission: '200' } }], [{ id: 'p', active: true, metadata: {} }], [{ id: 'o', active: false, metadata: META }]]) {
+    const c = tesaCtx(true, { codes }); await assert.rejects(runAmbassadorTesa(c), /not an active ambassador code/); assert.deepEqual(c.updates, []);
+  }
+  for (const usd of [undefined, '', '-5', '2.5', '--apply', '500']) { const c = tesaCtx(true, { usd: usd ?? null }); await assert.rejects(runAmbassadorTesa(c), /Usage/); assert.deepEqual(c.updates, []); }
+  await assert.rejects(runAmbassadorTesa(tesaCtx(true, { argv: ['ambassador-tesa', '--usd'] })), /Usage/);
+});
+test('new ambassador codes do not get commissionTesa (the signed agreement does not cover it yet)', async () => {
+  const live = ambCtx(true); await capture(() => runAmbassador(live)); assert.equal('commissionTesa' in live.made[0].metadata, false);
 });

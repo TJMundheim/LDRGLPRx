@@ -1,6 +1,7 @@
 // New Year first-order offers (plan: docs/plan/new-year-glp-prices-ambassadors-2026-12-18.md). Pure: the server decides, the page only displays.
 // Offer ids are also the literal Stripe coupon ids (created by infra/scripts/new-year-coupons.mjs, which a test cross-checks).
 import type { QuoteLane } from './order-quote';
+import { STACK_OFF_CENTS, stackKind, type StackKind } from './stacks';
 
 /** recurring: the coupon is `forever`, so every auto-ship renewal is discounted too (the quote then carries renewalCents). */
 export interface Offer { offerId: string; couponId: string; amountOffCents: number; recurring?: boolean }
@@ -13,11 +14,25 @@ const AUTOSHIP: Offer = { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50
 /** Dr. TJ 2026-12-18: patch auto-ship is $100 off every order, everyone, any date (plan patch-autoship-100). Never stacks with a code or the ambassador $100. */
 const PATCH_AUTOSHIP: Offer = { offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true };
 const PATCH: Offer = { offerId: 'ny27-patch-100', couponId: 'ny27-patch-100', amountOffCents: 10000 };
+/** GLP stacks (TJ 2026-12-18): auto-ship takes the stack discount off every order; no end date. */
+const STACK_AUTOSHIP: Record<StackKind, Offer> = {
+  tesa: { offerId: 'glp-tesa-autoship-75', couponId: 'glp-tesa-autoship-75', amountOffCents: STACK_OFF_CENTS.tesa, recurring: true },
+  super: { offerId: 'glp-super-autoship-100', couponId: 'glp-super-autoship-100', amountOffCents: STACK_OFF_CENTS.super, recurring: true },
+};
+/** The same discount on a one-month stack ordered through an active ambassador. No end date, no first-order rule. */
+const STACK_AMBASSADOR: Record<StackKind, Offer> = {
+  tesa: { offerId: 'glp-tesa-ambassador-75', couponId: 'glp-tesa-ambassador-75', amountOffCents: STACK_OFF_CENTS.tesa },
+  super: { offerId: 'glp-super-ambassador-100', couponId: 'glp-super-ambassador-100', amountOffCents: STACK_OFF_CENTS.super },
+};
 
 export const GLP_AUTOSHIP_OFFER: Offer = AUTOSHIP;
 export const PATCH_AUTOSHIP_OFFER: Offer = PATCH_AUTOSHIP;
-/** The auto-ship offer of a lane (null = that lane has none). */
-export const autoshipOfferFor = (lane: QuoteLane): Offer => (lane === 'glp1' ? AUTOSHIP : PATCH_AUTOSHIP);
+/** The auto-ship offer of a sku. Always pass the sku on the glp1 lane: a stack has its own discount. */
+export const autoshipOfferFor = (lane: QuoteLane, skuId?: string): Offer => {
+  if (lane !== 'glp1') return PATCH_AUTOSHIP;
+  const kind = stackKind(skuId);
+  return kind ? STACK_AUTOSHIP[kind] : AUTOSHIP;
+};
 
 /** True only for a usable `forever` coupon of exactly this amount: anything else would not discount every renewal. */
 export const isRecurringCoupon = (c: { duration?: string; valid?: boolean; amount_off?: number | null; currency?: string | null } | null | undefined, amountOffCents: number): boolean =>
@@ -25,9 +40,12 @@ export const isRecurringCoupon = (c: { duration?: string; valid?: boolean; amoun
 
 export const offersOpen = (now: Date): boolean => now.getTime() < CLOSES_AT;
 
-/** GLP auto-ship: $50 off every order, always. GLP one month: $50 off a first order until Jan 10, no link needed. Patch: $100 off, only through an active ambassador link. */
-export function resolveOffer(i: { lane: QuoteLane; now: Date; hasPriorGlp1Order: boolean; ambassador: boolean; autoShip?: boolean }): Offer | null {
-  if (i.autoShip === true) return autoshipOfferFor(i.lane); // never stacks: it replaces the New Year offer and the ambassador $100
+/** GLP auto-ship: $50 off every order, always. GLP one month: $50 off a first order until Jan 10, no link needed. Patch: $100 off, only through an active ambassador link.
+ * Stack: its auto-ship discount, or the same amount on one month through an active ambassador; never the New Year $50. */
+export function resolveOffer(i: { lane: QuoteLane; skuId?: string; now: Date; hasPriorGlp1Order: boolean; ambassador: boolean; autoShip?: boolean }): Offer | null {
+  if (i.autoShip === true) return autoshipOfferFor(i.lane, i.skuId); // never stacks: it replaces the New Year offer and the ambassador $100
+  const stack = i.lane === 'glp1' ? stackKind(i.skuId) : null;
+  if (stack) return i.ambassador ? STACK_AMBASSADOR[stack] : null;
   if (!offersOpen(i.now)) return null;
   if (i.lane === 'glp1') return i.hasPriorGlp1Order ? null : GLP;
   return i.ambassador ? PATCH : null;

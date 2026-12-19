@@ -81,6 +81,12 @@ describe('parseTrackingEmail', () => {
     const r = await parseTrackingEmail(msg({ subject: 'FW: Your order', body: bodyText() }));
     expect(r).toMatchObject({ ok: false, reason: 'no-name' });
   });
+  it('picks up our order number when the supplier quotes it, and nothing that only looks like one', async () => {
+    const quoted = (t: string) => parseTrackingEmail(plain({ body: fwd(`${bodyText()}\r\n${t}`) }));
+    expect(await quoted('My4MLife order cs_live_a1B2c3D4e5F6g7H8i9 · 12-hour')).toMatchObject({ ok: true, refs: ['cs_live_a1B2c3D4e5F6g7H8i9'] });
+    expect(await quoted('My4MLife order in_1AbCdEfGhIjKlMnO')).toMatchObject({ refs: ['in_1AbCdEfGhIjKlMnO'] });
+    expect(await quoted('Status: in_transit')).not.toHaveProperty('refs');
+  });
   it('treats a supplier reply with no TRACKING subject and no tracking number as not-tracking (e.g. "Invoice link sent")', async () => {
     const r = await parseTrackingEmail(msg({ subject: 'RE: encrypt — Push Patch order — Enhanced Glow — Mundheim', body: 'Thank you. Invoice link sent. novobioalliance.com' }));
     expect(r).toMatchObject({ ok: false, reason: 'not-tracking' });

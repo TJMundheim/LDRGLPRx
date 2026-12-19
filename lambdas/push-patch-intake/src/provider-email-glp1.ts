@@ -5,6 +5,7 @@ import { GLP1_PRODUCT_NAMES } from '@my4mlife/push-patch-checkout';
 import { signToken } from './sign';
 import { param, esc, button, BASE_URL, TEST_EMAIL_PARAM, TEST_PREFIX } from './provider-email';
 import { bmi, type Glp1Health } from './validate-glp1';
+import { addOnDeclinedLine, stackAnswers, stackBoxLines, STACK_APPROVE_NOTE } from './stack-review';
 
 const lambda = new LambdaClient({ region: process.env.AWS_REGION ?? 'us-east-2' });
 const EMAIL_SENDER_FN = process.env.EMAIL_SENDER_FN ?? 'my4mlife-email-sender';
@@ -22,20 +23,24 @@ export async function sendGlp1Review(a: {
   const h = a.health;
   const subject = `${a.testMode ? TEST_PREFIX : ''}${a.testOrder ? '[TEST ORDER $2] ' : ''}GLP-1 review: ${a.patientName.trim()} · ${product}`;
   const link = (action: 'approve' | 'decline') => `${BASE_URL}/api/push-patch-decision?t=${signToken(a.contactId, a.encounterId, action, secret)}`;
+  const boxes = stackBoxLines(a.sku), stack = boxes.length > 0; // GLP stack: box contents, extra answers, approved or declined whole
+  const flag = addOnDeclinedLine(h); // first thing in the email; '' leaves a plain GLP email exactly as it was
   const lines = [
-    `Product: ${product}`, `Auto-ship (every 4 weeks): ${a.autoShip ? 'yes' : 'no'}`,
+    `Product: ${product}`, ...boxes, `Auto-ship (every 4 weeks): ${a.autoShip ? 'yes' : 'no'}`,
     `Sex: ${h.sex}`, `Height ${h.heightFt}'${h.heightIn}", weight ${h.weightLb} lb${h.goalWeightLb ? `, goal ${h.goalWeightLb} lb` : ''}`,
     `BMI ${bmi(h.heightFt, h.heightIn, h.weightLb)}`,
     `Conditions: ${join(h.conditions)}`, `Safety history: ${join(h.safetyHistory)}`,
     `Prior GLP-1: ${h.priorGlp1}${h.priorGlp1Drug ? ` (${h.priorGlp1Drug}${h.priorGlp1Dose ? `, ${h.priorGlp1Dose}` : ''})` : ''}`,
     `Interacting meds: ${join(h.interactingMeds)}`, `Other meds: ${h.otherMeds}`, `Allergies: ${h.allergies}`,
+    ...(stack ? stackAnswers(h) : []),
     `Patient denied: ${join(a.denied.filter(Boolean))}`,
   ];
   const approve = link('approve'), decline = link('decline');
-  const html = `<div style="max-width:560px;font:16px Arial,sans-serif"><p>${lines.map(esc).join('<br>')}</p><p>${esc(a.consentLine)}</p>`
+  const approveLabel = stack ? 'Approve (choose both doses)' : 'Approve (choose dose)', declineLabel = stack ? 'Decline (nothing is charged)' : 'Decline (full refund)';
+  const html = `<div style="max-width:560px;font:16px Arial,sans-serif">${flag ? `<p style="color:#b00020"><strong>${esc(flag)}</strong></p>` : ''}<p>${lines.map(esc).join('<br>')}</p>${stack ? `<p><strong>${esc(STACK_APPROVE_NOTE)}</strong></p>` : ''}<p>${esc(a.consentLine)}</p>`
     + `<p><a href="${esc(a.packetUrl)}">Open the clinical packet</a> (link expires in 7 days).</p>`
-    + button(approve, 'Approve (choose dose)', '#1b7f3b') + button(decline, 'Decline (full refund)', '#b00020') + `<p>Reply-all for questions.</p></div>`;
-  const text = `${lines.join('\n')}\n\n${a.consentLine}\n\nPacket: ${a.packetUrl}\nApprove: ${approve}\nDecline (full refund): ${decline}\n\nReply-all for questions.`;
+    + button(approve, approveLabel, '#1b7f3b') + button(decline, declineLabel, '#b00020') + `<p>Reply-all for questions.</p></div>`;
+  const text = `${flag ? `${flag}\n\n` : ''}${lines.join('\n')}\n\n${stack ? `${STACK_APPROVE_NOTE}\n\n` : ''}${a.consentLine}\n\nPacket: ${a.packetUrl}\nApprove: ${approve}\n${declineLabel}: ${decline}\n\nReply-all for questions.`;
   const res = await lambda.send(new InvokeCommand({ FunctionName: EMAIL_SENDER_FN, InvocationType: 'RequestResponse', Payload: Buffer.from(JSON.stringify({ kind: 'info', to, subject, html, text })) }));
   if (res.FunctionError) throw new Error('provider email could not be sent');
 }

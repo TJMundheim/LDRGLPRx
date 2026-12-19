@@ -8,6 +8,8 @@ export interface OrderPayload {
 }
 export const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] as string));
 const LANES = { glp1: 'GLP-1', 'push-patch': 'Push Patch' } as const;
+/** Only the product name reaches this lambda, so a stack is told by its name (names: push-patch-checkout/src/stacks.ts; tested). */
+const laneName = (p: OrderPayload) => (p.lane === 'glp1' && /\+ Tesamorelin$|^Super Stack /.test(p.product) ? 'GLP stack' : LANES[p.lane]);
 const HOWS: Record<string, string> = { friend: 'Friend or family', facebook: 'Facebook', instagram: 'Instagram', google: 'Google', talk: 'A talk', book: 'A book', trainer: 'Trainer', other: 'Other' };
 const CLICKS: Record<string, string> = { fb: 'Facebook', google: 'Google', ms: 'Microsoft' };
 const howLabel = (h?: string) => (h ? HOWS[h] ?? h : '');
@@ -16,7 +18,7 @@ export function sourceSummary(p: OrderPayload): string {
   const campaign = p.src.utm?.split('/')[2];
   return p.heard.who ? `referred by ${p.heard.who}` : campaign ? `from "${campaign}"` : howLabel(p.heard.how) || p.src.ref || 'source unknown';
 }
-export const alertSubject = (p: OrderPayload) => `${p.sessionId.startsWith('cs_test_') ? '[TEST] ' : ''}New ${LANES[p.lane]} order: ${p.buyerFirst} ${p.buyerLastInitial}. — ${sourceSummary(p)}`;
+export const alertSubject = (p: OrderPayload) => `${p.sessionId.startsWith('cs_test_') ? '[TEST] ' : ''}New ${laneName(p)} order: ${p.buyerFirst} ${p.buyerLastInitial}. — ${sourceSummary(p)}`;
 
 export function alertContent(p: OrderPayload, thanksStatus: string): { html: string; text: string } {
   const when = new Date(p.at).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });

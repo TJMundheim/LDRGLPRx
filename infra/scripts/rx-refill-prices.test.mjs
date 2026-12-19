@@ -88,3 +88,39 @@ test('mergeGlp1Ids: Push Patch shape {test,live,refill:{test,live}}, keeps other
   assert.deepEqual(m.refill.live, { 'glp1-reta': 'r3' });
   assert.deepEqual(mergeGlp1Ids(m, 'test', 'glp1-sema', { once: 'o1' }).refill.test['glp1-sema'], 'r1');
 });
+
+// ---- GLP stacks ----
+import { pricesFile } from './rx-refill-prices-lib.mjs';
+import { STACK_SKUS, STACK_LIST_CENTS, STACK_NAMES } from '../../lambdas/_shared/push-patch-checkout/src/stacks.ts';
+
+test('--rx glp1-stacks: 6 products x one-time and every 28 days, prices and names from stacks.ts; glp1 stays the original three', () => {
+  assert.deepEqual(rxTargets('glp1-stacks'), [...STACK_SKUS]);
+  assert.deepEqual(rxTargets('glp1'), ['glp1-sema', 'glp1-tirzep', 'glp1-reta']);
+  assert.equal(parseRxArgs(['--rx', 'glp1-stacks']).rx, 'glp1-stacks');
+  const want = { 'glp1-sema-tesa': 59900, 'glp1-tirzep-tesa': 64900, 'glp1-reta-tesa': 69500, 'glp1-sema-super': 104900, 'glp1-tirzep-super': 109900, 'glp1-reta-super': 114900 };
+  assert.deepEqual(STACK_LIST_CENTS, want);
+  for (const id of STACK_SKUS) {
+    const once = priceParams(id, 'once', 'p'), rec = priceParams(id, 'recurring', 'p');
+    assert.deepEqual([once.unit_amount, once.lookup_key, once.recurring], [want[id], `${id}-once`, undefined]);
+    assert.deepEqual([rec.unit_amount, rec.lookup_key, rec.recurring], [want[id], `${id}-28d`, { interval: 'day', interval_count: 28 }]);
+    assert.equal(productParams(id).name, `${STACK_NAMES[id]}, 1 month`);
+    assert.doesNotMatch(productParams(id).name, /retatrutide|genesis/i);
+  }
+});
+
+test('every GLP price goes to glp1-prices.json; adding stacks keeps every id already there', () => {
+  for (const rx of ['glp1', 'glp1-stacks', 'glp1-sema', 'glp1-reta-super']) assert.equal(pricesFile(rx), 'glp1-prices.json');
+  assert.equal(pricesFile('gut-brain-rx'), 'rx-refill-prices.json');
+  const now = JSON.parse(readFileSync(new URL('../../lambdas/_shared/push-patch-checkout/src/glp1-prices.json', import.meta.url), 'utf8'));
+  let out = now;
+  for (const id of STACK_SKUS) out = mergeGlp1Ids(out, 'test', id, { once: `o_${id}`, recurring: `r_${id}` });
+  for (const id of GLP1_SKUS) for (const mode of ['test', 'live']) assert.deepEqual([out[mode][id], out.refill[mode][id]], [now[mode][id], now.refill[mode][id]]);
+  assert.deepEqual([out.live, out.refill.live], [now.live, now.refill.live]);
+  assert.deepEqual([out.test['glp1-reta-super'], out.refill.test['glp1-reta-super']], ['o_glp1-reta-super', 'r_glp1-reta-super']);
+});
+
+test('decision-core names each stack the same, once its catalog has them', () => {
+  const ts = readFileSync(new URL('../../lambdas/_shared/push-patch-decision-core/src/rx-products.ts', import.meta.url), 'utf8');
+  if (!/STACK|-tesa/.test(ts)) return; // built separately
+  for (const id of STACK_SKUS) assert.ok(/STACK_NAMES/.test(ts) || (ts.includes(`'${id}'`) && ts.includes(STACK_NAMES[id])), id);
+});

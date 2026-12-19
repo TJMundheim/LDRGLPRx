@@ -19,7 +19,7 @@ export async function reviewMail(p: { firstName: string; lastName: string; track
   // Full route of push-patch-ship-admin, e.g. https://<api>.execute-api.us-east-2.amazonaws.com/api/push-patch-ship
   const base = process.env.SHIP_ADMIN_URL ?? '';
   if (cands.length && !/^https:\/\/.+\/api\/push-patch-ship$/.test(base)) throw new Error('SHIP_ADMIN_URL not configured');
-  const lines = cands.map((c) => ({ label: `${c.firstName} ${c.lastName.charAt(0)}. (ordered ${c.decidedAt.slice(0, 10)})`, url: buildLink(base, { c: c.contactId, s: c.sk, t: p.trackingNumber, k: p.carrier }, secret) }));
+  const lines = cands.map((c) => ({ label: `${c.firstName} ${c.lastName.charAt(0)}. (${c.stack ? 'GLP stack patch set, ' : ''}ordered ${c.decidedAt.slice(0, 10)})`, url: buildLink(base, { c: c.contactId, s: c.sk, t: p.trackingNumber, k: p.carrier }, secret) }));
   const head = `Tracking for ${p.firstName} ${p.lastName}: ${p.trackingNumber} (${p.carrier}).\n` + (lines.length ? 'Click the right order to send the on-its-way email:' : 'No matching unshipped order was found.');
   const text = [head, ...lines.map((l) => `${l.label}: ${l.url}`)].join('\n');
   const html = `<p>${esc(head).replace(/\n/g, '<br>')}</p>` + lines.map((l) => `<p><a href="${esc(l.url)}">${esc(l.label)}</a></p>`).join('');

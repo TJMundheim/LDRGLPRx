@@ -1,6 +1,6 @@
 export { isPushPatchSku, parseWear, pushPatchEntry, refillPriceId } from './push-patch';
 export type { Wear } from './push-patch';
-export { evaluateScreening } from './screening';
+export { evaluateScreening, glp1ScreenVersion } from './screening';
 export type { ScreenResult } from './screening';
 export { resolveTestPrice, resetTestPriceCache } from './test-price';
 export type { TestPriceData } from './test-price';
@@ -13,6 +13,7 @@ export { buildLaneSessionParams } from './session-params';
 export type { LaneSessionInput, LaneSessionParams } from './session-params';
 export { buildOrderQuote, toQuoteMetadata, fromQuoteMetadata } from './order-quote';
 export type { QuoteLane, QuotePromo, OrderQuote } from './order-quote';
+export * from './stacks';
 export { offersOpen, resolveOffer, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER, autoshipOfferFor, isRecurringCoupon } from './offers';
 export type { Offer } from './offers';
 export { lanesFromEnv, resolveFlow, resetWalkthroughCache, isWalkthroughToken } from './approval-flow';

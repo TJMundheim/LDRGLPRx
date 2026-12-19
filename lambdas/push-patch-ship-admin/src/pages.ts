@@ -8,8 +8,8 @@ export const page = (title: string, body: string): string =>
   `border-radius:12px;text-align:center}button{margin-top:16px;width:100%;padding:16px;border:0;border-radius:10px;background:#1b7f3b;` +
   `color:#fff;font:700 18px Arial,sans-serif}</style></head><body><main><h1>${esc(title)}</h1>${body}</main></body></html>`;
 
-export const confirm = (who: string, fields: Record<string, string>, tracking: string): string =>
-  page('Send tracking?', `<p>Send tracking ${esc(tracking)} to ${esc(who)}?</p><form method="post" action="">` +
+export const confirm = (who: string, fields: Record<string, string>, tracking: string, stack = false): string =>
+  page('Send tracking?', `<p>Send tracking ${esc(tracking)} to ${esc(who)}?</p>${stack ? '<p>This is the patch set from their GLP stack. The email says the medicines are not in this package.</p>' : ''}<form method="post" action="">` +
     Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('') +
     `<button type="submit">Send the on-its-way email</button></form>`);
 

@@ -1,0 +1,211 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reminder emails > plain GLP and patch emails are byte-identical to the ones before stacks 1`] = `
+[
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your GLP-1 · Sema order is paid, and one step is left before it can go to review: a short health questionnaire so one of our network&#39;s licensed physicians can look at your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "One step left on your GLP-1 · Sema order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>It has been a day and your GLP-1 · Sema order is still waiting on the 2-minute questionnaire. Your payment is safe, and nothing is prescribed or sent until it is done.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "Your GLP-1 · Sema order is waiting on 2 minutes",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your GLP-2 · Tirzep order is paid, and one step is left before it can go to review: a short health questionnaire so one of our network&#39;s licensed physicians can look at your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "One step left on your GLP-2 · Tirzep order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>It has been a day and your GLP-2 · Tirzep order is still waiting on the 2-minute questionnaire. Your payment is safe, and nothing is prescribed or sent until it is done.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "Your GLP-2 · Tirzep order is waiting on 2 minutes",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your GLP-3 · Reta order is paid, and one step is left before it can go to review: a short health questionnaire so one of our network&#39;s licensed physicians can look at your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "One step left on your GLP-3 · Reta order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>It has been a day and your GLP-3 · Reta order is still waiting on the 2-minute questionnaire. Your payment is safe, and nothing is prescribed or sent until it is done.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "Your GLP-3 · Reta order is waiting on 2 minutes",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your Push Patch order is paid, and one step is left before it can ship: a short health questionnaire so one of our network&#39;s licensed physicians can review your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/push-patch/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, prevent or alleviate any condition. Results vary by person.</em></p>
+</div>",
+    "subject": "One step left on your Push Patch order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>It has been a day and your Push Patch order is still waiting on the 2-minute questionnaire. Your payment is safe, and nothing ships until it is done.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/push-patch/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, prevent or alleviate any condition. Results vary by person.</em></p>
+</div>",
+    "subject": "Your Push Patch order is waiting on 2 minutes",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your Push Patch order is paid, and one step is left before it can ship: a short health questionnaire so one of our network&#39;s licensed physicians can review your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/push-patch/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, prevent or alleviate any condition. Results vary by person.</em></p>
+</div>",
+    "subject": "One step left on your Push Patch order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>It has been a day and your Push Patch order is still waiting on the 2-minute questionnaire. Your payment is safe, and nothing ships until it is done.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/push-patch/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, prevent or alleviate any condition. Results vary by person.</em></p>
+</div>",
+    "subject": "Your Push Patch order is waiting on 2 minutes",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi,</p>
+<p>Your GLP-1 order is paid, and one step is left before it can go to review: a short health questionnaire so one of our network&#39;s licensed physicians can look at your order. It takes about 2 minutes.</p>
+<p style="margin:24px 0"><a href="https://www.my4mlife.com/go/glp-1/thank-you?session_id=cs_1" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Finish your questionnaire</a></p>
+<p>Review happens within an hour during business hours, 9 a.m.&ndash;5 p.m. Central. If you are not cleared, your payment is refunded within 10 business days.</p>
+<p>If you have already finished, you can ignore this email. Questions? Reply here or write to support@my4mlife.com.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+<p style="color:#666;font-size:12px"><em>Prescription medication. Prescribed only if approved by a licensed physician in our network after reviewing your health information.</em></p>
+</div>",
+    "subject": "One step left on your GLP-1 order",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi Jane,</p>
+<p>You started your order but did not get through checkout. Picking it back up takes just a few minutes, and one of our network&#39;s licensed physicians reviews your order after that.</p>
+<p style="margin:24px 0"><a href="https://my4mlife.com/go/glp-1?utm_source=email&utm_medium=lifecycle&utm_campaign=glp1-abandoned" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Pick up where you left off</a></p>
+<p>Have a question first? Just reply to this email and a real person will get back to you.</p>
+<p>If you have already finished, you can ignore this note.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+</div>",
+    "subject": "Your My4MLife order is waiting",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi Jane,</p>
+<p>You started your order but did not get through checkout. Picking it back up takes just a few minutes, and one of our network&#39;s licensed physicians reviews your order after that.</p>
+<p style="margin:24px 0"><a href="https://my4mlife.com/go/glp-1?utm_source=email&utm_medium=lifecycle&utm_campaign=glp1-abandoned" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Pick up where you left off</a></p>
+<p>Have a question first? Just reply to this email and a real person will get back to you.</p>
+<p>If you have already finished, you can ignore this note.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+</div>",
+    "subject": "Your My4MLife order is waiting",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi Jane,</p>
+<p>You started your order but did not get through checkout. Picking it back up takes just a few minutes, and one of our network&#39;s licensed physicians reviews your order after that.</p>
+<p style="margin:24px 0"><a href="https://my4mlife.com/go/glp-1?utm_source=email&utm_medium=lifecycle&utm_campaign=glp1-abandoned" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Pick up where you left off</a></p>
+<p>Have a question first? Just reply to this email and a real person will get back to you.</p>
+<p>If you have already finished, you can ignore this note.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+</div>",
+    "subject": "Your My4MLife order is waiting",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi Jane,</p>
+<p>You started your Push Patch order but did not get through checkout. Picking it back up takes just a few minutes, and one of our network&#39;s licensed physicians reviews your order after that.</p>
+<p style="margin:24px 0"><a href="https://my4mlife.com/go/push-patch?sku=push-patch-nad-motsc-ghk&utm_source=email&utm_medium=lifecycle&utm_campaign=push-patch-abandoned" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Pick up where you left off</a></p>
+<p>Have a question first? Just reply to this email and a real person will get back to you.</p>
+<p>If you have already finished, you can ignore this note.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+</div>",
+    "subject": "Your Push Patch is waiting",
+  },
+  {
+    "html": "<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#0a1628;line-height:1.55">
+<p>Hi Jane,</p>
+<p>You started your Push Patch order but did not get through checkout. Picking it back up takes just a few minutes, and one of our network&#39;s licensed physicians reviews your order after that.</p>
+<p style="margin:24px 0"><a href="https://my4mlife.com/go/push-patch?utm_source=email&utm_medium=lifecycle&utm_campaign=push-patch-abandoned" style="background:#00b894;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Pick up where you left off</a></p>
+<p>Have a question first? Just reply to this email and a real person will get back to you.</p>
+<p>If you have already finished, you can ignore this note.</p>
+<p>The My4MLife team</p>
+<p style="color:#666;font-size:13px;margin-top:32px">My4MLife</p>
+</div>",
+    "subject": "Your Push Patch is waiting",
+  },
+  "<div style="font-family:system-ui,sans-serif;line-height:1.5"><p>A declined GLP-1 order still has a pending refund after 7 business days.</p><ul><li>Patient: J. Doe</li><li>Encounter: g1-cs_1</li><li>Declined: 2026-12-01</li><li>Refund due by: 2026-12-15</li></ul><p>Open the admin app → Patients → Issue refund.</p></div>",
+  "<div style="font-family:system-ui,sans-serif;line-height:1.5"><p>A declined Push Patch order still has a pending refund after 7 business days.</p><ul><li>Patient: J. Doe</li><li>Encounter: pp-cs_1</li><li>Declined: 2026-12-01</li><li>Refund due by: 2026-12-15</li></ul><p>Open the admin app → Patients → Issue refund.</p></div>",
+]
+`;

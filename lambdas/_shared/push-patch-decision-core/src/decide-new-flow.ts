@@ -11,6 +11,7 @@ import { buildCardUpdateUrl } from './card-update-link';
 import { pickProvider } from './signing-provider';
 import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
 import { rxProduct } from './rx-products';
+import { doseProblem } from './dose-gate';
 import type { DecideArgs, Outcome } from './decide';
 
 export type Transition = (to: string, extra: Record<string, string | number>) => Promise<boolean>;
@@ -25,7 +26,8 @@ const lost: Outcome = { kind: 'already-decided', state: 'decided' };
 export async function approveNewFlow({ a, enc, demo, sku, transition }: Ctx): Promise<Outcome> {
   const glp1 = enc.lane === 'glp1';
   const dose = a.dose?.trim();
-  if (glp1 && !dose) return { kind: 'dose-required', message: 'A dose is required to approve a GLP-1 order.' };
+  const noDose = glp1 ? doseProblem(sku, dose) : undefined;
+  if (noDose) return { kind: 'dose-required', message: noDose };
   const stripe = await getStripeClient({ modeOverride: enc.stripeMode });
   const rawSession = await stripe.checkout.sessions.retrieve(enc.sessionId, {});
   const autoShip = !!enc.quote?.autoShip; // the session is setup-mode; the quote is the truth

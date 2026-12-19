@@ -1,5 +1,6 @@
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import type { DeclinedEnc } from './refund-store';
+import { stackKind } from '@my4mlife/push-patch-decision-core/stacks';
 
 const EMAIL_SENDER_FN = process.env['EMAIL_SENDER_FN'] ?? 'my4mlife-email-sender';
 const INTERNAL_TO = 'drtj@my4mlife.com';
@@ -19,7 +20,7 @@ export function composeRefundReminder(e: DeclinedEnc, name: string): string {
     `<li>Declined: ${esc((e.declinedAt ?? 'unknown').slice(0, 10))}</li>`,
     `<li>Refund due by: ${esc(e.refundDueBy ?? 'unknown')}</li>`,
   ].join('');
-  return `<div style="font-family:system-ui,sans-serif;line-height:1.5"><p>A declined ${isG(e) ? 'GLP-1' : 'Push Patch'} order still has a pending refund after 7 business days.</p><ul>${rows}</ul><p>Open the admin app → Patients → Issue refund.</p></div>`;
+  return `<div style="font-family:system-ui,sans-serif;line-height:1.5"><p>A declined ${stackKind(e.sku) ? 'GLP stack' : isG(e) ? 'GLP-1' : 'Push Patch'} order still has a pending refund after 7 business days.</p><ul>${rows}</ul><p>Open the admin app → Patients → Issue refund.</p></div>`;
 }
 
 /** Synchronous invoke so a failed send is detected (and the claim released). */
