@@ -1,7 +1,8 @@
 // Contract test: the body the /go/glp-1 page builds (website/src/data/glp1.ts) must pass this lambda's validator
 // and screening. Loaded by path (not a static import) so tsc's rootDir stays src/.
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
-import { evaluateScreening, glp1ScreenVersion, stackKind, STACK_CONSENT_VERSION, STACK_SKUS } from '@my4mlife/push-patch-checkout';
+import { evaluateScreening, glp1ScreenVersion, stackConsentVersion, stackKind, STACK_CONSENT_VERSIONS, STACK_SKUS } from '@my4mlife/push-patch-checkout';
 import { validateGlp1PreIntake } from './validate-glp1';
 import { ADD_ON_QUESTIONS } from './stack-review';
 
@@ -80,7 +81,7 @@ describe('website GLP stack body -> push-patch-intake GLP-1 validator', () => {
   it.each([...STACK_SKUS])('%s: accepted, with its own screening version, consent and extra answers', async (skuId) => {
     const kind = stackKind(skuId)!;
     const body = await build(kind, skuId, { woundOrScar: true });
-    expect(body.consentVersion).toBe(STACK_CONSENT_VERSION);
+    expect(body.consentVersion).toBe(stackConsentVersion(kind));
     expect(body.screening.version).toBe(glp1ScreenVersion(skuId));
     expect(evaluateScreening(body.screening, 'glp1')).toMatchObject({ ok: true });
     const v: any = validateGlp1PreIntake(body);
@@ -92,5 +93,15 @@ describe('website GLP stack body -> push-patch-intake GLP-1 validator', () => {
     const ids = st.STACK_QUESTIONS.tesa.filter((q: { kind: string }) => q.kind === 'knockout').map((q: { id: string }) => q.id);
     expect(ids).toEqual(Object.keys(ADD_ON_QUESTIONS));
     expect(validateGlp1PreIntake(await siteBody({ health: { addOnDeclined: ids } }))).toMatchObject({ ok: true, body: { health: { addOnDeclined: ids } } });
+  });
+  // The record keeps only the version, so one version must always mean one wording. Changed the text? Give it a new version here, in stacks.ts and in glpStacks.ts.
+  const SIGNED_TEXT: Record<string, string> = {
+    'consent-telehealth-glp1-tesa-v1': '23a2256659313eb2bcd8b5ca11029962b89a59b7071051a647f083de76f90207',
+    'consent-telehealth-glp1-super-v1': 'd20267baecadd7df44cbdbd4348b594d06d32c0bfb2df9f2d71c186ebe1f9dec',
+  };
+  it.each(['tesa', 'super'] as const)('%s: the consent text on the page is the one its version stands for', async (kind) => {
+    const st = await site('glpStacks.ts');
+    const hash = createHash('sha256').update(JSON.stringify(st.stackConsent(kind))).digest('hex');
+    expect(hash, `${kind} consent text changed: it needs a new version`).toBe(SIGNED_TEXT[STACK_CONSENT_VERSIONS[kind]]);
   });
 });

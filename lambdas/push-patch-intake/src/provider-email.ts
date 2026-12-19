@@ -21,7 +21,7 @@ const lambda = new LambdaClient({ region: REGION });
 const ssm = new SSMClient({ region: REGION });
 
 // Names only (no formulas). Keep in step with website/src/data/pushPatch.ts.
-const BLEND_NAMES: Record<string, string> = {
+export const BLEND_NAMES: Record<string, string> = {
   'push-patch-nad-ghk': 'NAD+ Restore',
   'push-patch-bpc-nad-ghk': 'Repair',
   'push-patch-kpv-nad-ghk': 'Calm Gut',

@@ -19,7 +19,7 @@ export async function loadOrders({ ddb = makeDdb(), mode }) {
   let ExclusiveStartKey;
   do {
     const r = await ddb.send(new ScanCommand({ TableName: 'Orders', ExclusiveStartKey,
-      ProjectionExpression: 'orderId, createdAt, #m, kind, paymentStatus, skuId, sku, boxNumber, amountUSD, email, partnerCode, partnerRef, partnerCommissionUSD, partnerCreditPending, promoCode, promoCodeId',
+      ProjectionExpression: 'orderId, createdAt, #m, kind, paymentStatus, skuId, sku, boxNumber, refillStatus, amountUSD, email, partnerCode, partnerRef, partnerCommissionUSD, partnerCreditPending, promoCode, promoCodeId',
       FilterExpression: '#m = :m AND paymentStatus = :paid', ExpressionAttributeNames: { '#m': 'mode' }, ExpressionAttributeValues: { ':m': mode, ':paid': 'paid' } }));
     out.push(...(r.Items ?? []));
     ExclusiveStartKey = r.LastEvaluatedKey;
@@ -57,7 +57,10 @@ async function disputesWon(stripe, charge) {
   return n > 0;
 }
 
-/** One credit per partner order. `refunded` = full refund inside the window, `held` = disputed and not won: neither is owed. `review` = a person should look. */
+/** A paid GLP stack refill that went to the provider instead of shipping, or that stopped before its box was known. Other products count as before. */
+const stackNotShipped = (o, sku) => o.kind === REFILL && isStackSku(sku) && (o.refillStatus === 'routed' || (o.boxNumber === undefined && !!o.refillStatus && o.refillStatus !== 'pharmacy-order-pending'));
+
+/** One credit per partner order. `refunded` = full refund inside the window, `held` = disputed and not won, or a stack refill that did not ship: neither is owed. `review` = a person should look. */
 export async function creditOrders({ stripe, partners, orders }) {
   const out = [];
   for (const o of orders) {
@@ -85,6 +88,7 @@ export async function creditOrders({ stripe, partners, orders }) {
       else if (o.partnerCode || o.partnerRef || o.partnerCreditPending) review = 'credit was not recorded when the card was charged; recomputed now';
       if (partner && o.kind === REFILL && credit.sku?.endsWith('-super') && isStackSku(credit.sku) && o.boxNumber === undefined) review = [review, 'no box number on this super stack refill, so no patch commission was counted'].filter(Boolean).join('; ');
     }
+    if (!recorded && stackNotShipped(o, credit.sku)) { credit.cents = 0; credit.held = true; review = 'paid GLP stack refill, not known to have shipped: settle it (ship or refund), then record the credit by hand'; }
     const ch = info.charge, notes = review ? [review] : [];
     if (!ch && credit.gross > 0) notes.push('no Stripe charge found, so a refund could not be ruled out');
     if (fullyRefunded(ch, credit.gross)) { // the date it became a full refund decides

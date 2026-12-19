@@ -11,12 +11,18 @@ import { handleRefillInvoice, handleRefillSession } from './push-patch-refill.js
 const AMB = { code: 'AMB1', active: true, metadata: { partner: 'true', type: 'ambassador', commission: '100', commissionGlp1: '50', commissionTesa: '25', email: 'amb@x.com' } };
 const SHIP = { name: 'Paul M', line1: '1 Main', line2: '', city: 'Austin', state: 'TX', postalCode: '78701' };
 const DOSE = '0.5 mg weekly + tesamorelin 2 mg nightly';
-let orders: Map<string, any>; let tj: any[]; let used: number; let encounters: any[]; let subsUpdate: any;
+let orders: Map<string, any>; let tj: any[]; let used: number; let encounters: any[]; let subsUpdate: any; let stuck = false; let failBox = false;
 const ddb = { send: vi.fn(async (c: any) => {
   const n = c.constructor.name, i = c.input;
   if (n === 'PutCommand' && i.TableName === 'Orders') { if (orders.has(i.Item.orderId)) throw Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' }); orders.set(i.Item.orderId, i.Item); return {}; }
   if (n === 'PutCommand') { encounters.push(i.Item); return {}; }
-  if (n === 'UpdateCommand' && i.ConditionExpression) throw Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' }); // not stuck
+  if (n === 'UpdateCommand' && i.ConditionExpression) { if (!stuck) throw Object.assign(new Error('x'), { name: 'ConditionalCheckFailedException' }); return { Attributes: orders.get(i.Key.orderId) }; }
+  if (n === 'UpdateCommand' && i.TableName === 'Orders') { // SET a = :a, ... REMOVE b
+    if (failBox && /boxNumber/.test(i.UpdateExpression)) throw new Error('x');
+    const row = orders.get(i.Key.orderId), [set, rm] = i.UpdateExpression.split(' REMOVE ');
+    for (const m of set.matchAll(/(\w+) = (:\w+)/g)) row[m[1]] = i.ExpressionAttributeValues[m[2]]; for (const k of rm?.split(', ') ?? []) delete row[k]; return {};
+  }
+  if (n === 'GetCommand' && i.Key.sk?.startsWith('encounter#rx-rf-')) return { Item: encounters.find((e) => e.sk === i.Key.sk) };
   if (n === 'GetCommand') return { Item: i.TableName === 'Contact' ? { email: 'p@example.com', firstName: 'Paul' } : { demographics: { firstName: 'Paul', lastName: 'M', phone: '555' } } };
   return {};
 }) };
@@ -29,7 +35,7 @@ const setup = (sku: string, parent: any = {}, more: any = {}) => {
   h.getAuth.mockImplementation(async () => ({ auth: auth(), encounter: { lane: 'glp1', shipTo: SHIP, dose: DOSE, signedByName: 'Signer', health: { tesa: { ghUse: true } }, ...parent } }));
   h.claim.mockReset().mockImplementation(async () => (used >= 8 ? { ok: false, reason: 'exhausted' } : { ok: true, refillNumber: ++used, auth: auth() }));
 };
-beforeEach(() => { orders = new Map(); tj = []; encounters = []; used = 0; h.patient.length = 0; subsUpdate = vi.fn().mockResolvedValue({}); h.order.mockReset().mockResolvedValue({ to: 'g', toGenesis: true }); h.stamp.mockReset().mockResolvedValue(undefined); h.record.mockReset().mockResolvedValue(undefined);
+beforeEach(() => { stuck = false; failBox = false; orders = new Map(); tj = []; encounters = []; used = 0; h.patient.length = 0; subsUpdate = vi.fn().mockResolvedValue({}); h.order.mockReset().mockResolvedValue({ to: 'g', toGenesis: true }); h.stamp.mockReset().mockResolvedValue(undefined); h.record.mockReset().mockResolvedValue(undefined);
   vi.spyOn(console, 'log').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); });
 
 describe('super stack renewals', () => {
@@ -70,9 +76,9 @@ describe('super stack renewals', () => {
     setup('glp1-sema-super'); for (let i = 0; i < 3; i++) await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', 'in_2'));
     expect(h.order).toHaveBeenCalledTimes(1); expect(h.claim).toHaveBeenCalledTimes(1); expect(tj).toHaveLength(1);
   });
-  it.each([['throws', () => h.order.mockRejectedValue(new Error('x')), {}], ['only reached TJ', () => h.order.mockResolvedValue({ to: 'tj', toGenesis: false }), {}]])('a patch order that %s: pharmacy email says place by hand, shipment recorded, patient emailed', async (_n, arrange, parent) => {
+  it.each([['throws', () => h.order.mockRejectedValue(new Error('x')), {}, 'may not have been sent. Check your copy of the Genesis email'], ['only reached TJ', () => h.order.mockResolvedValue({ to: 'tj', toGenesis: false }), {}, 'NOT sent, place by hand']])('a patch order that %s: pharmacy email says what is known, shipment recorded, patient emailed', async (_n, arrange, parent, says) => {
     setup('glp1-sema-super', parent); arrange(); await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', 'in_2'));
-    expect(tj).toHaveLength(1); expect(tj[0].text).toContain('NOT sent, place by hand'); expect(h.record).toHaveBeenCalled(); expect(h.patient).toHaveLength(1);
+    expect(tj).toHaveLength(1); expect(tj[0].text).toContain(says); expect(h.record).toHaveBeenCalled(); expect(h.patient).toHaveLength(1);
   });
   it('no address: no patch order, TJ told both', async () => {
     setup('glp1-sema-super', { shipTo: undefined }); await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', 'in_2'));
@@ -86,6 +92,55 @@ describe('super stack renewals', () => {
     setup('glp1-sema-super'); used = 2;
     await handleRefillSession(deps(), { id: 'cs_4', mode: 'payment', payment_status: 'paid', amount_total: 104900, customer_details: { email: 'p@example.com' }, metadata: { ...invoice('glp1-sema-super', 'x').subscription_details.metadata, kind: 'push-patch-refill' } });
     expect(orders.get('cs_4')).toMatchObject({ boxNumber: 4, partnerCommissionUSD: 175 }); expect(h.order).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('box and credit come from the claimed refill', () => {
+  const credit = (id: string) => { const r = orders.get(id); return [r.boxNumber, r.partnerCommissionUSD, r.partnerCode, r.partnerCreditPending]; };
+  it('two refills paid at the same moment: box 2 with the patch pay, box 3 without', async () => {
+    setup('glp1-sema-super');
+    await Promise.all(['in_a', 'in_b'].map((id) => handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', id))));
+    expect(['in_a', 'in_b'].map(credit).sort()).toEqual([[2, 175, 'AMB1', undefined], [3, 75, 'AMB1', undefined]]);
+    expect(h.order).toHaveBeenCalledTimes(1);
+    expect(encounters.map((e) => e.boxNumber).sort()).toEqual([2, 3]);
+  });
+  it('that write fails: the row stays flagged, with no box and no amount, and the box still ships', async () => {
+    setup('glp1-sema-super'); failBox = true; await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', 'in_2'));
+    expect(credit('in_2')).toEqual([undefined, undefined, undefined, true]); expect(orders.get('in_2')).toMatchObject({ partnerRef: 'AMB1', refillStatus: 'pharmacy-order-pending' }); expect(h.order).toHaveBeenCalledTimes(1);
+  });
+  it('nothing left to ship (routed to the provider): flagged, no amount, no box', async () => {
+    setup('glp1-sema-super'); used = 8; await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema-super', 'in_x'));
+    expect(credit('in_x')).toEqual([undefined, undefined, undefined, true]); expect(orders.get('in_x').refillStatus).toBe('routed'); expect(h.order).not.toHaveBeenCalled();
+  });
+  it('a plain GLP that is routed keeps its credit as today', async () => {
+    setup('glp1-sema', { dose: '0.5 mg' }); used = 8; await handleRefillInvoice(deps(), 'invoice.paid', invoice('glp1-sema', 'in_x'));
+    expect(orders.get('in_x')).toMatchObject({ partnerCommissionUSD: 50, refillStatus: 'routed' }); expect(orders.get('in_x')).not.toHaveProperty('partnerCreditPending');
+  });
+});
+
+describe('alerts say what to place', () => {
+  const replay = async (sku: string, id: string) => { stuck = true; await handleRefillInvoice(deps(), 'invoice.paid', invoice(sku, id)); return tj.at(-1); };
+  it('error after payment: product, box, contents, dose', async () => {
+    setup('glp1-sema-super'); used = 1; const d = deps();
+    d.ddb = { send: async (c: any) => { if (c.constructor.name === 'GetCommand' && c.input.TableName === 'Contact') throw new Error('x'); return ddb.send(c); } };
+    await handleRefillInvoice(d, 'invoice.paid', invoice('glp1-sema-super', 'in_3'));
+    const m = tj[0]; expect(m.subject).toContain('refill error after payment');
+    for (const x of ['Super Stack with GLP-1', 'Box 3 contents:', '- No patch set in this box', `Dose on file: ${DOSE}`]) expect(m.text).toContain(x);
+    expect(m.text).not.toContain('Genesis'); expect(m.html).toContain('<br>- Tesamorelin');
+  });
+  it('run that died: box from the Orders row, else from the refill encounter, else not guessed', async () => {
+    setup('glp1-sema-super'); const row = { orderId: 'in_9', refillStatus: 'processing' };
+    orders.set('in_9', { ...row, boxNumber: 4 }); let m = await replay('glp1-sema-super', 'in_9');
+    expect(m.subject).toContain('may not have shipped'); expect(m.text).toContain('Box 4 contents:'); expect(m.text).toContain('may not have been sent. Check your copy of the Genesis email'); expect(m.text).toContain(`Dose on file: ${DOSE}`);
+    orders.set('in_9', { ...row }); encounters.push({ sk: 'encounter#rx-rf-in_9', boxNumber: 6 }); m = await replay('glp1-sema-super', 'in_9');
+    expect(m.text).toContain('Box 6 contents:'); expect(m.text).toContain('No patch set in this box');
+    orders.set('in_9', { ...row }); encounters.length = 0; m = await replay('glp1-sema-super', 'in_9');
+    expect(m.text).toContain('Box number: not known'); expect(m.text).not.toMatch(/Box \d/);
+  });
+  it('a plain GLP alert is word for word what it was', async () => {
+    setup('glp1-sema', { dose: '0.5 mg' }); orders.set('in_9', { orderId: 'in_9', refillStatus: 'processing' }); const m = await replay('glp1-sema', 'in_9');
+    expect(m.text).toBe('A paid refill started processing but did not finish. Check encounter rx-rf-in_9 for contact c1; you may not have received the pharmacy-order email, so place the order manually if missing.');
+    expect(m.html).toBe(`<p>${m.text}</p>`);
   });
 });
 

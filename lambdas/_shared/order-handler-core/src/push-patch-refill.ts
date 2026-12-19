@@ -6,9 +6,9 @@ import { upsertContact } from '@my4mlife/contact-upsert';
 import {
   claimRefillSlot, getRefillAuth, setRefillAuthFields, recordShipment, sendGenesisOrder, stampGenesisSent, resolveShip, blendFor,
   sendRefillShipped, sendRefillNotice, sendRefillPaymentFailed, sendRefillPreparing, buildManualRefillOrderEmail, rxProduct,
-  laneOfSku, lookupPartnerCredit,
+  laneOfSku, lookupPartnerCredit, isStackSku,
 } from '@my4mlife/push-patch-decision-core';
-import { boxBeforeClaim, packBox, patientStack, patchCheck } from './stack-refill.js';
+import { claimedBox, creditLater, recordBox, packBox, patientStack, withPlaceNote } from './stack-refill.js';
 
 export const REFILL_KIND = 'push-patch-refill';
 const TJ = 'drtj@my4mlife.com';
@@ -77,18 +77,21 @@ async function endIfLast(d: RefillDeps, r: Ref, auth: any, refillNumber: number,
 
 // Replay of an order id already written. A row still 'processing' past STUCK_MS means the first run died mid-way
 // (paid, maybe not shipped): tell TJ once. Otherwise it is a normal replay or a concurrent run.
-async function replayed(d: RefillDeps, r: Ref, now: Date, auth?: any): Promise<void> {
+async function replayed(d: RefillDeps, r: Ref, now: Date, auth?: any, parent?: any): Promise<void> {
+  let row: any;
   // A duplicate or retried event also re-ensures auto-ship is ending once the last slot is used (idempotent).
   if (auth?.status === 'exhausted') await endIfLast(d, r, auth, Number(auth.refillsUsed), r.subscriptionId ?? auth.subscriptionId);
   try {
-    await d.ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId: r.id }, UpdateExpression: 'SET refillStatus = :alerted, updatedAt = :now',
+    row = (await d.ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId: r.id }, ReturnValues: 'ALL_NEW', UpdateExpression: 'SET refillStatus = :alerted, updatedAt = :now',
       ConditionExpression: 'refillStatus = :processing AND createdAt < :cutoff',
-      ExpressionAttributeValues: { ':alerted': 'stuck-alerted', ':processing': 'processing', ':now': now.toISOString(), ':cutoff': new Date(now.getTime() - STUCK_MS).toISOString() } }));
+      ExpressionAttributeValues: { ':alerted': 'stuck-alerted', ':processing': 'processing', ':now': now.toISOString(), ':cutoff': new Date(now.getTime() - STUCK_MS).toISOString() } })))?.Attributes;
   } catch (e) { if (isCcf(e)) { console.log('[refill] replay-skipped'); return; } throw e; }
   console.error('[refill] stuck-alerted');
+  let box: number | undefined = row?.boxNumber; // a stack's box: the Orders row, else its refill encounter, else it is not known
+  if (box === undefined && isStackSku(r.sku)) { try { box = (await d.ddb.send(new GetCommand({ TableName: 'PatientRecords', Key: { contactId: r.contactId, sk: `encounter#rx-rf-${r.id}` } }))).Item?.boxNumber; } catch { /* not known */ } }
   await tjMail(d, `[ACTION NEEDED] ${r.manual ? 'Rx' : 'Push Patch'} refill may not have shipped (${r.id})`,
-    r.manual ? `A paid refill started processing but did not finish. Check encounter rx-rf-${r.id} for contact ${r.contactId}; you may not have received the pharmacy-order email, so place the order manually if missing.${patchCheck(r.sku)}`
-      : `A paid refill started processing but did not finish. Check encounter pp-rf-${r.id} for contact ${r.contactId} and the Genesis email; ship manually if missing.`);
+    ...withPlaceNote(r.manual ? `A paid refill started processing but did not finish. Check encounter rx-rf-${r.id} for contact ${r.contactId}; you may not have received the pharmacy-order email, so place the order manually if missing.`
+      : `A paid refill started processing but did not finish. Check encounter pp-rf-${r.id} for contact ${r.contactId} and the Genesis email; ship manually if missing.`, r.sku, box, parent?.dose));
 }
 
 // Partner credit for this paid refill. The ref comes from the payment's metadata, else from the refill authorization.
@@ -104,18 +107,19 @@ async function refillCredit(d: RefillDeps, r: Ref, box: { boxNumber?: number }, 
 async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
   const now = new Date();
   const found = await getRefillAuth(r.contactId, r.parentId); // before the Orders row: a failed read simply retries the event
-  const box = boxBeforeClaim(r.sku, found?.auth); // GLP stacks only
-  const credit = await refillCredit(d, r, box, found?.auth.partnerRef);
+  const stack = isStackSku(r.sku); // its box number and credit are only known once the slot is claimed
+  const credit = stack ? creditLater(r.partnerRef ?? found?.auth.partnerRef) : await refillCredit(d, r, {}, found?.auth.partnerRef);
   try {
     await d.ddb.send(new PutCommand({ TableName: 'Orders', ConditionExpression: 'attribute_not_exists(orderId)', Item: {
       orderId: r.id, contactId: r.contactId, email: r.email ?? '', amountUSD: r.amountCents / 100, currency: r.currency, paymentStatus: 'paid',
-      sku: r.sku, ...box, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
+      sku: r.sku, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
       mode: d.livemode ? 'live' : 'test', createdAt: now.toISOString() } }));
-  } catch (e) { if (isCcf(e)) return replayed(d, r, now, found?.auth); throw e; }
+  } catch (e) { if (isCcf(e)) return replayed(d, r, now, found?.auth, found?.encounter); throw e; }
 
   let encounterId = `pp-rf-${r.id}`; // manual-pharmacy refills use rx-rf-<id> (decided from the stored auth below)
   let claimed = false;
   let outcome = 'shipped';
+  let box: number | undefined, unusable: string | undefined; // GLP stacks, for the alert below
   try {
     // The stored auth decides the lane; with no auth (routed below), fall back to the checkout metadata.
     const manual = found ? found.auth.fulfillment === 'manual' : !!r.manual;
@@ -129,6 +133,8 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
     }
     const claim = await claimRefillSlot(r.contactId, r.parentId, now);
     claimed = true; // the Orders row now stays: a retry must not claim a second slot
+    if (claim.ok) box = claimedBox(r.sku, claim); else unusable = claim.reason;
+    if (box !== undefined) await recordBox(d.ddb, r.id, box, () => refillCredit(d, r, { boxNumber: box }, found?.auth.partnerRef));
     const base = { contactId: r.contactId, sk: `encounter#${encounterId}`, encounterId, lane: manual ? (found?.encounter?.lane ?? 'rx-refill') : 'push-patch', category: manual ? 'rx-refill' : 'push-patch', // never copy the parent's category (e.g. care-coordinator: coordinator-brief looks those up)
       visitType: 'async', sku: r.sku, refillOf: r.parentId, sessionId: r.id, paymentIntentId: r.paymentIntentId,
       shipTo: found?.auth.shipTo ?? found?.encounter?.shipTo, createdAt: now.toISOString(), updatedAt: now.toISOString() };
@@ -142,14 +148,14 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
       console.log('[refill] routed-to-provider', { reason: claim.reason });
     } else {
       const subEnded = await endIfLast(d, r, claim.auth, claim.refillNumber, subId); // before any send
-      await d.ddb.send(new PutCommand({ TableName: 'PatientRecords', Item: { ...base, state: manual ? 'pharmacy-order-pending' : 'script-written', refillNumber: claim.refillNumber }, ConditionExpression: 'attribute_not_exists(sk)' }));
+      await d.ddb.send(new PutCommand({ TableName: 'PatientRecords', Item: { ...base, state: manual ? 'pharmacy-order-pending' : 'script-written', refillNumber: claim.refillNumber, ...(box === undefined ? {} : { boxNumber: box }) }, ConditionExpression: 'attribute_not_exists(sk)' }));
       outcome = await (manual ? shipManual : ship)(d, r, encounterId, { ...claim, subEnded }, found?.encounter, subId, found?.auth.shipTo, found?.auth.shipToUpdatedAt);
     }
   } catch (e) {
     if (!claimed) { try { await d.ddb.send(new DeleteCommand({ TableName: 'Orders', Key: { orderId: r.id } })); } catch { /* best effort */ } throw e; }
     outcome = 'post-claim-error';
     console.error('[refill] post-claim-error'); const rxLane = encounterId.startsWith('rx-rf-');
-    await tjMail(d, `[ACTION NEEDED] ${rxLane ? 'Rx' : 'Push Patch'} refill error after payment (${r.id})`, `A refill was paid and a slot claimed but processing failed. Contact ${r.contactId}, encounter ${encounterId}. Check and ${rxLane ? 'place the pharmacy order' : 'ship'} manually.${patchCheck(r.sku)}`);
+    await tjMail(d, `[ACTION NEEDED] ${rxLane ? 'Rx' : 'Push Patch'} refill error after payment (${r.id})`, ...withPlaceNote(`A refill was paid and a slot claimed but processing failed. Contact ${r.contactId}, encounter ${encounterId}. Check and ${rxLane ? 'place the pharmacy order' : 'ship'} manually.`, r.sku, box, found?.encounter?.dose, unusable));
   }
   try {
     await d.ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId: r.id }, UpdateExpression: 'SET refillStatus = :s, updatedAt = :now',

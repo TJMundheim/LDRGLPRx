@@ -4,10 +4,11 @@ const h = vi.hoisted(() => ({ paid: vi.fn(), enc: vi.fn(), pend: vi.fn(), del: v
 vi.mock('@my4mlife/contact-id', () => ({ resolveContactId: () => 'c1' }));
 vi.mock('./http', () => ({ paidSession: h.paid, savedCardSession: async () => null }));
 vi.mock('./ship', () => ({ stripeShipTo: () => ({ line1: 'x' }) }));
-vi.mock('./record', () => ({ encounterExists: h.enc, laneOf: () => 'glp1' }));
+vi.mock('./record', () => ({ encounterExists: h.enc, encounterIdFor: () => 'g1-s1', laneOf: () => 'glp1' }));
 vi.mock('./pending', () => ({ getPending: h.pend, deletePending: h.del }));
 vi.mock('./submit', () => ({ submitIntake: h.submit }));
 vi.mock('./order-notify', () => ({ notifyOrder: h.notify }));
+vi.mock('./active-orders', () => ({ activeOrderWarnings: async () => ['W'] }));
 import { finalize } from './finalize';
 
 beforeEach(() => {
@@ -24,6 +25,8 @@ describe('finalize notify', () => {
     expect(h.notify).toHaveBeenCalledTimes(1);
     expect(h.notify.mock.calls[0][2]).toBe('glp1-sema');
     expect(h.notify.mock.calls[0][3]).toBe('glp1');
+    expect(h.notify.mock.calls[0][4]).toEqual(['W']);
+    expect(h.submit.mock.calls[0][0].warnings).toEqual(['W']);
     expect(h.del.mock.invocationCallOrder[0]).toBeLessThan(h.notify.mock.invocationCallOrder[0]);
   });
   it('does not notify on already (encounter)', async () => {

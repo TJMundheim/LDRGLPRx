@@ -42,7 +42,7 @@ async function findCandidates(d: CardFailDeps): Promise<any[]> {
       FilterExpression: 'begins_with(sk, :p) AND paymentFlow = :f AND (chargeStatus IN (:failed, :charging) OR (chargeStatus = :paid AND attribute_not_exists(genesisOrderSentAt)) OR (chargeStatus = :awaiting AND #st = :sw))',
       ExpressionAttributeNames: { '#st': 'state' },
       ExpressionAttributeValues: { ':p': 'encounter#', ':f': 'charge-on-approval', ':failed': 'failed', ':charging': 'charging', ':paid': 'paid', ':awaiting': 'awaiting-approval', ':sw': 'script-written' },
-      ProjectionExpression: 'contactId, sk, paymentFlow, sku, quote, stripeMode, stripeCustomerId, chargeStatus, chargeFailedAt, updatedAt, chargeInvoiceId, chargeSubscriptionId, cardFailRemindedDay1At, cardFailRemindedDay3At, chargedAt, chargedCents, decidedAt, settleAlertedAt, chargeStuckAlertedAt',
+      ProjectionExpression: 'contactId, sk, paymentFlow, sku, dose, quote, stripeMode, stripeCustomerId, chargeStatus, chargeFailedAt, updatedAt, chargeInvoiceId, chargeSubscriptionId, cardFailRemindedDay1At, cardFailRemindedDay3At, chargedAt, chargedCents, decidedAt, settleAlertedAt, chargeStuckAlertedAt',
       ...(key ? { ExclusiveStartKey: key } : {}),
     }));
     out.push(...(r?.Items ?? []));

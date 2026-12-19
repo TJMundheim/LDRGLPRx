@@ -18,6 +18,7 @@ import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { RECORD_SK, encounterSk, signedConsentLine } from '@my4mlife/patient-record';
 import { screeningRows, answerRows, shipToLines } from './screening-block';
+import { orderWarnings, productName } from './order-rows';
 
 const REGION = process.env.AWS_REGION ?? 'us-east-2';
 const TABLE = process.env.PATIENT_RECORDS_TABLE ?? 'PatientRecords';
@@ -71,15 +72,16 @@ export function renderSummary(packet: ReturnType<typeof assemblePacket>): string
   const shipHtml = ship.length ? `${h2('Ship-to')}<p>${ship.map(esc).join('<br>')}</p>` : '';
   const testBanner = packet.testOrder
     ? '<p style="background:#fff3cd;border:2px solid #b58100;padding:10px;font-weight:700">TEST ORDER ($2 test price) — do not fill or ship.</p>' : '';
+  const warnings = packet.activeOrderWarnings.map((w) => `<p style="color:#b00020;font-weight:700">${esc(w)}</p>`).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clinical Packet</title></head><body style="font-family:system-ui,sans-serif;max-width:700px;margin:32px auto;padding:0 20px">
-${testBanner}<h1 style="font-size:20px">Clinical Packet — ${esc(d?.firstName)} ${esc(d?.lastName)}</h1>
+${testBanner}${warnings}<h1 style="font-size:20px">Clinical Packet — ${esc(d?.firstName)} ${esc(d?.lastName)}</h1>
 <p style="color:#888;font-size:12px">contactId: ${esc(packet.contactId)} | encounterId: ${esc(packet.encounterId)} | exported: ${esc(packet.exportedAt)}</p>
 <h2 style="font-size:15px;margin-top:24px">Demographics</h2>
 <table><tbody>${rows('Email', d?.email)}${rows('Phone', d?.phone)}${rows('DOB', d?.dob)}${rows('Sex', d?.sex)}${rows('State', d?.state)}</tbody></table>
 <h2 style="font-size:15px;margin-top:24px">History</h2>
 <table><tbody>${rows('Height (in)', h?.heightIn)}${rows('Weight (lb)', h?.weightLb)}${rows('BMI', packet.bmi)}${rows('Medications', (h?.medications ?? []).join(', '))}${rows('Allergies', (h?.allergies ?? []).join(', '))}${rows('Conditions', (h?.conditions ?? []).join(', '))}</tbody></table>
 <h2 style="font-size:15px;margin-top:24px">Encounter</h2>
-<table><tbody>${rows('Category', packet.category)}${rows('Visit Type', packet.visitType)}${rows('State', packet.state)}</tbody></table>
+<table><tbody>${packet.product ? rows('Product', packet.product) : ''}${rows('Category', packet.category)}${rows('Visit Type', packet.visitType)}${rows('State', packet.state)}</tbody></table>
 ${shipHtml}${safetyHtml}${answersHtml}
 ${consentsHtml}
 <p style="color:#888;font-size:11px;margin-top:32px">Card on file: ${packet.cardOnFile ? 'yes' : 'no'} — raw card data never stored here (PCI scope excluded).</p>
@@ -110,6 +112,8 @@ export function assemblePacket(args: {
     conditions: history?.['conditions'] as string[] | undefined,
     screeningAnswers: record['screeningAnswers'] as Record<string, unknown> | undefined,
     consents: record['consents'] as Record<string, unknown> | undefined,
+    product: productName(encounter['sku']),
+    activeOrderWarnings: orderWarnings(encounter['activeOrderWarnings']),
     category: encounter['category'] as string | undefined,
     visitType: encounter['visitType'] as string | undefined,
     state: encounter['state'] as string | undefined,

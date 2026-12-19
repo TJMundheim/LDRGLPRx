@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 // The server's source of truth. If either side changes alone, the first block below fails.
 import * as server from '../../lambdas/_shared/push-patch-checkout/src/stacks';
 import {
-  STACK_OFFERS, STACK_OFF_USD, STACK_SCREEN_VERSIONS, STACK_CONSENT_VERSION, STACK_QUESTIONS, STACK_COPY, STACK_MESSAGES, STACK_BOXES,
+  STACK_OFFERS, STACK_OFF_USD, STACK_SCREEN_VERSIONS, STACK_CONSENT_VERSIONS, STACK_QUESTIONS, STACK_COPY, TESA_COPY, STACK_MESSAGES, STACK_BOXES,
   stackOffer, stackScreenResult, buildStackBody, declinedAddOn, STACK_REFUND, stackNotCharged, stackConsent, stackPriceText,
 } from '../src/data/glpStacks';
 import { GLP1_PRODUCTS, GLP1_CONSENT_VERSION } from '../src/data/glp1';
@@ -29,7 +30,8 @@ describe('stack data matches the server file (stacks.ts)', () => {
   });
   it('screening and consent versions', () => {
     expect(STACK_SCREEN_VERSIONS).toEqual(server.STACK_SCREEN_VERSIONS);
-    expect(STACK_CONSENT_VERSION).toBe(server.STACK_CONSENT_VERSION);
+    expect(STACK_CONSENT_VERSIONS).toEqual({ tesa: 'consent-telehealth-glp1-tesa-v1', super: 'consent-telehealth-glp1-super-v1' });
+    expect(STACK_CONSENT_VERSIONS).toEqual((server as any).STACK_CONSENT_VERSIONS);
   });
   it('every GLP maps to its own stack', () => {
     for (const k of KINDS) for (const p of GLP1_PRODUCTS) {
@@ -94,12 +96,13 @@ describe('POST body for a stack', () => {
       screening: { version: 'glp1-tesa-screen-v1', answers: Object.fromEntries([...GLP_IDS, 'cancer', 'pituitary', 'tesa-allergy'].map((i) => [i, false])) },
       health: { ...base.health, tesa: { sugarOrRetinopathy: true, ghUse: false, pastCancer: true } },
       signature: { typedName: 'Test Person' }, contact: base.contact, followUpCall: false,
-      consentVersion: 'consent-telehealth-glp1-stack-v1', ref: 'JANE-1',
+      consentVersion: 'consent-telehealth-glp1-tesa-v1', ref: 'JANE-1',
     });
   });
   it('super: adds health.patch, suitableArea true, and keeps woundOrScar out of the screening answers', () => {
     const b = buildStackBody({ ...base, kind: 'super', skuId: 'glp1-reta-super', answers: { ...allNo('super'), woundOrScar: true } });
     expect(b.screening.version).toBe('glp1-super-screen-v1');
+    expect(b.consentVersion).toBe('consent-telehealth-glp1-super-v1');
     expect(Object.keys(b.screening.answers).sort()).toEqual([...GLP_IDS, 'cancer', 'pituitary', 'tesa-allergy', 'seizures', 'pacemaker', 'suitableArea'].sort());
     expect(b.screening.answers['suitableArea']).toBe(true);
     expect(b.health.patch).toEqual({ woundOrScar: true });
@@ -128,21 +131,29 @@ describe('refund policy wording', () => {
     expect(STACK_REFUND).toMatch(/starts only after approval/);
     expect(STACK_REFUND).toContain(`$${STACK_OFF_USD.tesa} off`);
     expect(STACK_REFUND).toContain(`$${STACK_OFF_USD.super} off`);
-    expect(STACK_REFUND).toMatch(/every 4 weeks until you cancel/);
     expect(STACK_REFUND).toContain('Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.');
   });
 });
 
+describe('how long auto-ship runs: one wording everywhere', () => {
+  const YOU = 'until you cancel or your prescription’s refills run out';
+  it('page, box above the button, consent and refund policy', () => {
+    for (const t of [STACK_COPY.addAuto, STACK_COPY.superTerms, STACK_REFUND, stackNotCharged(stackOffer('tesa', 'glp1-sema')!, 'auto')]) expect(t).toContain(YOU);
+    for (const k of KINDS) expect(stackConsent(k).after.join(' ')).toContain('every 4 weeks until I cancel or my prescription’s refills run out');
+    const all = JSON.stringify([STACK_COPY, STACK_REFUND, STACK_BOXES]);
+    for (const m of all.match(/until you cancel.{0,40}/g)!) expect(m).toMatch(/^until you cancel or your prescription’s refills/);
+  });
+});
+
 describe('price wording in the not-charged box', () => {
-  const tpl = paymentCopy(true).glp1NotChargedAuto;
   it('auto-ship states the exact lower price twice', () => {
-    const t = stackNotCharged(stackOffer('tesa', 'glp1-sema')!, 'auto', tpl);
+    const t = stackNotCharged(stackOffer('tesa', 'glp1-sema')!, 'auto');
     expect(t).toContain('GLP-1 · Sema (semaglutide) + Tesamorelin');
-    expect(t).toContain('your card is charged $524, then $524 every 4 weeks until you cancel');
+    expect(t).toContain('your card is charged $524, then $524 every 4 weeks until you cancel or your prescription’s refills run out.');
     expect(t).not.toMatch(/ambassador/);
   });
   it('one month states the full price and the ambassador line, never an exact lower price', () => {
-    const t = stackNotCharged(stackOffer('super', 'glp1-reta')!, 'once', tpl);
+    const t = stackNotCharged(stackOffer('super', 'glp1-reta')!, 'once');
     expect(t).toContain('$1,149');
     expect(t).toContain('If you came through an ambassador’s link, the lower price shows at checkout.');
     expect(t).not.toContain('$1,049');
@@ -150,9 +161,8 @@ describe('price wording in the not-charged box', () => {
 });
 
 describe('consent wording', () => {
-  const pay = paymentCopy(true).glp1ConsentPayment;
   for (const kind of KINDS) it(`${kind}: names everything, says what is not known, keeps today’s payment promises`, () => {
-    const c = stackConsent(kind, pay);
+    const c = stackConsent(kind);
     const t = [...c.before, ...c.risks, ...c.after].join(' ');
     expect(t).toContain('{glp}');
     expect(t).toContain('tesamorelin');
@@ -161,15 +171,25 @@ describe('consent wording', () => {
     expect(t).toMatch(/not FDA-approved/);
     expect(t).toMatch(/not been studied together/);
     for (const r of [/raise blood sugar/i, /IGF-1/, /where the shot goes in/, /joint pain or swelling/i, /allergic reaction/i]) expect(t).toMatch(r);
-    for (const s of pay.split(/(?<=\.) /)) expect(t).toContain(s.replace("that medicine's", "this combination's"));
+    for (const s of ['charged only if the physician approves my order', 'never more', 'If I am not cleared, I am not charged', 'it begins only after approval', 'cannot be returned or refunded']) expect(t).toContain(s);
     expect(t).toContain('I will call 911');
     expect(t).toContain('resident of the United States');
   });
 });
 
+describe('consent text is tied to its version', () => {
+  // If one of these fails, the wording a patient signs has changed: bump the version here and in stacks.ts, then update the hash.
+  it.each([['tesa', '23a2256659313eb2'], ['super', 'd20267baecadd7df']] as const)('%s', (kind, hash) => {
+    expect(createHash('sha256').update(JSON.stringify(stackConsent(kind))).digest('hex').slice(0, 16), STACK_CONSENT_VERSIONS[kind]).toBe(hash);
+  });
+  it('takes nothing from the plain GLP page', () => {
+    expect(read('../src/data/glpStacks.ts')).not.toMatch(/paymentCopy|\bPAY\b/);
+    expect(read('../src/components/glp1/Glp1Landing.astro')).toContain('const CONSENT = stackConsent(STACK_KIND);');
+  });
+});
+
 describe('copy rules', () => {
-  const pay = paymentCopy(true).glp1ConsentPayment;
-  const all = JSON.stringify([STACK_REFUND, STACK_COPY, STACK_MESSAGES, STACK_BOXES, STACK_QUESTIONS, STACK_OFFERS, KINDS.map((k) => stackConsent(k, pay))]);
+  const all = JSON.stringify([STACK_REFUND, STACK_COPY, TESA_COPY, STACK_MESSAGES, STACK_BOXES, STACK_QUESTIONS, STACK_OFFERS, KINDS.map((k) => stackConsent(k))]);
   it('no banned words, no em dashes', () => {
     expect(STACK_COPY.addMoreQuestions).toContain(`${STACK_QUESTIONS.tesa.length} extra`);
     for (const bad of [/retatrutide/i, /genesis/i, /coming soon/i, /—/, /&mdash;/, /countdown/i, /hurry/i, /\bmuscle\b/i, /\bDr\./, /guarantee/i, /\bages? \d/i]) expect(all).not.toMatch(bad);
@@ -201,6 +221,35 @@ describe('page wiring', () => {
   it('the add-on box starts unchecked and is labelled', () => {
     expect(landing).toMatch(/<input type="checkbox" id="g1-tesa" aria-describedby="[^"]+" \/>/);
     expect(landing).toMatch(/id="g1-add-total"[^>]*aria-live="polite"/);
+  });
+  it('tells people already on our GLP, or our Push Patch, to write first', () => {
+    expect(STACK_COPY.already).toBe('Already getting a GLP from us? Write to support@my4mlife.com before you order, so you don’t get two.');
+    expect(STACK_COPY.superAlready).toMatch(/GLP from us, or Push Patches on auto-ship\? Write to support@my4mlife\.com before you order/);
+    expect(landing).toContain('{SC.already}');
+    expect(landing).toContain('{SC.superAlready}');
+    expect(STACK_COPY.whenLead).toContain('The patch set ships separately and may arrive on a different day.');
+  });
+  it('an expired link has its own message', () => {
+    expect(STACK_MESSAGES[410]).toMatch(/link has expired/);
+    expect(landing).toContain('[400, 410, 503]');
+  });
+  it('a failed stack-only question sends no event, so a fail always means a GLP question', () => {
+    const script = landing.slice(landing.indexOf('<script>\n'));
+    const fails = script.split('\n').filter((l) => l.includes('screen_fail'));
+    expect(fails).toHaveLength(2); // the GLP stop on the page, and the plain GLP 403
+    for (const l of fails) expect(l).not.toMatch(/showFit|skuId: body\.skuId/);
+  });
+  it('failed tesamorelin answers are kept in sessionStorage, never in an address', () => {
+    expect(landing).toContain("sessionStorage.setItem('g1-declined'");
+    expect(landing).toContain("sessionStorage.removeItem('g1-declined')");
+    expect(landing).toContain('href="/go/glp-1">{SC.fitSuperGo}');
+    // recorded before the GLP stop, so failing both kinds keeps it too
+    expect(landing.indexOf('setDeclined(declinedAddOn(a))')).toBeLessThan(landing.indexOf('const bad = failedKnockouts(a)'));
+  });
+  it('old tesamorelin copy changes with the same flag', () => {
+    for (const [f, key] of [['rx/gh-peptide/questionnaire', 'rxCard'], ['solutions/peptides', 'listItem'], ['index', 'home'], ['men', 'doors'], ['women', 'doors'], ['rx/gh-peptide', 'rxTitle'], ['rx/gh-peptide', 'rxDescription'], ['consult', 'consultLabel']]) {
+      expect(read(`../src/pages/${f}.astro`), f).toMatch(new RegExp(`SHOW_GLP_STACKS \\? TESA_COPY\\.${key} :`));
+    }
   });
   it('thank-you page and refund policy speak about stacks only behind the flag', () => {
     const ty = read('../src/pages/go/glp-1/thank-you.astro'), rp = read('../src/pages/refund-policy.astro');

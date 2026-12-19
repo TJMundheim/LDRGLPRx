@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
-  STACK_SKUS, STACK_LIST_CENTS, STACK_OFF_CENTS, STACK_NAMES, STACK_SCREEN_VERSIONS, STACK_CONSENT_VERSION, stackKind, glpBaseSku, boxHasPatch, stackDose, stackDoseOk,
+  STACK_SKUS, STACK_LIST_CENTS, STACK_OFF_CENTS, STACK_NAMES, STACK_SCREEN_VERSIONS, STACK_CONSENT_VERSIONS, stackConsentVersion, stackKind, glpBaseSku, boxHasPatch, stackDose, stackDoseOk,
   isGlp1Sku, GLP1_SKUS, GLP1_PRODUCT_NAMES, laneEntry, rxRefillPriceId, resolveOffer, autoshipOfferFor, buildOrderQuote, toQuoteMetadata, fromQuoteMetadata,
   buildLaneSessionParams, buildApprovalSessionParams, evaluateScreening, glp1ScreenVersion,
 } from './index';
@@ -136,6 +136,9 @@ describe('stack screening', () => {
     expect(glp1ScreenVersion('glp1-sema')).toBe('glp1-screen-v1');
     expect(glp1ScreenVersion(TESA)).toBe('glp1-tesa-screen-v1');
     expect(glp1ScreenVersion(SUPER)).toBe('glp1-super-screen-v1');
-    expect(STACK_CONSENT_VERSION).toBe('consent-telehealth-glp1-stack-v1');
+  });
+  it('each kind has its own consent version', () => {
+    expect(STACK_CONSENT_VERSIONS).toEqual({ tesa: 'consent-telehealth-glp1-tesa-v1', super: 'consent-telehealth-glp1-super-v1' });
+    for (const s of STACK_SKUS) expect(stackConsentVersion(stackKind(s)!)).toBe(STACK_CONSENT_VERSIONS[stackKind(s)!]);
   });
 });

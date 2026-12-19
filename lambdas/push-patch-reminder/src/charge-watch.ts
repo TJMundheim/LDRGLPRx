@@ -3,6 +3,7 @@
 // (2) Approved (script-written) but the charge was never claimed, 15+ min: alert TJ once.
 import type { CardFailDeps, CardFailResult } from './card-fail';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { whatToPlace } from '@my4mlife/push-patch-decision-core';
 import { upd, isCondFail } from './card-fail';
 
 const MIN = 60_000;
@@ -38,7 +39,8 @@ export async function sweepPaidUnsettled(d: CardFailDeps, e: any, now: Date, res
   const r = await d.settle({ contactId: e.contactId, encounterId: eidOf(e), charge: { amountCents: Number(e.chargedCents ?? e.quote?.amountCents ?? 0),
     ...(e.chargeInvoiceId ? { invoiceId: e.chargeInvoiceId } : {}), ...(e.chargeSubscriptionId ? { subscriptionId: e.chargeSubscriptionId } : {}) } } as any);
   if (r?.fulfilled) { res.settled++; return; }
-  if (await alertOnce(d, e, 'settleAlertedAt', now, '[ACTION NEEDED] Charged order still not fulfilled', `A paid order is still not fulfilled after a retry.\n\nContact: ${e.contactId}\nEncounter: ${eidOf(e)}`)) res.alerted++;
+  const note = whatToPlace({ sku: String(e.sku ?? ''), box: 1, dose: e.dose }); // a GLP stack's first box; '' for other orders
+  if (await alertOnce(d, e, 'settleAlertedAt', now, '[ACTION NEEDED] Charged order still not fulfilled', `A paid order is still not fulfilled after a retry.\n\nContact: ${e.contactId}\nEncounter: ${eidOf(e)}${note && `\n\n${note}`}`)) res.alerted++;
 }
 
 export async function sweepApprovalStuck(d: CardFailDeps, e: any, now: Date, res: CardFailResult): Promise<void> {

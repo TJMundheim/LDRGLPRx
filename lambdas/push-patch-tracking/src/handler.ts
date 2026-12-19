@@ -9,7 +9,7 @@ import { failureMail, reviewMail, sentMail } from './notify';
 
 const s3 = new S3Client({ region: process.env.AWS_REGION ?? 'us-east-2' });
 
-interface SesEvent { Records: Array<{ ses: { mail: { messageId: string; commonHeaders?: { subject?: string } } } }> }
+interface SesEvent { Records: Array<{ ses: { mail: { messageId: string; timestamp?: string; commonHeaders?: { subject?: string } } } }> }
 
 async function run(event: SesEvent): Promise<void> {
   const { mail } = event.Records[0].ses;
@@ -23,7 +23,7 @@ async function run(event: SesEvent): Promise<void> {
   // Same tracking email delivered twice (e.g. Google copies for info@ and drtj@): already stamped, do nothing.
   if (await isKnownTracking(parsed.trackingNumber)) return void console.log('tracking: duplicate');
   const cands = await findCandidates(parsed.firstName, parsed.lastName);
-  const c = pickAutoSend(cands, parsed.refs);
+  const c = pickAutoSend(cands, parsed.refs, mail.timestamp);
   if (!c) {
     await reviewMail(parsed, cands);
     console.log(`tracking: needs-review candidates=${cands.length}`);

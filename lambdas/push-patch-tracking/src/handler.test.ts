@@ -248,6 +248,14 @@ describe('patch set from a GLP super stack', () => {
     }
   });
   it('an order number that is on none of them -> TJ', async () => { db([first('c1')], people); notice(['in_SomethingElse99999']); await handler(event as any); review(); });
+  it('box 1 never got its notice: a notice that comes after box 2 was ordered goes to box 2, an older one to box 1', async () => {
+    const one = first('c1', { patchOrderAt: daysAgo(29) }), two = refill('c1', { patchOrderAt: daysAgo(1) });
+    for (const [at, sk] of [[daysAgo(0), two.sk], [daysAgo(20), one.sk]]) {
+      ddbSend.mockClear(); db([two, one], people);
+      await handler({ Records: [{ ses: { mail: { ...event.Records[0]!.ses.mail, timestamp: at } } }] } as any);
+      expect(updates().map((u) => u.Key.sk)).toEqual([sk]);
+    }
+  });
   it('same name, two patients, one with a stack -> TJ', async () => { db([enc('c1'), first('c2')], people); await handler(event as any); review(); });
   it('repeat delivery: a number already on a stack patch is known', async () => {
     db([first('c1', { patchTrackingNumber: ok.trackingNumber })], people); await handler(event as any);

@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import '../styles/door.css';
 import TrustBand from '../components/TrustBand.astro';
-import { COORDINATOR_MODE, SHOW_BEASLEY_PARTNER, SHOW_COACHING, consultHref } from '../lib/siteMode';
+import { COORDINATOR_MODE, SHOW_BEASLEY_PARTNER, SHOW_COACHING, consultHref, SHOW_GLP_STACKS } from '../lib/siteMode';
+import { TESA_COPY } from '../data/glpStacks';
 
 const title = COORDINATOR_MODE
   ? "My4MLife — Protect your mind. The right treatment, chosen with you."
@@ -39,7 +40,7 @@ const treatments = [
     free: true,
     tag: null,
     name: 'Peptides',
-    benefit: 'Growth-hormone and repair peptides, matched to your goals — including tesamorelin for belly fat with muscle preserved.',
+    benefit: SHOW_GLP_STACKS ? TESA_COPY.home : 'Growth-hormone and repair peptides, matched to your goals — including tesamorelin for belly fat with muscle preserved.',
     href: '/rx/peptides',
   },
   {

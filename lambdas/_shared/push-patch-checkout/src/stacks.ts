@@ -22,7 +22,9 @@ export const STACK_NAMES: Record<string, string> = {
 /** The patch set in a super stack. */
 export const STACK_PATCH_SKU = 'push-patch-nad-motsc-ghk';
 export const STACK_SCREEN_VERSIONS: Record<StackKind, string> = { tesa: 'glp1-tesa-screen-v1', super: 'glp1-super-screen-v1' };
-export const STACK_CONSENT_VERSION = 'consent-telehealth-glp1-stack-v1';
+/** What the patient signs (stackConsent in website/src/data/glpStacks.ts). New wording = new version; glp1-contract.test.ts in push-patch-intake pins each text. */
+export const STACK_CONSENT_VERSIONS: Record<StackKind, string> = { tesa: 'consent-telehealth-glp1-tesa-v1', super: 'consent-telehealth-glp1-super-v1' };
+export const stackConsentVersion = (kind: StackKind): string => STACK_CONSENT_VERSIONS[kind];
 
 /** null for a plain GLP, a patch or anything unknown. */
 export const stackKind = (sku: string | undefined): StackKind | null =>

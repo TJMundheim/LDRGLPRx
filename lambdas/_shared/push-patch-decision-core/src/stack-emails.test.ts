@@ -64,6 +64,7 @@ describe('TJ emails', () => {
   it.each([
     [1, 'sent', '- Metabolic Push Patch set: order SENT to Genesis'], [2, 'test', '- Metabolic Push Patch set: test mode, the Genesis form went to you only'],
     [1, 'failed', '- Metabolic Push Patch set: NOT sent, place by hand'], [3, 'none', `- ${NO_PATCH}`],
+    [1, 'unsure', '- Metabolic Push Patch set: may not have been sent. Check your copy of the Genesis email before placing it'],
   ] as const)('super stack box %i, patch %s', (box, patch, line) => {
     const t = boxContents(S, box, patch);
     expect(t).toBe(`Box ${box} contents:\n- GLP-2 · Tirzep (tirzepatide)\n- Tesamorelin\n${line}`);

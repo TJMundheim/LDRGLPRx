@@ -41,7 +41,7 @@ const EXTRA_GROUPS = [
   { title: SC.groupTesa, note: undefined, items: EXTRA.filter((q) => TESA_IDS.includes(q.id)) },
   { title: SC.groupPatch, note: SCREENING['push-patch'].siteNote, items: EXTRA.filter((q) => !TESA_IDS.includes(q.id)) },
 ].filter((g) => g.items.length);
-const CONSENT = stackConsent(STACK_KIND, PAY.glp1ConsentPayment);
+const CONSENT = stackConsent(STACK_KIND);
 const fillGlp = (t: string) => t.split('{glp}').join('the GLP I chose'); // the script puts the medicine's name in
 // Plain global rules (class names are only used here), so the page's own stylesheet does not change while the flag is off.
 const STACK_CSS = `
@@ -59,6 +59,8 @@ const STACK_CSS = `
 .g1-consent .g1-cs p{margin:0 0 .7rem}
 .g1-consent .g1-cs ul{margin:0 0 .7rem;padding-left:1.2rem;list-style:disc}
 .g1-consent .g1-cs li{margin:0 0 .2rem}
+.g1 .g1-q.g1-q-missing{border:2px solid #f87171;padding:calc(.35rem - 1px) calc(.8rem - 1px) calc(.1rem - 1px);box-shadow:none}
+.g1 .g1-q-missing legend{color:#fecaca}
 .g1-stop .g1-cta{margin:0 0 .2rem;text-decoration:none}
 .g1[data-stack-on] [data-ny-offer]{visibility:hidden}
 .g1-what{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.7rem}
@@ -144,6 +146,7 @@ const STACK_CSS = `
           <p class="g1-p g1-p-end">{SC.whenOnce}</p>
           <h2>{SC.chooseH}</h2>
           <p class="g1-lead">{SC.chooseLead}</p>
+          <p class="g1-honest">{SC.superAlready}</p>
           <p class="g1-dfw">{SC.superDfw}</p>
         </>
       )}
@@ -158,7 +161,7 @@ const STACK_CSS = `
         <legend>How would you like to order?</legend>
         <label class="g1-pick" for="g1-autoship"><input type="radio" name="g1-plan" id="g1-autoship" value="auto" /> <span><strong>{SUPER ? SC.planAuto : `Auto-ship every 4 weeks: $${GLP1_AUTOSHIP_OFF_USD} off every order`}</strong><small>{SUPER ? SC.planAutoSmall : `Best price. Stays $${GLP1_AUTOSHIP_OFF_USD} off while auto-ship stays on.`}</small></span></label>
         <label class="g1-pick" for="g1-once"><input type="radio" name="g1-plan" id="g1-once" value="once" /> <span><strong>One month only</strong><small>{SUPER ? SC.planOnceSmall : 'One order, no repeat charges.'}</small></span></label>
-        <p class="g1-plan-terms" id="g1-plan-terms">{SUPER ? PAY.glp1AutoShipTerms.replace('The $50 off', 'The $100 off') : PAY.glp1AutoShipTerms}</p>
+        <p class="g1-plan-terms" id="g1-plan-terms">{SUPER ? SC.superTerms : PAY.glp1AutoShipTerms}</p>
         <p class="g1-plan-err" id="g1-plan-err" role="alert"></p>
       </fieldset>
       <div class="g1-cards" id="g1-grid" data-plan="">
@@ -204,6 +207,7 @@ const STACK_CSS = `
                 <p id="g1-add-plan" data-auto={SC.addAuto} data-once={SC.addOnce}></p>
                 <p id="g1-add-ny" hidden>{SC.addNoNewYear}</p>
                 <p>{SC.addMore}</p>
+                <p><strong>{SC.already}</strong></p>
               </div>
             </div>
           )}
@@ -251,6 +255,7 @@ const STACK_CSS = `
         <div class="g1-scroll">
           <h2 id="g1-health-title" tabindex="-1">Your health questions</h2>
           <p class="g1-intro">{PAY.glp1HealthIntro}</p>
+          {SHOW_GLP_STACKS && !SUPER && <p class="g1-note" id="g1-declined" hidden>{SC.declinedNote}</p>}
           <p class="g1-help">Your answers go only to the reviewing physician and your care record. They are never sent by text message or shown on a receipt.</p>
 
           <div class="g1-row">
@@ -359,7 +364,7 @@ const STACK_CSS = `
         <div id="g1-fit" class="g1-stop" hidden>
           <h2 id="g1-fit-title" tabindex="-1">{SUPER ? SC.fitSuperTitle : SC.fitTitle}</h2>
           <p data-glp-tpl={SUPER ? undefined : SC.fitText}>{SUPER ? SC.fitSuperText : SC.fitText}</p>
-          {!SUPER && <p id="g1-fit-seen">{SC.fitSeen}</p>}
+          <p id="g1-fit-seen">{SC.fitSeen}</p>
           {SUPER
             ? <a class="g1-cta g1-go" href="/go/glp-1">{SC.fitSuperGo}</a>
             : <button type="button" class="g1-cta g1-go" id="g1-fit-go" data-glp-tpl={SC.fitGo}>{SC.fitGo}</button>}
@@ -396,14 +401,26 @@ const STACK_CSS = `
   let cur: { btn: HTMLElement; skuId: string } | null = null;
   let answers: Record<string, boolean> | null = null;
   let busy = false;
-  let declined: string[] = []; // tesamorelin answers that ruled the add-on out, until the window is reopened or they pass
+  // Failed tesamorelin answers. Kept until the patient passes those questions: closing the window, reloading or coming
+  // from /go/glp-super must not lose them. This tab's sessionStorage only, never an address: they are health answers.
+  let declined: string[] = [];
+  const setDeclined = (ids: string[]) => {
+    declined = ids;
+    try { if (ids.length) sessionStorage.setItem('g1-declined', JSON.stringify(ids)); else sessionStorage.removeItem('g1-declined'); } catch { /* storage blocked: this page still remembers */ }
+  };
+  const savedDeclined = (): string[] => {
+    try { const v = JSON.parse(sessionStorage.getItem('g1-declined') || '[]'); return STACK_QUESTIONS.tesa.map((q) => q.id).filter((id) => Array.isArray(v) && v.includes(id)); } catch { return []; }
+  };
 
   const track = (n: string, p?: object) => { try { (window as any).posthog?.capture(n, p); } catch { /* analytics only */ } };
   if (STACKS && root.dataset.stack) track('lp_glp1_view', { stack: root.dataset.stack }); else track('lp_glp1_view');
 
   const show = (w: 'screen' | 'health' | 'stop' | 'fit') => {
     screen.hidden = w !== 'screen'; health.hidden = w !== 'health'; stop.hidden = w !== 'stop';
-    if (STACKS) $('g1-fit').hidden = w !== 'fit';
+    if (STACKS) {
+      $('g1-fit').hidden = w !== 'fit';
+      const note = document.getElementById('g1-declined'); if (note) note.hidden = !!kind() || !declined.length;
+    }
     dlg.scrollTop = 0;
   };
   const val = (id: string) => ($<HTMLInputElement>(id).value ?? '').trim();
@@ -447,7 +464,7 @@ const STACK_CSS = `
   // during the offer window never promises an exact amount (the server decides the first-order discount).
   function fillNotCharged(btn: HTMLElement) {
     const el = document.getElementById('g1-nc-body'); if (!el) return;
-    if (STACKS) { const o = offer(); if (o) { el.textContent = stackNotCharged(o, plan(), el.dataset.tplAuto || ''); return; } }
+    if (STACKS) { const o = offer(); if (o) { el.textContent = stackNotCharged(o, plan()); return; } }
     const list = Number(btn.dataset.list), auto = Number(btn.dataset.auto);
     if (plan() === 'auto') el.textContent = (el.dataset.tplAuto || '').split('{price}').join(usd(auto));
     else if (Date.now() < OFFER_END) el.textContent = el.dataset.tplUnknown || '';
@@ -510,7 +527,8 @@ const STACK_CSS = `
     });
   }
   const showFit = () => {
-    const seen = document.getElementById('g1-fit-seen'); if (seen) seen.hidden = !declined.length;
+    // On the super page the answer travels by sessionStorage, so promise it only if it was really saved.
+    $('g1-fit-seen').hidden = !(root.dataset.stack === 'super' ? savedDeclined() : declined).length;
     show('fit'); $('g1-fit-title').focus();
   };
 
@@ -526,7 +544,8 @@ const STACK_CSS = `
     document.body.style.overflow = 'hidden';
     fillNotCharged(btn);
     if (STACKS) {
-      $('g1-stack-err').textContent = ''; declined = [];
+      $('g1-stack-err').textContent = '';
+      const saved = savedDeclined(); if (saved.length) declined = saved;
       screen.querySelectorAll('.g1-q-missing').forEach((q) => q.classList.remove('g1-q-missing'));
       screen.querySelectorAll<HTMLElement>('[data-if-yes]').forEach((n) => { n.hidden = true; });
       syncStack();
@@ -565,6 +584,7 @@ const STACK_CSS = `
     });
     if (first) { $('g1-screen-err').textContent = 'Please answer every question.'; (first as HTMLElement).scrollIntoView({ block: 'center' }); return; }
     $('g1-screen-err').textContent = '';
+    if (STACKS && kind()) setDeclined(declinedAddOn(a)); // before the GLP stop, so failing both keeps it. All No clears it.
     const bad = failedKnockouts(a);
     if (bad.length) {
       track('lp_glp1_screen_fail', { skuId: STACKS ? skuNow() : cur?.skuId }); // never which question: that is a health answer
@@ -573,8 +593,7 @@ const STACK_CSS = `
     answers = a;
     if (STACKS) {
       const k = kind();
-      if (k) declined = declinedAddOn(a);
-      if (k && stackScreenResult(k, a) === 'stack') { track('lp_glp1_screen_fail', { skuId: skuNow() }); showFit(); return; }
+      if (k && stackScreenResult(k, a) === 'stack') { showFit(); return; } // no event: a fail here followed by a pass would reveal the answer
     }
     track('lp_glp1_screen_pass', { skuId: STACKS ? skuNow() : cur?.skuId });
     show('health');
@@ -686,8 +705,8 @@ const STACK_CSS = `
     fetch(API + '/api/push-patch-pre-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => {
         if (STACKS && k && !r.ok) {
-          if (r.status === 403) { setBusy(false); track('lp_glp1_screen_fail', { skuId: body.skuId }); showFit(); }
-          else failStack(r.status === 400 ? STACK_MESSAGES[400] : r.status === 503 ? STACK_MESSAGES[503] : STACK_MESSAGES.other);
+          if (r.status === 403) { setBusy(false); showFit(); }
+          else failStack([400, 410, 503].includes(r.status) ? STACK_MESSAGES[r.status as 400 | 410 | 503] : STACK_MESSAGES.other);
           return null;
         }
         if (r.status === 400) { fail('Please complete every field and answer every question.'); return null; }

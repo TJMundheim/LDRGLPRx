@@ -7,6 +7,7 @@ vi.mock('@aws-sdk/lib-dynamodb', () => ({
   PutCommand: class PutCommand { input: any; constructor(input: any) { this.input = input; } },
   UpdateCommand: class UpdateCommand { input: any; constructor(input: any) { this.input = input; } },
   DeleteCommand: class DeleteCommand { input: any; constructor(input: any) { this.input = input; } },
+  QueryCommand: class QueryCommand { input: any; constructor(input: any) { this.input = input; } },
 }));
 vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class DynamoDBClient { constructor(_: any) {} } }));
 vi.mock('@aws-sdk/client-lambda', () => ({

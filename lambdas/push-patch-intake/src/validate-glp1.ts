@@ -1,6 +1,6 @@
 // GLP-1 lane pre-pay body: { lane, skuId, autoShip, screening, health: Glp1Health, signature, contact, t? }.
 // A GLP stack also needs its own consentVersion and health.tesa (super: health.patch too). Anything missing = 400.
-import { isGlp1Sku, stackKind, STACK_CONSENT_VERSION } from '@my4mlife/push-patch-checkout';
+import { isGlp1Sku, stackConsentVersion, stackKind } from '@my4mlife/push-patch-checkout';
 import { str, list, validDob } from './validate';
 import { ADD_ON_QUESTIONS } from './stack-review';
 
@@ -58,7 +58,8 @@ export function validateGlp1PreIntake(raw: unknown): Glp1Result {
   if (!r.screening || typeof r.screening !== 'object') return { ok: false, error: 'screening required' };
   const consentName = str(r.signature?.typedName);
   if (!consentName) return { ok: false, error: 'signature required' };
-  if (stackKind(skuId) && r.consentVersion !== STACK_CONSENT_VERSION) return { ok: false, error: 'please reload the page and sign again' };
+  const stack = stackKind(skuId);
+  if (stack && r.consentVersion !== stackConsentVersion(stack)) return { ok: false, error: 'please reload the page and sign again' };
   const h = r.health ?? {};
   const dob = str(h.dob, 10);
   if (!dob || !validDob(dob)) return { ok: false, error: 'dob must be YYYY-MM-DD' };

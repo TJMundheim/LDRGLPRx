@@ -50,8 +50,23 @@ const glpScreen = (v: unknown): unknown => {
   return asked['version'] === 'glp1-super-screen-v1' ? { ...asked, suitableArea } : asked;
 };
 
-/** Remaining screening answers (pushPatch removed) as label/value rows; empty when nothing remains. */
-export const answerRows = (answers: Record<string, unknown>): Row[] => Object.entries(answers).map(([k, v]): Row => [k, show(k === 'glp1' ? glpScreen(v) : v)]);
+/** Questions only a GLP stack asks. Their answers are already in `extraAnswers`, in words (push-patch-intake/src/stack-review.ts). */
+const STACK_IDS = new Set(['cancer', 'pituitary', 'tesa-allergy', 'seizures', 'pacemaker']);
+
+/** A GLP with `extraAnswers` (a stack, or a GLP after a declined add-on): one row per answer, then the rest without the raw copies. Any other GLP: one row, as before. */
+const glpRows = (v: unknown): Row[] => {
+  const g = glpScreen(v) as Record<string, unknown>;
+  if (!g || !Array.isArray(g['extraAnswers'])) return [['glp1', show(g)]];
+  const { extraAnswers, suitableArea: _s, denied, health, ...rest } = g;
+  const { tesa: _t, patch: _p, addOnDeclined: _d, ...asked } = (health ?? {}) as Record<string, unknown>;
+  const words = (extraAnswers as unknown[]).map(String).map((l): Row => { const m = /^(.+): (Yes|No)$/.exec(l); return m ? [m[1]!, m[2]!] : ['Note', l]; });
+  return [...words, ['glp1', show({ ...rest, denied: Array.isArray(denied) ? denied.filter((d) => !STACK_IDS.has(String(d))) : denied, health: asked })]];
+};
+
+/** Remaining screening answers (pushPatch removed) or consents as label/value rows; empty when nothing remains.
+ *  A stack consent is stored once per order under `version#encounter`; the label is the version, the encounter is in the value. */
+export const answerRows = (answers: Record<string, unknown>): Row[] =>
+  Object.entries(answers).flatMap(([k, v]): Row[] => (k === 'glp1' ? glpRows(v) : [[k.split('#')[0]!, show(v)]]));
 
 /** Ship-to lines (plain text) from the encounter's shipTo; empty when absent. */
 export function shipToLines(raw: unknown): string[] {

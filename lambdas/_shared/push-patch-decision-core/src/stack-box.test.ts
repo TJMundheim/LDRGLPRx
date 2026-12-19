@@ -31,8 +31,8 @@ describe('fulfillGlp1 on a stack', () => {
   });
   it('the encounter is stamped with the patch order before it goes out, so its tracking can be matched', async () => {
     const stamps = () => h.updates.filter((u) => /patchOrderAt/.test(u.UpdateExpression));
-    h.order.mockImplementation(async () => { expect(stamps()).toHaveLength(1); return { to: 'x', toGenesis: true }; });
-    await run(ctx('glp1-sema-super'));
+    let before = -1; h.order.mockImplementation(async () => { before = stamps().length; return { to: 'x', toGenesis: true }; });
+    await run(ctx('glp1-sema-super')); expect(before).toBe(1);
     expect(stamps()).toEqual([expect.objectContaining({ Key: { contactId: 'c', sk: 'encounter#g1-cs_1' }, ExpressionAttributeValues: { ':at': expect.any(String), ':ref': 'cs_1' } })]);
     expect(h.order.mock.calls[0][0]).not.toHaveProperty('contactId'); // the patch order itself is unchanged
     h.updates.length = 0; await run(ctx('glp1-sema-super', { shipTo: undefined })); expect(stamps()).toHaveLength(1); // TJ places it by hand: tracking still comes
@@ -49,13 +49,13 @@ describe('fulfillGlp1 on a stack', () => {
     expect(h.order.mock.calls[0][0]).toMatchObject({ tjOnly: true, testOrder: true }); expect(h.glp.mock.calls[0][0].contents).toContain('test mode');
   });
   it.each([
-    ['the send throws', () => h.order.mockRejectedValue(new Error('pdf')), {}], ['practice info is missing, so it went to TJ instead', () => h.order.mockResolvedValue({ to: 'tj', toGenesis: false }), {}],
-    ['there is no address', () => {}, { shipTo: undefined }],
-  ])('%s: TJ is told to place it by hand, and the pharmacy email, stamp and shipment still happen', async (_n, arrange, enc) => {
+    ['the send throws, so it may have gone out', () => h.order.mockRejectedValue(new Error('timeout')), {}, 'may not have been sent. Check your copy of the Genesis email before placing it'], ['practice info is missing, so it went to TJ instead', () => h.order.mockResolvedValue({ to: 'tj', toGenesis: false }), {}, 'NOT sent, place by hand'],
+    ['there is no address', () => {}, { shipTo: undefined }, 'NOT sent, place by hand'],
+  ])('%s: TJ is told what is known, and the pharmacy email, stamp and shipment still happen', async (_n, arrange, enc, says) => {
     arrange(); const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const r = await run(ctx('glp1-sema-super', enc));
     expect(r.every((x) => x.status === 'fulfilled')).toBe(true);
-    expect(h.glp.mock.calls[0][0].contents).toContain('NOT sent, place by hand');
+    expect(h.glp.mock.calls[0][0].contents).toContain(says);
     expect(h.updates.some((u) => /genesisOrderSentAt/.test(u.UpdateExpression))).toBe(true); expect(h.ship).toHaveBeenCalled();
     expect(JSON.stringify(spy.mock.calls)).not.toMatch(/Main|555|a@b|tesamorelin/); spy.mockRestore();
   });

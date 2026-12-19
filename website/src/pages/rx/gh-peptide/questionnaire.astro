@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { COORDINATOR_MODE, consultHref } from '../../../lib/siteMode';
+import { COORDINATOR_MODE, consultHref, SHOW_GLP_STACKS } from '../../../lib/siteMode';
+import { TESA_COPY } from '../../../data/glpStacks';
 
 const LANE = 'gh-peptide';
 // Coordinator mode: the unlinked direct-buy questionnaire redirects to the free call (audit 2026-11-01).
@@ -139,7 +140,7 @@ const canonical = 'https://www.my4mlife.com/rx/gh-peptide/questionnaire';
           <div class="q-med-body">
             <p class="q-med-tier">Peptide Option</p>
             <h3>Tesamorelin</h3>
-            <p class="q-med-tag">FDA-approved GH-releasing peptide. Most extensively studied for visceral and truncal fat reduction.</p>
+            <p class="q-med-tag">{SHOW_GLP_STACKS ? TESA_COPY.rxCard : 'FDA-approved GH-releasing peptide. Most extensively studied for visceral and truncal fat reduction.'}</p>
             <p class="q-med-price q-med-price--note">Pricing confirmed by your physician after review</p>
           </div>
         </label>

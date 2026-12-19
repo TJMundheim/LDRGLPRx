@@ -28,6 +28,8 @@ export interface SubmitInput {
   followUpCall?: boolean; consentVersion?: string;
   /** Charge-on-approval flow only: card saved, nothing charged yet. */
   approval?: ApprovalFields;
+  /** GLP-1 lane only: lines about a GLP this patient already has (active-orders.ts). */
+  warnings?: string[];
 }
 
 export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
@@ -49,10 +51,10 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
     if ((await createEncounter({
       contactId, encounterId, sku, sessionId: session.id, paymentIntentId, shipTo, ts,
       amountCents, currency: i.approval ? 'usd' : session.currency, testOrder, lane, approval: i.approval,
-      followUpCall: lane === 'glp1' && i.followUpCall === true,
+      followUpCall: lane === 'glp1' && i.followUpCall === true, warnings: i.warnings,
     })) === 'duplicate') return 'already';
     created = true;
-    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane, v2Consent: !!i.approval, consentVersion: i.consentVersion });
+    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane, v2Consent: !!i.approval, consentVersion: i.consentVersion, sku, encounterId });
   } catch (e) {
     console.error('[push-patch-intake] record write failed', { sessionId: session.id, error: String(e) });
     if (created) await deleteEncounter(contactId, encounterId);
@@ -65,7 +67,7 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
     const packetUrl = await generatePacket(contactId, encounterId);
     if (g) {
       const denied = 'denied' in parsed ? parsed.denied : [];
-      await sendGlp1Review({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, autoShip: session.metadata?.['autoShip'] === 'true', health: g.health, denied, testOrder, testMode });
+      await sendGlp1Review({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, autoShip: session.metadata?.['autoShip'] === 'true', health: g.health, denied, suitableArea: 'suitableArea' in parsed && parsed.suitableArea, warnings: i.warnings, testOrder, testMode });
     } else await sendProviderReview({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, screening: parsed, testOrder, testMode, autoShip: session.metadata?.['q_autoShip'] === 'true' });
   } catch (e) {
     console.error('[push-patch-intake] provider hand-off failed', { sessionId: session.id, error: String(e) });

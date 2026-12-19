@@ -1,12 +1,24 @@
 // GLP stack refills. The box number (decision-core box-number.ts: box 1 was the first order) decides the patch set and the ambassador's pay.
-import { isStackSku, sendStackPatch, boxContents, resolveShip } from '@my4mlife/push-patch-decision-core';
-import { boxOf, nextBox } from '@my4mlife/push-patch-decision-core/box-number';
+import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { isStackSku, sendStackPatch, boxContents, resolveShip, whatToPlace } from '@my4mlife/push-patch-decision-core';
+import { boxOf } from '@my4mlife/push-patch-decision-core/box-number';
 
 type Auth = { refillsUsed?: number; boxBase?: number };
 
-/** For the Orders row and the credit, read before the slot is claimed. {} for anything but a stack. */
-export const boxBeforeClaim = (sku: string, auth?: Auth): { boxNumber?: number } =>
-  isStackSku(sku) && auth ? { boxNumber: nextBox(auth) } : {};
+/** The box of a claimed refill: goes on its encounter and its Orders row. undefined for anything but a stack. */
+export const claimedBox = (sku: string, claim: { refillNumber: number; auth: Auth }): number | undefined => (isStackSku(sku) ? boxOf(claim.auth, claim.refillNumber) : undefined);
+
+/** A stack's Orders row before the claim: no box and no amount yet, only a flag for payouts. It stays that way when nothing can ship. */
+export const creditLater = (partnerRef?: string): Record<string, unknown> => (partnerRef ? { partnerRef, partnerCreditPending: true } : {});
+
+/** After the claim: box number and credit in one write. Never throws: a failure leaves the flagged row as it was. */
+export async function recordBox(ddb: { send: (c: any) => Promise<any> }, orderId: string, boxNumber: number, credit: () => Promise<Record<string, unknown>>): Promise<void> {
+  try {
+    const { partnerCreditPending, ...f } = await credit(), set = Object.entries({ boxNumber, ...f, updatedAt: new Date().toISOString() });
+    await ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId }, ExpressionAttributeValues: Object.fromEntries(set.map(([k, v]) => [`:${k}`, v])),
+      UpdateExpression: `SET ${set.map(([k]) => `${k} = :${k}`).join(', ')}${partnerCreditPending ? '' : ' REMOVE partnerCreditPending'}` }));
+  } catch { console.error('[refill] stack-credit-not-recorded'); }
+}
 
 /** Runs once per refill, after the slot is claimed: sends the patch order when this box has one (never throws), returns what TJ's email lists. */
 export async function packBox(a: { livemode: boolean; ref: string; contactId: string; encounterId: string; product: string; auth: Auth; refillNumber: number; info: { firstName: string; lastName: string; phone: string }; parent: any; shipTo: any }): Promise<{ contents?: string }> {
@@ -20,5 +32,9 @@ export async function packBox(a: { livemode: boolean; ref: string; contactId: st
 /** Patient email extra: what is in this box. */
 export const patientStack = (product: string, auth: Auth, refillNumber: number): { stack?: { sku: string; box: number } } => (isStackSku(product) ? { stack: { sku: product, box: boxOf(auth, refillNumber) } } : {});
 
-/** Added to the alerts for a run that died half-way: the patch order goes out before TJ's email, so it may already be placed. */
-export const patchCheck = (sku: string): string => (isStackSku(sku) && sku.endsWith('-super') ? ' This is a super stack: check whether the Genesis patch order email already went out before placing that part.' : '');
+const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
+/** tjMail's text and html for a failure alert: a stack gets what to place (box undefined = not known), anything else the text as is. */
+export function withPlaceNote(text: string, sku: string, box: number | undefined, dose: unknown, unusable?: string): [string, string?] {
+  const what = isStackSku(sku) && (unusable ? `The refill authorization could not be used (${unusable}). Place nothing until the provider renews it.` : whatToPlace({ sku, ...(box === undefined ? {} : { box }), ...(dose ? { dose: String(dose) } : {}) }));
+  return what ? [`${text}\n\n${what}`, `<p>${esc(`${text}\n\n${what}`).replace(/\n/g, '<br>')}</p>`] : [text];
+}

@@ -12,6 +12,7 @@ export * from './rx-products';
 export * from './stacks';
 export { sendStackPatch } from './stack-box';
 export { boxContents, type PatchStatus } from './stack-emails';
+export { whatToPlace } from './stack-alert';
 export { sendRefillShipped, sendRefillNotice, sendRefillPaymentFailed, sendRefillChangeReported, sendRefillReminder, sendRefillReReview, sendRefillPreparing, buildManualRefillOrderEmail } from './emails';
 export { signRefillLink, refillLinkKey, REFILL_LINK_BASE } from './refill-link';
 export { chargeApprovedOrder, type ChargeResult } from './charge';

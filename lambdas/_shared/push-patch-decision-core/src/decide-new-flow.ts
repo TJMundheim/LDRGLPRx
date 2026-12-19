@@ -12,6 +12,7 @@ import { pickProvider } from './signing-provider';
 import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-auth';
 import { rxProduct } from './rx-products';
 import { doseProblem } from './dose-gate';
+import { whatToPlace } from './stack-alert';
 import type { DecideArgs, Outcome } from './decide';
 
 export type Transition = (to: string, extra: Record<string, string | number>) => Promise<boolean>;
@@ -72,6 +73,8 @@ export async function handleChargeFailure(a: { contactId: string; encounterId: s
 }
 
 const STALE_CLAIM_MS = 30 * 60 * 1000;
+// A stack's alert also says what to place (the first order is always box 1). Other orders: text unchanged.
+const stackNote = (sku: string, dose?: string): string => { const t = whatToPlace({ sku, box: 1, dose }); return t && `\n\n${t}`; };
 const isCondFail = (e: any): boolean => e?.name === 'ConditionalCheckFailedException';
 const setIf = (contactId: string, encounterId: string, field: string, cond: string): Promise<unknown> => {
   const now = new Date().toISOString();
@@ -140,7 +143,7 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   try { fulfilled = !!(await load(a.contactId, a.encounterId)).enc.genesisOrderSentAt; } catch { /* treated as not fulfilled */ }
   if (!mailOk || !fulfilled) {
     const next = fulfilled ? 'The order itself went out; only an email failed. Nothing will be retried automatically.' : 'The system will NOT resend the order automatically (to avoid a duplicate). Check Genesis/pharmacy, and place the order by hand if it is missing.';
-    try { await alertTj('[ACTION NEEDED] Charged order not completed', `The card was charged but the order did not fully complete.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}\nFulfilled: ${fulfilled ? 'yes' : 'no'}\nEmails sent: ${mailOk ? 'yes' : 'no'}\n\n${next}`, enc.stripeMode === 'test'); }
+    try { await alertTj('[ACTION NEEDED] Charged order not completed', `The card was charged but the order did not fully complete.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}\nFulfilled: ${fulfilled ? 'yes' : 'no'}\nEmails sent: ${mailOk ? 'yes' : 'no'}\n\n${next}${fulfilled ? '' : stackNote(sku, dose)}`, enc.stripeMode === 'test'); }
     catch { console.error('[decide] charged-order alert failed', { encounterId: a.encounterId }); }
   }
   return { mailOk, fulfilled };
@@ -148,13 +151,13 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
 
 // Another pass already claimed fulfilment. Done -> report fulfilled. Claimed but unstamped past 30 min -> alert TJ once, never resend.
 async function lostFulfilClaim(contactId: string, encounterId: string): Promise<{ mailOk: boolean; fulfilled: boolean }> {
-  const { enc } = await load(contactId, encounterId);
+  const { enc, sku } = await load(contactId, encounterId);
   if (enc.genesisOrderSentAt) return { mailOk: true, fulfilled: true };
   const age = Date.now() - Date.parse(String(enc.fulfilClaimedAt ?? ''));
   if (age > STALE_CLAIM_MS) {
     try {
       await setIf(contactId, encounterId, 'fulfilAlertedAt', 'attribute_not_exists(fulfilAlertedAt)');
-      await alertTj('[ACTION NEEDED] Order may not have been placed — check Genesis/pharmacy before re-sending', `A charged order was started but never confirmed. It will NOT be resent automatically.\n\nContact: ${contactId}\nEncounter: ${encounterId}`, enc.stripeMode === 'test');
+      await alertTj('[ACTION NEEDED] Order may not have been placed — check Genesis/pharmacy before re-sending', `A charged order was started but never confirmed. It will NOT be resent automatically.\n\nContact: ${contactId}\nEncounter: ${encounterId}${stackNote(sku, enc.dose)}`, enc.stripeMode === 'test');
     } catch (e) { if (!isCondFail(e)) console.error('[decide] stale-claim alert failed', { encounterId }); }
   }
   return { mailOk: false, fulfilled: false };

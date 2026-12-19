@@ -4,10 +4,11 @@
 import { resolveContactId } from '@my4mlife/contact-id';
 import { paidSession, savedCardSession } from './http';
 import { stripeShipTo } from './ship';
-import { encounterExists, laneOf } from './record';
+import { encounterExists, encounterIdFor, laneOf } from './record';
 import { getPending, deletePending } from './pending';
 import { submitIntake } from './submit';
 import { notifyOrder } from './order-notify';
+import { activeOrderWarnings } from './active-orders';
 
 export type FinalizeResult = { result: 'ok' | 'already' | 'missing' };
 
@@ -30,15 +31,19 @@ export async function finalize(sessionId: string, intakeId: string, mode?: 'test
   const shipTo = stripeShipTo(session.shipping_details ?? saved?.session.collected_information?.shipping_details);
   if (!shipTo) return { result: 'missing' };
 
+  const warnings = laneOf(session) === 'glp1' ? await activeOrderWarnings({
+    contactId, emails: [pending.email, session.customer_details?.email], encounterId: encounterIdFor(session.id, 'glp1'), sku,
+    mode: session.livemode === false || saved?.quote.mode === 'test' ? 'test' : 'live',
+  }) : [];
   const out = await submitIntake({
     contactId, session, sku, shipTo, body: approval && session.metadata?.['phone'] ? { ...pending, phone: session.metadata['phone'] } : pending,
     name: `${pending.firstName} ${pending.lastName}`.trim(), email: pending.email,
     consentAt: pending.signedAt, ip: pending.ip, userAgent: pending.userAgent, stampMarker: false, glp1: pending.glp1, approval,
-    followUpCall: pending.followUpCall, consentVersion: pending.consentVersion,
+    followUpCall: pending.followUpCall, consentVersion: pending.consentVersion, warnings,
   });
   if (out === 'already') return { result: 'already' };
   if (out !== 'ok') throw new Error(`push-patch finalize failed: ${out}`);
   await deletePending(contactId, intakeId);
-  await notifyOrder(session, pending, sku, laneOf(session)); // best-effort, never throws
+  await notifyOrder(session, pending, sku, laneOf(session), warnings); // best-effort, never throws
   return { result: 'ok' };
 }

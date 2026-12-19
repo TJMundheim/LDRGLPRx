@@ -50,8 +50,8 @@ export async function findCandidates(first: string, last: string, now: () => Dat
 }
 
 /** Auto-send target: the oldest candidate when all belong to one contact; null (needs review) when none or 2+ different contacts. */
-export function pickAutoSend(cands: Candidate[], refs?: string[]): Candidate | null {
-  if (cands.some((c) => c.stack)) return pickWithStack(cands, refs);
+export function pickAutoSend(cands: Candidate[], refs?: string[], noticeAt?: string): Candidate | null {
+  if (cands.some((c) => c.stack)) return pickWithStack(cands, refs, noticeAt);
   if (!cands.length || cands.some((c) => c.contactId !== cands[0].contactId)) return null;
   return cands[0];
 }

@@ -1,6 +1,6 @@
 // A super stack approved through the real decide()/settle path: both doses needed, and one patch order however often it is retried.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-const h = vi.hoisted(() => ({ order: vi.fn(), charge: vi.fn(), mails: [] as any[], item: {} as any }));
+const h = vi.hoisted(() => ({ order: vi.fn(), charge: vi.fn(), mails: [] as any[], item: {} as any, failTo: undefined as RegExp | undefined }));
 vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class {} }));
 // A tiny one-item table: understands the few conditions this path uses.
 vi.mock('@aws-sdk/lib-dynamodb', () => ({
@@ -20,7 +20,7 @@ vi.mock('./signing-provider', () => ({ pickProvider: async () => ({ id: 'p', nam
 vi.mock('./charge', () => ({ chargeApprovedOrder: h.charge }));
 vi.mock('./record-sale-safely', () => ({ recordSaleSafely: async () => {} }));
 vi.mock('./genesis-order', () => ({ sendGenesisOrder: h.order }));
-vi.mock('./mailer', () => ({ send: async (m: any) => { h.mails.push(m); } }));
+vi.mock('./mailer', () => ({ send: async (m: any) => { if (h.failTo?.test(m.subject)) throw new Error('smtp'); h.mails.push(m); } }));
 import { decide } from './decide';
 import { settleApprovedCharge } from './decide-new-flow';
 
@@ -63,9 +63,23 @@ describe('one patch order', () => {
     await settleApprovedCharge({ contactId: 'c1', encounterId: 'g1-cs_1', charge });
     expect(h.order).not.toHaveBeenCalled();
   });
+  it('a run that died: the alert lists product, box 1, contents and dose', async () => {
+    h.item = item('glp1-tirzep-super', { state: 'script-written', dose: DOSE, fulfilClaimedAt: new Date(Date.now() - 31 * 60000).toISOString() });
+    await settleApprovedCharge({ contactId: 'c1', encounterId: 'g1-cs_1', charge });
+    expect(tj()).toHaveLength(1); expect(tj()[0].subject).toContain('Order may not have been placed');
+    for (const x of ['Super Stack with GLP-2', 'Box 1 contents:', 'Metabolic Push Patch set: may not have been sent', `Dose on file: ${DOSE}`]) expect(tj()[0].text).toContain(x);
+    expect(tj()[0].text).not.toContain('Jane');
+  });
+  it('a failed pharmacy email: same details in the alert; a plain GLP alert has none', async () => {
+    for (const [sku, has] of [['glp1-tirzep-super', true], ['glp1-tirzep', false]] as const) {
+      h.mails.length = 0; h.item = item(sku, { state: 'script-written', dose: DOSE }); h.failTo = /Place pharmacy order/;
+      await settleApprovedCharge({ contactId: 'c1', encounterId: 'g1-cs_1', charge }); h.failTo = undefined;
+      const a = tj().find((m) => m.subject.includes('Charged order not completed')); expect(a.text.includes('Box 1 contents:')).toBe(has); expect(a.text.includes('Dose on file')).toBe(has);
+    }
+  });
   it('a failed patch order still completes the approval and tells TJ', async () => {
     h.order.mockRejectedValue(new Error('down')); const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await decide({ ...ARGS, dose: DOSE })).toEqual({ kind: 'approved', mailOk: true, charge: 'paid' }); spy.mockRestore();
-    expect(tj()[0].text).toContain('NOT sent, place by hand'); expect(h.item.genesisOrderSentAt).toBeTruthy();
+    expect(tj()[0].text).toContain('may not have been sent'); expect(h.item.genesisOrderSentAt).toBeTruthy();
   });
 });

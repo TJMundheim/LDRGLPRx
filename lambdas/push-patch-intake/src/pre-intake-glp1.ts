@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { deriveContactId } from '@my4mlife/contact-id';
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { evaluateScreening, glp1ScreenVersion, resolveTestPrice, buildLaneSessionParams, stackKind, STACK_CONSENT_VERSION } from '@my4mlife/push-patch-checkout';
+import { evaluateScreening, glp1ScreenVersion, resolveTestPrice, buildLaneSessionParams, stackConsentVersion, stackKind } from '@my4mlife/push-patch-checkout';
 import { validateGlp1PreIntake } from './validate-glp1';
 import { putPending } from './pending';
 import { captureContact } from './contact';
@@ -16,7 +16,8 @@ import { GLP1_CONSENT_KEY_V3, GLP1_CONSENT_KEY_V4 } from './record';
 // Only a version the page actually showed is recorded; anything else (older cached pages, junk) falls back to the pay-first/v2 keys.
 // The stack consent belongs to a stack sku only (validate-glp1.ts already refused a stack without it).
 const pageVersion = (raw: unknown, skuId: string): string | undefined => {
-  if (stackKind(skuId)) return STACK_CONSENT_VERSION;
+  const kind = stackKind(skuId);
+  if (kind) return stackConsentVersion(kind);
   const v = (raw as { consentVersion?: unknown } | null)?.consentVersion;
   return v === GLP1_CONSENT_KEY_V4 || v === GLP1_CONSENT_KEY_V3 ? v : undefined;
 };

@@ -12,11 +12,12 @@ const pick = (m: Record<string, string>, keys: Record<string, string>) =>
   Object.fromEntries(Object.entries(keys).filter(([, k]) => m[k]).map(([out, k]) => [out, m[k]]));
 const productName = (sku: string) => GLP1_PRODUCT_NAMES[sku] ?? `Push Patch (${sku.replace(/^push-patch-/, '')})`;
 
-export async function notifyOrder(session: PaidSession, pending: Pending, sku: string, lane: 'glp1' | 'push-patch'): Promise<void> {
+export async function notifyOrder(session: PaidSession, pending: Pending, sku: string, lane: 'glp1' | 'push-patch', warnings: string[] = []): Promise<void> {
   try {
     const m = session.metadata ?? {};
     const payload = {
-      sessionId: session.id, lane, product: productName(sku),
+      // A warning travels in the product line, which the alert lambda already prints first.
+      sessionId: session.id, lane, product: [productName(sku), ...warnings].join('. '),
       buyerFirst: pending.firstName, buyerLastInitial: (pending.lastName ?? '').trim().charAt(0).toUpperCase(),
       buyerEmail: pending.email,
       heard: pick(m, { how: 'heard_how', who: 'referred_by', email: 'referrer_email' }),

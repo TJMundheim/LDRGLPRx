@@ -275,6 +275,15 @@ describe('paid but unfulfilled', () => {
     expect(d.alert).not.toHaveBeenCalled();
     expect(r.settled).toBe(1);
   });
+  it('still unfulfilled: a stack alert lists product, box 1, contents and dose; a plain order alert is unchanged', async () => {
+    for (const [o, has] of [[{ sku: 'glp1-sema-super', dose: '0.5 mg weekly + tesamorelin 2 mg nightly' }, true], [{ sku: 'glp1-sema', dose: '0.5 mg' }, false]] as const) {
+      setup([paid(o)]); (d.settle as any).mockResolvedValue({ mailOk: true, fulfilled: false }); await sweepCardFail(d);
+      const text = (d.alert as any).mock.calls[0][1];
+      if (!has) { expect(text).toBe('A paid order is still not fulfilled after a retry.\n\nContact: c1\nEncounter: e1'); continue; }
+      for (const x of ['Super Stack with GLP-1', 'Box 1 contents:', 'Metabolic Push Patch set: may not have been sent', 'Dose on file: 0.5 mg weekly + tesamorelin 2 mg nightly']) expect(text).toContain(x);
+    }
+    expect(ddbSend.mock.calls[0][0].input.ProjectionExpression).toMatch(/\bdose\b/);
+  });
   it('still unfulfilled -> alerts once and stamps settleAlertedAt', async () => {
     setup([paid()]);
     (d.settle as any).mockResolvedValue({ mailOk: true, fulfilled: false });

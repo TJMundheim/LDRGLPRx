@@ -167,3 +167,18 @@ test('GLP stacks: payouts recompute a missing credit from the stored box number'
   const [stored] = await run([row({ skuId: 'glp1-sema-super', boxNumber: 1, partnerCommissionUSD: 175 })]);
   assert.equal(stored.cents, 17500); assert.equal(stored.review, undefined);
 });
+
+test('GLP stacks: a paid refill that did not ship is listed for review and not counted until it is settled', async () => {
+  const seen = []; await loadOrders({ ddb: { send: async (c) => { seen.push(c.input); return { Items: [] }; } }, mode: 'live' });
+  assert.match(seen[0].ProjectionExpression, /\brefillStatus\b/);
+  const lost = { partnerCode: undefined, partnerCommissionUSD: undefined, partnerCreditPending: true, skuId: undefined, sku: 'glp1-sema-super', kind: 'push-patch-refill', amountUSD: 1049 };
+  const ask = async (o, stripe) => (await credits([row({ ...lost, ...o })], stripe))[0];
+  for (const o of [{ refillStatus: 'routed' }, { refillStatus: 'routed', sku: 'glp1-sema-tesa' }, { refillStatus: 'stuck-alerted' }, { refillStatus: 'processing' }, { refillStatus: 'post-claim-error' }]) {
+    const c = await ask(o); assert.deepEqual([c.cents, c.held, owed([c]).length], [0, true, 0], o.refillStatus); assert.match(c.review, /not known to have shipped/);
+    assert.match(warningLines([c]).join('\n'), /NEEDS REVIEW: 1[\s\S]*NOT counted/);
+  }
+  for (const o of [{ refillStatus: 'pharmacy-order-pending' }, { refillStatus: 'stuck-alerted', boxNumber: 3 }]) assert.equal(owed([await ask(o)]).length, 1); // shipped, or the box is known and placed by hand
+  const settled = await ask({ refillStatus: 'routed', partnerCode: 'AMB1', partnerCommissionUSD: 75, partnerCreditPending: undefined }); assert.equal(settled.cents, 7500); assert.equal(settled.held, undefined);
+  const plain = await ask({ refillStatus: 'routed', sku: 'glp1-sema' }); assert.equal(plain.cents, 5000); assert.equal(plain.held, undefined);
+  assert.equal((await ask({ refillStatus: 'routed' }, fake({ charge: { id: 'ch_1', refunded: true } }))).refunded, true);
+});

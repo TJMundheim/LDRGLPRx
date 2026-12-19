@@ -1,6 +1,7 @@
 // The patch set inside a super stack box: the normal Push Patch order form for STACK_PATCH_SKU. Callers run this inside their
 // once-only claim (first order: the approval transition / fulfilClaimedAt; refill: the Orders row + refill slot), so it goes out once.
-// Never throws: a failed patch order must not stop the pharmacy email or the record. Anything that did not reach Genesis is 'failed'.
+// Never throws: a failed patch order must not stop the pharmacy email or the record. 
+// 'failed' = no order reached Genesis for certain; a send that errors or times out may still have gone out, so it is 'unsure'.
 import { sendGenesisOrder, type OrderArgs } from './genesis-order';
 import { stampPatchOrder } from './patch-stamp';
 import { STACK_PATCH_SKU, boxHasPatch } from './stacks';
@@ -15,5 +16,5 @@ export async function sendStackPatch(a: Omit<OrderArgs, 'sku' | 'signedAt'> & { 
   try {
     const { toGenesis } = await sendGenesisOrder({ ...order, sku: STACK_PATCH_SKU, signedAt: new Date().toISOString() });
     return toGenesis ? 'sent' : order.tjOnly ? 'test' : 'failed';
-  } catch (e) { console.error('[stack] patch-order-failed', (e as { name?: string })?.name ?? 'Error'); return 'failed'; }
+  } catch (e) { console.error('[stack] patch-order-failed', (e as { name?: string })?.name ?? 'Error'); return 'unsure'; }
 }

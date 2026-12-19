@@ -4,7 +4,7 @@ import { RECORD_SK, encounterSk } from '@my4mlife/patient-record';
 import type { HealthFields } from './validate';
 import { buildRecordUpdates } from './upsert';
 import type { ShipTo, StripeShipping } from './ship';
-import type { OrderQuote } from '@my4mlife/push-patch-checkout';
+import { stackKind, type OrderQuote } from '@my4mlife/push-patch-checkout';
 
 export const CONSENT_KEY = 'consent-telehealth-push-patch-v1';
 export const GLP1_CONSENT_KEY = 'consent-telehealth-glp1-v1';
@@ -48,7 +48,7 @@ export const encounterIdFor = (sessionId: string, lane: IntakeLane = 'push-patch
 /** Conditional put of the Encounter. Runs FIRST so a duplicate never touches the record or consent. */
 export async function createEncounter(a: {
   contactId: string; encounterId: string; sku: string; sessionId: string; paymentIntentId: string; shipTo: ShipTo; ts: string;
-  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane; approval?: ApprovalFields; followUpCall?: boolean;
+  amountCents?: number | null; currency?: string | null; testOrder?: boolean; lane?: IntakeLane; approval?: ApprovalFields; followUpCall?: boolean; warnings?: string[];
 }): Promise<'created' | 'duplicate'> {
   try {
     await ddb.send(new PutCommand({
@@ -60,6 +60,7 @@ export async function createEncounter(a: {
         amountCents: a.amountCents, currency: a.currency,
         ...(a.testOrder ? { testOrder: true } : {}),
         ...(a.followUpCall ? { followUpCall: true } : {}),
+        ...(a.warnings?.length ? { activeOrderWarnings: a.warnings } : {}), // what was found when the order came in; shown in the packet
         ...(a.approval ? {
           paymentFlow: 'charge-on-approval', chargeStatus: 'awaiting-approval', stripeMode: a.approval.stripeMode,
           stripeCustomerId: a.approval.stripeCustomerId, paymentMethodId: a.approval.paymentMethodId, quote: a.approval.quote,
@@ -102,7 +103,7 @@ export async function encounterExists(contactId: string, sessionId: string, lane
 /** Upsert the root PatientRecord without removing existing data: nested SETs only (see upsert.ts). */
 export async function upsertRecord(a: {
   contactId: string; name: string; email: string; body: HealthFields; shipTo: ShipTo; screening: unknown;
-  ts: string; consentAt: string; lane?: IntakeLane; v2Consent?: boolean; consentVersion?: string;
+  ts: string; consentAt: string; lane?: IntakeLane; v2Consent?: boolean; consentVersion?: string; sku: string; encounterId: string;
 }): Promise<void> {
   const { contactId, name, email, body, shipTo, screening, ts, consentAt } = a;
   const glp1 = a.lane === 'glp1';
@@ -117,8 +118,9 @@ export async function upsertRecord(a: {
     history: { medications: body.medications, allergies: body.allergies, conditions: body.conditions },
     screening,
     screeningKey: glp1 ? 'glp1' : 'pushPatch',
-    consentKey,
-    consent: { version: consentKey, agreed: true, name: body.consentName, at: consentAt },
+    // A stack consent is kept per order (its own key), so a later stack never replaces it. Plain GLP and patch consents are stored as before.
+    consentKey: stackKind(a.sku) ? `${consentKey}#${a.encounterId}` : consentKey,
+    consent: { version: consentKey, agreed: true, name: body.consentName, at: consentAt, ...(stackKind(a.sku) ? { sku: a.sku, encounterId: a.encounterId } : {}) },
     ts,
   });
   for (const u of updates) await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { contactId, sk: RECORD_SK }, ...u }));

@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ESIGN_LINE } from '@my4mlife/legal-consents';
+import { SHOW_GLP_STACKS } from '../lib/siteMode';
+import { TESA_COPY } from '../data/glpStacks';
 
 const title = 'Care Coordinator Visit — Free | My4MLife';
 const description = "Tell us what you're working on. A My4MLife care coordinator will reach out to confirm next steps and connect you with a physician in our network.";
@@ -55,7 +57,7 @@ const canonical = "https://www.my4mlife.com/consult";
         <legend>What are you curious about? (check all that apply)</legend>
         <label class="q-radio"><input type="checkbox" data-q="curiosity" value="GLP-1 weight loss"> GLP-1 weight loss</label>
         <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Gut-Brain Rx"> Gut-Brain Rx</label>
-        <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Tesamorelin (belly fat + muscle)"> Tesamorelin (belly fat + muscle)</label>
+        <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Tesamorelin (belly fat + muscle)"> {SHOW_GLP_STACKS ? TESA_COPY.consultLabel : 'Tesamorelin (belly fat + muscle)'}</label>
         <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Testosterone (men)"> Testosterone (men)</label>
         <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Menopause & HRT (women)"> Menopause &amp; HRT (women)</label>
         <label class="q-radio"><input type="checkbox" data-q="curiosity" value="Regenerative medicine (already diagnosed / joints)"> Regenerative medicine (already diagnosed / joints)</label>

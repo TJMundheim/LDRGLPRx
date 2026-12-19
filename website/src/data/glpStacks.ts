@@ -34,8 +34,8 @@ export const stackPlanPrice = (o: StackOffer, plan: string): string =>
   plan === 'auto' ? `${stackPriceText(o.autoUsd)} every 4 weeks` : `${stackPriceText(o.listUsd)} for one month`;
 
 export const STACK_SCREEN_VERSIONS: Record<StackKind, string> = { tesa: 'glp1-tesa-screen-v1', super: 'glp1-super-screen-v1' };
-/** Version of the stackConsent() wording below. The server only accepts this one, so change both together. */
-export const STACK_CONSENT_VERSION = 'consent-telehealth-glp1-stack-v1';
+/** Versions of the stackConsent() wording below. The server only accepts these, so change both together. */
+export const STACK_CONSENT_VERSIONS: Record<StackKind, string> = { tesa: 'consent-telehealth-glp1-tesa-v1', super: 'consent-telehealth-glp1-super-v1' };
 
 // ---- Safety questions, asked after the GLP ones -------------------------------------------------
 export interface StackQuestion {
@@ -83,24 +83,30 @@ export function buildStackBody({ kind, tesa, ...i }: Omit<Glp1BodyInput, 'consen
   const ids = [...SCREENING['glp1'].knockouts.map((k) => k.id), ...STACK_QUESTIONS[kind].filter((q) => q.kind !== 'placement').map((q) => q.id)];
   const health: StackHealth = { ...i.health, tesa, ...(kind === 'super' ? { patch: { woundOrScar: i.answers['woundOrScar'] } } : {}) };
   return {
-    ...buildGlp1Body({ ...i, consentVersion: STACK_CONSENT_VERSION }),
+    ...buildGlp1Body({ ...i, consentVersion: STACK_CONSENT_VERSIONS[kind] }),
     screening: { version: STACK_SCREEN_VERSIONS[kind], answers: Object.fromEntries(ids.map((id) => [id, i.answers[id]])) },
     health,
   };
 }
 
 // ---- Copy ---------------------------------------------------------------------------------------
+// How long auto-ship runs has one wording everywhere: "until you cancel or your prescription’s refills run out". A test holds every copy of it
+// together; written out each time because a shared constant would stay in the live script while the flag is off.
 const AMBASSADOR_LINE = 'If you came through an ambassador’s link, the lower price shows at checkout.';
 
-/** The box above the submit button. autoTpl = PAY.glp1NotChargedAuto, so the payment promise stays word for word the same. */
-export function stackNotCharged(o: StackOffer, plan: string, autoTpl: string): string {
+/** The box above the submit button. */
+export function stackNotCharged(o: StackOffer, plan: string): string {
   const order = `Your order: ${o.name}. `;
-  if (plan === 'auto') return order + autoTpl.split('{price}').join(stackPriceText(o.autoUsd));
+  const auto = stackPriceText(o.autoUsd);
+  if (plan === 'auto') return `${order}The next screen only saves your card. If you’re approved, which can be the same day, your card is charged ${auto}, then ${auto} every 4 weeks until you cancel or your prescription’s refills run out.`;
   return `${order}The price for one month is ${stackPriceText(o.listUsd)}. ${AMBASSADOR_LINE} The next screen only saves your card and shows your total. If you’re approved, which can be the same day, your card is charged that total.`;
 }
 
+/** The stacks' own payment paragraph. Kept apart from the plain GLP one, so an edit there can't change what a stack patient signs. */
+const CONSENT_PAYMENT = 'I understand my card is saved at checkout and charged only if the physician approves my order. The first order is charged at the amount shown at checkout, and never more. If I am not cleared, I am not charged. If I chose auto-ship, it begins only after approval, and each refill is then charged at this combination’s auto-ship price, also shown at checkout, every 4 weeks until I cancel or my prescription’s refills run out. Once my medicine has been ordered from the pharmacy, it cannot be returned or refunded.';
+
 /** Same structure as the GLP consent on the page. {glp} becomes the medicine the customer chose. */
-export function stackConsent(kind: StackKind, glpPayment: string): { before: string[]; risks: string[]; after: string[] } {
+export function stackConsent(kind: StackKind): { before: string[]; risks: string[]; after: string[] } {
   const sup = kind === 'super';
   return {
     before: [
@@ -117,14 +123,14 @@ export function stackConsent(kind: StackKind, glpPayment: string): { before: str
       ...(sup ? ['The patch can cause redness or irritation where you wear it.'] : []),
     ],
     after: [
-      glpPayment.replace("that medicine's", "this combination's"),
+      CONSENT_PAYMENT,
       `I agree to give accurate information about my medications, allergies, conditions and screening answers, and to tell my physician about any change in my health. Telehealth is not for emergencies; in a medical emergency I will call 911. I may withdraw this consent at any time without affecting my right to future care. My health information is handled under the My4MLife Privacy Policy and applicable privacy law. I authorize My4MLife and our network’s licensed physicians to share my name, shipping address and phone number with ${sup ? 'each pharmacy partner that fills' : 'the pharmacy partner that fills'} my order. I am of legal adult age and a resident of the United States.`,
     ],
   };
 }
 
 /** /refund-policy, next to the GLP and Push Patch auto-ship paragraphs. */
-export const STACK_REFUND = 'If you chose auto-ship for a GLP stack, it starts only after approval. The first order is charged at the amount shown at checkout. Each refill is then charged at that stack’s auto-ship price, also shown at checkout, every 4 weeks until you cancel. That price is $75 off the one-month price for a GLP with tesamorelin, and $100 off for the Super Stack. It stays on every order for as long as auto-ship stays on. Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.';
+export const STACK_REFUND = 'If you chose auto-ship for a GLP stack, it starts only after approval. The first order is charged at the amount shown at checkout. Each refill is then charged at that stack’s auto-ship price, also shown at checkout, every 4 weeks until you cancel or your prescription’s refills run out. That price is $75 off the one-month price for a GLP with tesamorelin, and $100 off for the Super Stack. It stays on every order for as long as auto-ship stays on. Cancel at least 48 hours before the next billing date by writing to support@my4mlife.com.';
 
 export const STACK_BOXES: { title: string; when: string; patch: boolean; text: string }[] = [
   { title: 'Box 1', when: 'After you’re approved', patch: true, text: 'Your GLP, tesamorelin and your first Metabolic Push Patch set.' },
@@ -146,8 +152,9 @@ export const STACK_COPY = {
   addTotalOn: 'Added. Your total is now',
   addMoreQuestions: 'Please answer the 3 extra safety questions at the end of the list below.',
   addMore: 'The physician sets both doses and can say no. Both medicines are compounded and are not FDA-approved. In greater Dallas–Fort Worth, the pharmacy-filled syringes are for the GLP only.',
-  addAuto: 'That price stays while auto-ship stays on.',
+  addAuto: 'You are charged every 4 weeks until you cancel or your prescription’s refills run out. That price stays while auto-ship stays on.',
   addOnce: AMBASSADOR_LINE,
+  already: 'Already getting a GLP from us? Write to support@my4mlife.com before you order, so you don’t get two.',
   addNoNewYear: 'The New Year offer is for a GLP by itself. It does not apply to this order.',
   groupTesa: 'Tesamorelin questions',
   groupPatch: 'Push Patch questions',
@@ -163,6 +170,7 @@ export const STACK_COPY = {
   fitTitle: 'This combination isn’t right for you.',
   fitText: 'Based on your answers, we can’t add tesamorelin to your order. You can still order {glp} by itself.',
   fitSeen: 'The physician will see that answer when they review your order.',
+  declinedNote: 'You answered Yes to a tesamorelin question. The physician will see that answer when they review your order.',
   fitGo: 'Continue with {glp} by itself',
   fitSuperTitle: 'The Super Stack isn’t right for you.',
   fitSuperText: 'Based on your answers, we can’t offer this combination. You can still ask for a GLP by itself. A physician reviews that order too.',
@@ -183,11 +191,13 @@ export const STACK_COPY = {
   ],
   honest: 'These are compounded and are not FDA-approved, and this combination has not been studied together. The physician sets the doses of both injections and can say no.',
   whenH: 'What comes when',
-  whenLead: 'On auto-ship, a box comes every 4 weeks.',
+  whenLead: 'On auto-ship, a box comes every 4 weeks. The patch set ships separately and may arrive on a different day.',
   whenAfter: 'One patch set lasts six weeks, so two sets cover 12 weeks. After box 3, the pattern starts again. Every payment is the same, even for the box with no patch set.',
   whenOnce: 'If you order one month only, you get box 1 and no repeat charges.',
   chooseH: 'Choose your GLP',
   chooseLead: 'First pick how you want to order, then pick your GLP. The price covers the whole stack.',
+  superAlready: 'Already getting a GLP from us, or Push Patches on auto-ship? Write to support@my4mlife.com before you order, so you don’t get two.',
+  superTerms: 'Auto-ship starts only if a physician approves your order. You are charged every 4 weeks until you cancel or your prescription’s refills run out. The $100 off stays on every order for as long as auto-ship stays on. Cancel any time, at least 48 hours before the next billing date: support@my4mlife.com.',
   superDfw: 'In greater Dallas–Fort Worth, the pharmacy fills each GLP syringe to the dose your physician prescribes and it is delivered to your home. This is for the GLP only, not for tesamorelin or the patches, and for greater DFW only. Everything else ships by standard shipping. The physician review is free.',
   planAuto: 'Auto-ship every 4 weeks: $100 off every order',
   planAutoSmall: 'Best price. Stays $100 off while auto-ship stays on.',
@@ -200,7 +210,19 @@ export const STACK_COPY = {
 /** Answers from the server. Nothing has been charged in any of these cases. */
 export const STACK_MESSAGES = {
   400: 'Something is missing. Please check that every question has an answer and try again. If you still see this, refresh the page and start over.',
+  410: 'This link has expired. Nothing was charged. Please write to support@my4mlife.com for a new one.',
   503: 'We can’t take an order for this combination right now. Nothing was charged. Please try again in a few minutes, or write to support@my4mlife.com.',
   other: 'We could not open checkout. Nothing was charged. Please try again in a moment.',
   offline: 'We could not open checkout. Please check your connection and try again.',
+};
+
+/** Older pages that mention tesamorelin. Same flag, so they change in the same release as the stacks. */
+export const TESA_COPY = {
+  rxCard: 'Signals your body to release more of its own growth hormone. It has been studied for belly fat in other groups of people. Compounded and not FDA-approved.',
+  listItem: ': signals your body to release more of its own growth hormone; compounded and not FDA-approved',
+  home: 'Growth-hormone and repair peptides, matched to your goals. One is tesamorelin, which signals your body to release more of its own growth hormone.',
+  doors: 'Growth-hormone and repair peptides matched to your goals. One is tesamorelin, which signals your body to release more of its own growth hormone.',
+  rxTitle: 'Tesamorelin Rx | My4MLife',
+  rxDescription: 'Tesamorelin signals your body to release more of its own growth hormone. It is compounded and not FDA-approved. Free telemedicine consult. A physician decides if it is right for you.',
+  consultLabel: 'Tesamorelin',
 };
