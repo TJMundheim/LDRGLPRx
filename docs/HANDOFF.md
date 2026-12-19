@@ -12,7 +12,7 @@
 - Chat now says auto-ship can be canceled, not paused (support@, 48 hours).
 - First ambassador's onboarding email SENT 2026-12-18 from TJ's inbox (TJ asked). After signing: `node infra/scripts/push-patch-promo.mjs connect-onboard <CODE> --mode live --apply` within one business day, then send links + first post (with before/after pictures once TJ has them; draft and what to confirm first are in docs/plan/glp-packages-2026-12-18.md).
 - FOCUS through January 31, 2027 (TJ): GLP weight loss only in marketing; patches stay available but are not promoted.
-- NEXT (morning 2026-12-19): GLP + tesamorelin stack and super stack (adds the Metabolic patch), any GLP. Price sheet proposed, full retail and ambassador, awaiting the OK from TJ: docs/plan/glp-packages-2026-12-18.md, page docs/plan/glp-packages/index.html. Nothing built; dose and vials per 4 weeks still needed.
+- BUILDING (TJ 2026-12-18: "Yes, start building both stacks at these prices"; build only, deploy needs a new yes): GLP + tesamorelin $599/$649/$695 (auto-ship or ambassador customer $75 less) and Super Stack $1,049/$1,099/$1,149 ($100 less), any GLP. Contract + tasks: docs/plan/glp-packages-2026-12-18.md; rules in code: lambdas/_shared/push-patch-checkout/src/stacks.ts. Dark twice over: no live price ids, SHOW_GLP_STACKS off. Before launch: physician dose/schedule, mixed-vial shelf life, agreement amended for tesamorelin $25.
 
 ## 2026-12-18 — GLP auto-ship is $50 off EVERY order (LIVE, TJ: "Yes, deploy auto-ship once the review passes")
 - Any customer, any date, with or without a link: Sema $275, Tirzep $300, Reta $345 every 4 weeks. One month stays $325 / $350 / $395; the New Year $50 off a first one-month order still ends Jan 10. Never stacks. Ambassador $50 per paid GLP order unchanged.

@@ -1,9 +1,9 @@
-# Plan: GLP Plus and GLP Complete packages (PROPOSAL, nothing built or live)
+# Plan: GLP stacks: GLP + tesamorelin, and the Super Stack (BUILDING, nothing live)
 
 ## Context
-TJ 2026-12-18: tee up (1) a GLP + tesamorelin package and (2) a super package of Reta + tesamorelin + Metabolic Push Patch for the morning of 2026-12-19. Review page with a cost calculator: `docs/plan/glp-packages/index.html`. Names and prices below are Claude's recommendations, not TJ's decisions. Marketing stays GLP-only through January 31, 2027; packages are an add-on, not a headline.
+TJ 2026-12-18: tee up (1) a GLP + tesamorelin package and (2) a super package of Reta + tesamorelin + Metabolic Push Patch for the morning of 2026-12-19. Review page with a cost calculator: `docs/plan/glp-packages/index.html`. Prices are TJ-approved; names are Claude's recommendations. Marketing stays GLP-only through January 31, 2027; packages are an add-on, not a headline.
 
-## Price sheet (PROPOSED to TJ 2026-12-18; replaces all earlier drafts)
+## Price sheet (APPROVED by TJ 2026-12-18)
 TJ asked for: profitable at the high end of market retail but not above it; a full-retail customer and an ambassador customer (discount + commission); $15 shipping on a GLP or GLP stack, $50 on the super stack; any GLP in either stack. Supply is settled. Cost $58 per 10 mg vial. "You keep" assumes 2 vials per 4 weeks.
 
 | Every 4 weeks | Retail | Keep | Ambassador | Keep |
@@ -26,63 +26,55 @@ TJ asked for: profitable at the high end of market retail but not above it; a fu
 - Semaglutide alone at $325 is above the $299 top of the compounded range in the price indexes; live price, TJ decides.
 - TJ 2026-12-18: no cost today for physician review; no labs offered with peptides or GLPs (hormone visits do include labs; leave hormone pages alone). Only supplies are uncounted. If physician review ever costs money, it comes straight out of "keep".
 
-## Gate: TJ answers before any build
-1. OK on the price sheet.
-2. Dose, vials per 4 weeks, days a mixed vial stays good, vial or pharmacy-filled syringes.
-3. Physician: start together or GLP first; whether recent blood sugar / IGF-1 results from the patient's own doctor are needed, since My4MLife offers no labs with peptides.
-4. Ambassador agreement AA-2026-12 covers only GLPs and Push Patch; add tesamorelin $25 before paying it.
+## Status
+TJ 2026-12-18: "Yes, start building both stacks at these prices." Build only; every deploy needs a new yes.
+Needed before LAUNCH (not before building): the physician's tesamorelin dose and schedule; how long a mixed vial stays good and vial vs filled syringe (pharmacy); agreement AA-2026-12 amended for tesamorelin $25.
+
+## Shared contract (all tasks follow this)
+Source of truth: `lambdas/_shared/push-patch-checkout/src/stacks.ts` (skus, list cents, discount, names, box rule, dose string, screening and consent versions). Written; do not change it without the orchestrator.
+- **Lane:** stacks stay in lane `glp1` (28 days, `g1-` / `rx-rf-` encounters, charge on approval). `GLP1_SKUS` / `isGlp1Sku` / `GLP1_PRODUCT_NAMES` include all 9 skus. A stack counts as a prior GLP order.
+- **Price:** list from `STACK_LIST_CENTS`, same one-time and every 28 days. One discount only. Auto-ship: coupon `glp-tesa-autoship-75` / `glp-super-autoship-100`, `forever`, every order, `renewalCents` set. One-month order through an ACTIVE AMBASSADOR ref (metadata `type=ambassador`): `glp-tesa-ambassador-75` / `glp-super-ambassador-100`, `once`. Auto-ship wins over ambassador. No end date on either. New Year $50 never applies. Typed codes never apply. Offer id = coupon id. Non-ambassador ref: list price.
+- **Dark until live prices exist:** no stack id under `live` in `glp1-prices.json` = 503. Website flag `SHOW_GLP_STACKS` (off; preview with `PUBLIC_SHOW_GLP_STACKS=1`). With the flag off, built pages are identical to today.
+- **POST body** (`/api/push-patch-pre-intake`, lane glp1): as today, plus for a stack: `screening.version` must equal `STACK_SCREEN_VERSIONS[kind]`; `consentVersion` must equal `STACK_CONSENT_VERSION`; `health.tesa = { sugarOrRetinopathy: boolean, ghUse: boolean }`; super also `health.patch = { woundOrScar: boolean }`. Anything missing or mismatched = 400. A plain GLP with a stack screening version = 400. A stack outside the charge-on-approval flow = 503.
+- **Screening ids:** tesa = the 7 GLP knockouts + `cancer`, `pituitary`, `tesa-allergy`. super = those + `seizures`, `pacemaker` (knockouts) + `suitableArea` (required true). Any knockout = 403.
+- **Privacy:** `health.tesa` / `health.patch` are PHI: pending record, physician email and packet only. Never Stripe metadata, logs, order alerts or the pharmacy-order email.
+- **Dose:** one string, `stackDose(glp, tesa)`. Approval of a stack without both doses = `dose-required` (checked in `decide()` for both flows, so the email link and admin app obey it). The stack is approved or declined whole.
+- **Boxes:** box 1 = first order, box n = refill n-1. `boxHasPatch(sku, box)` decides. A patch box sends the normal Genesis order for `STACK_PATCH_SKU` (test mode = TJ only) and says so in TJ's pharmacy email; if the Genesis send fails, TJ's email says "NOT sent, place by hand" and the order is still processed. TJ's email always lists the box contents, including "No patch set in this box (two sets cover 12 weeks)".
+- **Ambassador pay:** stack credit only for `type=ambassador`: `commissionGlp1` + `commissionTesa` (0 when not set on the code) + `commission` when that box has a patch set. Own order 0; refill needs an active code. `boxNumber` is stored on the Orders row (first = 1, refill = refillsUsed before the claim + 2) so payouts can recompute.
+- **Copy rules:** "may help" only; compounded, not FDA-approved; the combination has not been studied together; never "retatrutide", never "Genesis", never a physician's name, never an age range, never "coming soon"; don't promise pharmacy-filled syringes for tesamorelin. No identity tagline on GLP pages.
 
 ## Evidence limits for copy
 - Egrifta label: for adults with HIV and lipodystrophy; not for weight loss. Visceral fat about -18% and -14% at 26 weeks in two trials; regained after stopping. Warnings: raised glucose and IGF-1, hypersensitivity. Contraindicated: active malignancy, pregnancy, pituitary disruption.
 - No human study found of tesamorelin or another GHRH analog with a GLP. Only "may help"; say the combination hasn't been studied.
 - Existing copy to correct in the same release: `website/src/pages/rx/gh-peptide/questionnaire.astro` (card tag "FDA-approved GH-releasing peptide"), `website/src/pages/solutions/peptides.astro:78` ("FDA-approved; visceral-fat reduction + cognitive data") and the "protect the muscle" line on `rx/gh-peptide.astro`.
 
-## Tasks (start only after the gate)
+## Tasks
+Repo rules for every task: no git commands that change state, no deploys, no live Stripe, lambdas under 100 lines per file, pnpm, tests first.
 
-### [P1] TEST: package quotes  [parallel]
-model: sonnet
-In `lambdas/_shared/push-patch-checkout`, assert list, auto-ship and renewal cents for each package sku; codes, ambassador discount and New Year offer do not apply; unknown sku fails closed.
-✓ DONE WHEN: the new tests exist and fail only because package skus are missing
-
-### [P1] TEST: boxes and refills  [parallel]
-model: sonnet
-In `order-handler-core`, assert each 28-day payment ships GLP + tesamorelin, GLP Complete adds a patch set on payments 1 and 2 of every 3 only, a repeated Stripe event ships nothing twice, and auto-ship ends before the last authorized refill of ANY item runs out.
-✓ DONE WHEN: the new tests exist and fail only on missing behavior
-
-### [P1] TEST: ambassador credit  [parallel]
-model: sonnet
-Assert $75 per package payment ($50 GLP + $25 tesamorelin) plus $100 when that payment carries a patch set; $0 when refunded within 30 days.
-✓ DONE WHEN: the new tests exist and fail only on missing behavior
-
-### [P2] IMPL: skus, quotes, Stripe prices script  [sequential after P1]
-model: sonnet
-✓ DONE WHEN: checkout package tests pass and the prices script dry run lists every sku in test mode
-
-### [P2] IMPL: box contents, refill counts, commissions  [sequential after P1]
-model: sonnet
-✓ DONE WHEN: order-handler-core and payout tests pass
-
-### [P2] IMPL: combined health form  [parallel]
-model: sonnet
-GLP questions plus the tesamorelin questions already in the gh-peptide questionnaire (cancer, pituitary, pregnancy, retinopathy or blood sugar, allergy, other GH use). Server rejects a package order missing any answer. New consent version naming each medicine.
-✓ DONE WHEN: intake tests prove a missing tesamorelin answer returns 400
-
-### [P2] IMPL: physician decision per item  [parallel]
+### [P1] Server pricing and intake: TEST then IMPL  [parallel]
 model: opus
-The physician can approve all, or approve the GLP alone. A partial approval never charges the package price; the customer is asked first.
-✓ DONE WHEN: decision tests show $0 charged on a partial approval until the customer accepts the new price
+Files: `push-patch-checkout`, `push-patch-intake`, `push-patch-refill`, `create-checkout-session` if affected, `infra/scripts/{rx-refill-prices*,new-year-coupons*}`.
+✓ DONE WHEN: tests in those packages exit 0 and the test-mode dry run lists 12 stack prices and 4 coupons
 
-### [P3] IMPL: add-on step on /go/glp-1 and emails  [sequential after P2]
-model: sonnet
-Optional, never pre-selected. Nothing in public posts.
-✓ DONE WHEN: website tests pass and a 402px walk has no sideways scroll
-
-### [REVIEW] Code review and Stripe practice orders  [sequential, last]
+### [P1] Approval, boxes, pay: TEST then IMPL  [parallel]
 model: opus
-- [ ] types and lint pass, tests green, no dead imports, no secrets
-- [ ] test-clock run: 12 weeks of each package, every charge and box correct
+Files: `push-patch-decision-core`, `push-patch-decision`, `push-patch-decide-admin`, `order-handler-core`, `push-patch-reminder`, `order-referral-notify`, `encounter-refund`, `infra/scripts/push-patch-partner*`, admin panel in `apps/clientportal`.
+✓ DONE WHEN: tests in those packages exit 0, with boxes 1 to 6 and $75 / $175 credits asserted
+
+### [P1] Order page and super stack page: TEST then IMPL  [parallel]
+model: opus
+Files: `website/` only.
+✓ DONE WHEN: website tests exit 0 and a build with the flag off matches today's pages
+
+### [P2] Test-mode prices and coupons, 12-week practice run  [sequential after P1, no-delegate: Stripe test writes]
+✓ DONE WHEN: test clock shows every charge, box and credit correct for both kinds
+
+### [REVIEW] Code review  [sequential, last]
+model: opus
+- [ ] types pass, tests green, no dead imports, no secrets
+- [ ] contract above checked line by line
 - [ ] written summary and test plan (commit to main; this repo uses no PRs)
-✓ DONE WHEN: all boxes are checked and TJ says "Yes, deploy"
+✓ DONE WHEN: all boxes are checked and TJ has seen both pages
 
 ## First ambassador post with before and after pictures (draft)
 Needs before posting: the ambassador's written OK to use the pictures; both are that person and unedited; the time between them; whether the change came with medicine ordered through My4MLife. If it did not, the post must not suggest it did. My4MLife approves the final wording in writing (agreement section 6). No pounds, no medicine names.
