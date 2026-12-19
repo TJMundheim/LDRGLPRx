@@ -3,26 +3,28 @@
 ## Context
 TJ 2026-12-18: tee up (1) a GLP + tesamorelin package and (2) a super package of Reta + tesamorelin + Metabolic Push Patch for the morning of 2026-12-19. Review page with a cost calculator: `docs/plan/glp-packages/index.html`. Names and prices below are Claude's recommendations, not TJ's decisions. Marketing stays GLP-only through January 31, 2027; packages are an add-on, not a headline.
 
-## Recommended offer
-| Package | Auto-ship, every 4 weeks | One month |
-|---|---|---|
-| GLP Plus, semaglutide | $500 | $550 |
-| GLP Plus, tirzepatide | $525 | $575 |
-| GLP Plus, Reta | $570 | $620 |
-| GLP Complete (Reta + tesamorelin + Metabolic) | $999; patch set in boxes 1 and 2 of every 3 | auto-ship only |
+## Offer (TJ's tesamorelin numbers; package prices follow from them)
+TJ: pharmacy supply is settled ("We're good"); cost $58 per 10 mg vial; price $200; $25 off for auto-ship and for a first purchase; $25 ambassador pay on every purchase. Discounts don't stack (first auto-ship order = $175).
 
-- Rule: GLP auto-ship price + $225. One month is $50 more, same as today's GLP rule.
-- Left per payment before tesamorelin cost, after card fee and $50 ambassador pay: $335 / $334 / $353.
-- GLP Complete, 12 weeks: $2,997 in; $1,479 left before 3 x tesamorelin cost, after $350 ambassador pay. A patch box leaves $355 and a no-patch box $770, each before tesamorelin, so canceling early never leaves a loss while tesamorelin costs under $355 per 4 weeks.
-- Apart on auto-ship (tesamorelin assumed $249): $3,172 per 12 weeks.
-- No stacking with the New Year $50, patch $100 or codes. Ambassador pay follows the signed agreement: $50 per GLP payment, $100 per patch set shipped.
-- Excluded: medicine shipping, physician review, labs.
+| Every 4 weeks | One month | Auto-ship |
+|---|---|---|
+| Tesamorelin | $200 | $175 |
+| GLP Plus, semaglutide | $525 | $450 |
+| GLP Plus, tirzepatide | $550 | $475 |
+| GLP Plus, Reta | $595 | $520 |
+| GLP Complete (proposed) | auto-ship only | $899; patch set in boxes 1 and 2 of every 3 |
+
+- Tesamorelin alone on auto-ship, after card fee and $25 ambassador pay: 1 vial +$87, 2 vials +$29, 3 vials -$29, 6 vials -$203.
+- To keep about $87 at the same terms: list $200 for 1 vial, $260 for 2, $320 for 3.
+- GLP Complete was $999 in the first draft. At $175 tesamorelin the parts cost $2,950 per 12 weeks on auto-ship, so $999 ($2,997) would cost MORE than buying apart. $899 ($2,697) saves $253.
+- Excluded: medicine shipping, physician review, labs, syringes.
 
 ## Gate: TJ answers before any build
-1. Pharmacy confirms it can lawfully supply tesamorelin, which product, under what license. FDA's deemed-BLA list includes tesamorelin acetate (Egrifta, 022505), checked in the PDF 2026-12-18; FDA's March 2020 notice says listed products are not eligible for the 503A/503B exemptions. Backup to ask about: sermorelin (needs its own evidence and wording; legal status not checked).
-2. Cost per 4 weeks, daily dose, syringes.
-3. Physician: start together or GLP first; baseline and follow-up labs (blood sugar, IGF-1); who pays.
-4. Names, prices, where shown.
+1. Dose, and so vials per 4 weeks. This decides whether $200 works.
+2. Vial or pharmacy-filled syringes; supplies cost.
+3. Physician: start together or GLP first; labs (blood sugar, IGF-1) and who pays.
+4. GLP Complete price. Whether the first-purchase $25 ends January 10 like the GLP offer.
+5. Ambassador agreement AA-2026-12 covers only GLPs and Push Patch; add tesamorelin $25 before paying it.
 
 ## Evidence limits for copy
 - Egrifta label: for adults with HIV and lipodystrophy; not for weight loss. Visceral fat about -18% and -14% at 26 weeks in two trials; regained after stopping. Warnings: raised glucose and IGF-1, hypersensitivity. Contraindicated: active malignancy, pregnancy, pituitary disruption.
@@ -43,7 +45,7 @@ In `order-handler-core`, assert each 28-day payment ships GLP + tesamorelin, GLP
 
 ### [P1] TEST: ambassador credit  [parallel]
 model: sonnet
-Assert $50 per package payment plus $100 when that payment carries a patch set; $0 when refunded within 30 days.
+Assert $75 per package payment ($50 GLP + $25 tesamorelin) plus $100 when that payment carries a patch set; $0 when refunded within 30 days.
 ✓ DONE WHEN: the new tests exist and fail only on missing behavior
 
 ### [P2] IMPL: skus, quotes, Stripe prices script  [sequential after P1]
