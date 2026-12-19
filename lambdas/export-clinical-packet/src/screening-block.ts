@@ -42,8 +42,16 @@ export function screeningRows(raw: unknown): { rows: Row[]; footer: string } {
 const show = (v: unknown): string =>
   Array.isArray(v) ? v.map(show).join(', ') : v && typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join('; ') : String(v ?? '—');
 
+/** GLP records saved before 2026-12-19 also carry patch-lane fields for questions a GLP patient never sees (they read "seizures: true; pacemaker: true;
+ *  pregnant: true"). Never print them. Only a super stack (glp1-super-screen-v1) really asks about a suitable patch area. */
+const glpScreen = (v: unknown): unknown => {
+  if (!v || typeof v !== 'object') return v;
+  const { answers: _a, placement: _p, suitableArea, ...asked } = v as Record<string, unknown>;
+  return asked['version'] === 'glp1-super-screen-v1' ? { ...asked, suitableArea } : asked;
+};
+
 /** Remaining screening answers (pushPatch removed) as label/value rows; empty when nothing remains. */
-export const answerRows = (answers: Record<string, unknown>): Row[] => Object.entries(answers).map(([k, v]): Row => [k, show(v)]);
+export const answerRows = (answers: Record<string, unknown>): Row[] => Object.entries(answers).map(([k, v]): Row => [k, show(k === 'glp1' ? glpScreen(v) : v)]);
 
 /** Ship-to lines (plain text) from the encounter's shipTo; empty when absent. */
 export function shipToLines(raw: unknown): string[] {
