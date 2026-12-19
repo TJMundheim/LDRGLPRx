@@ -98,6 +98,27 @@ describe('quote mode', () => {
     expect(JSON.parse(r.body)).toEqual({ skuId: SKU, listCents: 79500, amountCents: 69500, discountCents: 10000 });
     expect(r.body).not.toMatch(/ANN/i);
   });
+  it('auto-ship: $100 off, renewal price returned, same on any date', async () => {
+    const b = JSON.parse((await quote({ autoShip: true })).body);
+    expect(b).toEqual({ skuId: SKU, listCents: 79500, amountCents: 69500, discountCents: 10000, renewalCents: 69500 });
+    vi.setSystemTime(new Date('2027-03-01T00:00:00Z'));
+    expect(JSON.parse((await quote({ autoShip: true })).body).amountCents).toBe(69500);
+  });
+  it('auto-ship + ambassador ref is still $100 (not $200), ref not echoed', async () => {
+    promoListMock.mockResolvedValue({ data: [row({ id: 'promo_a', code: 'ANN', metadata: AMB })] });
+    const r = await quote({ autoShip: true, ref: 'ann' });
+    expect(JSON.parse(r.body).amountCents).toBe(69500);
+    expect(r.body).not.toMatch(/ANN/i);
+  });
+  it('auto-ship + typed code: 400; auto-ship + non-ambassador partner: 400', async () => {
+    const a = await quote({ autoShip: true, promoCode: 'SAVE295' });
+    expect([a.statusCode, JSON.parse(a.body).error]).toEqual([400, "Codes can't be combined with auto-ship."]);
+    promoListMock.mockResolvedValue({ data: [row({ id: 'promo_h', code: 'HERITAGE', metadata: { partner: 'true', clientDiscount: '0' } })] });
+    expect((await quote({ autoShip: true, ref: 'heritage' })).statusCode).toBe(400);
+  });
+  it('without autoShip nothing changes: no renewalCents', async () => {
+    expect(JSON.parse((await quote()).body)).not.toHaveProperty('renewalCents');
+  });
   it('unknown ref gives list price', async () => {
     expect(JSON.parse((await quote({ ref: 'ZZZ' })).body)).toMatchObject({ amountCents: 79500, discountCents: 0 });
   });

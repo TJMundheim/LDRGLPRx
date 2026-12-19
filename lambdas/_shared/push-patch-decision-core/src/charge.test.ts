@@ -231,6 +231,24 @@ describe('chargeApprovedOrder', () => {
     expect(stripe.subscriptions.create).not.toHaveBeenCalled();
     reviewed();
   });
+  const ppAuto = { ...ppQuote, promotionCodeId: undefined, promoCode: undefined, priceId: 'price_ppr', listCents: 65000, amountCents: 55000, renewalCents: 55000, autoShip: true, intervalDays: 42, offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', partnerRef: 'ANN' };
+  it('patch auto-ship: $100 forever coupon on the subscription, Genesis lane (no manual/product), partnerRef kept for renewals', async () => {
+    item = enc({ quote: ppAuto }); stripe.invoices.createPreview.mockResolvedValue({ total: 55000 });
+    stripe.subscriptions.create.mockResolvedValue({ id: 'sub_p', status: 'active', latest_invoice: { id: 'in_p', amount_paid: 55000 } });
+    stripe.coupons.retrieve.mockResolvedValue({ duration: 'forever', valid: true, amount_off: 10000 });
+    expect(await run()).toMatchObject({ kind: 'paid', amountCents: 55000, subscriptionId: 'sub_p' });
+    const p = stripe.subscriptions.create.mock.calls[0][0];
+    expect(p.discounts).toEqual([{ coupon: 'patch-autoship-100' }]);
+    expect(p.items).toEqual([{ price: 'price_ppr' }]);
+    expect(p.metadata).toMatchObject({ kind: 'approval-charge', lane: 'push-patch', skuIds: 'push-patch-nad-ghk', partnerRef: 'ANN' });
+    expect(p.metadata.fulfillment).toBeUndefined(); expect(p.metadata.product).toBeUndefined();
+  });
+  it.each([['a $50 coupon', { duration: 'forever', valid: true, amount_off: 5000 }], ['not forever', { duration: 'once', valid: true, amount_off: 10000 }]])('patch auto-ship: %s goes to needs-review before any charge', async (_n, c) => {
+    item = enc({ quote: ppAuto }); stripe.coupons.retrieve.mockResolvedValue(c);
+    expect(await run()).toMatchObject({ kind: 'needs-review' });
+    expect(stripe.subscriptions.create).not.toHaveBeenCalled();
+    reviewed();
+  });
   it('auto-ship without an offer carries no discounts', async () => {
     item = enc({ quote: glQuote });
     await run();

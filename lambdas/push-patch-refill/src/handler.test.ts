@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const auth = vi.hoisted(() => ({ value: null as any, enc: undefined as any, rxMissing: [] as string[], coupon: { duration: 'forever', valid: true, amount_off: 5000 } as any, prices: {} as Record<string, any> }));
+const auth = vi.hoisted(() => ({ value: null as any, enc: undefined as any, rxMissing: [] as string[], promoRows: null as any, promoErr: false, coupon: { duration: 'forever', valid: true, amount_off: 5000 } as any, prices: {} as Record<string, any> }));
 const sent = vi.hoisted(() => ({ create: vi.fn(), change: vi.fn(), setShip: vi.fn() }));
 vi.mock('@my4mlife/push-patch-decision-core', () => ({
   getRefillAuth: async () => (auth.value ? { auth: auth.value, encounter: auth.enc ?? { shipTo: { name: 'Paul Secret', line1: '123 Hidden Rd', city: 'Austin', state: 'TX', postalCode: '78701' } } } : null),
@@ -15,12 +15,13 @@ vi.mock('@my4mlife/push-patch-checkout', () => ({
   pushPatchEntry: (sku: string) => ({ priceId: `price_one_${sku}` }),
   rxRefillPriceId: (p: string, k: string) => (auth.rxMissing.includes(k) ? undefined : `price_rx_${p}_${k}`),
   isGlp1Sku: (s: string) => s.startsWith('glp1-'),
+  PATCH_AUTOSHIP_OFFER: { offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true },
   GLP_AUTOSHIP_OFFER: { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true },
   isRecurringCoupon: (c: any, n: number) => !!c && c.duration === 'forever' && c.valid !== false && c.amount_off === n,
 }));
 vi.mock('./contact', () => ({ loadContact: async () => ({ email: 'p@example.com', firstName: 'Paul' }) }));
 vi.mock('@my4mlife/stripe-client', () => ({
-  getStripeClient: async () => ({ coupons: { retrieve: async () => { if (auth.coupon === 'missing') throw new Error('No such coupon'); return auth.coupon; } }, prices: { retrieve: async (id: string) => { if (auth.prices[id] === 'missing') throw new Error('No such price'); return auth.prices[id] ?? { unit_amount: id.startsWith('price_rx_') ? 12500 : 65000 }; } }, checkout: { sessions: { create: sent.create } } }),
+  getStripeClient: async () => ({ promotionCodes: { list: async ({ code }: any) => { if (auth.promoErr) throw new Error('stripe down'); return { data: auth.promoRows ?? [{ code, active: true, metadata: { partner: 'true' } }] }; } }, coupons: { retrieve: async () => { if (auth.coupon === 'missing') throw new Error('No such coupon'); return auth.coupon; } }, prices: { retrieve: async (id: string) => { if (auth.prices[id] === 'missing') throw new Error('No such price'); return auth.prices[id] ?? { unit_amount: id.startsWith('price_rx_') ? 12500 : 65000 }; } }, checkout: { sessions: { create: sent.create } } }),
 }));
 vi.mock('./sig', async (orig) => ({ ...(await orig<typeof import('./sig')>()), hmacKey: async () => 'k' }));
 
@@ -33,7 +34,7 @@ const get = (q: Record<string, string>) => handler({ queryStringParameters: q, r
 const post = (f: Record<string, string>) => handler({ body: new URLSearchParams(f).toString(), requestContext: { http: { method: 'POST' } } });
 const active = () => ({ status: 'active', sku: 'push-patch-wolverine', refillsAuthorized: 8, refillsUsed: 0, expiresAt: '2999-01-01T00:00:00Z', mode: 'on-demand', partnerRef: 'GLOW' });
 
-beforeEach(() => { auth.value = active(); sent.create.mockReset(); sent.change.mockReset(); sent.setShip.mockReset(); auth.enc = undefined; auth.rxMissing = []; auth.coupon = { duration: 'forever', valid: true, amount_off: 5000 }; auth.prices = {}; process.env.STRIPE_MODE = 'test'; });
+beforeEach(() => { auth.value = active(); sent.create.mockReset(); sent.change.mockReset(); sent.setShip.mockReset(); auth.enc = undefined; auth.rxMissing = []; auth.promoRows = null; auth.promoErr = false; auth.coupon = { duration: 'forever', valid: true, amount_off: 5000 }; auth.prices = {}; process.env.STRIPE_MODE = 'test'; });
 
 describe('GET', () => {
   it('403 friendly page for a bad signature', async () => {
@@ -371,5 +372,71 @@ describe('GLP auto-ship reorder: $50 off every order', () => {
     auth.value = { ...glp(), sku: 'push-patch-wolverine', product: undefined, fulfillment: undefined, intervalDays: undefined };
     await post({ ...link(), mode: 'auto', ...answers });
     for (const c of sent.create.mock.calls) expect(c[0].discounts).toBeUndefined();
+  });
+});
+
+describe('Push Patch reorder auto-ship: $100 off every order', () => {
+  const pp = (o: any = {}) => ({ ...active(), partnerRef: undefined, ...o });
+  const answers = { change: 'no', addr: 'no' };
+  const CHECKED = /<input type="radio"[^>]* checked/;
+  beforeEach(() => { auth.coupon = { duration: 'forever', valid: true, amount_off: 10000 }; sent.create.mockResolvedValue({ url: 'https://checkout.stripe.com/p' }); });
+
+  it('no partner: both prices shown, nothing pre-selected', async () => {
+    auth.value = pp();
+    const b = (await get(link())).body;
+    expect(b).toContain('Auto-ship every 6 weeks: $550 every 6 weeks, $100 off every order');
+    expect(b).toContain('Just one box: $650');
+    expect(b).not.toMatch(CHECKED);
+  });
+  it('auto-ship carries the $100 forever coupon on the subscription; key changes with it; one box has none', async () => {
+    auth.value = pp();
+    await post({ ...link(), mode: 'auto', ...answers }); await post({ ...link(), mode: 'one', ...answers });
+    const [auto, one] = sent.create.mock.calls;
+    expect(auto[0].discounts).toEqual([{ coupon: 'patch-autoship-100' }]);
+    expect(auto[0].line_items[0].price).toBe('price_refill_push-patch-wolverine');
+    expect(auto[1].idempotencyKey).toContain('patch-autoship-100');
+    expect(one[0].discounts).toBeUndefined();
+  });
+  it.each([['missing', 'missing'], ['not forever', { duration: 'once', valid: true, amount_off: 10000 }], ['a $50 coupon', { duration: 'forever', valid: true, amount_off: 5000 }]])('coupon %s: no checkout, friendly page', async (_n, c) => {
+    auth.value = pp(); auth.coupon = c;
+    const r = await post({ ...link(), mode: 'auto', ...answers });
+    expect(r.body).toContain('We need to check your refill price'); expect(sent.create).not.toHaveBeenCalled();
+  });
+  it('ambassador: same as no partner', async () => {
+    auth.value = pp({ partnerRef: 'ANN' }); auth.promoRows = [{ code: 'ANN', active: true, metadata: { partner: 'true', type: 'ambassador' } }];
+    expect((await get(link())).body).toContain('$100 off every order');
+    await post({ ...link(), mode: 'auto', ...answers });
+    expect(sent.create.mock.calls[0][0].discounts).toEqual([{ coupon: 'patch-autoship-100' }]);
+  });
+  it('non-ambassador partner (Heritage) or an unknown code: exactly as today (pre-selected, list auto price, no coupon)', async () => {
+    for (const rows of [[{ code: 'HERITAGE', active: true, metadata: { partner: 'true' } }], []]) {
+      auth.value = pp({ partnerRef: 'HERITAGE' }); auth.promoRows = rows; sent.create.mockClear();
+      const b = (await get(link())).body;
+      expect(b).toContain('$650 per box'); expect(b).toContain('Auto-ship every 6 weeks (recommended)'); expect(b).toMatch(CHECKED);
+      await post({ ...link(), mode: 'auto', ...answers });
+      expect(sent.create.mock.calls[0][0].discounts).toBeUndefined();
+    }
+  });
+  it('special price: exactly as today, never the coupon', async () => {
+    const SP = { amountCents: 50000, onceId: 'price_sp_once', recurringId: 'price_sp_rec' };
+    auth.value = pp({ specialPrice: SP });
+    auth.prices.price_sp_once = { active: true, currency: 'usd', unit_amount: 50000, recurring: null, metadata: { product: 'push-patch-wolverine' } };
+    auth.prices.price_sp_rec = { active: true, currency: 'usd', unit_amount: 50000, recurring: { interval: 'day', interval_count: 42 }, metadata: { product: 'push-patch-wolverine' } };
+    const b = (await get(link())).body;
+    expect(b).toContain('$500 per box'); expect(b).toMatch(CHECKED); expect(b).not.toContain('off every order');
+    await post({ ...link(), mode: 'auto', ...answers });
+    expect(sent.create.mock.calls[0][0].discounts).toBeUndefined();
+  });
+  it('a Stripe error on the partner lookup: nothing charged, friendly page', async () => {
+    auth.value = pp({ partnerRef: 'ANN' }); auth.promoErr = true;
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const r = await post({ ...link(), mode: 'auto', ...answers });
+    expect(r.body).toContain('Nothing was charged'); expect(sent.create).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it('already on auto-ship: only one box, no discount text', async () => {
+    auth.value = pp({ mode: 'auto', subscriptionId: 'sub_1' });
+    const b = (await get(link())).body;
+    expect(b).not.toContain('Auto-ship every'); expect(b).toContain('$650 per box');
   });
 });

@@ -25,6 +25,8 @@ export interface PreIntakeBody extends HealthFields {
   skuId: string;
   screening: unknown;
   testToken?: unknown;
+  /** Push Patch auto-ship (a new set every 6 weeks); absent = one set. */
+  autoShip: boolean;
 }
 
 export type ValidationResult = { ok: true; body: PushPatchBody } | { ok: false; error: string };
@@ -93,7 +95,8 @@ export function validatePreIntake(raw: unknown): PreIntakeResult {
   const skuId = str(r.skuId, 80);
   if (!skuId || !isPushPatchSku(skuId)) return { ok: false, error: 'skuId must be a push-patch blend' };
   if (!r.screening || typeof r.screening !== 'object') return { ok: false, error: 'screening required' };
+  if (r.autoShip !== undefined && typeof r.autoShip !== 'boolean') return { ok: false, error: 'autoShip must be true or false' };
   const h = validateHealth(r);
   if (!h.ok) return h;
-  return { ok: true, body: { email, firstName, lastName, skuId, screening: r.screening, ...h.fields, ...(r.testToken === undefined ? {} : { testToken: r.testToken }) } };
+  return { ok: true, body: { email, firstName, lastName, skuId, screening: r.screening, autoShip: r.autoShip === true, ...h.fields, ...(r.testToken === undefined ? {} : { testToken: r.testToken }) } };
 }

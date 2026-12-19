@@ -8,7 +8,7 @@ vi.mock('@aws-sdk/lib-dynamodb', () => ({
   UpdateCommand: class { __t = 'Update'; constructor(public input: any) {} },
 }));
 vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class { constructor(_: any) {} } }));
-const retrieve = vi.fn(); const subCancel = vi.fn(); const getStripeClient = vi.fn();
+const retrieve = vi.fn(); const subCancel = vi.fn(); const subUpdate = vi.fn(); const getStripeClient = vi.fn();
 vi.mock('@my4mlife/stripe-client', () => ({ getStripeClient: (...a: any[]) => getStripeClient(...a) }));
 const pickProvider = vi.fn();
 vi.mock('./signing-provider', () => ({ pickProvider: (...a: any[]) => pickProvider(...a) }));
@@ -38,7 +38,7 @@ const updates = () => ddbSend.mock.calls.map((c) => c[0]).filter((c) => c.__t ==
 
 beforeEach(() => {
   vi.clearAllMocks(); claimed = false; stamped = false;
-  getStripeClient.mockResolvedValue({ checkout: { sessions: { retrieve } }, subscriptions: { cancel: subCancel }, promotionCodes: { retrieve: vi.fn() } });
+  getStripeClient.mockResolvedValue({ checkout: { sessions: { retrieve } }, subscriptions: { cancel: subCancel, update: subUpdate }, promotionCodes: { retrieve: vi.fn() } });
   retrieve.mockResolvedValue({ mode: 'setup', metadata: { partnerRef: 'ACME' } });
   pickProvider.mockResolvedValue({ id: 'molina', name: 'Oscar Molina' });
   chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents: 40000, invoiceId: 'in_1' });
@@ -48,6 +48,53 @@ beforeEach(() => {
   grantRefills.mockResolvedValue(undefined);
   for (const f of Object.values(m)) f.mockResolvedValue(undefined);
   vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+describe('new flow: patch auto-ship', () => {
+  const patchAuto = (o: any = {}) => encOf({ quote: quote({ autoShip: true, intervalDays: 42, listCents: 65000, amountCents: 55000, renewalCents: 55000, offerId: 'patch-autoship-100', ...o }) });
+  beforeEach(() => { subUpdate.mockResolvedValue({}); chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents: 55000, invoiceId: 'in_p', subscriptionId: 'sub_p' }); });
+  it('grants auto refills with the subscription id, fulfils once, emails the auto-ship price every 42 days', async () => {
+    seed(patchAuto());
+    expect(await decide({ ...ARGS, action: 'approve', refills: 3 })).toMatchObject({ kind: 'approved', charge: 'paid' });
+    expect(grantRefills.mock.calls[0][2]).toMatchObject({ refillsAuthorized: 3, mode: 'auto', subscriptionId: 'sub_p', sku: 'push-patch-bpc-nad-ghk' });
+    expect(grantRefills.mock.calls[0][2].fulfillment).toBeUndefined(); // Genesis, not the manual pharmacy lane
+    expect(fulfillPushPatch).toHaveBeenCalledTimes(1);
+    expect(m.sendApprovedCharged).toHaveBeenCalledWith('j@example.com', 'Jane', 'push-patch-bpc-nad-ghk', 55000, { autoShip: true, intervalDays: 42, renewalCents: 55000, autoShipPrice: true });
+    expect(subUpdate).not.toHaveBeenCalled(); expect(m.alertTj).not.toHaveBeenCalled();
+  });
+  it('approved with zero refills: the subscription is set to end at period end, never billed for a set that cannot ship', async () => {
+    seed(patchAuto());
+    await decide({ ...ARGS, action: 'approve', refills: 0 });
+    expect(grantRefills).not.toHaveBeenCalled();
+    expect(subUpdate).toHaveBeenCalledWith('sub_p', { cancel_at_period_end: true });
+    expect(m.sendApprovedCharged.mock.calls[0][4]).toMatchObject({ autoShip: false, singleOrder: true }); // never promises a next order
+    expect(m.alertTj).not.toHaveBeenCalled(); // zero refills is the physician's choice
+  });
+  it('refill grant failure: ended, patient told single order, owner alerted even though ending succeeded', async () => {
+    seed(patchAuto()); grantRefills.mockRejectedValue(new Error('no'));
+    await decide({ ...ARGS, action: 'approve' });
+    expect(subUpdate).toHaveBeenCalledWith('sub_p', { cancel_at_period_end: true });
+    expect(m.sendApprovedCharged.mock.calls[0][4]).toMatchObject({ autoShip: false, singleOrder: true });
+    expect(m.alertTj).toHaveBeenCalledWith(expect.stringContaining('Auto-ship ended'), expect.stringContaining('auto-ship was ended'), true);
+  });
+  it('GLP auto-ship gets the same treatment on a failed grant', async () => {
+    seed(encOf({ lane: 'glp1', sku: 'glp1-sema', quote: quote({ lane: 'glp1', skuId: 'glp1-sema', autoShip: true }) }));
+    chargeApprovedOrder.mockResolvedValue({ kind: 'paid', amountCents: 27500, invoiceId: 'in_g', subscriptionId: 'sub_g' }); grantRefills.mockRejectedValue(new Error('no'));
+    await decide({ ...ARGS, action: 'approve', dose: '0.25 mg' });
+    expect(subUpdate).toHaveBeenCalledWith('sub_g', { cancel_at_period_end: true });
+    expect(m.sendApprovedCharged.mock.calls[0][4]).toMatchObject({ autoShip: false, singleOrder: true });
+  });
+  it('failing to end it alerts the owner', async () => {
+    seed(patchAuto()); subUpdate.mockRejectedValue(new Error('stripe')); 
+    await decide({ ...ARGS, action: 'approve', refills: 0 });
+    expect(m.alertTj).toHaveBeenCalledWith(expect.stringContaining('Auto-ship could not be ended'), expect.any(String), true);
+    expect(m.sendApprovedCharged.mock.calls[0][4]).toEqual(expect.objectContaining({ autoShip: false })); // not ended: promise nothing
+    expect(m.sendApprovedCharged.mock.calls[0][4].singleOrder).toBeUndefined();
+  });
+  it('one-set patch orders never touch a subscription', async () => {
+    seed(encOf()); await decide({ ...ARGS, action: 'approve', refills: 0 });
+    expect(subUpdate).not.toHaveBeenCalled();
+  });
 });
 
 describe('new flow: approve', () => {

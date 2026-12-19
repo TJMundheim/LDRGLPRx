@@ -5,7 +5,8 @@ vi.mock('@aws-sdk/client-dynamodb', () => ({ DynamoDBClient: class {} }));
 vi.mock('@aws-sdk/lib-dynamodb', () => ({ DynamoDBDocumentClient: { from: () => ({ send: async () => ({}) }) }, UpdateCommand: class { constructor(public i: any) {} } }));
 vi.mock('./emails', () => ({ sendWelcome: async () => {}, sendGlp1Welcome: h.welcome, sendGlp1OrderEmail: h.glp }));
 vi.mock('./genesis-order', () => ({ sendGenesisOrder: h.order }));
-vi.mock('./refill-auth', () => ({ recordShipment: async () => {} }));
+const ship = vi.hoisted(() => vi.fn());
+vi.mock('./refill-auth', () => ({ recordShipment: ship }));
 
 import { fulfillPushPatch, fulfillGlp1 } from './fulfill';
 
@@ -26,6 +27,14 @@ describe('fulfillPushPatch test mode', () => {
     await Promise.all(fulfillPushPatch(base({ sessionId: 's' }, { metadata: { test_price: 'true' } })));
     expect(h.order.mock.calls[0][0]).toMatchObject({ testOrder: true });
     expect(h.order.mock.calls[0][0].tjOnly).toBeFalsy();
+  });
+});
+
+describe('fulfillPushPatch reorder reminders', () => {
+  it.each([[true, false], [false, true], [undefined, true]])('quote autoShip %s -> reminders %s', async (autoShip, reminders) => {
+    ship.mockClear();
+    await Promise.all(fulfillPushPatch({ ...base({ sessionId: 's', ...(autoShip === undefined ? {} : { quote: { autoShip } }) }), granted: true }));
+    expect(ship).toHaveBeenCalledWith('c', 'e', expect.any(Date), reminders);
   });
 });
 

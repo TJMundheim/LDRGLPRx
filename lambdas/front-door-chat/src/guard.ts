@@ -16,11 +16,18 @@ const URL_RE = /\bhttps?:\/\/[^\s<>()\[\]"']+|(?<![\w/])\/[a-z0-9][a-z0-9/-]*/gi
 
 /** Only $249 (live visits), $125 (Biome NS Rx, 30-day), $325/$350/$395 (Sema, Tirzep, Reta, one month) and $275/$300/$345 (the same on auto-ship) are published; any other figure is invented. */
 const PRICE_RE = /\$\s?(?!249\b|125\b|325\b|350\b|395\b|275\b|300\b|345\b)\d[\d,]*/;
-/** $50 is published only as the auto-ship price break ("$50 off", "saves you $50"): excused in a sentence that says "auto-ship" and not "first". */
+/** $50 is published only as the GLP auto-ship price break ("$50 off", "saves you $50"): excused in a sentence that says "auto-ship" and not "first".
+ *  $100 is published only as the Push Patch auto-ship price break: the same sentence must also say "patch". */
 const AUTOSHIP_RE = /auto[-\s]?ship/i;
-const FIFTY_OFF_RE = /\$\s?50(?=\s+(?:off|less)\b)|(?<=\bsav(?:e|es|ing)\s+(?:you\s+)?)\$\s?50\b(?![,.]?\d)/gi;
+const OFF_RE = (n: number) => new RegExp(`\\$\\s?${n}(?=\\s+(?:off|less)\\b)|(?<=\\bsav(?:e|es|ing)\\s+(?:you\\s+)?)\\$\\s?${n}\\b(?![,.]?\\d)`, 'gi');
+const FIFTY_OFF_RE = OFF_RE(50);
+const HUNDRED_OFF_RE = OFF_RE(100);
 const priceCheckText = (t: string): string =>
-  t.split(/(?<=[.!?])\s+|\n/).map((x) => (AUTOSHIP_RE.test(x) && !/\bfirst\b/i.test(x) ? x.replace(FIFTY_OFF_RE, '') : x)).join(' ');
+  t.split(/(?<=[.!?])\s+|\n/).map((x) => {
+    if (!AUTOSHIP_RE.test(x) || /\bfirst\b/i.test(x)) return x;
+    const y = x.replace(FIFTY_OFF_RE, '');
+    return /\bpatch(es)?\b/i.test(x) ? y.replace(HUNDRED_OFF_RE, '') : y;
+  }).join(' ');
 
 const FORBIDDEN: Array<[RegExp, string]> = [
   // Rx formula ingredients are only forbidden when tied to Biome NS Rx / Gut-Brain Rx in the same reply.

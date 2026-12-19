@@ -1,5 +1,5 @@
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { pushPatchEntry, refillPriceId, rxRefillPriceId, isGlp1Sku, GLP_AUTOSHIP_OFFER, isRecurringCoupon } from '@my4mlife/push-patch-checkout';
+import { pushPatchEntry, refillPriceId, rxRefillPriceId, isGlp1Sku, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER, isRecurringCoupon, type Offer } from '@my4mlife/push-patch-checkout';
 import type { SpecialPrice } from './special-price';
 
 export type Mode = 'auto' | 'one';
@@ -13,14 +13,15 @@ const priceFor = (sku: string, mode: Mode, product?: string): string | undefined
 export const hasPrice = (sku: string, mode: Mode, product?: string): boolean => !!priceFor(sku, mode, product);
 
 // product = manual-pharmacy Rx catalog id (e.g. gut-brain-rx); absent = Push Patch.
-export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string; special?: SpecialPrice }
+export interface Input { contactId: string; encounterId: string; sku: string; email: string; partnerRef?: string; mode: Mode; product?: string; special?: SpecialPrice; patchDiscount?: boolean }
 const specialId = (i: Input): string | undefined => (i.special ? (i.mode === 'auto' ? i.special.recurringId : i.special.onceId) : undefined);
-/** GLP auto-ship at list price (no special price) carries the $50 forever coupon on the subscription, so every refill is discounted. */
-export const autoshipCoupon = (i: Pick<Input, 'mode' | 'product' | 'special'>): string | undefined =>
-  i.mode === 'auto' && !i.special && isGlp1Sku(i.product ?? '') ? GLP_AUTOSHIP_OFFER.couponId : undefined;
+/** The auto-ship offer a reorder gets: GLP at list ($50), Push Patch at list when the patient is eligible ($100). Special prices and Gut-Brain Rx get none. */
+export const autoshipOffer = (i: Pick<Input, 'mode' | 'product' | 'special' | 'patchDiscount'>): Offer | undefined =>
+  i.mode !== 'auto' || i.special ? undefined : isGlp1Sku(i.product ?? '') ? GLP_AUTOSHIP_OFFER : !i.product && i.patchDiscount ? PATCH_AUTOSHIP_OFFER : undefined;
+export const autoshipCoupon = (i: Pick<Input, 'mode' | 'product' | 'special' | 'patchDiscount'>): string | undefined => autoshipOffer(i)?.couponId;
 /** The coupon must really be a valid forever coupon of the shared amount, or no checkout is created (never a full-price subscription). */
-export async function autoshipCouponOk(): Promise<boolean> {
-  try { return isRecurringCoupon(await (await getStripeClient()).coupons.retrieve(GLP_AUTOSHIP_OFFER.couponId), GLP_AUTOSHIP_OFFER.amountOffCents); } catch { return false; }
+export async function autoshipCouponOk(offer: Offer): Promise<boolean> {
+  try { return isRecurringCoupon(await (await getStripeClient()).coupons.retrieve(offer.couponId), offer.amountOffCents); } catch { return false; }
 }
 export const usdLabel = (cents: number): string => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 

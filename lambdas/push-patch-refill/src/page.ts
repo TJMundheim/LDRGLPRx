@@ -23,6 +23,8 @@ export interface Choice {
   rx?: { intervalDays: number; needAddress: boolean };
   // GLP reorder: both prices shown, nothing pre-selected on a fresh choice. off = the auto-ship discount label ('' for a special price, which has no coupon).
   glp?: { one?: string; auto?: string; off?: string };
+  // Push Patch reorder with the auto-ship $100: same idea, nothing pre-selected.
+  patch?: { one?: string; auto?: string; off?: string };
 }
 
 const radio = (name: string, value: string, label: string, form: Record<string, string>, dflt = false) =>
@@ -65,12 +67,15 @@ export const choose = (a: Choice): string => {
       radio('mode', 'one', oneLabel, f, !a.hasAuto) + `</fieldset>` + health + addr +
       `<button type="submit">Continue to secure checkout</button></form><p><small>Cancel anytime: reply to any email from us.</small></p>${rx.needAddress ? '' : TOGGLE}`);
   }
+  const p = a.patch;
+  const autoLabel = p ? `Auto-ship every 6 weeks${p.auto ? `: ${esc(p.auto)} every 6 weeks${p.off ? `, ${esc(p.off)} off every order` : ''}` : ''}` : 'Auto-ship every 6 weeks (recommended)';
+  const oneLabel = p ? `Just one box${p.one ? `: ${esc(p.one)}` : ''}` : 'Just one box';
   return page(`Your next ${a.blend} box`,
     err +
-    `<p>One six-patch box${price}.</p><form method="post" action="">${hidden}` +
+    `<p>One six-patch box${p ? '' : price}.</p><form method="post" action="">${hidden}` +
     `<fieldset><legend>How would you like it?</legend>` +
-    (a.hasAuto ? radio('mode', 'auto', 'Auto-ship every 6 weeks (recommended)', f, true) : '') +
-    radio('mode', 'one', 'Just one box', f, !a.hasAuto) + `</fieldset>` + health +
+    (a.hasAuto ? radio('mode', 'auto', autoLabel, f, !p) : '') +
+    radio('mode', 'one', oneLabel, f, !a.hasAuto) + `</fieldset>` + health +
     `<fieldset><legend>Has your shipping address changed since your last order?</legend>` +
     radio('addr', 'no', 'No', f) + `<p><small>We'll ship to ${where}.</small></p>` + radio('addr', 'yes', 'Yes', f) + addressBlock(f) + `</fieldset>` +
     `<button type="submit">Continue to secure checkout</button></form><p><small>Cancel anytime: reply to any email from us.</small></p>${TOGGLE}`);

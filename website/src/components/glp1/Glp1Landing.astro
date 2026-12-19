@@ -32,7 +32,11 @@ const BENEFITS: Record<string, string> = {
     try {
       var r = (new URL(location.href).searchParams.get('ref') || '').trim().toUpperCase();
       if (!/^[A-Z0-9-]{2,30}$/.test(r)) return;
-      var v = JSON.stringify({ ref: r, exp: Date.now() + 90 * 864e5 });
+      var o = { ref: r, exp: Date.now() + 90 * 864e5 }, prev = null;
+      try { prev = JSON.parse(localStorage.getItem('pp-ref') || sessionStorage.getItem('pp-ref') || 'null'); } catch (e) {}
+      // Keep a known ambassador flag (the Push Patch page uses it to offer auto-ship) when the same ref is stored again. A different ref starts without one.
+      if (prev && prev.ref === r && prev.a === 1 && prev.exp > Date.now()) o.a = 1;
+      var v = JSON.stringify(o);
       try { localStorage.setItem('pp-ref', v); } catch (e) {}
       try { sessionStorage.setItem('pp-ref', v); } catch (e) {}
     } catch (e) {}

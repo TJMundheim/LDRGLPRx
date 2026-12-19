@@ -3,7 +3,7 @@ import prices from './push-patch-prices.json';
 import glp1 from './glp1-prices.json';
 import { buildOrderQuote, toQuoteMetadata, fromQuoteMetadata } from './order-quote';
 
-const pp = prices as unknown as { test: Record<string, string>; live: Record<string, string> };
+const pp = prices as unknown as { test: Record<string, string>; live: Record<string, string>; refill: { live: Record<string, string> } };
 const g = glp1 as unknown as { test: Record<string, string>; live: Record<string, string>; refill: { test: Record<string, string>; live: Record<string, string> } };
 
 describe('buildOrderQuote', () => {
@@ -13,8 +13,15 @@ describe('buildOrderQuote', () => {
     expect(q.intervalDays).toBeUndefined();
     expect(buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-motsc-ghk', mode: 'test' })!.amountCents).toBe(79500);
   });
-  it('push-patch never auto-ships', () => {
-    expect(buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-wolverine', mode: 'live', autoShip: true })!.autoShip).toBe(false);
+  it('push-patch auto-ship bills the 6-week refill price, no promo, renewal at the discounted price', () => {
+    const off = { offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true } as const;
+    const q = buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-wolverine', mode: 'live', autoShip: true, offer: off, partnerRef: 'ANN', promo: { promotionCodeId: 'p', code: 'C', couponId: 'co', amountOffCents: 5000 } })!;
+    expect(q).toMatchObject({ autoShip: true, intervalDays: 42, priceId: pp.refill.live['push-patch-wolverine'], listCents: 65000, amountCents: 55000, renewalCents: 55000, offerId: 'patch-autoship-100', partnerRef: 'ANN' });
+    expect(q.promotionCodeId).toBeUndefined();
+    expect(fromQuoteMetadata(toQuoteMetadata(q))).toEqual(q);
+  });
+  it('push-patch one set carries no auto-ship fields', () => {
+    expect(buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-wolverine', mode: 'live' })).toMatchObject({ autoShip: false });
   });
   it('GLP-1 one-time vs auto-ship', () => {
     const once = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live' })!;

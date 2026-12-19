@@ -154,7 +154,7 @@ export function buildApprovalSessionParams(quote: OrderQuote, i: ApprovalSession
   const wt = (u: string) => (i.walkthrough ? u.replace(/^(https?:\/\/[^/]+)/, '$1/walkthrough') : u);
   const usd = (cents: number) => '$' + (cents / 100).toFixed(2);
   // The signed consent says the refill price is shown at checkout, so auto-ship always states it (renewalCents when the quote has one, else list).
-  const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.renewalCents ?? quote.listCents)} every 4 weeks.` : '';
+  const refills = quote.autoShip ? ` Auto-ship refills are ${usd(quote.renewalCents ?? quote.listCents)} every ${(quote.intervalDays ?? 28) / 7} weeks.` : '';
   const metadata: Record<string, string> = {
     contactId: i.contactId,
     intakeId: i.intakeId,

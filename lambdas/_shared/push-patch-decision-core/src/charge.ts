@@ -157,7 +157,7 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
     if (!invoiceId && quote.autoShip) {
       // Creating the subscription charges at once, so price the first invoice beforehand. A missing total also refuses.
       const items = [{ price: quote.priceId }];
-      if (quote.renewalCents !== undefined) { // the quote promised discounted refills: the coupon must really repeat, or refuse before any charge
+      if (quote.renewalCents !== undefined) { // the quote promised discounted refills (GLP $50, Push Patch $100): the coupon must really repeat, or refuse before any charge
         const c = await stripe.coupons.retrieve(quote.couponId);
         if (c?.duration !== 'forever' || c?.valid === false || Number(c?.amount_off) !== Number(quote.listCents) - Number(quote.renewalCents))
           return alertReview('coupon-not-recurring', `Coupon ${quote.couponId} is not a valid forever coupon for the ${quote.renewalCents}-cent renewal price; no subscription was created.`);
@@ -167,7 +167,7 @@ export async function chargeApprovedOrder(a: { contactId: string; encounterId: s
       const sub = await stripe.subscriptions.create({
         customer, items, ...discounts, default_payment_method: enc.paymentMethodId, off_session: true,
         payment_behavior: 'error_if_incomplete', expand: ['latest_invoice'],
-        metadata: { ...meta, fulfillment: 'manual', product: quote.skuId, ...(quote.partnerRef ? { partnerRef: quote.partnerRef } : {}) },
+        metadata: { ...meta, ...(quote.lane === 'glp1' ? { fulfillment: 'manual', product: quote.skuId } : {}), ...(quote.partnerRef ? { partnerRef: quote.partnerRef } : {}) },
       }, idem('subscription'));
       return markPaid(Number(sub.latest_invoice?.amount_paid ?? quote.amountCents), idOf(sub.latest_invoice), sub.id);
     }

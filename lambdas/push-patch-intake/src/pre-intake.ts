@@ -13,6 +13,7 @@ import { reply } from './http';
 import { parseAttribution, withAttribution } from './attribution';
 import { parseHeard, withHeard } from './heard';
 import { lookupPartnerPromo, PARTNER_RETRY, type PartnerPromo } from './partner-ref';
+import { CONSENT_KEY_V3 } from './record';
 import { resolveRequestFlow, prepareApproval, WALKTHROUGH_EXPIRED } from './approval-session';
 
 export async function preIntake(event: APIGatewayProxyEventV2, origin?: string): Promise<APIGatewayProxyResultV2> {
@@ -24,7 +25,7 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
   if (lane === 'glp1') return preIntakeGlp1(event, raw, origin);
   const v = validatePreIntake(raw);
   if (!v.ok) return reply(400, { error: v.error }, origin);
-  const { screening, testToken, email, firstName, lastName, skuId, ...health } = v.body;
+  const { screening, testToken, email, firstName, lastName, skuId, autoShip, ...health } = v.body;
 
   const screened = evaluateScreening(screening);
   if (!screened.ok) return reply(screened.reason === 'not eligible' ? 403 : 400, { error: screened.reason }, origin);
@@ -35,9 +36,10 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
   if (flow.rejected) return reply(410, { error: WALKTHROUGH_EXPIRED }, origin);
   let params: unknown;
   let approvalStripe: { checkout: { sessions: { create: (p: never) => Promise<{ url?: string | null }> } } } | undefined;
+  if (autoShip && flow.flow !== 'charge-on-approval') return reply(503, { error: 'Auto-ship is not available right now.' }, origin); // auto-ship is only ever charged after approval
   if (flow.flow === 'charge-on-approval') {
     const a = await prepareApproval({
-      lane: 'push-patch', skuId, mode: flow.mode, walkthrough: flow.walkthrough, walkthroughToken: flow.token, raw, contactId, intakeId,
+      lane: 'push-patch', skuId, autoShip, mode: flow.mode, walkthrough: flow.walkthrough, walkthroughToken: flow.token, raw, contactId, intakeId,
       screenMeta: screened.metadata, email, firstName, phone: health.phone,
     });
     if (!a.ok) return reply(a.status, { error: a.error }, origin);
@@ -60,6 +62,8 @@ export async function preIntake(event: APIGatewayProxyEventV2, origin?: string):
   try {
     await putPending({
       contactId, intakeId, email, firstName, lastName, skuId, ...health, signedAt: new Date().toISOString(),
+      // Only when the page says so: a cached page keeps recording v2.
+      ...(flow.flow === 'charge-on-approval' && (raw as { consentVersion?: unknown }).consentVersion === CONSENT_KEY_V3 ? { consentVersion: CONSENT_KEY_V3 } : {}),
       ip: event.requestContext?.http?.sourceIp, userAgent: h['user-agent'] ?? h['User-Agent'] ?? event.requestContext?.http?.userAgent,
     });
   } catch (e) {

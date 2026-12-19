@@ -44,7 +44,24 @@ describe('resolveOffer', () => {
   it('GLP one month and patch rules are unchanged by autoShip false/undefined', () => {
     expect(resolveOffer({ ...GLP, autoShip: false })?.offerId).toBe('ny27-glp-50');
     expect(resolveOffer({ ...GLP, now: CLOSED })).toBeNull();
-    expect(resolveOffer({ ...PATCH, autoShip: true })?.offerId).toBe('ny27-patch-100');
+    expect(resolveOffer({ ...PATCH, autoShip: false })?.offerId).toBe('ny27-patch-100');
+  });
+});
+describe('patch auto-ship', () => {
+  const PA = { lane: 'push-patch' as const, now: OPEN, hasPriorGlp1Order: false, ambassador: false, autoShip: true };
+  const AUTO = { offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true };
+  it('always $100 forever: any date, with or without an ambassador link, never the ambassador offer on top', () => {
+    expect(resolveOffer(PA)).toEqual(AUTO);
+    expect(resolveOffer({ ...PA, ambassador: true })).toEqual(AUTO);
+    expect(resolveOffer({ ...PA, now: CLOSED })).toEqual(AUTO);
+    expect(resolveOffer({ ...PA, ambassador: true, now: new Date('2028-01-01T00:00:00Z') })).toEqual(AUTO);
+  });
+  it('one set is unchanged: ambassador $100 in the window, nothing otherwise', () => {
+    expect(resolveOffer({ ...PA, autoShip: false, ambassador: true })?.offerId).toBe('ny27-patch-100');
+    expect(resolveOffer({ ...PA, autoShip: false })).toBeNull();
+  });
+  it('GLP auto-ship is still its own offer', () => {
+    expect(resolveOffer({ ...PA, lane: 'glp1' })?.offerId).toBe('glp-autoship-50');
   });
 });
 describe('isRecurringCoupon', () => {

@@ -22,7 +22,7 @@ export interface SubmitInput {
   stampMarker: boolean;
   /** GLP-1 lane only: the pending form's extras (lane itself comes from the session metadata). */
   glp1?: Glp1Pending;
-  /** GLP-1 lane only: care coordinator call asked for, and the consent wording that was signed. */
+  /** care coordinator call (GLP-1 only) and the consent wording that was signed (set only when the page showed it). */
   followUpCall?: boolean; consentVersion?: string;
   /** Charge-on-approval flow only: card saved, nothing charged yet. */
   approval?: ApprovalFields;
@@ -50,7 +50,7 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
       followUpCall: lane === 'glp1' && i.followUpCall === true,
     })) === 'duplicate') return 'already';
     created = true;
-    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane, v2Consent: !!i.approval, consentVersion: lane === 'glp1' ? i.consentVersion : undefined });
+    await upsertRecord({ contactId, name, email, body, shipTo, screening, ts, consentAt: i.consentAt, lane, v2Consent: !!i.approval, consentVersion: i.consentVersion });
   } catch (e) {
     console.error('[push-patch-intake] record write failed', { sessionId: session.id, error: String(e) });
     if (created) await deleteEncounter(contactId, encounterId);
@@ -64,7 +64,7 @@ export async function submitIntake(i: SubmitInput): Promise<SubmitResult> {
     if (g) {
       const denied = 'denied' in parsed ? parsed.denied : [];
       await sendGlp1Review({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, autoShip: session.metadata?.['autoShip'] === 'true', health: g.health, denied, testOrder, testMode });
-    } else await sendProviderReview({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, screening: parsed, testOrder, testMode });
+    } else await sendProviderReview({ contactId, encounterId, sku, packetUrl, consentLine, patientName: name, screening: parsed, testOrder, testMode, autoShip: session.metadata?.['q_autoShip'] === 'true' });
   } catch (e) {
     console.error('[push-patch-intake] provider hand-off failed', { sessionId: session.id, error: String(e) });
     await deleteEncounter(contactId, encounterId);

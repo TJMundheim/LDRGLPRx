@@ -10,7 +10,7 @@
 // This page intentionally ignores COORDINATOR_MODE: it sells direct, no consult door.
 // Blend data is the single source of truth in src/data/pushPatch.ts.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { PUSH_PATCH_BLENDS } from '../../data/pushPatch';
+import { PUSH_PATCH_BLENDS, PP_AUTOSHIP_OFF_USD, ppAutoShipUsd } from '../../data/pushPatch';
 import { SCREENING, SCREENING_VERSION } from '../../data/screening';
 import HealthForm from './HealthForm.astro';
 import { SHOW_PP_STUDY, SHOW_PP_V2, CHARGE_ON_APPROVAL } from '../../lib/siteMode';
@@ -28,6 +28,8 @@ interface Props {
 const { canonical, robots = 'noindex,follow', partner } = Astro.props;
 // Ambassador link line (?ref=CODE&a=1): display only, never stored. Not on partner pages (/heritage).
 const showAmbassadorLine = !partner && isNewYearOfferOpen();
+// Auto-ship choice: never on partner pages (/heritage); the script also hides it for a stored non-ambassador partner ref.
+const showPlan = CHARGE_ON_APPROVAL && !partner;
 const title = partner
   ? `Push Patch · ${partner.name} × My4MLife`
   : 'Push Patch — Needle-Free Peptides Through the Skin — My4MLife';
@@ -124,7 +126,12 @@ const SCREEN_CLIENT = {
     try {
       var r = (new URL(location.href).searchParams.get('ref') || '').trim().toUpperCase();
       if (!/^[A-Z0-9-]{2,30}$/.test(r)) return;
-      var v = JSON.stringify({ ref: r, exp: Date.now() + 90 * 864e5 });
+      var o = { ref: r, exp: Date.now() + 90 * 864e5 };
+      var prev = null;
+      try { prev = JSON.parse(localStorage.getItem('pp-ref') || sessionStorage.getItem('pp-ref') || 'null'); } catch (e) {}
+      // Ambassador link (?a=1), or the same ref already known to be one: auto-ship stays available. A different ref starts without the flag.
+      if (new URL(location.href).searchParams.get('a') === '1' || (prev && prev.ref === r && prev.a === 1 && prev.exp > Date.now())) o.a = 1;
+      var v = JSON.stringify(o);
       try { localStorage.setItem('pp-ref', v); } catch (e) {}
       try { sessionStorage.setItem('pp-ref', v); } catch (e) {}
     } catch (e) {}
@@ -404,16 +411,32 @@ const SCREEN_CLIENT = {
         <p class="pp-edge-head">More in your system. No needle.</p>
         <p class="pp-edge-sub">One patch a week, delivering for 12 hours.</p>
       </div>
-      <div class="pp-cards" id="patch-grid">
+      {showPlan && (
+        <fieldset class="pp-plan" id="pp-plan" aria-describedby="pp-plan-terms pp-plan-err" hidden>
+          <legend>How would you like to order?</legend>
+          <label class="pp-pick" for="pp-autoship"><input type="radio" name="pp-plan" id="pp-autoship" value="auto" /> <span><strong>Auto-ship every 6 weeks: ${PP_AUTOSHIP_OFF_USD} off every order</strong><small>Best price. A new set every 6 weeks. Stays ${PP_AUTOSHIP_OFF_USD} off while auto-ship stays on.</small></span></label>
+          <label class="pp-pick" for="pp-once"><input type="radio" name="pp-plan" id="pp-once" value="once" /> <span><strong>One set only</strong><small>One order, no repeat charges.</small></span></label>
+          {showAmbassadorLine && <p class="pp-plan-amb" data-pp-ambassador hidden>With your link, a one-set order is ${PP_AUTOSHIP_OFF_USD} off when you order by January 10. Auto-ship is ${PP_AUTOSHIP_OFF_USD} off every order. It is one or the other, never both.</p>}
+          <p class="pp-plan-terms" id="pp-plan-terms">{PAY.ppAutoShipTerms}</p>
+          <p class="pp-plan-err" id="pp-plan-err" role="alert"></p>
+        </fieldset>
+      )}
+      <div class="pp-cards" id="patch-grid" data-plan="">
         {PUSH_PATCH_BLENDS.map((b) => (
           <article class="pp-card">
             <div class="pp-card-top">
               <h3 class="pp-card-name">{b.name}</h3>
-              <span class="pp-card-price">${b.priceUsd}</span>
+              <span class="pp-card-price" data-pp-price>${b.priceUsd}</span>
             </div>
+            {showPlan && (
+              <div class="pp-prices" data-pp-prices hidden>
+                <button type="button" class="pp-pr pp-pr-auto" data-pick="auto" aria-pressed="false"><span>Auto-ship</span> <strong>${ppAutoShipUsd(b)}</strong> <em>every 6 weeks</em></button>
+                <button type="button" class="pp-pr pp-pr-once" data-pick="once" aria-pressed="false"><span>One set</span> <strong>${b.priceUsd}</strong></button>
+              </div>
+            )}
             <p class="pp-card-benefit">{BENEFITS[b.skuId]}</p>
             <p class="pp-card-formula">{b.formula}</p>
-            <button type="button" class="pp-cta pp-buy" data-sku={b.skuId} data-name={b.name} data-price-cents={Math.round(b.priceUsd * 100)} data-label={`Buy — $${b.priceUsd}`}>Buy — ${b.priceUsd}</button>
+            <button type="button" class="pp-cta pp-buy" data-sku={b.skuId} data-name={b.name} data-price-cents={Math.round(b.priceUsd * 100)} data-list={b.priceUsd} data-auto={ppAutoShipUsd(b)} data-label={`Buy — $${b.priceUsd}`}>Buy — ${b.priceUsd}</button>
             <p class="pp-error" role="alert" hidden></p>
           </article>
         ))}
@@ -421,7 +444,8 @@ const SCREEN_CLIENT = {
       {/* TJ CONFIRM: one-time purchase, no auto-ship (Genesis offers patient auto-ship but the plan sells one-time) */}
       <p class="pp-fine pp-fine-center">{PAY.ppFineCheckout}</p>
       <p class="pp-fine pp-fine-center">{PAY.ppFineSteps}</p>
-      <p class="pp-fine pp-fine-center">All six-patch sets are one-time purchases, not subscriptions.</p>
+      <p class="pp-fine pp-fine-center" id="pp-fine-old">All six-patch sets are one-time purchases, not subscriptions.</p>
+      {showPlan && <p class="pp-fine pp-fine-center" id="pp-fine-new" hidden>{PAY.ppOneTimeFine}</p>}
     </div>
   </section>
 
@@ -554,6 +578,7 @@ const SCREEN_CLIENT = {
           {CHARGE_ON_APPROVAL && (
             <div class="coa-summary" id="coa-summary">
               <div class="coa-sum-blend"><span id="coa-sum-name"></span><span id="coa-sum-blendprice"></span></div>
+              {showPlan && <button type="button" class="coa-plan-switch" id="coa-plan-switch" hidden></button>}
               <div class="hf-field" id="coa-promo-wrap">
                 <label for="coa-promo">{PAY.promoCodeLabel}</label>
                 <div class="coa-promo-row">
@@ -573,7 +598,7 @@ const SCREEN_CLIENT = {
           )}
           <p class="pp-health-intro">{PAY.ppHealthIntro}</p>
           <p class="pp-health-count">9 short questions, then your signature.</p>
-          <HealthForm identity={true} />
+          <HealthForm identity={true} legacyConsent={!!partner} />
           {CHARGE_ON_APPROVAL && (
             <div class="hf-field hf-check-field">
               <label><input type="checkbox" id="coa-marketing" /> <span>{PAY.marketingConsentLabel}</span></label>
@@ -584,7 +609,7 @@ const SCREEN_CLIENT = {
           {CHARGE_ON_APPROVAL && (
             <div class="coa-notcharged" id="coa-notcharged">
               <p class="coa-nc-bold">{PAY.notChargedBold}</p>
-              <p class="coa-nc-body" id="coa-nc-body" data-tpl={PAY.notChargedBody} data-tpl-unknown={PAY.notChargedBodyUnknown}></p>
+              <p class="coa-nc-body" id="coa-nc-body" data-tpl-auto={PAY.ppNotChargedAuto} data-tpl={PAY.notChargedBody} data-tpl-unknown={PAY.notChargedBodyUnknown}></p>
             </div>
           )}
           <p class="pp-health-missing" id="pp-health-missing" role="alert"></p>
@@ -608,7 +633,7 @@ const SCREEN_CLIENT = {
 
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="pp" errId="pp-health-err" />}
 {CHARGE_ON_APPROVAL && <script is:inline set:html={orderQuoteScript()} />}
-<script is:inline define:vars={{ API_BASE, SCREEN_CLIENT, PAY_LABEL_TEXT: PAY.payButton, COA_ON: CHARGE_ON_APPROVAL, COA_APPLIED: PAY.promoApplied, COA_FAIL: PAY.promoCheckFailed, COA_REF_FAIL: PAY.promoRefCheckFailed }}>
+<script is:inline define:vars={{ API_BASE, SCREEN_CLIENT, PAY_LABEL_TEXT: PAY.payButton, COA_ON: CHARGE_ON_APPROVAL, COA_APPLIED: PAY.promoApplied, COA_FAIL: PAY.promoCheckFailed, COA_REF_FAIL: PAY.promoRefCheckFailed, PLAN_ON: showPlan, PARTNER_PAGE: !!partner, AUTO_NOTE: PAY.ppAutoShipNoCodes, AUTO_FAIL: PAY.ppAutoShipQuoteFailed, PLAN_PICK: PAY.ppPlanPick }}>
 (function () {
   var grid = document.getElementById('patch-grid');
   var dlg = document.getElementById('pp-screen');
@@ -719,12 +744,83 @@ const SCREEN_CLIENT = {
   }
 
   // Stored partner/ambassador ref (localStorage first, then this tab's sessionStorage). Shared by the quote and the submit.
-  function storedRef() {
-    var ok = function (raw) { try { var o = JSON.parse(raw); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? o.ref : ''; } catch (e) { return ''; } };
-    var ls = '', ss = '';
+  function readStoredRef() {
+    var ok = function (raw) { try { var o = JSON.parse(raw); return o && o.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(o.ref) ? o : null; } catch (e) { return null; } };
+    var ls = null, ss = null;
     try { ls = ok(localStorage.getItem('pp-ref')); } catch (e) {}
     try { ss = ok(sessionStorage.getItem('pp-ref')); } catch (e) {}
-    return ls || ss || '';
+    return ls || ss || null;
+  }
+  function storedRef() { var o = readStoredRef(); return o ? o.ref : ''; }
+
+  // ---- Auto-ship choice (charge-on-approval only; never on a partner page or with a stored non-ambassador partner ref) ----
+  var planBox = document.getElementById('pp-plan'), radioAuto = document.getElementById('pp-autoship'), radioOnce = document.getElementById('pp-once');
+  var planErr = document.getElementById('pp-plan-err');
+  function planEligible() {
+    if (!PLAN_ON || PARTNER_PAGE || !planBox) return false;
+    var o = readStoredRef();
+    if (!o || o.a === 1) return true; // no link, or a link already known to be an ambassador's
+    return asked.ref === o.ref && asked.ok; // a ref with no flag: only after the server said yes this visit
+  }
+  // A stored ref with no flag may be an ambassador's (GLP links never carry a=1) or a partner's. Ask the server once:
+  // 200 = show the choice and remember it; 400, timeout, 503 or network error = keep it hidden, remember nothing.
+  var asked = { ref: '', ok: false };
+  function askAmbassador() {
+    var o = readStoredRef();
+    if (!PLAN_ON || PARTNER_PAGE || !planBox || !o || o.a === 1) return;
+    var sku = (grid.querySelector('.pp-buy') || {}).getAttribute ? grid.querySelector('.pp-buy').getAttribute('data-sku') : '';
+    if (!sku) return;
+    var ref = o.ref;
+    Promise.race([new Promise(function (_, no) { setTimeout(no, 8000); }), fetch(API_BASE + '/api/push-patch-intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quote: true, skuId: sku, autoShip: true, ref: ref }) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }, function () { return { status: r.status, json: null }; }); })])
+      .then(function (r) {
+        var now = readStoredRef();
+        if (!now || now.ref !== ref || !(r && r.status === 200 && r.json && typeof r.json.amountCents === 'number')) return;
+        asked = { ref: ref, ok: true };
+        var v = JSON.stringify({ ref: ref, exp: now.exp, a: 1 });
+        try { localStorage.setItem('pp-ref', v); } catch (e) {}
+        try { sessionStorage.setItem('pp-ref', v); } catch (e) {}
+        if (!dlg.open) syncPlan(); // an order already open is never disturbed; the choice appears when it closes
+      }, function () {});
+  }
+  function planActive() { return !!planBox && !planBox.hidden; }
+  function plan() { return !planActive() ? '' : radioAuto.checked ? 'auto' : radioOnce.checked ? 'once' : ''; }
+  var applyPlanHook = null;
+  function syncPlan() {
+    if (!planBox) return;
+    var on = planEligible();
+    if (on && planBox.hidden && dlg.open) return; // never change an open order
+    planBox.hidden = !on;
+    var oldFine = document.getElementById('pp-fine-old'), newFine = document.getElementById('pp-fine-new');
+    if (oldFine) oldFine.hidden = on;
+    if (newFine) newFine.hidden = !on;
+    var p = plan();
+    grid.setAttribute('data-plan', p);
+    var rows = grid.querySelectorAll('[data-pp-prices]'), pr = grid.querySelectorAll('[data-pp-price]'), i;
+    for (i = 0; i < rows.length; i++) rows[i].hidden = !on;
+    for (i = 0; i < pr.length; i++) pr[i].hidden = on;
+    var btns = grid.querySelectorAll('.pp-buy');
+    for (i = 0; i < btns.length; i++) {
+      var list = btns[i].getAttribute('data-list'), au = btns[i].getAttribute('data-auto');
+      btns[i].textContent = on && !p ? 'Buy ' + (btns[i].getAttribute('data-name') || '') : 'Buy \u2014 $' + (on && p === 'auto' ? au : list);
+    }
+    var pb = grid.querySelectorAll('.pp-pr');
+    for (i = 0; i < pb.length; i++) pb[i].setAttribute('aria-pressed', String(on && pb[i].getAttribute('data-pick') === p));
+    if (planErr && p) planErr.textContent = '';
+    if (applyPlanHook) applyPlanHook();
+  }
+  if (planBox) {
+    planBox.addEventListener('change', syncPlan);
+    grid.addEventListener('click', function (ev) {
+      var r = ev.target.closest ? ev.target.closest('.pp-pr') : null;
+      if (!r) return;
+      (r.getAttribute('data-pick') === 'auto' ? radioAuto : radioOnce).checked = true;
+      syncPlan();
+    });
+    window.addEventListener('pageshow', syncPlan); // browser Back can restore a radio with no highlight
+    dlg.addEventListener('close', syncPlan);
+    syncPlan();
+    askAmbassador();
   }
 
   // ---- Order summary + code box (charge-on-approval only) ----
@@ -737,23 +833,29 @@ const SCREEN_CLIENT = {
     var elMsg = document.getElementById('coa-sum-msg'), elRows = document.getElementById('coa-sum-rows');
     var elPrice = document.getElementById('coa-sum-price'), elDisc = document.getElementById('coa-sum-disc'), elTotal = document.getElementById('coa-sum-total');
     var elDiscRow = document.getElementById('coa-sum-disc-row'), elNc = document.getElementById('coa-nc-body');
-    var tpl = elNc ? elNc.getAttribute('data-tpl') : '', tplU = elNc ? elNc.getAttribute('data-tpl-unknown') : '';
+    var tpl = elNc ? elNc.getAttribute('data-tpl') : '', tplU = elNc ? elNc.getAttribute('data-tpl-unknown') : '', tplA = elNc ? elNc.getAttribute('data-tpl-auto') : '';
+    var elSwitch = document.getElementById('coa-plan-switch');
     var F = window.PPQuote.fmt;
     function render(v) {
       elName.textContent = cur ? (cur.name || '') : '';
       elBP.textContent = v.listCents ? F(v.listCents) : '';
       var msg = '', rows = false;
-      if (v.status === 'applied') { msg = COA_APPLIED.replace('{code}', v.appliedCode); rows = true; }
+      if (v.autoShip) { msg = v.status === 'autoship-failed' ? AUTO_FAIL : AUTO_NOTE; rows = v.status === 'autoship'; }
+      else if (v.status === 'applied') { msg = COA_APPLIED.replace('{code}', v.appliedCode); rows = true; }
       else if (v.status === 'refquote') rows = true;
       else if (v.status === 'rejected') msg = v.error;
       else if (v.status === 'failed') msg = COA_FAIL;
       else if (v.status === 'refquote-failed') msg = COA_REF_FAIL;
       elMsg.textContent = msg;
-      elMsg.className = 'coa-sum-msg' + (v.status === 'rejected' || v.status === 'failed' || v.status === 'refquote-failed' ? ' coa-sum-bad' : '');
+      elMsg.className = 'coa-sum-msg' + (v.status === 'rejected' || v.status === 'failed' || v.status === 'refquote-failed' || v.status === 'autoship-failed' ? ' coa-sum-bad' : '');
       elRows.hidden = !rows;
       if (rows) { elPrice.textContent = F(v.listCents); elDisc.textContent = '\u2212' + F(v.discountCents); elTotal.textContent = F(v.totalCents); elDiscRow.hidden = v.discountCents <= 0; }
-      var unresolved = v.status === 'failed' || v.status === 'refquote-failed';
-      if (elNc) elNc.textContent = v.listCents ? (unresolved ? tplU : tpl.replace('{total}', F(v.totalCents))) : '';
+      var unresolved = v.status === 'failed' || v.status === 'refquote-failed' || v.status === 'autoship-failed' || (v.autoShip && v.status !== 'autoship');
+      if (elNc) elNc.textContent = v.listCents ? (unresolved ? tplU : (v.autoShip ? tplA : tpl).split('{total}').join(F(v.totalCents))) : '';
+      if (elSwitch) {
+        elSwitch.hidden = !planActive();
+        elSwitch.textContent = v.autoShip ? 'Switch to one set only' : 'Switch to auto-ship';
+      }
     }
     quote = window.PPQuote.create({
       getRef: storedRef,
@@ -771,8 +873,25 @@ const SCREEN_CLIENT = {
     promo.addEventListener('change', apply);
     promo.addEventListener('blur', apply);
     window.__ppQuoteTyped = typed;
-    window.__ppQuoteOpen = function () { quote.reset(cur.skuId, cur.priceCents); if (cur) elName.textContent = cur.name || ''; };
-    window.__ppQuoteRef = function () { if (storedRef()) quote.check('', true); };
+    window.__ppQuoteOpen = function () { quote.reset(cur.skuId, cur.priceCents); quote.setAutoShip(plan() === 'auto'); setPromoBox(); if (cur) elName.textContent = cur.name || ''; };
+    window.__ppQuoteRef = function () { if (plan() === 'auto') quote.checkAuto(); else if (storedRef()) quote.check('', true); };
+    // The code box is off on auto-ship (codes never combine with it) and comes back, with any typed code re-checked, on one set.
+    var promoBaseHidden = promoWrap.hidden;
+    function setPromoBox() { promoWrap.hidden = promoBaseHidden || plan() === 'auto'; }
+    applyPlanHook = function () {
+      if (!cur || !dlg.open) return; // nothing is sent once the dialog is closed
+      var wasAuto = quote.view().autoShip, isAuto = plan() === 'auto';
+      if (wasAuto === isAuto) return;
+      setPromoBox();
+      quote.setAutoShip(isAuto);
+      if (isAuto) { if (cur.answers) quote.checkAuto(); return; }
+      var c = typed();
+      if (c) quote.check(c, false); else if (cur.answers && storedRef()) quote.check('', true);
+    };
+    if (elSwitch) elSwitch.addEventListener('click', function () {
+      (plan() === 'auto' ? radioOnce : radioAuto).checked = true;
+      syncPlan();
+    });
   })();
 
   function openModal(btn) {
@@ -830,6 +949,12 @@ const SCREEN_CLIENT = {
   grid.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.pp-buy') : null;
     if (!btn || btn.disabled) return;
+    if (planActive() && !plan()) {
+      if (planErr) planErr.textContent = PLAN_PICK;
+      planBox.scrollIntoView({ block: 'center' });
+      try { radioAuto.focus({ preventScroll: true }); } catch (e) { radioAuto.focus(); }
+      return;
+    }
     openModal(btn);
   });
 
@@ -917,6 +1042,11 @@ const SCREEN_CLIENT = {
     payload.screening = { version: C.version, answers: cur.answers };
     payload.testToken = window.__ppT || undefined;
     payload.ref = storedRef() || undefined;
+    if (window.PPQuote) {
+      var of = window.PPQuote.orderFields({ planActive: planActive(), plan: plan(), partnerPage: PARTNER_PAGE });
+      payload.autoShip = of.autoShip;
+      if (of.consentVersion) payload.consentVersion = of.consentVersion;
+    }
     (function () {
       var how = document.getElementById('f-heard-how'), who = document.getElementById('f-heard-who'), em = document.getElementById('f-heard-email');
       var h = {};
@@ -1256,6 +1386,27 @@ button.pp-cta:disabled { opacity: 0.6; cursor: default; }
 .coa-sum-rows > div { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.2rem 0; font-size: 0.95rem; }
 .coa-sum-rows dt, .coa-sum-rows dd { margin: 0; }
 .coa-sum-total { border-top: 1px solid var(--ink-line); margin-top: 0.3rem; padding-top: 0.4rem !important; font-weight: 800; font-size: 1.05rem !important; }
+.pp-plan { margin: 0 0 1.2rem; padding: .8rem 1rem 1rem; background: #fff; border: 1px solid #dbe3ec; border-radius: 8px; min-width: 0; color: #0f172a; }
+.pp-plan[hidden], .pp-prices[hidden], .pp-card-price[hidden], .coa-plan-switch[hidden], .pp-plan-amb[hidden] { display: none; }
+.pp-plan legend { padding: 0 .3rem; font-weight: 800; font-size: 1rem; }
+.pp-pick { display: flex; gap: .7rem; align-items: center; min-height: 44px; padding: .5rem .6rem; margin: .3rem 0; border: 2px solid #dbe3ec; border-radius: 8px; cursor: pointer; }
+.pp-pick:has(input:checked) { border-color: var(--accent-deep, #0e7490); background: #ecfeff; }
+.pp-pick:has(input:focus-visible) { outline: 3px solid var(--accent-deep, #0e7490); outline-offset: 2px; }
+.pp-pick input { flex: none; width: 1.4rem; height: 1.4rem; accent-color: var(--accent-deep, #0e7490); }
+.pp-pick span { display: block; min-width: 0; font-size: 1rem; line-height: 1.4; }
+.pp-pick small { display: block; font-size: .85rem; color: #475569; }
+.pp-plan-terms, .pp-plan-amb { margin: .6rem 0 0; font-size: .88rem; line-height: 1.55; color: #475569; }
+.pp-plan-amb { font-weight: 700; color: #0f172a; }
+.pp-plan-err { margin: .5rem 0 0; font-size: .95rem; font-weight: 700; color: #b91c1c; }
+.pp-plan-err:empty { display: none; }
+.pp-prices { display: grid; gap: .35rem; margin: 0 0 .3rem; }
+.pp-pr { font: inherit; text-align: left; cursor: pointer; background: #fff; color: #0f172a; min-height: 44px; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .5rem; align-items: baseline; padding: .45rem .6rem; border: 2px solid #dbe3ec; border-radius: 8px; font-size: .95rem; }
+.pp-pr strong { font-size: 1.15rem; color: var(--accent-deep, #0e7490); }
+.pp-pr em { font-style: normal; color: #475569; font-size: .85rem; }
+.pp-pr:focus-visible { outline: 3px solid var(--accent-deep, #0e7490); outline-offset: 2px; }
+.pp-cards[data-plan="auto"] .pp-pr-auto, .pp-cards[data-plan="once"] .pp-pr-once { border-color: var(--accent-deep, #0e7490); background: #ecfeff; }
+.pp-cards[data-plan="auto"] .pp-pr-once, .pp-cards[data-plan="once"] .pp-pr-auto { opacity: .6; }
+.coa-plan-switch { display: block; width: 100%; min-height: 44px; margin: 0 0 .6rem; font: inherit; font-size: .95rem; text-decoration: underline; background: none; border: 0; color: var(--accent); cursor: pointer; text-align: left; padding: 0; }
 .coa-notcharged { margin: 0 0 0.9rem; padding: 0.8rem 0.9rem; border: 1px solid var(--accent); border-left-width: 4px; border-radius: 8px; background: rgba(34, 211, 238, 0.1); color: var(--on-ink); }
 .coa-nc-bold { margin: 0 0 0.3rem; font-weight: 800; font-size: 1rem; line-height: 1.4; }
 .coa-nc-body { margin: 0; font-size: 0.95rem; line-height: 1.5; }

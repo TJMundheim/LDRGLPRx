@@ -377,3 +377,21 @@ describe('care coordinator call (GLP-1, optional)', () => {
     for (const m of [...sent, refill]) expect(m.text).not.toMatch(/CALL REQUESTED|coordinator/i);
   });
 });
+
+describe('patch auto-ship approval email', () => {
+  it('states the auto-ship price every 42 days and the refills limit', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', SKU, 55000, { autoShip: true, intervalDays: 42, renewalCents: 55000, autoShipPrice: true });
+    const t = sent[sent.length - 1].text;
+    expect(t).toContain('Your next order ships every 42 days at $550.00, your auto-ship price, until you cancel or your prescription\'s refills run out.');
+    expect(t).not.toContain('full monthly price');
+  });
+});
+
+describe('single order approval email', () => {
+  it('says nothing more will be charged and promises no next order', async () => {
+    await sendApprovedCharged('j@example.com', 'Jane', 'glp1-sema', 27500, { autoShip: false, singleOrder: true, intervalDays: 28, renewalCents: 27500 });
+    const t = sent[sent.length - 1].text;
+    expect(t).toContain('This is a single order. Nothing more will be charged.');
+    expect(t).not.toContain('Your next order ships');
+  });
+});

@@ -13,6 +13,8 @@ export const GLP1_CONSENT_KEY_V2 = 'consent-telehealth-glp1-v2';
 // v3 (2026-12-18): auto-ship refills are charged at the medicine's full monthly price, also shown at checkout.
 export const GLP1_CONSENT_KEY_V3 = 'consent-telehealth-glp1-v3';
 // v4 (2026-12-18): auto-ship refills are charged at the medicine's auto-ship price ($50 off every order), also shown at checkout.
+// Push Patch v3 (2026-12-18): auto-ship wording (a new set at the auto-ship price every 6 weeks until cancel or refills run out).
+export const CONSENT_KEY_V3 = 'consent-telehealth-push-patch-v3';
 export const GLP1_CONSENT_KEY_V4 = 'consent-telehealth-glp1-v4';
 export type IntakeLane = 'push-patch' | 'glp1';
 export const laneOf = (s: { metadata?: Record<string, string> | null }): IntakeLane => (s.metadata?.['lane'] === 'glp1' ? 'glp1' : 'push-patch');

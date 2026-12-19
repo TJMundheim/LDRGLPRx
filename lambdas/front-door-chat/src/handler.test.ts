@@ -261,7 +261,7 @@ describe('guard — Rx formula (standalone BPC-157 allowed)', () => {
   });
 });
 
-import { COORDINATOR_RULE, FORMAT_RULES, GLP1_RULE, LANE_TEXT } from './rules';
+import { COORDINATOR_RULE, FORMAT_RULES, GLP1_RULE, LANE_TEXT, PATCH_AUTOSHIP_RULE } from './rules';
 import { GLP1_PATH } from './config';
 describe('glp1 exit', () => {
   it.each([
@@ -319,6 +319,15 @@ describe('glp1 exit', () => {
     expect(guard('Take $50 off your first month. You can also choose auto-ship. /go/glp-1').blocked).toBe(true);
     expect(guard('Auto-ship takes $50 off your first order. /go/glp-1').blocked).toBe(true);
     expect(guard('Take $50 off your first month. /go/glp-1').blocked).toBe(true); // not the auto-ship sense
+    // Push Patch auto-ship: $100 only in a sentence with both auto-ship and patch, and never with "first"
+    expect(guard('Push Patch auto-ship is $100 off every order. /go/push-patch').blocked).toBe(false);
+    expect(guard('With auto-ship the patch set is $100 off each time. /go/push-patch').blocked).toBe(false);
+    expect(guard('Push Patch is $100 off. You can also choose auto-ship. /go/push-patch').blocked).toBe(true);
+    expect(guard('Auto-ship takes $100 off. /go/glp-1').blocked).toBe(true); // no "patch" in the sentence
+    expect(guard('Push Patch auto-ship takes $100 off your first set. /go/push-patch').blocked).toBe(true);
+    expect(guard('Push Patch auto-ship is $550 every 6 weeks. /go/push-patch').blocked).toBe(true); // no other patch prices
+    expect(guard('Push Patch auto-ship is $100 off and $60 off more. /go/push-patch').blocked).toBe(true);
+    expect(PATCH_AUTOSHIP_RULE).toContain('$100 off every order, a new set every 6 weeks');
     expect(guard('Auto-ship is $275, plus $60 off. /go/glp-1').blocked).toBe(true);
     expect(guard('Auto-ship is $50 a month. /go/glp-1').blocked).toBe(true); // a price, not a discount
     expect(GLP1_RULE).toMatch(/retatrutide/i);

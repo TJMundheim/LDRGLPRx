@@ -91,3 +91,8 @@ export const PUSH_PATCH_BLENDS: PushPatchBlend[] = [
     weeks: 6,
   },
 ];
+
+/** Auto-ship: $100 off list on every order, a new set every 6 weeks. Display only; the server decides. */
+export const PP_AUTOSHIP_OFF_USD = 100;
+export const PP_AUTOSHIP_WEEKS = 6;
+export const ppAutoShipUsd = (b: Pick<PushPatchBlend, 'priceUsd'>): number => b.priceUsd - PP_AUTOSHIP_OFF_USD;

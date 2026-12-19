@@ -27,14 +27,19 @@ export async function quoteOrder(a: QuoteArgs): Promise<Quoted> {
   const productId = typeof price.product === 'string' ? price.product : (price.product?.id ?? '');
   let promo: QuotePromo | undefined;
   let partner: PartnerPromo | undefined;
-  const patch = a.lane === 'push-patch'; // promo codes and partner discounts are Push Patch only; on GLP-1 a ref is credit only
-  if (patch && r.promoCode !== undefined && r.promoCode !== null && r.promoCode !== '') {
+  const patch = a.lane === 'push-patch';
+  // promo codes and partner discounts are Push Patch only; on GLP-1 a ref is credit only
+  const patchAuto = patch && a.autoShip === true; // auto-ship never stacks with a typed code or a partner discount
+  const typedCode = r.promoCode !== undefined && r.promoCode !== null && r.promoCode !== '';
+  if (patchAuto && typedCode) return fail(400, "Codes can't be combined with auto-ship.");
+  if (patch && typedCode) {
     promo = (await checkPromo(stripe, r.promoCode, productId, list.listCents)) ?? undefined;
     if (!promo) return fail(400, "That code isn't valid for this order.");
   } else {
     try { // Stripe errors are already logged; never continue as if there were no partner
       partner = await lookupPartnerPromo(async () => stripe, r.ref);
-      if (patch && partner?.promotionCodeId) promo = (await checkPromo(stripe, partner.partnerRef, productId, list.listCents, true)) ?? undefined;
+      if (patchAuto && partner && !partner.ambassador) return fail(400, 'Auto-ship is not available with this link.');
+      if (patch && !patchAuto && partner?.promotionCodeId) promo = (await checkPromo(stripe, partner.partnerRef, productId, list.listCents, true)) ?? undefined;
     } catch { return fail(503, PARTNER_RETRY); }
   }
   const partnerRef = partner?.partnerRef;

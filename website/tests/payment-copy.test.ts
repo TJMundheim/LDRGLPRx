@@ -55,7 +55,7 @@ describe('payment copy, switch ON (card saved, charged only if approved)', () =>
       expect(t, k).not.toMatch(/full monthly price/i);
       expect(t, k).not.toMatch(/bills the amount shown|renews at the price shown until/);
     }
-    expect(on.ppConsentPayment).toBe('I understand my card is saved at checkout and charged only if the physician approves my order, for no more than the amount shown at checkout. If I am not cleared, I am not charged.');
+    expect(on.ppConsentPaymentLegacy).toBe('I understand my card is saved at checkout and charged only if the physician approves my order, for no more than the amount shown at checkout. If I am not cleared, I am not charged.');
   });
   it('refund policy and terms cover async reviews, failed cards and $249 live visits', () => {
     const rp = on.refundPolicySection!;

@@ -3,7 +3,7 @@
 //   node infra/scripts/new-year-coupons.mjs                          (dry run, default: read calls only)
 //   node infra/scripts/new-year-coupons.mjs --apply --mode test|live  (creates the missing coupons)
 // New Year coupons: duration once, limited to the right products, no expiry: our code enforces the January 10 date, so a saved quote still works
-// at approval. glp-autoship-50 (2026-12-18) is duration FOREVER, GLP products only: it sits on the subscription, so every refill is $50 off.
+// at approval. glp-autoship-50 and patch-autoship-100 (2026-12-18) are duration FOREVER, GLP / Push Patch products only: it sits on the subscription, so every refill is $50 off.
 // The charge code refuses to charge when it is not forever. An existing coupon that differs is reported and left alone (exit 1). Never edits, archives or deletes anything.
 // Keys: Secrets Manager `all-stripe-keys` (us-east-2), same names as @my4mlife/stripe-client.
 import { createRequire } from 'node:module';
@@ -14,6 +14,7 @@ import path from 'node:path';
 export const COUPONS = {
   'ny27-glp-50': { name: 'New Year: $50 off first GLP order', amountOffCents: 5000, duration: 'once', kind: 'new-year-2027' },
   'ny27-patch-100': { name: 'New Year: $100 off Push Patch', amountOffCents: 10000, duration: 'once', kind: 'new-year-2027' },
+  'patch-autoship-100': { name: 'Patch auto-ship: $100 off every order', amountOffCents: 10000, duration: 'forever', kind: 'patch-autoship' },
   'glp-autoship-50': { name: 'GLP auto-ship: $50 off every order', amountOffCents: 5000, duration: 'forever', kind: 'glp-autoship' },
 };
 const sorted = (a) => [...new Set(a)].sort();
@@ -39,7 +40,8 @@ export function planCoupon(id, products, existing) {
 
 /** Catalog price ids whose products the coupon covers. */
 export const couponPriceIds = (id, mode, { glp, patch }) => (id.includes('glp')
-  ? [...Object.values(glp[mode]), ...Object.values(glp.refill[mode])] : Object.values(patch[mode]));
+  ? [...Object.values(glp[mode]), ...Object.values(glp.refill[mode])]
+  : id === 'patch-autoship-100' ? [...Object.values(patch[mode]), ...Object.values(patch.refill?.[mode] ?? {})] : Object.values(patch[mode]));
 
 export function parseArgs(argv) {
   const o = { apply: false, mode: 'test' };

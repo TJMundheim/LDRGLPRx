@@ -100,20 +100,40 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   await recordSaleSafely({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); // never throws: the charge stands
   const refills = clampRefills(a.refills ?? (typeof enc.approvedRefills === 'number' ? enc.approvedRefills : undefined));
   let granted = !!enc.refillAuth;
+  // Auto-ship with no authorized refill (or a failed grant) must not bill again: no later renewal could ship, so end it at period end.
+  // Returns true when it is certain no further charge will happen (or it was never auto-ship).
+  const stopAutoShip = async (grantFailed: boolean): Promise<boolean> => {
+    if (!autoShip || !a.charge.subscriptionId) return true;
+    const test = enc.stripeMode === 'test';
+    try { await stripe.subscriptions.update(a.charge.subscriptionId, { cancel_at_period_end: true }); }
+    catch {
+      console.error('[decide] auto-ship-stop-failed', { encounterId: a.encounterId });
+      try { await alertTj('[ACTION NEEDED] Auto-ship could not be ended', `An approved auto-ship order has no usable refill authorization and its subscription could not be set to end. Cancel it in Stripe.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}`, test); } catch { /* logged */ }
+      return false;
+    }
+    if (grantFailed) {
+      try { await alertTj('[ACTION NEEDED] Auto-ship ended: refills could not be set up', `The refill authorization could not be saved for an approved auto-ship order, so auto-ship was ended (set to stop after this order). The patient was told this is a single order. To continue, grant the refills by hand and create a new subscription for the patient, or ask them to reorder.\n\nContact: ${a.contactId}\nEncounter: ${a.encounterId}`, test); } catch { console.error('[decide] grant-failed alert failed', { encounterId: a.encounterId }); }
+    }
+    return true;
+  };
+  let autoShipEnded = true;
+  if (refills === 0 && !granted) autoShipEnded = await stopAutoShip(false);
   if (refills > 0 && !granted) {
     try {
       const partnerRef = enc.quote?.partnerRef ?? await partnerRefFromSession(session, stripe);
       const auth = buildRefillAuth({ refills, sku, ...(glp1 && { product: sku }), authorizedBy: providerName ?? String(enc.decidedBy ?? 'physician'),
         ...(providerId && { signedByProviderId: providerId }), partnerRef, now: new Date() });
-      await grantRefills(a.contactId, a.encounterId, glp1 && autoShip && a.charge.subscriptionId ? { ...auth, mode: 'auto', subscriptionId: a.charge.subscriptionId } : auth);
+      await grantRefills(a.contactId, a.encounterId, autoShip && a.charge.subscriptionId ? { ...auth, mode: 'auto', subscriptionId: a.charge.subscriptionId } : auth);
       granted = true;
-    } catch { console.error('[decide] refill-grant-failed'); }
+    } catch { console.error('[decide] refill-grant-failed'); autoShipEnded = await stopAutoShip(true); }
   }
+  // The email promises a next order only when auto-ship really continues; a single order says so; if we could not end it, say nothing either way.
+  const continues = autoShip && granted;
   if (enc.genesisOrderSentAt) return { mailOk: true, fulfilled: true }; // already fulfilled and emailed on an earlier pass
   if (!(await claimFulfilment(a.contactId, a.encounterId))) return lostFulfilClaim(a.contactId, a.encounterId);
   const ctx = { contactId: a.contactId, encounterId: a.encounterId, enc, demo, session, sku, granted, providerName, dose };
   const mailOk = await allOk([...(glp1 ? fulfillGlp1(ctx) : fulfillPushPatch(ctx)),
-    sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip, intervalDays: rxProduct(sku)?.intervalDays ?? 42, renewalCents: Number(enc.quote?.renewalCents ?? enc.quote?.listCents ?? a.charge.amountCents), autoShipPrice: autoShip && enc.quote?.renewalCents !== undefined })]);
+    sendApprovedCharged(demo.email, demo.firstName ?? '', sku, a.charge.amountCents, { autoShip: continues, ...(autoShip && !granted && autoShipEnded ? { singleOrder: true } : {}), intervalDays: rxProduct(sku)?.intervalDays ?? 42, renewalCents: Number(enc.quote?.renewalCents ?? enc.quote?.listCents ?? a.charge.amountCents), autoShipPrice: continues && enc.quote?.renewalCents !== undefined })]);
   let fulfilled = false;
   try { fulfilled = !!(await load(a.contactId, a.encounterId)).enc.genesisOrderSentAt; } catch { /* treated as not fulfilled */ }
   if (!mailOk || !fulfilled) {

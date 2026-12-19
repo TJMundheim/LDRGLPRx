@@ -68,6 +68,7 @@ const US_STATES: [string, string][] = [
         <p class="pp-sub">A licensed physician in our network is reviewing it now, usually within an hour during business hours (9 a.m.–5 p.m. Central). Nothing else is needed from you.</p>
         <p class="pp-sub pp-small">{PAY.ppThanksNotCleared}</p>
         <p class="pp-sub pp-small">{PAY.ppThanksCleared}</p>
+        {PAY.ppThanksAutoShip && <p class="pp-sub pp-small">{PAY.ppThanksAutoShip}</p>}
         <p class="pp-sub pp-small">Check your inbox, and your spam folder, for a message from My4MLife.</p>
         <p class="pp-sub pp-small" id="ty-complete-afterhours" hidden>Submitted outside 9 a.m.–5 p.m. Central? You'll hear from us within the first hour of the next business day.</p>
       </section>
@@ -91,7 +92,7 @@ const US_STATES: [string, string][] = [
         {/* TJ CONFIRM: after-hours note: Monday to Friday business days; holidays */}
 
         <form id="ty-form" class="pp-form" novalidate>
-          <HealthForm>
+          <HealthForm legacyConsent={true}>
             <Fragment slot="shipping">
             <p class="pp-help">Safety check completed before checkout.</p>
 

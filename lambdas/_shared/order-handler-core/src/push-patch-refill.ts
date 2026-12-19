@@ -54,9 +54,31 @@ async function contactInfo(d: RefillDeps, contactId: string, fallbackEmail?: str
 type Ref = { id: string; contactId: string; parentId: string; sku: string; amountCents: number; currency?: string; partnerRef?: string;
   customerId?: string; paymentIntentId?: string; subscriptionId?: string; billingReason?: string; periodEnd?: number; email?: string; oneBox?: boolean; manual?: boolean; product?: string };
 
+async function isCanceled(d: RefillDeps, subId: string): Promise<boolean> {
+  try { return (await d.stripe.subscriptions.retrieve(subId)).status === 'canceled'; } catch { return false; } // unknown: keep the alert
+}
+
+// Last authorized refill: end auto-ship at period end as soon as its slot is claimed, BEFORE anything is sent, so a failed
+// pharmacy/Genesis send can never leave a subscription that bills a set that cannot ship. Idempotent (setting it twice is a no-op);
+// never called while refills remain. A failure alerts the owner (the patient was charged for a set we still try to ship).
+async function endIfLast(d: RefillDeps, r: Ref, auth: any, refillNumber: number, subId?: string): Promise<boolean> {
+  const last = auth?.status === 'exhausted' || refillNumber >= Number(auth?.refillsAuthorized);
+  if (!last || !subId) return false;
+  try { await d.stripe.subscriptions.update(subId, { cancel_at_period_end: true }); return true; }
+  catch {
+    // Already fully canceled: Stripe refuses the update, but nothing can bill again, so no alarm.
+    if (await isCanceled(d, subId)) return true;
+    console.error('[refill] cancel-at-period-end-failed');
+    await tjMail(d, `[ACTION NEEDED] Auto-ship could not be ended after the last refill (${r.id})`, `Refill ${refillNumber} was the last authorized one, but Stripe would not set the subscription to end. It will bill again for a set that cannot ship. Cancel subscription ${subId} in Stripe now. Contact ${r.contactId}, encounter ${r.parentId}.`);
+    return false;
+  }
+}
+
 // Replay of an order id already written. A row still 'processing' past STUCK_MS means the first run died mid-way
 // (paid, maybe not shipped): tell TJ once. Otherwise it is a normal replay or a concurrent run.
-async function replayed(d: RefillDeps, r: Ref, now: Date): Promise<void> {
+async function replayed(d: RefillDeps, r: Ref, now: Date, auth?: any): Promise<void> {
+  // A duplicate or retried event also re-ensures auto-ship is ending once the last slot is used (idempotent).
+  if (auth?.status === 'exhausted') await endIfLast(d, r, auth, Number(auth.refillsUsed), r.subscriptionId ?? auth.subscriptionId);
   try {
     await d.ddb.send(new UpdateCommand({ TableName: 'Orders', Key: { orderId: r.id }, UpdateExpression: 'SET refillStatus = :alerted, updatedAt = :now',
       ConditionExpression: 'refillStatus = :processing AND createdAt < :cutoff',
@@ -87,7 +109,7 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
       orderId: r.id, contactId: r.contactId, email: r.email ?? '', amountUSD: r.amountCents / 100, currency: r.currency, paymentStatus: 'paid',
       sku: r.sku, ...credit, kind: REFILL_KIND, refill: true, refillStatus: 'processing', ...(r.manual ? { fulfillment: 'manual', product: r.product } : {}),
       mode: d.livemode ? 'live' : 'test', createdAt: now.toISOString() } }));
-  } catch (e) { if (isCcf(e)) return replayed(d, r, now); throw e; }
+  } catch (e) { if (isCcf(e)) return replayed(d, r, now, found?.auth); throw e; }
 
   let encounterId = `pp-rf-${r.id}`; // manual-pharmacy refills use rx-rf-<id> (decided from the stored auth below)
   let claimed = false;
@@ -117,8 +139,9 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
         `Payment received but refill authorization is used up/expired/inactive (${claim.reason}). Nothing was sent to ${manual ? 'the pharmacy' : 'Genesis'}${subId ? ' and auto-ship is set to end at period end' : ''}. Route to provider; refund if needed. Contact ${r.contactId}, encounter ${encounterId}.`);
       console.log('[refill] routed-to-provider', { reason: claim.reason });
     } else {
+      const subEnded = await endIfLast(d, r, claim.auth, claim.refillNumber, subId); // before any send
       await d.ddb.send(new PutCommand({ TableName: 'PatientRecords', Item: { ...base, state: manual ? 'pharmacy-order-pending' : 'script-written', refillNumber: claim.refillNumber }, ConditionExpression: 'attribute_not_exists(sk)' }));
-      outcome = await (manual ? shipManual : ship)(d, r, encounterId, claim, found?.encounter, subId, found?.auth.shipTo, found?.auth.shipToUpdatedAt);
+      outcome = await (manual ? shipManual : ship)(d, r, encounterId, { ...claim, subEnded }, found?.encounter, subId, found?.auth.shipTo, found?.auth.shipToUpdatedAt);
     }
   } catch (e) {
     if (!claimed) { try { await d.ddb.send(new DeleteCommand({ TableName: 'Orders', Key: { orderId: r.id } })); } catch { /* best effort */ } throw e; }
@@ -141,11 +164,11 @@ async function fulfill(d: RefillDeps, r: Ref): Promise<void> {
 
 // Shared by both lanes once a fill is on its way: track the shipment on the parent (one-box refills schedule reorder
 // reminders, auto-ship does not), end auto-ship when the last slot is taken, and work out the next charge date.
-async function afterShip(d: RefillDeps, r: Ref, claim: { refillNumber: number; auth: any }, subId?: string, intervalDays?: number): Promise<string | undefined> {
+async function afterShip(d: RefillDeps, r: Ref, claim: { refillNumber: number; auth: any; subEnded?: boolean }, subId?: string, intervalDays?: number): Promise<string | undefined> {
   try { await (intervalDays === undefined ? recordShipment(r.contactId, r.parentId, new Date(), !!r.oneBox) : recordShipment(r.contactId, r.parentId, new Date(), !!r.oneBox, intervalDays)); }
   catch { console.error('[refill] record-shipment-failed'); }
   const exhausted = claim.auth.status === 'exhausted' || claim.refillNumber >= claim.auth.refillsAuthorized;
-  if (exhausted && subId) { try { await d.stripe.subscriptions.update(subId, { cancel_at_period_end: true }); } catch { console.error('[refill] cancel-at-period-end-failed'); } }
+  if (exhausted && subId && !claim.subEnded) { try { await d.stripe.subscriptions.update(subId, { cancel_at_period_end: true }); } catch { console.error('[refill] cancel-at-period-end-failed'); } }
   const nextMs = r.periodEnd ? r.periodEnd * 1000 : Date.now() + (intervalDays ?? 42) * 86_400_000; // Stripe's renewal time when known
   return claim.auth.mode === 'auto' && !exhausted && nextMs < Date.parse(claim.auth.expiresAt)
     ? new Date(nextMs).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : undefined;
@@ -153,7 +176,7 @@ async function afterShip(d: RefillDeps, r: Ref, claim: { refillNumber: number; a
 
 // Manual pharmacy lane (e.g. Gut-Brain Rx): no pharmacy API. TJ gets an ACTION NEEDED email with what he needs to place the
 // order by hand (name, phone, ship-to, product: no health answers); the patient is told we are preparing it (no tracking).
-async function shipManual(d: RefillDeps, r: Ref, encounterId: string, claim: { refillNumber: number; auth: any }, parent: any, subId?: string, newShipTo?: any): Promise<string> {
+async function shipManual(d: RefillDeps, r: Ref, encounterId: string, claim: { refillNumber: number; auth: any; subEnded?: boolean }, parent: any, subId?: string, newShipTo?: any): Promise<string> {
   const info = await contactInfo(d, r.contactId, r.email);
   const product = rxProduct(claim.auth.product);
   if (!product) { await tjMail(d, `[ACTION NEEDED] Rx refill paid, unknown product (${r.id})`, `Refill ${claim.refillNumber} was paid but its product is not in the catalog. Contact ${r.contactId}, encounter ${encounterId}. Place the order manually.`); return 'unknown-product'; }
@@ -169,7 +192,7 @@ async function shipManual(d: RefillDeps, r: Ref, encounterId: string, claim: { r
   return mailed ? 'pharmacy-order-pending' : 'tj-mail-failed';
 }
 
-async function ship(d: RefillDeps, r: Ref, encounterId: string, claim: { refillNumber: number; auth: any }, parent: any, subId?: string, newShipTo?: any, shipToUpdatedAt?: string): Promise<string> {
+async function ship(d: RefillDeps, r: Ref, encounterId: string, claim: { refillNumber: number; auth: any; subEnded?: boolean }, parent: any, subId?: string, newShipTo?: any, shipToUpdatedAt?: string): Promise<string> {
   const info = await contactInfo(d, r.contactId, r.email);
   const name = `${info.firstName} ${info.lastName}`.trim();
   const shipTo = resolveShip(newShipTo ?? parent?.shipTo, undefined); // patient-updated address wins; never logged

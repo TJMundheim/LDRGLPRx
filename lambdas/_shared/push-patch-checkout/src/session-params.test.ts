@@ -259,6 +259,12 @@ describe('buildApprovalSessionParams', () => {
     expect(m).not.toContain('$325.00');
   });
 
+  it('patch auto-ship states the renewal price every 6 weeks; GLP still says 4 weeks', () => {
+    const q = { ...ppQuote, listCents: 65000, amountCents: 55000, renewalCents: 55000, intervalDays: 42, autoShip: true };
+    expect(buildApprovalSessionParams(q, input)!.custom_text.submit.message).toContain('Auto-ship refills are $550.00 every 6 weeks.');
+    expect(buildApprovalSessionParams({ ...q, autoShip: false }, input)!.custom_text.submit.message).not.toContain('refills');
+  });
+
   it('returns null when the lane has no entry', () => {
     expect(buildApprovalSessionParams({ ...ppQuote, skuId: 'push-patch-nope' }, input)).toBeNull();
   });

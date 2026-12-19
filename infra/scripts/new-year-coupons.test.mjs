@@ -9,7 +9,7 @@ const made = (id, products, over = {}) => ({ ...couponParams(id, products), vali
 
 test('ids and amounts match offers.ts', () => {
   const ts = read('offers.ts');
-  assert.deepEqual(Object.keys(COUPONS), ['ny27-glp-50', 'ny27-patch-100', 'glp-autoship-50']);
+  assert.deepEqual(Object.keys(COUPONS), ['ny27-glp-50', 'ny27-patch-100', 'patch-autoship-100', 'glp-autoship-50']);
   for (const [id, c] of Object.entries(COUPONS)) assert.match(ts, new RegExp(`'${id}'[^\\n]*amountOffCents: ${c.amountOffCents}\\b`));
 });
 
@@ -33,6 +33,14 @@ test('glp-autoship-50: forever, $50, GLP products only, same offer id and amount
   assert.deepEqual(couponPriceIds('glp-autoship-50', 'live', { glp, patch }).sort(), [...Object.values(glp.live), ...Object.values(glp.refill.live)].sort());
   assert.deepEqual(planCoupon('glp-autoship-50', ['a'], made('glp-autoship-50', ['a'])), { action: 'exists' });
   assert.deepEqual(planCoupon('glp-autoship-50', ['a'], made('glp-autoship-50', ['a'], { duration: 'once' })), { action: 'mismatch', fields: ['duration'] });
+});
+
+test('patch-autoship-100: forever, $100, Push Patch products (one-time and refill prices) only', () => {
+  assert.deepEqual(couponParams('patch-autoship-100', ['b', 'a']), { id: 'patch-autoship-100', name: COUPONS['patch-autoship-100'].name, amount_off: 10000, currency: 'usd', duration: 'forever', applies_to: { products: ['a', 'b'] }, metadata: { kind: 'patch-autoship' } });
+  assert.match(read('offers.ts'), /PATCH_AUTOSHIP: Offer = \{ offerId: 'patch-autoship-100', couponId: 'patch-autoship-100', amountOffCents: 10000, recurring: true \}/);
+  const glp = JSON.parse(read('glp1-prices.json')), patch = JSON.parse(read('push-patch-prices.json'));
+  assert.deepEqual(couponPriceIds('patch-autoship-100', 'live', { glp, patch }).sort(), [...Object.values(patch.live), ...Object.values(patch.refill.live)].sort());
+  assert.equal(couponPriceIds('patch-autoship-100', 'live', { glp, patch }).some((p) => Object.values(glp.live).includes(p)), false);
 });
 
 test('planCoupon: create, exists (any product order), or mismatch with the differing fields', () => {

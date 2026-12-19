@@ -161,6 +161,18 @@ describe('finalize: charge-on-approval flow', () => {
     expect(payload(e).to).toBe('tj@example.com');
     expect(payload(e).subject.startsWith('[TEST] ')).toBe(true);
   });
+  it('physician email carries the Auto-ship line only for an auto-ship quote', async () => {
+    sessionRetrieveMock.mockResolvedValue({ ...SETUP, metadata: { ...SETUP.metadata, q_autoShip: 'true' } });
+    await run();
+    const p = payload(emails().find((c) => payload(c).subject.includes('Provider review'))!);
+    expect(p.text).toContain('Auto-ship: yes. A new set is charged and shipped every 6 weeks; the refills you authorize are the number of later sets.');
+    expect(p.html).toContain('Auto-ship: yes.');
+  });
+  it('physician email has no Auto-ship line for one set', async () => {
+    await run();
+    const p = payload(emails().find((c) => payload(c).subject.includes('Provider review'))!);
+    expect(p.text).not.toContain('Auto-ship'); expect(p.html).not.toContain('Auto-ship');
+  });
   it('live mode: physician email unchanged', async () => {
     sessionRetrieveMock.mockResolvedValue({ ...SETUP, livemode: true, metadata: { ...SETUP.metadata, q_mode: 'live' } });
     await run();

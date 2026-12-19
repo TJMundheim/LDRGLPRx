@@ -255,6 +255,66 @@ describe('charge-on-approval (push-patch)', () => {
   });
 });
 
+describe('charge-on-approval (push-patch auto-ship)', () => {
+  beforeEach(() => { process.env['CHARGE_ON_APPROVAL_LANES'] = 'push-patch'; });
+  const meta = () => sessionCreateMock.mock.calls[0][0].metadata;
+  const AMB = { partner: 'true', type: 'ambassador', clientDiscount: '0' };
+  const auto = (o: any = {}) => call({ ...BODY, autoShip: true, ...o });
+  it('$100 off every order at the 6-week refill price; renewal price in the quote; states it on the card screen', async () => {
+    const r = await auto();
+    expect(r.statusCode).toBe(200);
+    expect(priceRetrieveMock).toHaveBeenCalledWith(checkout.buildOrderQuote({ lane: 'push-patch', skuId: 'push-patch-nad-ghk', mode: 'live', autoShip: true })!.priceId); // the 6-week refill price, not the one-time price
+    expect(meta()).toMatchObject({ q_autoShip: 'true', q_intervalDays: '42', q_listCents: '70000', q_amountCents: '60000', q_renewalCents: '60000', q_offerId: 'patch-autoship-100', q_couponId: 'patch-autoship-100' });
+    expect(sessionCreateMock.mock.calls[0][0].mode).toBe('setup');
+    expect(sessionCreateMock.mock.calls[0][0].custom_text.submit.message).toContain('Auto-ship refills are $600.00 every 6 weeks.');
+  });
+  it('after January 10 it is still $100 off', async () => {
+    vi.setSystemTime(new Date('2027-02-01T00:00:00Z'));
+    await auto();
+    expect(meta().q_amountCents).toBe('60000');
+  });
+  it('ambassador link + auto-ship: $100 not $200, ambassador kept for credit', async () => {
+    promoListMock.mockResolvedValue({ data: [partnerRow(AMB)] });
+    await auto({ ref: 'heritage' });
+    expect(meta()).toMatchObject({ q_amountCents: '60000', q_offerId: 'patch-autoship-100', partnerRef: 'HERITAGE', q_partnerRef: 'HERITAGE' });
+    expect(meta().q_promotionCodeId).toBeUndefined();
+  });
+  it('a typed code with auto-ship: 400, nothing written', async () => {
+    const r = await auto({ promoCode: 'SAVE295' });
+    expect(r.statusCode).toBe(400);
+    expect(JSON.parse(r.body).error).toBe("Codes can't be combined with auto-ship.");
+    expect(sessionCreateMock).not.toHaveBeenCalled(); expect(puts()).toHaveLength(0);
+  });
+  it('a non-ambassador partner link with auto-ship: 400, nothing written', async () => {
+    promoListMock.mockResolvedValue({ data: [partnerRow({ partner: 'true', clientDiscount: '0' })] });
+    const r = await auto({ ref: 'heritage' });
+    expect(r.statusCode).toBe(400);
+    expect(sessionCreateMock).not.toHaveBeenCalled(); expect(puts()).toHaveLength(0);
+  });
+  it('one set is unchanged (no renewal price, one-time price)', async () => {
+    await call({ ...BODY, autoShip: false });
+    expect(meta()).toMatchObject({ q_autoShip: 'false', q_amountCents: '70000' });
+    expect(meta().q_renewalCents).toBeUndefined(); expect(meta().q_intervalDays).toBeUndefined();
+  });
+  it('autoShip must be a boolean', async () => {
+    expect((await auto({ autoShip: 'yes' })).statusCode).toBe(400);
+  });
+  it('switch off (pay-first): auto-ship is refused, never charged up front', async () => {
+    delete process.env['CHARGE_ON_APPROVAL_LANES'];
+    expect((await auto()).statusCode).toBe(503);
+    expect(sessionCreateMock).not.toHaveBeenCalled();
+  });
+  it('consent v3 is recorded only when the page sends it', async () => {
+    await auto({ consentVersion: 'consent-telehealth-push-patch-v3' });
+    expect(puts()[0].Item.consentVersion).toBe('consent-telehealth-push-patch-v3');
+    ddbSendMock.mockClear();
+    await auto({ consentVersion: 'consent-telehealth-push-patch-v2' });
+    expect(puts()[0].Item.consentVersion).toBeUndefined();
+    ddbSendMock.mockClear(); await auto();
+    expect(puts()[0].Item.consentVersion).toBeUndefined();
+  });
+});
+
 describe('charge-on-approval (glp1)', () => {
   beforeEach(() => { process.env['CHARGE_ON_APPROVAL_LANES'] = 'glp1'; });
   const meta = () => sessionCreateMock.mock.calls[0][0].metadata;

@@ -186,6 +186,54 @@ describe('invoice.paid', () => {
     expect(subsUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
   });
 
+  describe('last authorized refill: auto-ship ends BEFORE anything is sent', () => {
+    const last = () => h.claim.mockResolvedValue({ ok: true, refillNumber: 8, auth: auth({ refillsUsed: 8, status: 'exhausted' }) });
+    it('a failed Genesis send still leaves auto-ship ending (ended before the send)', async () => {
+      last(); h.sendOrder.mockRejectedValue(new Error('genesis down'));
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+      expect(subsUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
+      expect(subsUpdate.mock.invocationCallOrder[0]).toBeLessThan(h.sendOrder.mock.invocationCallOrder[0]);
+      expect(subsUpdate).toHaveBeenCalledTimes(1); // not a second time after the send
+    });
+    it('refills remaining: never ended early, even when the send fails', async () => {
+      h.claim.mockResolvedValue({ ok: true, refillNumber: 3, auth: auth({ refillsUsed: 3, status: 'active' }) }); h.sendOrder.mockRejectedValue(new Error('x'));
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+      expect(subsUpdate).not.toHaveBeenCalled();
+    });
+    it('if ending it fails the owner is alerted and the box still ships', async () => {
+      last(); subsUpdate.mockRejectedValueOnce(new Error('stripe')); const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+      const mails = lambdaSend.mock.calls.map((c: any) => JSON.parse(Buffer.from(c[0].input.Payload).toString()).subject);
+      expect(mails.some((m: string) => /Auto-ship could not be ended/.test(m))).toBe(true);
+      expect(h.sendOrder).toHaveBeenCalledTimes(1); spy.mockRestore();
+    });
+    it.each([['canceled', false], ['active', true]])('ending it is refused and the subscription is %s: owner alerted = %s', async (status, alerted) => {
+      last(); subsUpdate.mockRejectedValueOnce(new Error('No such subscription')); const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      stripe.subscriptions.retrieve = vi.fn().mockResolvedValue({ status });
+      try {
+        await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+        const mails = lambdaSend.mock.calls.map((c: any) => JSON.parse(Buffer.from(c[0].input.Payload).toString()).subject);
+        expect(mails.some((m: string) => /Auto-ship could not be ended/.test(m))).toBe(alerted);
+        expect(h.sendOrder).toHaveBeenCalledTimes(1);
+      } finally { delete stripe.subscriptions.retrieve; spy.mockRestore(); }
+    });
+    it('a duplicate of an already-processed renewal re-ensures the end, sends nothing twice', async () => {
+      last();
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+      h.getAuth.mockResolvedValue({ auth: auth({ refillsUsed: 8, status: 'exhausted', mode: 'auto', subscriptionId: 'sub_1' }), encounter: { shipTo: SHIP } });
+      subsUpdate.mockClear(); h.sendOrder.mockClear();
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice());
+      expect(subsUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
+      expect(h.sendOrder).not.toHaveBeenCalled();
+    });
+    it('manual-pharmacy GLP renewal on its last slot: ended before the pharmacy email', async () => {
+      last(); h.getAuth.mockResolvedValue({ auth: auth({ sku: 'glp1-reta', product: 'glp1-reta', fulfillment: 'manual', intervalDays: 28, mode: 'auto', subscriptionId: 'sub_1' }), encounter: { lane: 'glp1', shipTo: SHIP } });
+      await handleRefillInvoice(deps(), 'invoice.paid', invoice({ subscription_details: { metadata: { kind: 'approval-charge', lane: 'glp1', contactId: 'c1', encounterId: 'pp-cs_1', skuIds: 'glp1-reta', fulfillment: 'manual', product: 'glp1-reta' } } }));
+      expect(subsUpdate).toHaveBeenCalledTimes(1);
+      expect(subsUpdate).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
+    });
+  });
+
   it('exhausted: no Genesis, child encounter routed to provider, TJ told, subscription cancelled', async () => {
     h.claim.mockResolvedValue({ ok: false, reason: 'exhausted' });
     await handleRefillInvoice(deps(), 'invoice.paid', invoice());
@@ -523,6 +571,17 @@ describe('ambassador credit on refills', () => {
   it('renewal of an approval-charge subscription: $50', async () => {
     await handleRefillInvoice(deps(), 'invoice.paid', cycle({}, { kind: 'approval-charge', lane: 'glp1' }));
     expect(row()).toMatchObject({ partnerCode: 'AMB1', partnerCommissionUSD: 50 });
+  });
+  it('renewal of a Push Patch auto-ship (charge on approval): Genesis lane, the paid $550, ambassador $100, first invoice ignored', async () => {
+    const meta = { kind: 'approval-charge', lane: 'push-patch', contactId: 'c1', encounterId: 'pp-cs_1', skuIds: 'push-patch-glow', partnerRef: 'AMB1' }; // what charge.ts writes: no fulfillment/product
+    h.getAuth.mockResolvedValue({ auth: auth({ sku: 'push-patch-glow', mode: 'auto', subscriptionId: 'sub_1', partnerRef: 'AMB1' }), encounter: { lane: 'push-patch', shipTo: SHIP } });
+    const before = puts.length;
+    await handleRefillInvoice(deps(), 'invoice.paid', invoice({ id: 'in_first', billing_reason: 'subscription_create', amount_paid: 55000, subscription_details: { metadata: meta } }));
+    expect(puts.length).toBe(before); expect(h.sendOrder).not.toHaveBeenCalled(); // set one is fulfilled by the approval, not by its invoice
+    await handleRefillInvoice(deps(), 'invoice.paid', invoice({ id: 'in_r1', billing_reason: 'subscription_cycle', amount_paid: 55000, subscription_details: { metadata: meta } }));
+    expect(row('in_r1')).toMatchObject({ amountUSD: 550, partnerCode: 'AMB1', partnerCommissionUSD: 100, refill: true });
+    expect(h.sendOrder).toHaveBeenCalledTimes(1); // Genesis, not the manual pharmacy lane
+    expect(h.claim).toHaveBeenCalledTimes(1);
   });
   it('checkout metadata without a ref falls back to the ref on the refill authorization', async () => {
     await handleRefillInvoice(deps(), 'invoice.paid', cycle({}, { partnerRef: undefined }));

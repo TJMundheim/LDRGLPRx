@@ -1,6 +1,7 @@
 // Pure order quote: what a patient is quoted at checkout and what is later charged on approval.
 // Price ids come from the price JSON; the JSON carries no amounts, so list cents live in the maps below.
 import { laneEntry } from './lanes';
+import { refillPriceId } from './push-patch';
 import type { Offer } from './offers';
 
 export type QuoteLane = 'push-patch' | 'glp1';
@@ -8,6 +9,7 @@ export interface QuotePromo { promotionCodeId: string; code: string; couponId?: 
 export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; renewalCents?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string }
 
 // Mirrors infra/scripts/stripe-push-patch-prices.mjs BLENDS (priceUsd * 100). Keep in sync.
+const PUSH_PATCH_INTERVAL_DAYS = 42; // the recurring refill price is every 6 weeks
 const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
   'push-patch-nad-ghk': 70000,
   'push-patch-bpc-nad-ghk': 65000,
@@ -23,13 +25,14 @@ const GLP1_INTERVAL_DAYS = 28;
 
 export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; offer?: Offer | null; partnerRef?: string }): OrderQuote | null {
   const glp1 = i.lane === 'glp1';
-  const autoShip = glp1 && i.autoShip === true;
+  const autoShip = i.autoShip === true; // patch auto-ship (2026-12-18) bills the 6-week refill price
   const entry = laneEntry(i.lane, i.skuId, i.mode, autoShip);
+  const priceId = !glp1 && autoShip ? refillPriceId(i.skuId, i.mode) : entry?.priceId;
   const listCents = glp1 ? GLP1_LIST_CENTS[i.skuId] : PUSH_PATCH_LIST_CENTS[i.skuId];
-  if (!entry || listCents === undefined) return null;
-  const q: OrderQuote = { lane: i.lane, skuId: i.skuId, mode: i.mode, priceId: entry.priceId, listCents, amountCents: listCents, autoShip };
-  if (autoShip) q.intervalDays = GLP1_INTERVAL_DAYS;
-  const p = glp1 ? null : i.promo; // promo codes are Push Patch only
+  if (!entry || !priceId || listCents === undefined) return null;
+  const q: OrderQuote = { lane: i.lane, skuId: i.skuId, mode: i.mode, priceId, listCents, amountCents: listCents, autoShip };
+  if (autoShip) q.intervalDays = glp1 ? GLP1_INTERVAL_DAYS : PUSH_PATCH_INTERVAL_DAYS;
+  const p = glp1 || autoShip ? null : i.promo; // promo codes are one-set Push Patch only: auto-ship never stacks
   if (p) {
     if (!p.attributionOnly) {
       let off = p.amountOffCents ?? 0;

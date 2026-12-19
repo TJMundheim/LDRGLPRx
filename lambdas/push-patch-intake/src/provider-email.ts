@@ -59,7 +59,7 @@ export const button = (href: string, label: string, bg: string) =>
 
 /** Exactly ONE email-sender invoke ({ kind:'info', to, subject, html, text }). */
 export async function sendProviderReview(a: {
-  contactId: string; encounterId: string; patientName: string; sku: string; screening: StoredScreening; packetUrl: string; consentLine: string; testOrder?: boolean; testMode?: boolean;
+  contactId: string; encounterId: string; patientName: string; sku: string; screening: StoredScreening; packetUrl: string; consentLine: string; testOrder?: boolean; testMode?: boolean; autoShip?: boolean;
 }): Promise<void> {
   const [to, secret] = await Promise.all([param(a.testMode ? TEST_EMAIL_PARAM : PROVIDER_EMAIL_PARAM), param(HMAC_PARAM)]);
   const [first = '', ...rest] = a.patientName.trim().split(/\s+/);
@@ -73,16 +73,18 @@ export async function sendProviderReview(a: {
   const approve = url('approve');
   const decline = url('decline');
 
+  const auto = a.autoShip ? 'Auto-ship: yes. A new set is charged and shipped every 6 weeks; the refills you authorize are the number of later sets.' : '';
   const flagHtml = `<p><strong>Pre-payment safety screen</strong><br>${lines.map(esc).join('<br>')}</p>`;
   const html = `<div style="max-width:560px;font:16px Arial,sans-serif">`
     + `<p>${esc(who)} is ready for your review: Push Patch, ${esc(blend)}. Asynchronous review.</p>`
     + flagHtml
+    + (auto ? `<p>${esc(auto)}</p>` : '')
     + `<p>${esc(a.consentLine)}</p>`
     + `<p><a href="${esc(a.packetUrl)}">Open the clinical packet</a> (link expires in 7 days).</p>`
     + button(approve, 'Approve', '#1b7f3b') + button(decline, 'Decline (full refund)', '#b00020')
     + `<p>Reply-all for questions.</p></div>`;
   const text = `${who} is ready for your review: Push Patch, ${blend}.\n`
-    + `Pre-payment safety screen:\n${lines.join('\n')}\n\n${a.consentLine}\n\n`
+    + `Pre-payment safety screen:\n${lines.join('\n')}\n\n${auto ? `${auto}\n\n` : ''}${a.consentLine}\n\n`
     + `Packet: ${a.packetUrl}\nApprove: ${approve}\nDecline (full refund): ${decline}\n\nReply-all for questions.`;
 
   const res = await lambda.send(new InvokeCommand({

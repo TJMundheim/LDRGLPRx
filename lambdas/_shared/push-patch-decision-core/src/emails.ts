@@ -200,13 +200,15 @@ const withUpdateLink = (to: string, subject: string, text: string, url: string) 
 
 // amountCents = what was charged today; renewalCents = what each auto-ship refill bills (the quote's renewal price, else list; an old first-order offer lowers only the first charge).
 // autoShipPrice = the quote carries the $50 auto-ship price, so the refill line says so instead of "the full monthly price".
-export function sendApprovedCharged(to: string, firstName: string, sku: string, amountCents: number, opts: { autoShip: boolean; intervalDays: number; renewalCents: number; autoShipPrice?: boolean }): Promise<void> {
+export function sendApprovedCharged(to: string, firstName: string, sku: string, amountCents: number, opts: { autoShip: boolean; intervalDays: number; renewalCents: number; autoShipPrice?: boolean; singleOrder?: boolean }): Promise<void> {
   const amt = usd(amountCents);
   const ship = isGlp1(sku)
     ? `Your medication ships after the pharmacy fills it. We are placing the order for you now, and it goes to the shipping address you confirmed. We'll email you tracking as soon as it ships.`
     : `Your kit ships direct. Our pharmacy partner ships your six-patch set straight to the address you confirmed. Your kit is prepared within 1–3 business days and ships by ground; delivery typically takes 3–5 business days after it ships. You will get a shipping confirmation email with tracking.`;
-  const renew = opts.autoShip
-    ? `Your next order ships every ${opts.intervalDays} days at ${usd(opts.renewalCents)}${opts.autoShipPrice ? ', your auto-ship price,' : opts.renewalCents === amountCents ? '' : ', the full monthly price,'} until you cancel. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.\n\n`
+  const renew = opts.singleOrder
+    ? `This is a single order. Nothing more will be charged.\n\n`
+    : opts.autoShip
+    ? `Your next order ships every ${opts.intervalDays} days at ${usd(opts.renewalCents)}${opts.autoShipPrice ? ', your auto-ship price,' : opts.renewalCents === amountCents ? '' : ', the full monthly price,'} until you cancel${isGlp1(sku) ? '' : " or your prescription's refills run out"}. To skip or cancel, write to support@my4mlife.com at least 48 hours before the next billing date.\n\n`
     : '';
   const text = `Hi ${firstName},\n\nOne of our network's licensed physicians has reviewed your answers and approved your ${laneProduct(sku)}. Your card was charged ${amt} today.\n\n` +
     `What happens next\n${ship}\n\n${renew}${HELP}\n\n${SIGN}\n\n${laneFooter(sku)}`;

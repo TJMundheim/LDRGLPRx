@@ -35,7 +35,8 @@ export function fulfillPushPatch(c: FulfillCtx): Promise<void>[] {
     sendGenesisOrder({ signedAt: new Date().toISOString(), testOrder: testMode || session.metadata?.test_price === 'true', tjOnly: testMode, sku, sessionId: enc.sessionId, clinicianName: c.providerName, name, lastName: demo.lastName ?? '', phone: demo.phone ?? '', ship: resolveShip(enc.shipTo, session.shipping_details as OrderInput['ship']) })
       .then(async (o) => {
         await stampGenesisSent(c.contactId, c.encounterId, o.to, o.toGenesis);
-        if (c.granted) { try { await recordShipment(c.contactId, c.encounterId, new Date(), true); } catch { console.error('[decide] record-shipment-failed'); } }
+        // auto-ship patients are never told to reorder
+        if (c.granted) { try { await recordShipment(c.contactId, c.encounterId, new Date(), !enc.quote?.autoShip); } catch { console.error('[decide] record-shipment-failed'); } }
       }),
   ];
 }
