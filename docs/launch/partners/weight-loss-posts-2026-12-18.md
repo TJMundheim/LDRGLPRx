@@ -1,5 +1,7 @@
 # Ambassador posts: weight loss and Push Patch
 
+_**REPLACED 2026-12-19** by `ambassador-glp-posts-january-2027.md`. Only Post 7 (Push Patch) is kept for February._
+
 _DRAFT for TJ, 2026-12-18. Nothing here has been posted or sent. **Do not hand these out until the new prices are live on the site.**_
 
 ## Read this first

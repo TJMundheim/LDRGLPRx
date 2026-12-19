@@ -4,6 +4,10 @@
 # ===================================================================
 
 
+## 2026-12-19 — Ambassador GLP posts refined (DRAFT, nothing sent)
+- New kit: docs/launch/partners/ambassador-glp-posts-january-2027.md (5 weekly posts Dec 26-Jan 31, 3 group posts, replies, DMs). GLP only; replaces the 12-18 kit. Wording awaits TJ's approval.
+- NEXT: TJ is sending before/after pictures for the first ambassador's post; then TJ wants the ambassador invitation + post sent to that person. Preview first, send only on TJ's "send". Keep pictures and health details out of the repo.
+
 ## 2026-12-19 — Practice clutter DELETED (TJ: "Delete the practice orders and test accounts")
 - Deleted: 8 Orders + 8 PatientRecords (contactId `proof`), Contact stack-proof@example.com, and the test@example.com login + Users row. The notes below that list them as open are done.
 - Also deleted (TJ: "Yes, delete them"): the 12 Subscriptions + 58 Touchpoints test rows linked to that contact. Nothing from the 2026-12-18 practice run is left in the live tables.
