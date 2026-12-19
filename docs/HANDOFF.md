@@ -4,13 +4,15 @@
 # ===================================================================
 
 
-## 2026-12-19 — At Work people split from Protégés (BUILT, NOT DEPLOYED, waiting on TJ's OK)
+## 2026-12-19 — At Work people split from Protégés (LIVE, TJ: "Yes, deploy the At Work split")
 - TJ: "Build the split". Finishing the assessment labels everyone 'protege', so At Work employees showed in the morning report and the admin list, would be in the Protégé mailing list export, and were in the Monday cohort Zoom invite scan (ops-agent). No invite went out: every run needs TJ's approval and Zoom sign-in has failed (invalid_client) since at least Oct 26.
 - At Work = Contact has `workSince` or `orgCode`. New fields `workSince` (once) + `workGroup` (company, 'Demo company', 'Spouses and partners', 'Book readers') written by audit-complete. protegeSince/lifecycleStage unchanged.
 - Morning report: cohort by name; At Work as a count per group, never names. It now reads all pages, and idle ops runs are counted but not printed (also fixes "undefined" and "[object Object]").
 - A regular Protégé who later uses a company link moves off the Protégé list (their account already moves to the work program).
 - Tests: audit-complete 191, daily-digest 17, backfill 21, ops-agent 10, cdk 165, app admin 99. App full suite 770/777, 7 known environment failures.
-- DEPLOY ORDER after TJ's yes: audit-complete; daily-digest; `pnpm cdk diff` then infra/clientportal/deploy.sh (schema before app); app; ops-agent. Check IAM first. Mailing list export is run by hand, nothing to deploy.
+- DEPLOYED: audit-complete, daily-digest, ops-agent, infra/clientportal (Protege.workGroup + listProteges resolver only), app. Function settings unchanged.
+- Live checks, nothing created or sent: live code = this build; both new Contact writes accepted by DynamoDB (conditional no-op); live resolver on real rows labels 4 At Work; Monday invite list went from 26 to 22 people. NOT seen yet: a real company sign-up, the first report (6 am ET Dec 20), the admin list signed in.
+- Mailing list export is run by hand. ZOOM before January: ops-agent sign-in is broken and its job books Wednesday 7 pm ET, while the site and Logbook say Monday 7 pm Central; /work/program says the employee session is "live" but TJ wants it pre-recorded (2026-12-19).
 - PostHog inventory: docs/legal/posthog-inventory-2026-12-19.md. Nothing deleted; attorney should see it before TJ decides on deletion.
 - The 8 false refill emails from the practice run are in TJ's Gmail trash (TJ asked).
 
