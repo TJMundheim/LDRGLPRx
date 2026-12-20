@@ -6,7 +6,7 @@
 
 ## 2026-12-19 — Ambassador GLP posts refined (DRAFT, nothing sent)
 - New kit: docs/launch/partners/ambassador-glp-posts-january-2027.md (5 weekly posts Dec 26-Jan 31, 3 group posts, replies, DMs). GLP only; replaces the 12-18 kit. Wording awaits TJ's approval.
-- First ambassador's follow-up email (agreement link + GLP-only Post 1 + tracked link) is a Gmail DRAFT; send only on TJ's "send". TJ is sending pictures: the GLP-only post may use only pictures from before anything was added to the GLP.
+- First ambassador's follow-up email was SENT by TJ 2026-12-19 8:39 pm CT (old wording). 2026-12-20: that ambassador is a family member and beta tester, so her posts drop the commission line and disclose the family tie instead (FTC). Corrected reply is a Gmail DRAFT in the same thread; send only on TJ's "send". She posts it 2026-12-20.
 - Combo post with pictures is drafted in docs/plan/glp-packages-2026-12-18.md; hold it until the combo is live (TJ 2026-12-19: "that will be the next post"). Keep pictures and health details out of the repo.
 
 ## 2026-12-19 — Practice clutter DELETED (TJ: "Delete the practice orders and test accounts")
