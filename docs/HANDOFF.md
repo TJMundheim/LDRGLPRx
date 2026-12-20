@@ -6,7 +6,7 @@
 
 ## 2026-12-20 — Dr. TJ's own GLP post (TJ: "Yes, post it")
 - LinkedIn: POSTED + first comment with https://www.my4mlife.com/go/glp-1?utm_source=linkedin&utm_medium=social&utm_campaign=glp-newyear-tj (organic; declined LinkedIn's boost offer).
-- Facebook + Instagram: same text; Facebook was signed out in Chrome, waiting on TJ to sign in. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
+- Facebook (personal profile): POSTED 2026-12-20 + first comment with utm_source=facebook. Instagram: signed out on instagram.com (saved profile drtjmundheim, TJ clicks Continue); Business Suite has no page/IG access for this account. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
 
 ## 2026-12-19 — Ambassador GLP posts refined (DRAFT, nothing sent)
 - New kit: docs/launch/partners/ambassador-glp-posts-january-2027.md (5 weekly posts Dec 26-Jan 31, 3 group posts, replies, DMs). GLP only; replaces the 12-18 kit. Wording awaits TJ's approval.
