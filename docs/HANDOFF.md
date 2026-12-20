@@ -4,6 +4,10 @@
 # ===================================================================
 
 
+## 2026-12-20 — Dr. TJ's own GLP post (TJ: "Yes, post it")
+- LinkedIn: POSTED + first comment with https://www.my4mlife.com/go/glp-1?utm_source=linkedin&utm_medium=social&utm_campaign=glp-newyear-tj (organic; declined LinkedIn's boost offer).
+- Facebook + Instagram: same text; Facebook was signed out in Chrome, waiting on TJ to sign in. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
+
 ## 2026-12-19 — Ambassador GLP posts refined (DRAFT, nothing sent)
 - New kit: docs/launch/partners/ambassador-glp-posts-january-2027.md (5 weekly posts Dec 26-Jan 31, 3 group posts, replies, DMs). GLP only; replaces the 12-18 kit. Wording awaits TJ's approval.
 - First ambassador's follow-up email was SENT by TJ 2026-12-19 8:39 pm CT (old wording). 2026-12-20: that ambassador is a family member and beta tester, so her posts drop the commission line and disclose the family tie instead (FTC). Corrected reply SENT 2026-12-20 (TJ: "Send it"). She signed AA-2026-12 (2026-12-20 14:05Z) and posts today. NEXT: payout setup (connect-onboard KYLA, live) within one business day, with TJ's OK.
