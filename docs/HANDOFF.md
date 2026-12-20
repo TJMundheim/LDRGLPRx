@@ -6,7 +6,7 @@
 
 ## 2026-12-20 — Dr. TJ's own GLP post (TJ: "Yes, post it")
 - LinkedIn: POSTED + first comment with https://www.my4mlife.com/go/glp-1?utm_source=linkedin&utm_medium=social&utm_campaign=glp-newyear-tj (organic; declined LinkedIn's boost offer).
-- Facebook (personal profile): POSTED 2026-12-20 + first comment with utm_source=facebook. Instagram: POSTED 2026-12-20 with the card (TJ signed in; Facebook cross-share turned off for this post only). Instagram login email is an old one TJ can't reach (a different saved profile, esclinics, also exists in Chrome); suggest TJ adds drtj@my4mlife.com in Accounts Center. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
+- Facebook (personal profile): POSTED 2026-12-20 + first comment with utm_source=facebook. Instagram: POSTED 2026-12-20 with the card (TJ signed in; Facebook cross-share turned off for this post only). Instagram signs in with a personal email TJ has (it tries an old default first). TJ wants all social logins moved to a My4MLife email soon, not tonight. Live on all three; TJ's phone apps were slow to show the posts. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
 
 ## 2026-12-19 — Ambassador GLP posts refined (DRAFT, nothing sent)
 - New kit: docs/launch/partners/ambassador-glp-posts-january-2027.md (5 weekly posts Dec 26-Jan 31, 3 group posts, replies, DMs). GLP only; replaces the 12-18 kit. Wording awaits TJ's approval.
