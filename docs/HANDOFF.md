@@ -6,7 +6,7 @@
 
 ## 2026-12-21 — Facebook GLP post: two copies
 - TJ shared the Instagram GLP post to Facebook (blue card picture). Link comment added to it 2026-12-21 (utm_source=facebook, glp-newyear-tj).
-- Last night's text-only Facebook copy (2 likes, 1 comment) is still up. Facebook only offers a permanent delete; waiting on TJ's confirm before deleting it.
+- Last night's text-only Facebook copy (2 likes, 1 comment) stays up too. TJ 2026-12-21: "Keep both." Don't delete either one.
 - Book video scripts for the Dec 21 shoot: docs/launch/book-videos-2026-12-21.md.
 
 ## 2026-12-20 — Dr. TJ's own GLP post (TJ: "Yes, post it")
