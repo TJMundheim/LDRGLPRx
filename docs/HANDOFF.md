@@ -4,6 +4,11 @@
 # ===================================================================
 
 
+## 2026-12-21 — Facebook GLP post: two copies
+- TJ shared the Instagram GLP post to Facebook (blue card picture). Link comment added to it 2026-12-21 (utm_source=facebook, glp-newyear-tj).
+- Last night's text-only Facebook copy (2 likes, 1 comment) is still up. Facebook only offers a permanent delete; waiting on TJ's confirm before deleting it.
+- Book video scripts for the Dec 21 shoot: docs/launch/book-videos-2026-12-21.md.
+
 ## 2026-12-20 — Dr. TJ's own GLP post (TJ: "Yes, post it")
 - LinkedIn: POSTED + first comment with https://www.my4mlife.com/go/glp-1?utm_source=linkedin&utm_medium=social&utm_campaign=glp-newyear-tj (organic; declined LinkedIn's boost offer).
 - Facebook (personal profile): POSTED 2026-12-20 + first comment with utm_source=facebook. Instagram: POSTED 2026-12-20 with the card (TJ signed in; Facebook cross-share turned off for this post only). Instagram signs in with a personal email TJ has (it tries an old default first). TJ wants all social logins moved to a My4MLife email soon, not tonight. Live on all three; TJ's phone apps were slow to show the posts. Instagram uses docs/launch/partners/images/glp-this-is-the-year-1080.png, caption ends "my4mlife.com/go/glp-1". Use utm_source=facebook / instagram. Never boost (Meta needs telehealth certification).
