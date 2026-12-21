@@ -72,16 +72,16 @@ QR tag per talk: `talk-<slug>` (run `python3 docs/talk/qr.py talk-<slug>` before
 | B4-12 | — | FPA of Dallas/Fort Worth | executive director | drafted | — |
 | B4-13 | — | TSCPA Fort Worth chapter | chapter inbox | drafted | — |
 | B4-14 | — | Tarrant County Empowering Seniors Expo (2027) | expo inbox | drafted | — |
-| B5-1 | — | Breakfast Optimist Club of East Fort Worth | Patsy Garner (follow-up to #1; replaces B3-1) | drafted | — |
-| B5-2 | — | Rotary Club of Fort Worth | program office (follow-up to #2; replaces B3-2) | drafted | — |
-| B5-3 | — | Dementia Friendly Fort Worth | Gail Snider (follow-up to #3 + volunteer ask; replaces B3-3) | drafted | — |
-| B5-4 | — | TCU Silver Frogs | lifelong learning office (follow-up to #4; replaces B3-4) | drafted | — |
-| B5-5 | — | Rotary Club of Colleyville | club inbox (follow-up to #5; replaces B3-5) | drafted | — |
-| B5-6 | — | Rotary Club of Keller | club inbox (follow-up to #6; replaces B3-6) | drafted | — |
-| B5-7 | — | Rotary Club of Hurst-Euless-Bedford | club inbox (follow-up to #7; replaces B3-7) | drafted | — |
-| B5-8 | — | Kiwanis Club of Southlake | Dave (follow-up to #8; replaces B3-8) | drafted | — |
-| B5-9 | — | Colleyville Chamber of Commerce | chamber inbox (follow-up to #9; replaces B3-9) | drafted | — |
-| B5-10 | — | Keller Public Library | Joshua Cade (follow-up to #10; replaces B3-10) | drafted | — |
+| B5-1 | — | Breakfast Optimist Club of East Fort Worth | Patsy Garner (follow-up to #1; replaces B3-1) | superseded by B6 (never sent) | — |
+| B5-2 | — | Rotary Club of Fort Worth | program office (follow-up to #2; replaces B3-2) | superseded by B6 (never sent) | — |
+| B5-3 | — | Dementia Friendly Fort Worth | Gail Snider (follow-up to #3 + volunteer ask; replaces B3-3) | superseded by B6 (never sent) | — |
+| B5-4 | — | TCU Silver Frogs | lifelong learning office (follow-up to #4; replaces B3-4) | superseded by B6 (never sent) | — |
+| B5-5 | — | Rotary Club of Colleyville | club inbox (follow-up to #5; replaces B3-5) | superseded by B6 (never sent) | — |
+| B5-6 | — | Rotary Club of Keller | club inbox (follow-up to #6; replaces B3-6) | superseded by B6 (never sent) | — |
+| B5-7 | — | Rotary Club of Hurst-Euless-Bedford | club inbox (follow-up to #7; replaces B3-7) | superseded by B6 (never sent) | — |
+| B5-8 | — | Kiwanis Club of Southlake | Dave (follow-up to #8; replaces B3-8) | superseded by B6 (never sent) | — |
+| B5-9 | — | Colleyville Chamber of Commerce | chamber inbox (follow-up to #9; replaces B3-9) | superseded by B6 (never sent) | — |
+| B5-10 | — | Keller Public Library | Joshua Cade (follow-up to #10; replaces B3-10) | superseded by B6 (never sent) | — |
 | B5-11 | — | Birdville Rotary Club | club gmail | drafted | — |
 | B5-12 | — | North Tarrant Chamber of Commerce | Jack Bradshaw, president | drafted | — |
 | B5-13 | — | North Tarrant Chamber, MotivateHER luncheons | Audra Collins, VP | drafted | — |
@@ -93,8 +93,36 @@ QR tag per talk: `talk-<slug>` (run `python3 docs/talk/qr.py talk-<slug>` before
 | B5-19 | — | Keller Senior Activities Center | center inbox (probable address) | drafted | — |
 | B5-20 | — | Azle Memorial Public Library | library inbox | drafted | — |
 | B5-21 | — | First Baptist Church Weatherford (adult ministries) | church inbox | drafted | — |
+| B6-1 | — | Breakfast Optimist Club of East Fort Worth | Patsy Garner (follow-up to #1; replaces B5-1) | drafted | — |
+| B6-2 | — | Rotary Club of Fort Worth | program office (follow-up to #2; replaces B5-2) | drafted | — |
+| B6-3 | — | Dementia Friendly Fort Worth | Gail Snider (follow-up to #3 + volunteer ask; replaces B5-3) | drafted | — |
+| B6-4 | — | TCU Silver Frogs | lifelong learning office (follow-up to #4; replaces B5-4) | drafted | — |
+| B6-5 | — | Rotary Club of Colleyville | club inbox (follow-up to #5; replaces B5-5) | drafted | — |
+| B6-6 | — | Rotary Club of Keller | club inbox (follow-up to #6; replaces B5-6) | drafted | — |
+| B6-7 | — | Rotary Club of Hurst-Euless-Bedford | club inbox (follow-up to #7; replaces B5-7) | drafted | — |
+| B6-8 | — | Kiwanis Club of Southlake | Dave (follow-up to #8; replaces B5-8) | drafted | — |
+| B6-9 | — | Colleyville Chamber of Commerce | chamber inbox (follow-up to #9; replaces B5-9) | drafted | — |
+| B6-10 | — | Keller Public Library | Joshua Cade (follow-up to #10; replaces B5-10) | drafted | — |
+| B6-11 | — | White Settlement Public Library | library inbox | drafted | — |
+| B6-12 | — | Mary Lou Reddick Public Library (Lake Worth) | staff address (ask for adult events) | drafted | — |
+| B6-13 | — | Roanoke Public Library | Kelly Schenkel, director | drafted | — |
+| B6-14 | — | Southlake Public Library | library inbox | drafted | — |
+| B6-15 | — | Kennedale Public Library | library inbox | drafted | — |
+| B6-16 | — | Forest Hill Library | Michael Hardrick, executive director | drafted | — |
+| B6-17 | — | Burleson Senior Activity Center | Bud Humble, manager | drafted | — |
+| B6-18 | — | NRH Senior Center | Julie Adkins, supervisor | drafted | — |
+| B6-19 | — | Kennedale Senior Center | Alicia Henshaw, activities director | drafted | — |
+| B6-20 | — | Mansfield Lions Club | club inbox | drafted | — |
+| B6-21 | — | Burleson Rotary Club | club inbox | drafted | — |
+| B6-22 | — | Burleson Area Chamber | Kandice Collins, events | drafted | — |
+| B6-23 | — | Metroport Chamber (Roanoke/Trophy Club/Westlake) | chamber inbox | drafted | — |
+| B6-24 | — | Trophy Club Women's Club | club inbox | drafted | — |
+| B6-25 | — | First United Methodist Church Fort Worth | Rev. Linda McDermott, adult education | drafted | — |
+| B6-26 | — | TCU Retirees Association | Steve Sherwood, educational programming | drafted | — |
+| B6-27 | — | Broadway Baptist Church | Rev. Susan Reed, spiritual formation | drafted | — |
+| B6-28 | — | Grapevine Heritage Lions | Debbie Ballengee, webmaster | drafted | — |
 
-Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). batch-3-2026-11-30.md (rows B3-1 to B3-25, drafted 2026-11-30: B3-1 to B3-10 are batch 1 follow-ups for Wed Dec 2; B3-11 to B3-25 new asks to send with batch 2). batch-4-2026-12-07.md (rows B4-1 to B4-14, drafted 2026-12-07: 14 new asks; batch-1 follow-ups are still B3-1 to B3-10, not repeated). batch-5-2026-12-14.md (rows B5-1 to B5-21, drafted 2026-12-14: B5-1 to B5-10 are fresh batch-1 follow-ups that replace the unsent B3-1 to B3-10; B5-11 to B5-21 are 11 new asks from web research, since the target and venue lists have no uncontacted emails left; call/visit list at the end of the file). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
+Copy: batch-1-2026-11-20.md (rows 1–11); batch-2-2026-11-23.md (rows B2-1 to B2-15, drafted, awaiting TJ's "send"; fill in Sent date + follow-up due = send + 12 days). batch-3-2026-11-30.md (rows B3-1 to B3-25, drafted 2026-11-30: B3-1 to B3-10 are batch 1 follow-ups for Wed Dec 2; B3-11 to B3-25 new asks to send with batch 2). batch-4-2026-12-07.md (rows B4-1 to B4-14, drafted 2026-12-07: 14 new asks; batch-1 follow-ups are still B3-1 to B3-10, not repeated). batch-5-2026-12-14.md (rows B5-1 to B5-21, drafted 2026-12-14: B5-1 to B5-10 are fresh batch-1 follow-ups that replace the unsent B3-1 to B3-10; B5-11 to B5-21 are 11 new asks from web research, since the target and venue lists have no uncontacted emails left; call/visit list at the end of the file). batch-6-2026-12-21.md (rows B6-1 to B6-28, drafted 2026-12-21: B6-1 to B6-10 are batch-1 follow-ups with later dates that replace the unsent B5-1 to B5-10; B6-11 to B6-28 are 18 new asks from fresh research; call/visit list at the end, incl. Ridglea Rotary Jan 5 or Jan 19 since no Dec visit is logged). Sent via infra/scripts/speaking-outreach-send.sh (email-sender, from Dr. TJ, replies to drtj@).
 
 ## Warm leads (side burner; check every Monday)
 
