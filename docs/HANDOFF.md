@@ -4,6 +4,11 @@
 # ===================================================================
 
 
+## 2026-12-22 — Facebook removed the GLP link comments; account restricted
+- Facebook account status: two "Prescription drugs" removals (Dec 20, Dec 21). Both are the link comments to /go/glp-1 (the Dec 21 one is the comment Claude added). Both GLP posts and the Instagram post are still up.
+- Restrictions: no groups and no calls until Dec 22, 2026; no live video and no ads until Feb 19, 2027.
+- Rule from now on: no links to order pages on Facebook/Instagram (memory feedback_meta_no_rx_links). The ambassador kit's "link in comments" steps need rewriting before anyone posts again.
+
 ## 2026-12-21 — Facebook GLP post: two copies
 - TJ shared the Instagram GLP post to Facebook (blue card picture). Link comment added to it 2026-12-21 (utm_source=facebook, glp-newyear-tj).
 - Last night's text-only Facebook copy (2 likes, 1 comment) stays up too. TJ 2026-12-21: "Keep both." Don't delete either one.
