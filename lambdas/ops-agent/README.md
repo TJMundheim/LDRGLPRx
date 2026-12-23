@@ -42,7 +42,7 @@ Tools are registered in the dispatch table in `src/tools.ts`. To add a new tool:
 
 Two EventBridge rules drive the weekly Zoom lifecycle. Both are defined and deployed idempotently in `infra/deploy.sh`.
 
-### `ops-agent-weekly-schedule` — Monday 13:00 UTC (~9 AM ET)
+### `ops-agent-weekly-schedule` — Monday 13:00 UTC (7-8 AM Central; schedules the Monday 7 PM Central Zoom)
 
 Creates the week's Protégé Zoom meeting in Zoom, writes an `Events` row (`status='scheduled'`), scans Contact for Protégés (`(lifecycleStage = protege OR attribute_exists(protegeSince)) AND lifecycleStage <> banned AND attribute_not_exists(orgCode) AND attribute_not_exists(workSince)`; people who joined through My4MLife at Work never get cohort invites), reads each Protégé's `personalWhy` + `accountabilityTarget`, drafts personalized invite emails, and calls `request_approval` with a preview. Email dispatch happens in the follow-up run after TJ approves.
 

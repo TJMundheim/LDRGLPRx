@@ -81,7 +81,7 @@ It's been a week since your assessment. We won't keep emailing.
 A few things worth knowing before we go quiet:
 
 - Your results are saved. Sign in to your free My4MLife app with this email address any time, and they're still there.
-- The app stays free: your daily boxes, your weekly step, and the Wednesday group session.
+- The app stays free: your daily boxes, your weekly step, and the Monday group Zoom.
 - When you want to talk to a person, the free care-coordinator call is always open: ${CONSULT_URL}
 
 What you do now decides how much of your mind you keep later. We'll be here when you're ready.

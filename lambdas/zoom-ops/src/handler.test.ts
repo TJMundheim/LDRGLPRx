@@ -121,6 +121,7 @@ describe('createMeeting happy path', () => {
     expect(apiCall[0]).toContain('/users/me/meetings');
     expect(apiCall[1].method).toBe('POST');
     const body = JSON.parse(apiCall[1].body);
+    expect(body.timezone).toBe('America/Chicago');
     expect(body.type).toBe(2); // scheduled
     expect(body.settings.auto_recording).toBe('cloud');
     expect(body.settings.waiting_room).toBe(false);

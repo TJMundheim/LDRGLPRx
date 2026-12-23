@@ -53,7 +53,7 @@ export async function createMeeting(input: CreateMeetingInput): Promise<unknown>
   return zoomFetch('POST', '/users/me/meetings', {
     topic, type: recurrence ? 8 : 2,
     start_time: startTimeIso, duration: durationMin,
-    timezone: 'America/New_York',
+    timezone: 'America/Chicago',
     ...(recurrence ? { recurrence } : {}),
     settings: {
       auto_recording: 'cloud', join_before_host: false,
