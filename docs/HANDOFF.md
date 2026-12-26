@@ -4,9 +4,13 @@
 # ===================================================================
 
 
+## 2026-12-26 — Website deployed (At Work session wording)
+- TJ: "Yes, deploy it." Ran `bash website/deploy.sh`. /work/program and /work/talks now say the first few weekly sessions are live, then recorded to watch anytime. Checked live at 402px.
+- Still NOT deployed: zoom-ops, ops-agent, nurture-worker (wait for new Zoom app keys from TJ).
+
 ## 2026-12-23 — Prep while TJ is off until Dec 27
 - Book videos: shoot Sun Dec 27; posts Dec 28, 29, 30, Jan 1, Jan 2; five captions drafted (book links only) in docs/launch/book-videos-2026-12-21.md.
-- Zoom fixed in code, NOT deployed (432e249f): weekly cohort books Monday 7 pm Central (was Wednesday ET); At Work pages say first few sessions live, then recorded. Still needs new Zoom app keys from TJ (saved ones refused), then deploys of zoom-ops, ops-agent, nurture-worker and website on TJ's OK. The old rule still carries the Wednesday text until ops-agent deploy.sh runs.
+- Zoom fixed in code, NOT deployed (432e249f): weekly cohort books Monday 7 pm Central (was Wednesday ET); At Work pages say first few sessions live, then recorded. Still needs new Zoom app keys from TJ (saved ones refused), then deploys of zoom-ops, ops-agent and nurture-worker on TJ's OK (website deployed 2026-12-26). The old rule still carries the Wednesday text until ops-agent deploy.sh runs.
 - Checked: Jan 10 offer turns itself off (server + page). Stephanie's $300 refill + Kyla credit already set (Dec 18), so the Jan 3 reminder is right.
 - Calendar to Feb 19: docs/plan/january-2027-calendar.md.
 
