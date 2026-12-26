@@ -30,7 +30,7 @@ Fixed in code Dec 23, not deployed:
 
 Still needed before the first Monday:
 1. **TJ:** make new Zoom app keys in the Zoom Marketplace. The saved ones are refused ("invalid_client").
-2. Store the new keys, deploy zoom-ops and ops-agent, deploy the website. Each step needs TJ's OK.
+2. Store the new keys, deploy zoom-ops, ops-agent and nurture-worker. Each step needs TJ's OK. (Website wording went live Dec 26.)
 3. Pick the first Monday and the 12-week map for *Begin with the End in Mind*.
 
 ## Facebook and Instagram rule
