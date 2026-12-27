@@ -22,7 +22,7 @@ Facebook removed two of our posts in December. Both times the trigger was a link
 
 ## Where people go
 
-- **Instagram:** "Link in my bio." Add a third bio link, my4mlife.com/consult, labeled "Free call with our team." The two book links stay. This needs your yes, since it changes your profile.
+- **Instagram:** "Link in my bio." Add a third bio link, my4mlife.com/consult?lane=weight-loss, labeled "Free call with our team." The two book links stay. This needs your yes, since it changes your profile.
 - **Facebook:** no link in the post. The last line is "Questions? Send me a message." When someone messages, reply in your own words and include my4mlife.com/consult. Don't send the order page.
 - **The free call page** (/consult) shows no prices. It asks what they're working on, then our team takes it from there. Prices and the New Year offer live on the website and in email, never on Facebook or Instagram.
 

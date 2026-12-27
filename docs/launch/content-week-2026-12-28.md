@@ -66,4 +66,4 @@ The free call is the one action we ask for on social media. Once someone books a
 - Tuesday afternoon: the folder with the GLP videos.
 - A yes before each post goes up.
 - Your call on offers 1 and 2.
-- A yes to add a third link to your Instagram bio: my4mlife.com/consult, labeled "Free call with our team."
+- A yes to add a third link to your Instagram bio: my4mlife.com/consult?lane=weight-loss, labeled "Free call with our team."
