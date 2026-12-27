@@ -7,7 +7,7 @@ import type { Offer } from './offers';
 
 export type QuoteLane = 'push-patch' | 'glp1';
 export interface QuotePromo { promotionCodeId: string; code: string; couponId?: string; amountOffCents?: number; percentOff?: number; attributionOnly?: boolean }
-export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; renewalCents?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string }
+export interface OrderQuote { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; priceId: string; listCents: number; amountCents: number; autoShip: boolean; intervalDays?: number; renewalCents?: number; promotionCodeId?: string; promoCode?: string; couponId?: string; offerId?: string; partnerRef?: string; freeBook?: boolean }
 
 // Mirrors infra/scripts/stripe-push-patch-prices.mjs BLENDS (priceUsd * 100). Keep in sync.
 const PUSH_PATCH_INTERVAL_DAYS = 42; // the recurring refill price is every 6 weeks
@@ -24,7 +24,7 @@ const PUSH_PATCH_LIST_CENTS: Record<string, number> = {
 const GLP1_LIST_CENTS: Record<string, number> = { 'glp1-sema': 32500, 'glp1-tirzep': 35000, 'glp1-reta': 39500, ...STACK_LIST_CENTS };
 const GLP1_INTERVAL_DAYS = 28;
 
-export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; offer?: Offer | null; partnerRef?: string }): OrderQuote | null {
+export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test' | 'live'; autoShip?: boolean; promo?: QuotePromo | null; offer?: Offer | null; partnerRef?: string; freeBook?: boolean }): OrderQuote | null {
   const glp1 = i.lane === 'glp1';
   const autoShip = i.autoShip === true; // patch auto-ship (2026-12-18) bills the 6-week refill price
   const entry = laneEntry(i.lane, i.skuId, i.mode, autoShip);
@@ -50,6 +50,7 @@ export function buildOrderQuote(i: { lane: QuoteLane; skuId: string; mode: 'test
     if (autoShip && i.offer.recurring) q.renewalCents = q.amountCents; // forever coupon: every refill is discounted
   }
   if (i.partnerRef) q.partnerRef = i.partnerRef;
+  if (i.freeBook === true && glp1) q.freeBook = true; // free e-book on a first GLP order; decided by the caller
   return q;
 }
 
@@ -58,7 +59,7 @@ export function toQuoteMetadata(q: OrderQuote): Record<string, string> {
     q_lane: q.lane, q_skuId: q.skuId, q_mode: q.mode, q_priceId: q.priceId,
     q_listCents: q.listCents, q_amountCents: q.amountCents, q_autoShip: q.autoShip,
     q_intervalDays: q.intervalDays, q_renewalCents: q.renewalCents, q_promotionCodeId: q.promotionCodeId, q_promoCode: q.promoCode,
-    q_couponId: q.couponId, q_offerId: q.offerId, q_partnerRef: q.partnerRef,
+    q_couponId: q.couponId, q_offerId: q.offerId, q_partnerRef: q.partnerRef, q_freeBook: q.freeBook === true ? true : undefined,
   };
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw)) if (v !== undefined) out[k] = String(v);
@@ -83,5 +84,6 @@ export function fromQuoteMetadata(m: Record<string, string> | null | undefined):
   if (m['q_couponId']) q.couponId = m['q_couponId'];
   if (m['q_offerId']) q.offerId = m['q_offerId'];
   if (m['q_partnerRef']) q.partnerRef = m['q_partnerRef'];
+  if (m['q_freeBook'] === 'true') q.freeBook = true;
   return q;
 }

@@ -21,6 +21,8 @@ vi.mock('./fulfill', () => ({ fulfillPushPatch: (...a: any[]) => fulfillPushPatc
 vi.mock('./refill-auth', async (orig) => ({ ...(await orig<any>()), grantRefills: (...a: any[]) => grantRefills(...a) }));
 const m = vi.hoisted(() => ({ sendApprovedCharged: vi.fn(), sendDeclinedNothingCharged: vi.fn(), sendCardFailed: vi.fn(), sendDeclined: vi.fn(), sendGlp1Declined: vi.fn(), alertTj: vi.fn() }));
 vi.mock('./emails', () => m);
+const sendFreeBookOnce = vi.fn();
+vi.mock('./free-book', () => ({ sendFreeBookOnce: (...a: any[]) => sendFreeBookOnce(...a) }));
 
 import { decide } from './decide';
 import { settleApprovedCharge, handleChargeFailure } from './decide-new-flow';
@@ -47,6 +49,7 @@ beforeEach(() => {
   fulfillPushPatch.mockImplementation(() => { stamped = true; return [Promise.resolve()]; }); fulfillGlp1.mockImplementation(() => { stamped = true; return [Promise.resolve()]; });
   grantRefills.mockResolvedValue(undefined);
   for (const f of Object.values(m)) f.mockResolvedValue(undefined);
+  sendFreeBookOnce.mockResolvedValue('skipped');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -366,5 +369,20 @@ describe('N1 fulfilment claim + N3 card-failure alert', () => {
     expect(m.alertTj).toHaveBeenCalledTimes(1);
     expect(m.alertTj.mock.calls[0][0]).toBe('[ACTION NEEDED] Card failed but the patient could not be emailed');
     expect(m.alertTj.mock.calls[0][1]).not.toContain('j@example.com');
+  });
+});
+
+describe('free e-book hook', () => {
+  it('a paid approval hands the encounter and the buyer to the once-only sender; the order result is unchanged', async () => {
+    seed(encOf({ lane: 'glp1', sku: 'glp1-sema', quote: quote({ lane: 'glp1', skuId: 'glp1-sema', freeBook: true }), dose: '0.25 mg' }));
+    expect(await decide({ ...ARGS, encounterId: 'g1-cs_1', action: 'approve', dose: '0.25 mg' })).toMatchObject({ kind: 'approved', charge: 'paid' });
+    expect(sendFreeBookOnce).toHaveBeenCalledTimes(1);
+    expect(sendFreeBookOnce.mock.calls[0][0]).toMatchObject({ contactId: 'c1', email: 'j@example.com', firstName: 'Jane', enc: { quote: { freeBook: true } } });
+  });
+  it('a failed charge never reaches the sender', async () => {
+    chargeApprovedOrder.mockResolvedValue({ kind: 'failed', reason: 'card_declined', message: 'x' });
+    seed(encOf({ quote: quote({ freeBook: true }) }));
+    await decide({ ...ARGS, action: 'approve' });
+    expect(sendFreeBookOnce).not.toHaveBeenCalled();
   });
 });

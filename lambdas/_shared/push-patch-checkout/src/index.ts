@@ -14,7 +14,7 @@ export type { LaneSessionInput, LaneSessionParams } from './session-params';
 export { buildOrderQuote, toQuoteMetadata, fromQuoteMetadata } from './order-quote';
 export type { QuoteLane, QuotePromo, OrderQuote } from './order-quote';
 export * from './stacks';
-export { offersOpen, resolveOffer, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER, autoshipOfferFor, isRecurringCoupon } from './offers';
+export { freeBookEligible, freeBookOpen, FREE_BOOK_CLOSES_AT, offersOpen, resolveOffer, GLP_AUTOSHIP_OFFER, PATCH_AUTOSHIP_OFFER, autoshipOfferFor, isRecurringCoupon } from './offers';
 export type { Offer } from './offers';
 export { lanesFromEnv, resolveFlow, resetWalkthroughCache, isWalkthroughToken } from './approval-flow';
 export type { Flow } from './approval-flow';

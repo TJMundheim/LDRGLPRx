@@ -50,3 +50,11 @@ export function resolveOffer(i: { lane: QuoteLane; skuId?: string; now: Date; ha
   if (i.lane === 'glp1') return i.hasPriorGlp1Order ? null : GLP;
   return i.ambassador ? PATCH : null;
 }
+
+/** Free "Count Yourself Skinny" e-book (TJ 2026-12-27): first closed instant is midnight Central after Sunday, January 31, 2027. The order date counts. */
+export const FREE_BOOK_CLOSES_AT = Date.parse('2027-02-01T06:00:00Z');
+export const freeBookOpen = (now: Date): boolean => now.getTime() < FREE_BOOK_CLOSES_AT;
+
+/** A customer's first GLP order in the window gets the book. Refills, auto-ship renewals (they never pass through here) and Push Patch do not. */
+export const freeBookEligible = (i: { lane: QuoteLane; now: Date; hasPriorGlp1Order: boolean; isRefill?: boolean }): boolean =>
+  i.lane === 'glp1' && !i.isRefill && !i.hasPriorGlp1Order && freeBookOpen(i.now);

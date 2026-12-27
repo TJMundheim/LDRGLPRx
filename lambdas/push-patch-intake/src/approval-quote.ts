@@ -1,7 +1,7 @@
 // The quote half of the charge-on-approval flow, shared by prepareApproval (real orders) and quote.ts (read-only price preview),
 // so the amount shown to the customer can never drift from the amount charged. Writes nothing; creates no Stripe object.
 import { getStripeClient } from '@my4mlife/stripe-client';
-import { buildOrderQuote, offersOpen, resolveOffer, stackKind, type OrderQuote, type QuotePromo, type QuoteLane } from '@my4mlife/push-patch-checkout';
+import { buildOrderQuote, offersOpen, freeBookEligible, freeBookOpen, resolveOffer, stackKind, type OrderQuote, type QuotePromo, type QuoteLane } from '@my4mlife/push-patch-checkout';
 import { checkPromo } from './promo-check';
 import { lookupPartnerPromo, PARTNER_RETRY, type PartnerPromo } from './partner-ref';
 import { hasPriorGlp1Order } from './glp1-history';
@@ -45,13 +45,18 @@ export async function quoteOrder(a: QuoteArgs): Promise<Quoted> {
   const partnerRef = partner?.partnerRef;
   const now = new Date();
   let hasPrior = false;
-  if (!patch && !stackKind(a.skuId) && a.autoShip !== true && offersOpen(now)) { // only the New Year $50 needs it: auto-ship and stacks never read the history, so no 503 from it
+  const nyNeeds = !patch && !stackKind(a.skuId) && a.autoShip !== true && offersOpen(now); // only the New Year $50 needs it: auto-ship and stacks never read the history, so no 503 from it
+  const bookNeeds = !patch && freeBookOpen(now); // the free e-book is for a first GLP order of any kind (stacks and auto-ship included); the one history read serves both
+  let priorKnown = true;
+  if (nyNeeds || bookNeeds) {
     try { hasPrior = await hasPriorGlp1Order(a.contactId, a.mode); } catch (e) {
-      console.error('[push-patch-intake] order history read failed; refusing to guess the price', { error: (e as { name?: string })?.name ?? 'Error' });
-      return fail(503, 'We could not confirm your price just now. Please try again in a minute.');
+      console.error('[push-patch-intake] order history read failed', { error: (e as { name?: string })?.name ?? 'Error' });
+      if (nyNeeds) return fail(503, 'We could not confirm your price just now. Please try again in a minute.'); // never guess a price
+      priorKnown = false; // the book is a bonus: skip it rather than block the order
     }
   }
   const offer = resolveOffer({ lane: a.lane, skuId: a.skuId, now, hasPriorGlp1Order: hasPrior, ambassador: partner?.ambassador === true, autoShip: a.autoShip === true });
-  const quote = buildOrderQuote({ ...base, promo, offer, partnerRef });
+  const freeBook = priorKnown && freeBookEligible({ lane: a.lane, now, hasPriorGlp1Order: hasPrior });
+  const quote = buildOrderQuote({ ...base, promo, offer, partnerRef, freeBook });
   return quote ? { ok: true, quote, stripe, partnerRef } : fail(503, 'product not yet available');
 }

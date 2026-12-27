@@ -13,6 +13,7 @@ import { buildRefillAuth, grantRefills, partnerRefFromSession } from './refill-a
 import { rxProduct } from './rx-products';
 import { doseProblem } from './dose-gate';
 import { whatToPlace } from './stack-alert';
+import { sendFreeBookOnce } from './free-book';
 import type { DecideArgs, Outcome } from './decide';
 
 export type Transition = (to: string, extra: Record<string, string | number>) => Promise<boolean>;
@@ -103,6 +104,7 @@ export async function settleApprovedCharge(a: { contactId: string; encounterId: 
   const providerId = a.provider?.id ?? enc.signedByProviderId;
   const dose = a.dose ?? enc.dose;
   await recordSaleSafely({ enc, contactId: a.contactId, encounterId: a.encounterId, email: demo.email, firstName: demo.firstName, charge: a.charge }); // never throws: the charge stands
+  await sendFreeBookOnce({ contactId: a.contactId, encounterId: a.encounterId, enc, email: demo.email, firstName: demo.firstName }); // never throws; the charge stands, and a replay of settle retries a failed send
   const refills = clampRefills(a.refills ?? (typeof enc.approvedRefills === 'number' ? enc.approvedRefills : undefined));
   let granted = !!enc.refillAuth;
   // Auto-ship with no authorized refill (or a failed grant) must not bill again: no later renewal could ship, so end it at period end.

@@ -71,3 +71,21 @@ describe('isRecurringCoupon', () => {
     for (const bad of [{ ...ok, duration: 'once' }, { ...ok, valid: false }, { ...ok, amount_off: 4000 }, { ...ok, currency: 'cad' }, null, undefined]) expect(isRecurringCoupon(bad as never, 5000)).toBe(false);
   });
 });
+
+import { freeBookEligible, freeBookOpen, FREE_BOOK_CLOSES_AT } from './offers';
+describe('freeBookEligible', () => {
+  const base = { lane: 'glp1' as const, now: new Date('2027-01-05T12:00:00Z'), hasPriorGlp1Order: false };
+  it('first GLP order in the window qualifies', () => expect(freeBookEligible(base)).toBe(true));
+  it('prior GLP order, refill and Push Patch do not', () => {
+    expect(freeBookEligible({ ...base, hasPriorGlp1Order: true })).toBe(false);
+    expect(freeBookEligible({ ...base, isRefill: true })).toBe(false);
+    expect(freeBookEligible({ ...base, lane: 'push-patch' })).toBe(false);
+  });
+  it('open at 05:59:59Z on Feb 1 (Jan 31 11:59:59 p.m. Central), closed at 06:00:00Z', () => {
+    expect(FREE_BOOK_CLOSES_AT).toBe(Date.parse('2027-02-01T06:00:00Z'));
+    expect(freeBookEligible({ ...base, now: new Date('2027-02-01T05:59:59Z') })).toBe(true);
+    expect(freeBookEligible({ ...base, now: new Date('2027-02-01T06:00:00Z') })).toBe(false);
+    expect(freeBookOpen(new Date('2027-02-01T06:00:00Z'))).toBe(false);
+  });
+  it('still open after the New Year $50 closed', () => expect(freeBookEligible({ ...base, now: new Date('2027-01-20T12:00:00Z') })).toBe(true));
+});

@@ -125,11 +125,11 @@ describe('what a stack order must carry', () => {
 });
 
 describe('what a stack costs', () => {
-  it('one month, no link: list price inside the New Year window, and the order history is never read', async () => {
+  it('one month, no link: list price inside the New Year window (the history is read only for the free book)', async () => {
     await call(body(TESA));
     expect(meta()).toMatchObject({ q_listCents: '59900', q_amountCents: '59900' });
     expect(meta().q_offerId).toBeUndefined();
-    expect(cmds().some((c) => c.kind === 'QueryCommand')).toBe(false);
+    expect(meta().q_freeBook).toBe('true');
   });
   it.each([[TESA, '52400', 'glp-tesa'], [SUPER, '104900', 'glp-super']])('%s: ambassador one month, and auto-ship', async (sku, cents, id) => {
     const n = sku === TESA ? '75' : '100';

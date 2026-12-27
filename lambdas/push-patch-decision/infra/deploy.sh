@@ -80,6 +80,7 @@ POLICY=$(cat <<JSON
       "Resource": ["arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${REFILL_HMAC_PARAM}", "arn:aws:ssm:${REGION}:${ACCOUNT}:parameter${TEST_EMAIL_PARAM}"] },
     { "Effect": "Allow", "Action": ["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:Query"],
       "Resource": ["arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Orders", "arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Contact", "arn:aws:dynamodb:${REGION}:${ACCOUNT}:table/Touchpoints"] },
+    { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::my4mlife-digital-fulfillment/count-yourself-skinny.pdf" },
     { "Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": "${STRIPE_KEYS_ARN}" }
   ]
 }

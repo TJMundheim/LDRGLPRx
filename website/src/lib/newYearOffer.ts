@@ -20,3 +20,16 @@ export function ambassadorLineScript(): string {
 export function offerHideScript(): string {
   return `(function(){try{if(Date.now()<Date.parse('${NY_OFFER_END_ISO}'))return;var n=document.querySelectorAll('[data-ny-offer]');for(var i=0;i<n.length;i++)n[i].hidden=true;}catch(e){}})();`;
 }
+
+/** Free "Count Yourself Skinny" e-book with a first GLP order: orders count through 11:59 p.m. Central, Sunday Jan 31, 2027. Display only; the server decides (lambdas/_shared/push-patch-checkout offers.ts). */
+export const FREE_BOOK_END_ISO = '2027-02-01T06:00:00Z';
+export const FREE_BOOK_LINE = "Free with your first GLP order in January: the Count Yourself Skinny e-book, emailed once you're approved.";
+
+export function isFreeBookOpen(now: Date = new Date()): boolean {
+  return now.getTime() < Date.parse(FREE_BOOK_END_ISO);
+}
+
+/** Inline browser script: hides every [data-free-book] element once the window has closed. */
+export function freeBookHideScript(): string {
+  return `(function(){try{if(Date.now()<Date.parse('${FREE_BOOK_END_ISO}'))return;var n=document.querySelectorAll('[data-free-book]');for(var i=0;i<n.length;i++)n[i].hidden=true;}catch(e){}})();`;
+}

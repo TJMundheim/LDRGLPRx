@@ -127,3 +127,16 @@ describe('quote metadata', () => {
     expect(fromQuoteMetadata(m)).toBeNull();
   });
 });
+
+describe('freeBook flag', () => {
+  it('rides the quote through metadata and is absent otherwise', async () => {
+    const { buildOrderQuote, toQuoteMetadata, fromQuoteMetadata } = await import('./order-quote');
+    const q = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live', freeBook: true })!;
+    expect(q.freeBook).toBe(true);
+    expect(fromQuoteMetadata(toQuoteMetadata(q))?.freeBook).toBe(true);
+    const n = buildOrderQuote({ lane: 'glp1', skuId: 'glp1-sema', mode: 'live' })!;
+    expect(n.freeBook).toBeUndefined();
+    expect(toQuoteMetadata(n)['q_freeBook']).toBeUndefined();
+    expect(fromQuoteMetadata(toQuoteMetadata(n))?.freeBook).toBeUndefined();
+  });
+});

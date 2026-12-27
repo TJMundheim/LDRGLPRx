@@ -9,7 +9,7 @@ import { PAY } from '../../data/paymentCopy';
 import { CHARGE_ON_APPROVAL, SHOW_GLP_STACKS } from '../../lib/siteMode';
 import { STACK_COPY as SC, STACK_BOXES, STACK_OFFERS, STACK_QUESTIONS, stackConsent, stackPriceText } from '../../data/glpStacks';
 import CoaOrderScript from '../coa/CoaOrderScript.astro';
-import { isNewYearOfferOpen, offerHideScript, GLP1_FIRST_ORDER_OFF_USD } from '../../lib/newYearOffer';
+import { isNewYearOfferOpen, offerHideScript, GLP1_FIRST_ORDER_OFF_USD, isFreeBookOpen, freeBookHideScript, FREE_BOOK_LINE } from '../../lib/newYearOffer';
 
 // GLP stacks (src/data/glpStacks.ts). stack="super" = the unlisted /go/glp-super page. Without it this is /go/glp-1,
 // where SHOW_GLP_STACKS adds the optional tesamorelin box to the order window. Flag off = no stack markup, script or styles.
@@ -24,6 +24,7 @@ const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8d
 const SCREEN = SCREENING['glp1'];
 // Display only; the server decides the real discount. Hides itself at build time and in the browser after Jan 15.
 const offerOpen = isNewYearOfferOpen() && !SUPER; // the offer never applies to a stack
+const freeBookOpen = isFreeBookOpen() && !SUPER;
 const BENEFITS: Record<string, string> = {
   'glp1-sema': 'The most widely used GLP-1. Weekly injection that helps quiet appetite and slow the urge to snack.',
   'glp1-tirzep': 'A dual-action GLP-1 and GIP medicine, taken weekly, studied for larger average weight loss.',
@@ -155,6 +156,7 @@ const STACK_CSS = `
       {offerOpen && (
         <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 15. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.</p>
       )}
+      {freeBookOpen && <p class="g1-offer" data-free-book>{FREE_BOOK_LINE}</p>}
       {!SUPER && <p class="g1-dfw">In greater Dallas&ndash;Fort Worth, the pharmacy fills each syringe to the dose your physician prescribes and it is delivered to your home. This is for greater DFW only. Everywhere else, your medicine ships by standard shipping. The physician review is free.</p>}
       <p class="g1-call">Want a real person? Check the box on the form and a care coordinator will call you after you&rsquo;re approved. No call unless you ask.</p>
       <fieldset class="g1-plan" id="g1-plan" aria-describedby="g1-plan-terms g1-plan-err">
@@ -377,6 +379,7 @@ const STACK_CSS = `
 
 {SHOW_GLP_STACKS && <style is:inline set:html={STACK_CSS} />}
 {offerOpen && <script is:inline set:html={offerHideScript()} />}
+{freeBookOpen && <script is:inline set:html={freeBookHideScript()} />}
 {CHARGE_ON_APPROVAL && <CoaOrderScript lane="glp1" errId="g1-health-err" />}
 <script>
   import { failedKnockouts, buildGlp1Body, GLP1_LANE, GLP1_CONSENT_VERSION } from '../../data/glp1';

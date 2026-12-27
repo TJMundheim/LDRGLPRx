@@ -74,6 +74,12 @@ POLICY_DOC=$(cat <<EOF
       "Resource": ["arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${PATIENT_RECORDS_TABLE}", "arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${PATIENT_RECORDS_TABLE}/index/*"]
     },
     {
+      "Sid": "ReadFreeBookPdf",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::my4mlife-digital-fulfillment/count-yourself-skinny.pdf"
+    },
+    {
       "Sid": "InvokeEmailSender",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",

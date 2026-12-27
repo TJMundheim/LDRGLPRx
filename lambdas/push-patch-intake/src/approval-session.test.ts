@@ -386,11 +386,44 @@ describe('charge-on-approval (glp1)', () => {
     expect(sessionCreateMock).not.toHaveBeenCalled();
     spy.mockRestore();
   });
-  it('after January 15: list price, history not read', async () => {
+  it('after January 15: list price; history is read once, only for the free book', async () => {
     vi.setSystemTime(new Date('2027-01-16T06:00:00Z'));
     await call(GLP);
     expect(meta().q_amountCents).toBe('35000');
+    expect(queries()).toHaveLength(1);
+    expect(meta().q_freeBook).toBe('true');
+  });
+  it('free book: first GLP order in the window is flagged; the list-price offer and the book are independent', async () => {
+    await call(GLP);
+    expect(meta().q_freeBook).toBe('true');
+  });
+  it('free book: not flagged for a returning GLP patient', async () => {
+    history([{ lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }]);
+    await call(GLP);
+    expect(meta().q_freeBook).toBeUndefined();
+  });
+  it('free book: auto-ship first order is flagged (one history read)', async () => {
+    await call(GLPA);
+    expect(meta().q_freeBook).toBe('true');
+    expect(queries()).toHaveLength(1);
+  });
+  it('free book: not flagged from Feb 1 06:00Z, flagged one second earlier; history not read after', async () => {
+    vi.setSystemTime(new Date('2027-02-01T05:59:59Z'));
+    await call(GLP);
+    expect(meta().q_freeBook).toBe('true');
+    sessionCreateMock.mockClear(); ddbSendMock.mockClear();
+    vi.setSystemTime(new Date('2027-02-01T06:00:00Z'));
+    await call(GLP);
+    expect(meta().q_freeBook).toBeUndefined();
     expect(queries()).toHaveLength(0);
+  });
+  it('free book: a history read failure on auto-ship skips the book but still takes the order', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    ddbSendMock.mockImplementation(async (c: any) => { if (c.constructor.name === 'QueryCommand') throw new Error('denied'); return {}; });
+    const r = await call(GLPA);
+    expect(r.statusCode).toBe(200);
+    expect(meta().q_freeBook).toBeUndefined();
+    spy.mockRestore();
   });
   it.each([
     ['ambassador', { partner: 'true', type: 'ambassador', clientDiscount: '0' }],

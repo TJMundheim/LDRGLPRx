@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NY_OFFER_END_ISO, isNewYearOfferOpen, offerHideScript, ambassadorLineScript, GLP1_FIRST_ORDER_OFF_USD } from './newYearOffer';
+import { NY_OFFER_END_ISO, isNewYearOfferOpen, offerHideScript, ambassadorLineScript, FREE_BOOK_END_ISO, FREE_BOOK_LINE, isFreeBookOpen, freeBookHideScript, GLP1_FIRST_ORDER_OFF_USD } from './newYearOffer';
 
 describe('new year offer window', () => {
   it('ends at 2027-01-16T06:00:00Z (end of Jan 15, Central)', () => {
@@ -35,5 +35,41 @@ describe('new year offer window', () => {
   });
   it('the $100 line stays hidden after the window closes', () => {
     expect(shows('?ref=ROBIN-1&a=1', '2027-01-16T06:00:00Z')).toBe(false);
+  });
+});
+
+describe('free e-book display window', () => {
+  it('ends at 2027-02-01T06:00:00Z (end of Jan 31, Central)', () => { expect(FREE_BOOK_END_ISO).toBe('2027-02-01T06:00:00Z'); });
+  it('is open one second before and closed at the instant, and outlives the $50 offer', () => {
+    expect(isFreeBookOpen(new Date('2027-02-01T05:59:59Z'))).toBe(true);
+    expect(isFreeBookOpen(new Date('2027-02-01T06:00:00Z'))).toBe(false);
+    expect(isFreeBookOpen(new Date('2027-01-20T12:00:00Z'))).toBe(true);
+    expect(isNewYearOfferOpen(new Date('2027-01-20T12:00:00Z'))).toBe(false);
+  });
+  it('the browser script hides [data-free-book] only from the end instant', () => {
+    const s = freeBookHideScript();
+    expect(s).toContain('2027-02-01T06:00:00Z');
+    expect(s).toContain('data-free-book');
+    const run = (now: string) => {
+      const els = [{ hidden: false }];
+      class FakeDate extends Date { static now() { return Date.parse(now); } }
+      new Function('document', 'Date', s)({ querySelectorAll: (q: string) => (q === '[data-free-book]' ? els : []) }, FakeDate);
+      return els[0]!.hidden;
+    };
+    expect(run('2027-02-01T05:59:59Z')).toBe(false);
+    expect(run('2027-02-01T06:00:00Z')).toBe(true);
+  });
+  it('the line carries no medicine name, price or order detail', () => {
+    expect(FREE_BOOK_LINE).toBe("Free with your first GLP order in January: the Count Yourself Skinny e-book, emailed once you're approved.");
+  });
+});
+
+import { readFileSync } from 'node:fs';
+describe('GLP order page free-book line', () => {
+  const src = readFileSync(new URL('../components/glp1/Glp1Landing.astro', import.meta.url), 'utf8');
+  it('has one data-free-book line, hidden by its own script after the window, never on the stack page', () => {
+    expect(src.match(/data-free-book/g)).toHaveLength(1);
+    expect(src).toMatch(/const freeBookOpen = isFreeBookOpen\(\) && !SUPER;/);
+    expect(src).toContain('{freeBookOpen && <script is:inline set:html={freeBookHideScript()} />}');
   });
 });
