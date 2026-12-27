@@ -16,14 +16,15 @@ _Made Dec 23, 2026; content dates updated Dec 27. Anything that sends, posts, de
 | Jan 3 to Jan 11 | G4 to G8, every other day (Jan 3, 5, 7, 9, 11) | same |
 | Sun Jan 3 | Stephanie's reorder reminder goes out by itself. Her $300 price and Kyla's credit are already set (Dec 18). | automatic |
 | Mon Jan 4 | Count Yourself Skinny public push (planned since November) | TJ |
-| Sun Jan 10, midnight Central | New Year $50 off ends by itself, on the order page and at checkout. Nothing to switch off. | automatic |
-| After Jan 10 | Ambassadors switch to the after-deadline wording (TJ is writing new copy) | TJ |
+| Fri Jan 15, midnight Central | New Year $50 off (and the patch ambassador $100) ends by itself, on the order page and at checkout. Extended from Jan 10 on Dec 27. | automatic |
+| After Jan 15 | Ambassadors switch to the after-deadline wording (TJ is writing new copy) | TJ |
 | Jan 1 to 15 | December ambassador commissions: work out after Jan 1, pay by Jan 15. Kyla's payout account isn't set up yet, so she can't be paid until it is. | TJ's OK |
 | January | Matt and Paula get the At Work intro email | TJ sends |
 | January | Speaking: 3 talks and 1 volunteer commitment a week. Batch 6 asks are drafted; email outreach is still on hold. | TJ decides |
 | Jan 12 to 18 | Repost the two best GLP videos with a new first line | Claude after TJ's yes |
 | From Tue Jan 19 | Push Patch question-first series, Tuesdays and Fridays ([posts](../launch/push-patch/curiosity-series-january-2027.md)) | Claude after TJ's yes; TJ answers replies |
-| Sun Jan 31 | Count Yourself Skinny go/no-go | TJ |
+| Jan 13 to 15 | G9 "Pill or shot?", G10 "What the cheapest option leaves out", G11 "Start together" ([scripts](glp-messaging-next-week-2027-01.md)) | Claude after TJ's yes |
+| Sun Jan 31, midnight Central | Free Count Yourself Skinny e-book with a first GLP order ends by itself. Count Yourself Skinny go/no-go. | automatic / TJ |
 | Feb 19 | Facebook ads and live video come back | automatic |
 
 ## Monday cohort Zoom (start January, February at the latest)

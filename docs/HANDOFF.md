@@ -4,10 +4,18 @@
 # ===================================================================
 
 
+## 2026-12-27 (afternoon) — LIVE: New Year offer to Jan 15 + free e-book with first GLP order (TJ: "Extend to Jan 15", "Yes, do the free PDF book offer", then blanket OK to finish)
+- New Year $50 off first one-month GLP order AND patch ambassador $100 now end Fri Jan 15 (first closed instant 2027-01-16T06:00:00Z) in offers.ts + website newYearOffer.ts (35fe0798).
+- Free Count Yourself Skinny e-book (fd658243): first GLP order (any kind, ambassador included; not refills/renewals/patch) placed before 2027-02-01T06:00:00Z gets quote.freeBook at order time (push-patch-intake approval-quote.ts); after a successful charge settleApprovedCharge → sendFreeBookOnce (decision-core free-book.ts) claims freeBookSentAt, emails the PDF from drtj as an attachment, never blocks approval; on failure releases the claim and alerts TJ (send by hand). PDF private at s3://my4mlife-digital-fulfillment/count-yourself-skinny.pdf (v6; public fetch 403); NEVER add it to deploy-bucket-policy.sh. Order-page line hides after Jan 31. KDP Select is OFF for the CYS Kindle, so the PDF giveaway is allowed.
+- Deployed 2026-12-27 in order: PDF upload → push-patch-decision, push-patch-decide-admin, push-patch-reminder, order-handler → push-patch-intake → website. Live IAM checked; patch price preview OK ($650 / $550 auto-ship); 0 errors in logs after deploy. push-patch-refill NOT redeployed (bundles the date but never uses it).
+- Copy cleanup live (d81613ce): no brand names tied to our compounded GLPs, no "FDA-approved" for ours (/rx/weight-loss, /solutions/weight meta, blog x2, dormant questionnaire).
+- Known: website/tests/push-patch-coordinator-cta.test.ts has 2 pre-existing failures ('sms:' regex inside an inline script on /go/push-patch and /heritage).
+- Market notes + G9–G11 scripts: docs/plan/glp-messaging-next-week-2027-01.md. Open for TJ: one New Year email to the contact list (outreach still on HOLD).
+
 ## 2026-12-27 — Content week plan (TJ shoots Dec 28 and 29)
 - TJ: book videos Mon Dec 28 (ready for Claude by afternoon), GLP videos Tue Dec 29, posted from then through the Jan 1–15 New Year wave; Push Patch educated question-first in January ("Would you like a way to get most of your peptides in without a needle?"), explained only to people who respond.
 - Plan: docs/launch/content-week-2026-12-28.md. GLP scripts G1–G8 (Meta-safe: no price, no order link, no medicine names, no "prescription"; CTA = free call at /consult, IG bio link pending TJ's yes): docs/launch/glp-videos-2026-12-29.md. Push Patch series from Jan 19: docs/launch/push-patch/curiosity-series-january-2027.md.
-- Offers awaiting TJ: (1) extend New Year $50 off to Jan 15 (two dates + website and checkout deploy), (2) free Count Yourself Skinny with a first January GLP order, (3) later, a free "First 30 days" guide page.
+- Offers: (1) Jan 15 extension and (2) free e-book are LIVE (see above); (3) a free "First 30 days" guide page is still just an idea.
 - Trimming: no ffmpeg; use /usr/bin/avconvert --start/--duration (built in). Posting via Claude in Chrome after TJ's yes for each post.
 
 ## 2026-12-26 — Website deployed (At Work session wording)
