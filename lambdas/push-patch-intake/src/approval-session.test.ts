@@ -196,8 +196,8 @@ describe('charge-on-approval (push-patch)', () => {
     expect(m.q_promotionCodeId).toBeUndefined();
     expect(promoListMock).toHaveBeenCalledTimes(1); // the partner is resolved once
   });
-  it('ambassador ref after January 10: credit only, list price', async () => {
-    vi.setSystemTime(new Date('2027-01-11T06:00:00Z'));
+  it('ambassador ref after January 15: credit only, list price', async () => {
+    vi.setSystemTime(new Date('2027-01-16T06:00:00Z'));
     promoListMock.mockResolvedValue({ data: [partnerRow(AMB)] });
     await call({ ...BODY, ref: 'ANN' });
     const m = sessionCreateMock.mock.calls[0][0].metadata;
@@ -268,7 +268,7 @@ describe('charge-on-approval (push-patch auto-ship)', () => {
     expect(sessionCreateMock.mock.calls[0][0].mode).toBe('setup');
     expect(sessionCreateMock.mock.calls[0][0].custom_text.submit.message).toContain('Auto-ship refills are $600.00 every 6 weeks.');
   });
-  it('after January 10 it is still $100 off', async () => {
+  it('after January 15 it is still $100 off', async () => {
     vi.setSystemTime(new Date('2027-02-01T00:00:00Z'));
     await auto();
     expect(meta().q_amountCents).toBe('60000');
@@ -326,7 +326,7 @@ describe('charge-on-approval (glp1)', () => {
     expect(meta()).toMatchObject({ q_listCents: '35000', q_amountCents: '30000', q_offerId: 'ny27-glp-50', q_couponId: 'ny27-glp-50' });
     expect(queries()[0]).toMatchObject({ TableName: 'PatientRecords', ExpressionAttributeValues: { ':c': deriveContactId(EMAIL), ':p': 'encounter#' } });
   });
-  it('auto-ship: $50 off every order, even after January 10 and with a prior order; no history read', async () => {
+  it('auto-ship: $50 off every order, even after January 15 and with a prior order; no history read', async () => {
     vi.setSystemTime(new Date('2027-02-01T06:00:00Z'));
     history([{ lane: 'glp1', paymentFlow: 'charge-on-approval', chargeStatus: 'paid', stripeMode: 'live' }]);
     const r = await call(GLPA);
@@ -386,8 +386,8 @@ describe('charge-on-approval (glp1)', () => {
     expect(sessionCreateMock).not.toHaveBeenCalled();
     spy.mockRestore();
   });
-  it('after January 10: list price, history not read', async () => {
-    vi.setSystemTime(new Date('2027-01-11T06:00:00Z'));
+  it('after January 15: list price, history not read', async () => {
+    vi.setSystemTime(new Date('2027-01-16T06:00:00Z'));
     await call(GLP);
     expect(meta().q_amountCents).toBe('35000');
     expect(queries()).toHaveLength(0);

@@ -22,7 +22,7 @@ const description = SUPER ? SC.superDescription : 'Semaglutide, tirzepatide or G
 const canonical = SUPER ? 'https://www.my4mlife.com/go/glp-super' : 'https://www.my4mlife.com/go/glp-1';
 const API_BASE = import.meta.env.PUBLIC_LEAD_CAPTURE_API_URL ?? 'https://v9svm8ds74.execute-api.us-east-2.amazonaws.com';
 const SCREEN = SCREENING['glp1'];
-// Display only; the server decides the real discount. Hides itself at build time and in the browser after Jan 10.
+// Display only; the server decides the real discount. Hides itself at build time and in the browser after Jan 15.
 const offerOpen = isNewYearOfferOpen() && !SUPER; // the offer never applies to a stack
 const BENEFITS: Record<string, string> = {
   'glp1-sema': 'The most widely used GLP-1. Weekly injection that helps quiet appetite and slow the urge to snack.',
@@ -153,7 +153,7 @@ const STACK_CSS = `
       {!SUPER && <h2>Choose your GLP-1</h2>}
       {!SUPER && <p class="g1-lead">One price per medicine at any dose. Your physician picks the dose that fits you. Auto-ship is the best price, $50 off every order.</p>}
       {offerOpen && (
-        <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 10. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.</p>
+        <p class="g1-offer" data-ny-offer>New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 15. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.</p>
       )}
       {!SUPER && <p class="g1-dfw">In greater Dallas&ndash;Fort Worth, the pharmacy fills each syringe to the dose your physician prescribes and it is delivered to your home. This is for greater DFW only. Everywhere else, your medicine ships by standard shipping. The physician review is free.</p>}
       <p class="g1-call">Want a real person? Check the box on the form and a care coordinator will call you after you&rsquo;re approved. No call unless you ask.</p>
@@ -173,7 +173,7 @@ const STACK_CSS = `
               <button type="button" class="g1-pr g1-pr-once" data-pick="once" aria-pressed="false"><span>One month</span> <strong>${money(p.priceUsd)}</strong></button>
             </div>
             {offerOpen && (
-              <p class="g1-first" data-ny-offer>First one-month order: <strong>${p.priceUsd - GLP1_FIRST_ORDER_OFF_USD}</strong> through January 10.</p>
+              <p class="g1-first" data-ny-offer>First one-month order: <strong>${p.priceUsd - GLP1_FIRST_ORDER_OFF_USD}</strong> through January 15.</p>
             )}
             <p class="g1-benefit">{p.benefit}</p>
             <p class="g1-term">{SUPER ? SC.superTerm : '1 month, any dose'}</p>

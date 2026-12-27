@@ -1,6 +1,6 @@
 // New Year offer display window. Display only: the server decides the real discount (see
-// docs/plan/new-year-glp-prices-ambassadors-2026-12-18.md). Orders count through 11:59 p.m. Central, Sunday Jan 10, 2027.
-export const NY_OFFER_END_ISO = '2027-01-11T06:00:00Z';
+// docs/plan/new-year-glp-prices-ambassadors-2026-12-18.md). Orders count through 11:59 p.m. Central, Friday Jan 15, 2027.
+export const NY_OFFER_END_ISO = '2027-01-16T06:00:00Z';
 export const GLP1_FIRST_ORDER_OFF_USD = 50;
 export const PATCH_AMBASSADOR_OFF_USD = 100;
 

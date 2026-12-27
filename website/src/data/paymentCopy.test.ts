@@ -47,12 +47,12 @@ describe('Glp1Landing page', () => {
     expect(src).toMatch(/class="g1-first" data-ny-offer/);
   });
   it('banner, card line and price rows follow the touch-ups', () => {
-    expect(src).toContain('New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 10. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.');
+    expect(src).toContain('New Year offer: ${GLP1_FIRST_ORDER_OFF_USD} off your first one-month GLP order, through January 15. Want ${GLP1_AUTOSHIP_OFF_USD} off every order? Choose auto-ship.');
     expect(src).not.toMatch(/never add up|add to the auto-ship/i);
-    expect(src).toMatch(/class="g1-first" data-ny-offer>First one-month order: <strong>\$\{p\.priceUsd - GLP1_FIRST_ORDER_OFF_USD\}<\/strong> through January 10\./);
+    expect(src).toMatch(/class="g1-first" data-ny-offer>First one-month order: <strong>\$\{p\.priceUsd - GLP1_FIRST_ORDER_OFF_USD\}<\/strong> through January 15\./);
     expect(src.indexOf('data-pick="auto"')).toBeLessThan(src.indexOf('data-pick="once"'));
     expect(src).toContain("usd = (n: number) => '$' + n;");
     expect(src).toContain('Date.parse(NY_OFFER_END_ISO)');
-    expect(src).not.toContain("2027-01-11T06:00:00Z'");
+    expect(src).not.toContain("2027-01-16T06:00:00Z'");
   });
 });

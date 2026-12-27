@@ -2,7 +2,7 @@
 // Idempotent Stripe coupons for the New Year first-order offers, the auto-ship discounts and the GLP stack discounts (ids and amounts mirror push-patch-checkout/src/offers.ts).
 //   node infra/scripts/new-year-coupons.mjs                          (dry run, default: read calls only)
 //   node infra/scripts/new-year-coupons.mjs --apply --mode test|live  (creates the missing coupons)
-// New Year coupons: duration once, limited to the right products, no expiry: our code enforces the January 10 date, so a saved quote still works
+// New Year coupons: duration once, limited to the right products, no expiry: our code enforces the January 15 date, so a saved quote still works
 // at approval. glp-autoship-50 and patch-autoship-100 (2026-12-18) are duration FOREVER, GLP / Push Patch products only: it sits on the subscription, so every refill is $50 off.
 // GLP stacks: auto-ship coupons are forever, ambassador coupons once; each covers only its own 3 products, and is skipped until
 // rx-refill-prices.mjs --rx glp1-stacks has written all of their price ids for the mode. The older GLP coupons stay on the original 3 products.

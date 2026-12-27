@@ -169,7 +169,7 @@ describe('chargeApprovedOrder', () => {
     expect(stripe.invoices.create.mock.calls[0][0].discounts).toEqual([{ coupon: 'ny27-patch-100' }]);
     expect(stripe.invoiceItems.create.mock.calls[0][0].discounts).toBeUndefined();
   });
-  it.each([['auto-ship', glOffer, 27500], ['one-time', { ...glOffer, autoShip: false }, 27500]])('approval after January 10 still honors the saved offer (%s)', async (_n, quote, cents) => {
+  it.each([['auto-ship', glOffer, 27500], ['one-time', { ...glOffer, autoShip: false }, 27500]])('approval after January 15 still honors the saved offer (%s)', async (_n, quote, cents) => {
     item = enc({ quote }); paidSub();
     stripe.invoices.finalizeInvoice.mockResolvedValue({ id: 'in_1', total: cents });
     stripe.invoices.pay.mockResolvedValue({ id: 'in_1', status: 'paid', amount_paid: cents });

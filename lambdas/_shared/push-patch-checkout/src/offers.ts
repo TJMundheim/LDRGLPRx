@@ -6,8 +6,8 @@ import { STACK_OFF_CENTS, stackKind, type StackKind } from './stacks';
 /** recurring: the coupon is `forever`, so every auto-ship renewal is discounted too (the quote then carries renewalCents). */
 export interface Offer { offerId: string; couponId: string; amountOffCents: number; recurring?: boolean }
 
-/** First closed instant: midnight Central after Sunday, January 10, 2027. The order date counts, not the approval date. */
-const CLOSES_AT = Date.parse('2027-01-11T06:00:00Z');
+/** First closed instant: midnight Central after Friday, January 15, 2027. The order date counts, not the approval date. */
+const CLOSES_AT = Date.parse('2027-01-16T06:00:00Z');
 const GLP: Offer = { offerId: 'ny27-glp-50', couponId: 'ny27-glp-50', amountOffCents: 5000 };
 /** Dr. TJ 2026-12-18: auto-ship keeps the $50 on every order, any customer, any date. Coupon duration is `forever`. */
 const AUTOSHIP: Offer = { offerId: 'glp-autoship-50', couponId: 'glp-autoship-50', amountOffCents: 5000, recurring: true };
@@ -40,7 +40,7 @@ export const isRecurringCoupon = (c: { duration?: string; valid?: boolean; amoun
 
 export const offersOpen = (now: Date): boolean => now.getTime() < CLOSES_AT;
 
-/** GLP auto-ship: $50 off every order, always. GLP one month: $50 off a first order until Jan 10, no link needed. Patch: $100 off, only through an active ambassador link.
+/** GLP auto-ship: $50 off every order, always. GLP one month: $50 off a first order until Jan 15, no link needed. Patch: $100 off, only through an active ambassador link.
  * Stack: its auto-ship discount, or the same amount on one month through an active ambassador; never the New Year $50. */
 export function resolveOffer(i: { lane: QuoteLane; skuId?: string; now: Date; hasPriorGlp1Order: boolean; ambassador: boolean; autoShip?: boolean }): Offer | null {
   if (i.autoShip === true) return autoshipOfferFor(i.lane, i.skuId); // never stacks: it replaces the New Year offer and the ambassador $100
