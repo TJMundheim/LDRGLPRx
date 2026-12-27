@@ -1,4 +1,4 @@
-# Book videos: shoot list and scripts (shoot Sunday, December 27)
+# Book videos: shoot list and scripts (shoot Monday morning, December 28; ready for Claude by Monday afternoon)
 
 _For Dr. TJ. Five short vertical videos: three for Count Yourself Skinny, two for The Uninsured Decade. Each is 30 to 45 seconds. Wording comes from the books._
 
@@ -37,7 +37,7 @@ _For Dr. TJ. Five short vertical videos: three for Count Yourself Skinny, two fo
 >
 > It's called Count Yourself Skinny. The link's below.
 
-**Post on:** Monday, December 28.
+**Post on:** Monday, December 28, in the evening, once the clips are trimmed.
 
 ### Video 2: "The 32 test" (Instagram, Facebook, about 30 seconds)
 

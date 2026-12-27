@@ -4,6 +4,12 @@
 # ===================================================================
 
 
+## 2026-12-27 — Content week plan (TJ shoots Dec 28 and 29)
+- TJ: book videos Mon Dec 28 (ready for Claude by afternoon), GLP videos Tue Dec 29, posted from then through the Jan 1–15 New Year wave; Push Patch educated question-first in January ("Would you like a way to get most of your peptides in without a needle?"), explained only to people who respond.
+- Plan: docs/launch/content-week-2026-12-28.md. GLP scripts G1–G8 (Meta-safe: no price, no order link, no medicine names, no "prescription"; CTA = free call at /consult, IG bio link pending TJ's yes): docs/launch/glp-videos-2026-12-29.md. Push Patch series from Jan 19: docs/launch/push-patch/curiosity-series-january-2027.md.
+- Offers awaiting TJ: (1) extend New Year $50 off to Jan 15 (two dates + website and checkout deploy), (2) free Count Yourself Skinny with a first January GLP order, (3) later, a free "First 30 days" guide page.
+- Trimming: no ffmpeg; use /usr/bin/avconvert --start/--duration (built in). Posting via Claude in Chrome after TJ's yes for each post.
+
 ## 2026-12-26 — Website deployed (At Work session wording)
 - TJ: "Yes, deploy it." Ran `bash website/deploy.sh`. /work/program and /work/talks now say the first few weekly sessions are live, then recorded to watch anytime. Checked live at 402px.
 - Still NOT deployed: zoom-ops, ops-agent, nurture-worker (wait for new Zoom app keys from TJ).

@@ -1,17 +1,19 @@
 # Dec 27 to Feb 19: dates and open items
 
-_Made Dec 23, 2026. Anything that sends, posts, deploys or pays still waits for Dr. TJ's yes._
+_Made Dec 23, 2026; content dates updated Dec 27. Anything that sends, posts, deploys or pays still waits for Dr. TJ's yes._
 
 ## Dates
 
 | Date | What | Who |
 |---|---|---|
-| Sun Dec 27 | Shoot the five book videos ([scripts](../launch/book-videos-2026-12-21.md)) | TJ |
-| Mon Dec 28 | Video 1, Count Yourself Skinny: "Stop counting calories" (Facebook, Instagram) | Claude posts after TJ's yes |
-| Tue Dec 29 | Video 4, The Uninsured Decade: "The hole in the retirement plan" (LinkedIn, Facebook) | same |
-| Wed Dec 30 | Video 2, Count Yourself Skinny: "The 32 test" | same |
-| Fri Jan 1 | Video 3, Count Yourself Skinny: "One walk, five boxes" | same |
+| Mon Dec 28, morning | Shoot the book videos ([scripts](../launch/book-videos-2026-12-21.md)); folder to Claude by afternoon. Week plan: [content-week-2026-12-28.md](../launch/content-week-2026-12-28.md) | TJ |
+| Mon Dec 28, evening | Video 1, Count Yourself Skinny: "Stop counting calories" (Facebook, Instagram) | Claude posts after TJ's yes |
+| Tue Dec 29, morning | Shoot GLP videos G1 to G8 ([scripts](../launch/glp-videos-2026-12-29.md)) | TJ |
+| Tue Dec 29 | Video 4, The Uninsured Decade (LinkedIn, Facebook) in the morning; G1 "It wasn't willpower" in the evening | Claude posts after TJ's yes |
+| Wed Dec 30 | Video 2 "The 32 test"; G2 "Food noise" | same |
+| Fri Jan 1 | Video 3 "One walk, five boxes"; G3 "Protein first" | same |
 | Sat Jan 2 | Video 5, The Uninsured Decade: "Who holds the pen" | same |
+| Jan 3 to Jan 11 | G4 to G8, every other day (Jan 3, 5, 7, 9, 11) | same |
 | Sun Jan 3 | Stephanie's reorder reminder goes out by itself. Her $300 price and Kyla's credit are already set (Dec 18). | automatic |
 | Mon Jan 4 | Count Yourself Skinny public push (planned since November) | TJ |
 | Sun Jan 10, midnight Central | New Year $50 off ends by itself, on the order page and at checkout. Nothing to switch off. | automatic |
@@ -19,7 +21,9 @@ _Made Dec 23, 2026. Anything that sends, posts, deploys or pays still waits for 
 | Jan 1 to 15 | December ambassador commissions: work out after Jan 1, pay by Jan 15. Kyla's payout account isn't set up yet, so she can't be paid until it is. | TJ's OK |
 | January | Matt and Paula get the At Work intro email | TJ sends |
 | January | Speaking: 3 talks and 1 volunteer commitment a week. Batch 6 asks are drafted; email outreach is still on hold. | TJ decides |
-| Sun Jan 31 | GLP-only marketing ends; Count Yourself Skinny go/no-go | TJ |
+| Jan 12 to 18 | Repost the two best GLP videos with a new first line | Claude after TJ's yes |
+| From Tue Jan 19 | Push Patch question-first series, Tuesdays and Fridays ([posts](../launch/push-patch/curiosity-series-january-2027.md)) | Claude after TJ's yes; TJ answers replies |
+| Sun Jan 31 | Count Yourself Skinny go/no-go | TJ |
 | Feb 19 | Facebook ads and live video come back | automatic |
 
 ## Monday cohort Zoom (start January, February at the latest)
