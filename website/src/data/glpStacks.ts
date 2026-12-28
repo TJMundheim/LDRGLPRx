@@ -198,7 +198,7 @@ export const STACK_COPY = {
   chooseLead: 'First pick how you want to order, then pick your GLP. The price covers the whole stack.',
   superAlready: 'Already getting a GLP from us, or Push Patches on auto-ship? Write to support@my4mlife.com before you order, so you don’t get two.',
   superTerms: 'Auto-ship starts only if a physician approves your order. You are charged every 4 weeks until you cancel or your prescription’s refills run out. The $100 off stays on every order for as long as auto-ship stays on. Cancel any time, at least 48 hours before the next billing date: support@my4mlife.com.',
-  superDfw: 'In greater Dallas–Fort Worth, the pharmacy fills each GLP syringe to the dose your physician prescribes and it is delivered to your home. This is for the GLP only, not for tesamorelin or the patches, and for greater DFW only. Everything else ships by standard shipping. The physician review is free.',
+  superDfw: 'In greater Dallas–Fort Worth, the pharmacy fills each GLP syringe to the dose your physician prescribes, and one of our own care coordinators, not a delivery company, brings it to your door and answers your questions in person. This is for the GLP only, not for tesamorelin or the patches, and for greater DFW only. Everything else ships by standard shipping. The physician review is free.',
   planAuto: 'Auto-ship every 4 weeks: $100 off every order',
   planAutoSmall: 'Best price. Stays $100 off while auto-ship stays on.',
   planOnce: 'One month only',

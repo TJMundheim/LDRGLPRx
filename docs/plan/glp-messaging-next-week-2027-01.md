@@ -23,12 +23,12 @@ _The sources are mostly sellers and trade blogs, so treat their numbers as rough
 
 1. **A doctor actually reviews you.** The review is free, and the physician picks your dose.
 2. **A real care team.** A coordinator calls you if you want one.
-3. **In greater Dallas–Fort Worth, it's done for you.** The pharmacy fills each syringe to your dose and delivers it to your home. There are no vials to draw from and no math.
+3. **In greater Dallas–Fort Worth, a care coordinator brings it to your door.** The pharmacy fills each syringe to your dose, and one of our own care coordinators, not a delivery company, hands it to you and answers your questions face to face. There are no vials to draw from and no math.
 4. **One price at any dose.** The pill makers charge more as the dose goes up. We don't.
 5. **The plan to keep it off.** Every first order in January comes with Count Yourself Skinny free. No $89 seller gives you that.
 6. **Muscle protection.** The care team coaches protein first and daily walking.
 
-**Where each message goes.** Points 1, 2, 5 and 6 can be taught on Facebook and Instagram, as long as there are no prices and nothing offered for sale. Points 3 and 4, the prices and the January 15 deadline belong on the website and in email only.
+**Where each message goes.** Points 1, 2, 5 and 6 can be taught on Facebook and Instagram (G10 asks "does a real person bring it to you?" without saying what "it" costs or how to order), as long as there are no prices and nothing offered for sale. Points 3 and 4, the prices and the January 15 deadline belong on the website and in email only.
 
 ## Messaging for January 4 to 15
 
@@ -42,7 +42,7 @@ The scripts are below. Shoot them with G1 to G8 on Tuesday if you have ten more 
 **On the website and in email:**
 - **Deadline.** "$50 off your first month ends Friday, January 15." Use it in any email that goes out January 11 to 15.
 - **Free book.** "Your first order comes with the habit plan that keeps it off."
-- **DFW done-for-you.** "Filled to your dose by the pharmacy, delivered to your door."
+- **DFW done-for-you.** "Filled to your dose by the pharmacy, hand-delivered by one of our care coordinators, who can answer your questions right there at your door."
 
 **One decision for later:** email outreach is still on hold. A single New Year email to people already on our contact list could be our biggest lever on the deadline. It would need your yes, and you'd see it before it goes out. That's your call when you're back.
 
@@ -77,7 +77,7 @@ The scripts are below. Shoot them with G1 to G8 on Tuesday if you have ten more 
 
 > You can find GLP weight loss meds everywhere now, and some are very cheap. Before you choose, ask what's included.
 >
-> Does a doctor review your health history, or does a form? Does anyone check on you after week two? Does anyone talk to you about protein, so you don't lose muscle?
+> Does a doctor review your health history, or does a form? Does a real person bring it to you and answer your questions, or does a box show up on the porch? Does anyone check on you after week two? Does anyone talk to you about protein, so you don't lose muscle?
 >
 > The medicine is the easy part. The care around it is what makes the weight stay off.
 
