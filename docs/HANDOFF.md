@@ -1979,3 +1979,11 @@ Two sessions worked this in parallel on 2026-09-29 (this one + 'Continue My4MLif
 ## 2026-12-28 — DFW delivery wording LIVE
 
 TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coordinators (not a delivery company), who answer questions face to face. Updated + deployed (website/deploy.sh exit 0, commit 2d91af15): /go/glp-1 DFW line, hidden GLP stack line (glpStacks.ts superDfw), /ambassadors FAQ, /rx/weight-loss step 3. Also docs/plan/glp-messaging-next-week-2027-01.md (point 3, website line, G10 script). Verified live at 402px. General HowItWorks "ships directly" step on other Rx pages left as is (not GLP-specific).
+
+## 2026-12-28 (evening) — Count Yourself Skinny video POSTED (Facebook + Instagram), TJ "Yes, post it"
+- Video = TJ's single 1:01 take (IMG_1163), trimmed to 59 s, no cuts inside (TJ: stitched cuts felt insincere). Gentle face-only color fix (cheek redness down, teeth slightly whiter). iPhone HDR → converted to SDR first, then color-corrected (doing it on HDR turned skin gray).
+- Caption names the book (the take never says the title): "A lot of you told me Begin with the End in Mind was a lot…" + the counts + Amazon B0HRS79T35 (Facebook) / "Link in my bio" (Instagram) + identity line.
+- Facebook Reel: facebook.com/reel/1038913475347846 (public, .srt captions uploaded, book-cover thumbnail). Instagram Reel: instagram.com/drtjmundheim/reel/Dhgt_sFKz2x (book-cover cover photo; Share to Facebook OFF).
+- **Posting path changed:** Claude in Chrome is signed out and TJ won't re-sign it (worried about a new-account lockout). TJ signed in to Facebook and Instagram in the app's built-in browser pane; post from there. Its upload cap is 10 MB, so make a 720×1280 ~1.15 Mbps copy.
+- Files: ~/Downloads/CYS video Dec 28/ (final video, Cover frame.jpg, Caption.txt). Not in the repo.
+- Next: TJ shoots The Uninsured Decade video Dec 29 (new backdrop) for a Dec 29 evening release, plus the GLP videos. Proposed (not confirmed): UD on LinkedIn + Facebook Tue evening, G1 moves to Wed evening.
