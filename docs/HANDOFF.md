@@ -1987,3 +1987,4 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - **Posting path changed:** Claude in Chrome is signed out and TJ won't re-sign it (worried about a new-account lockout). TJ signed in to Facebook and Instagram in the app's built-in browser pane; post from there. Its upload cap is 10 MB, so make a 720×1280 ~1.15 Mbps copy.
 - Files: ~/Downloads/CYS video Dec 28/ (final video, Cover frame.jpg, Caption.txt). Not in the repo.
 - Next: TJ shoots The Uninsured Decade video Dec 29 (new backdrop) for a Dec 29 evening release, plus the GLP videos. Proposed (not confirmed): UD on LinkedIn + Facebook Tue evening, G1 moves to Wed evening.
+- TJ "unpin the book photos": Facebook UD post (Dec 14) UNPINNED, new video now tops the profile. Instagram pins can't be changed on the website (app only); TJ to unpin the 2 book photos in the Instagram phone app.
