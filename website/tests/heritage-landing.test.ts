@@ -25,6 +25,11 @@ describe('/heritage page', () => {
     expect(page).toContain('logo: undefined');
     expect(page).toContain('TODO: Heritage Personal Training logo');
   });
+  it("carries Rachelle's own line, not the My4MLife identity line", () => {
+    expect(page).toMatch(/tagline: 'The most effective way to optimize your health, your fitness gains and your recovery\. Without the pain and inconvenience of needles\.'/);
+    expect(comp).not.toContain('identity and your dignity');
+    expect(comp).toContain('{partner.tagline && <p class="pp-partner-tag">{partner.tagline}</p>}');
+  });
   it('is noindex while not approved, gated by SHOW_HERITAGE', () => {
     expect(mode).toMatch(/const HERITAGE_APPROVED = false/);
     expect(mode).toContain('export const SHOW_HERITAGE = HERITAGE_APPROVED ||');
@@ -48,7 +53,6 @@ describe('PushPatchLanding partner mode', () => {
   it('has the partner band with name and Rachelle', () => {
     expect(comp).toContain('{partner.name} <span aria-hidden="true">×</span> My4MLife');
     expect(comp).not.toContain('Glade Road');
-    expect(comp).toContain('identity and your dignity while you still have a choice.');
     expect(comp).toContain('DRAFT — Rachelle to approve');
   });
   it('renders the editorial personal-recommendation hero', () => {
