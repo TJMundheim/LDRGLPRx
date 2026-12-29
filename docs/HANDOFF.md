@@ -2017,3 +2017,9 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
   - The ambassador kit still says "link in comments". TJ is writing new copy.
   - 46 long meta descriptions.
   - "Chiropractic background" lines on /solutions/self-image and /solutions/pain-acute: the rule says don't lead with the chiropractic chapter (TJ's call).
+
+## 2026-12-29: content engine started (TJ: "Leave the Amazon links for later, start on content")
+- Plan: docs/plan/content-engine-2027-01.md. Each video becomes an article + LinkedIn version + email (on hold) + quotes. About 10 articles by Jan 31 across three clusters (GLP questions, CYS, Uninsured Decade health side). Refresh the 3 old GLP posts: they still say "4M Cohort App", gut formula "in development", and carry old ldrglprx sameAs.
+- Article 1 DRAFT (not published): docs/content/articles/01-lose-weight-without-counting-calories.md → /blog/lose-weight-without-counting-calories once TJ says yes.
+- Asked TJ: Google Search Console (is it set up?), Google Business Profile (DFW service area), YouTube channel.
+- Amazon search links (~60) left for later per TJ.
