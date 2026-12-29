@@ -530,6 +530,18 @@ const canonical = "https://www.my4mlife.com/consult";
       note: payload.whyNow,
     };
     if (glpChoice()) contactFields.glpChoice = glpChoice();
+    // Ambassador attribution: ?ref=CODE, else a non-expired stored pp-ref. Contact email only; never in intakeBody (PHI).
+    (function () {
+      try {
+        var code = (new URL(location.href).searchParams.get('ref') || '').trim().toUpperCase();
+        if (!/^[A-Z0-9-]{2,30}$/.test(code)) {
+          code = '';
+          var st = JSON.parse(localStorage.getItem('pp-ref') || sessionStorage.getItem('pp-ref') || 'null');
+          if (st && st.exp > Date.now() && /^[A-Z0-9-]{2,30}$/.test(String(st.ref || ''))) code = st.ref;
+        }
+        if (code) contactFields.referredBy = code;
+      } catch (e) {}
+    })();
 
     var intakeBody = {
       email: payload.email,

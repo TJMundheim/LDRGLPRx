@@ -1,0 +1,110 @@
+---
+// Stephanie's personal ambassador page (v1). Unlinked; noindex until TJ approves (STEPHANIE_APPROVED in siteMode).
+// Ambassador code STEPHANIE: attribution only, same terms as KYLA (commission on GLP + Push Patch orders via her links).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SHOW_STEPHANIE } from '../lib/siteMode';
+
+// TODO: Stephanie's photos (she's sending them). Set to an image path (e.g. '/images/ambassadors/stephanie/stephanie.jpg') and it replaces the initial.
+const photo: string | undefined = undefined;
+
+// TODO: Stephanie approves her note
+const note = "I trust Dr. TJ and the team behind My4MLife, and I've seen how well they take care of people. If you've been thinking about your weight, your recovery, or your hormones, this is where I'd start. Every order is reviewed by a licensed physician, and nothing ships unless it's approved.";
+
+const cards = [
+  {
+    title: 'GLP weight loss',
+    body: 'Compounded GLP-1 medicine: Sema, Tirzep, and GLP-3 · Reta. Any dose, monthly, reviewed by a licensed physician. Your card is not charged unless your order is approved.',
+    extra: 'In Dallas–Fort Worth, one of our own care coordinators (not a delivery company) brings it to your door and answers your questions in person.',
+    cta: 'See GLP options',
+    href: '/go/glp-1?ref=STEPHANIE',
+  },
+  {
+    title: 'Push Patch',
+    body: 'Needle-free peptide and NAD+ patches. A six-week supply ships at once: six patches, one applied each week. Reviewed by a licensed physician.',
+    cta: 'See Push Patch blends',
+    href: '/go/push-patch?ref=STEPHANIE&a=1',
+  },
+  {
+    title: 'Peptides: BPC-157',
+    body: 'Available as an injectable or an oral form. Studied for tissue and gut repair. A licensed physician decides if it is right for you.',
+    cta: 'Start with a free call',
+    href: '/consult?lane=peptides&ref=STEPHANIE',
+  },
+  // PLACEHOLDER (TJ 2026-12-29): women's hormones offer TBD; keep routing to the free call
+  {
+    title: "Women's hormones",
+    body: 'Questions about perimenopause or menopause? Talk it through with our team first. A licensed physician decides what is right for you.',
+    cta: 'Start with a free call',
+    href: '/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE',
+  },
+];
+---
+<BaseLayout title="A personal recommendation from Stephanie — My4MLife" description="Stephanie's page for My4MLife: GLP weight loss, Push Patch, BPC-157 and women's hormones, all physician-reviewed." canonical="https://www.my4mlife.com/stephanie" robots={SHOW_STEPHANIE ? 'index,follow' : 'noindex,follow'}>
+
+<Fragment slot="head">
+  {/* Same pp-ref key and shape as the Push Patch / GLP pages: ref, 90-day expiry, a:1 (ambassador flag). */}
+  <script is:inline>
+  (function () {
+    try {
+      var o = { ref: 'STEPHANIE', exp: Date.now() + 90 * 864e5, a: 1 }, v = JSON.stringify(o);
+      try { localStorage.setItem('pp-ref', v); } catch (e) {}
+      try { sessionStorage.setItem('pp-ref', v); } catch (e) {}
+    } catch (e) {}
+  })();
+  </script>
+</Fragment>
+
+<main class="amb">
+  <section class="amb-top">
+    <div class="amb-photo" aria-hidden={photo ? undefined : 'true'}>
+      {photo ? <img src={photo} alt="Stephanie" width="120" height="120" /> : <span>S</span>}
+    </div>
+    <p class="amb-eyebrow">A personal recommendation from Stephanie</p>
+    <blockquote class="amb-note">{note}</blockquote>
+    <p class="amb-disclose">I'm a My4MLife ambassador, and I earn a commission when you order through my page.</p>
+  </section>
+
+  <section class="amb-cards" aria-label="Where to start">
+    {cards.map((c) => (
+      <article class="amb-card">
+        <h2>{c.title}</h2>
+        <p>{c.body}</p>
+        {c.extra && <p class="amb-extra">{c.extra}</p>}
+        <a class="amb-btn" href={c.href}>{c.cta}</a>
+      </article>
+    ))}
+  </section>
+
+  <section class="amb-how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Choose.</strong> Pick what you are curious about above.</li>
+      <li><strong>Free physician review or free call.</strong> A licensed physician looks at your information before anything is approved.</li>
+      <li><strong>Delivered.</strong> If approved, it is sent to you, or hand-delivered in Dallas–Fort Worth.</li>
+    </ol>
+  </section>
+
+  <p class="amb-fine">Prescription products require a licensed physician's review and are only provided if appropriate for you. GLP-1 and peptide medicines are compounded. Results vary. The ambassador is not a medical professional and does not give medical advice.</p>
+</main>
+</BaseLayout>
+
+<style>
+.amb{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem;color:#0f172a}
+.amb-top{text-align:center;margin-bottom:2rem}
+.amb-photo{width:120px;height:120px;margin:0 auto 1rem;border-radius:50%;overflow:hidden;background:#0e7490;color:#fff;display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:700}
+.amb-photo img{width:100%;height:100%;object-fit:cover}
+.amb-eyebrow{margin:0 0 1rem;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#0e7490}
+.amb-note{margin:0 0 .8rem;font-size:1.1rem;line-height:1.6;text-align:left}
+.amb-disclose{margin:0;font-size:.9rem;font-weight:600;color:#334155;text-align:left;padding:.6rem .8rem;background:#f1f5f9;border-left:4px solid #0e7490;border-radius:6px}
+.amb-cards{display:grid;gap:1rem;margin-bottom:2rem}
+.amb-card{padding:1.1rem;background:#fff;border:1px solid #dbe3ec;border-radius:10px}
+.amb-card h2{margin:0 0 .4rem;font-size:1.25rem}
+.amb-card p{margin:0 0 .7rem;line-height:1.55;color:#475569}
+.amb-card .amb-extra{color:#0f172a;font-weight:600}
+.amb-btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1rem;background:#0e7490;color:#fff;font-weight:700;border-radius:8px;text-decoration:none}
+.amb-btn:focus-visible{outline:3px solid #0b1220;outline-offset:2px}
+.amb-how h2{font-size:1.2rem;margin:0 0 .5rem}
+.amb-how ol{margin:0 0 1.5rem;padding-left:1.2rem;line-height:1.6;color:#475569}
+.amb-fine{font-size:.8rem;line-height:1.5;color:#64748b}
+@media (min-width:760px){.amb-cards{grid-template-columns:1fr 1fr}}
+</style>

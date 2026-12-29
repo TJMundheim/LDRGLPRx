@@ -2023,3 +2023,21 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - Article 1 DRAFT (not published): docs/content/articles/01-lose-weight-without-counting-calories.md → /blog/lose-weight-without-counting-calories once TJ says yes.
 - Asked TJ: Google Search Console (is it set up?), Google Business Profile (DFW service area), YouTube channel.
 - Amazon search links (~60) left for later per TJ.
+
+## 2026-12-29: Stephanie ambassador page v1: BUILT, HIDDEN, NOT DEPLOYED
+- /stephanie (website/src/pages/stephanie.astro). STEPHANIE_APPROVED=false (siteMode): noindex, out of the sitemap, unlinked. Same pattern as Heritage.
+- Cards:
+  - GLP → /go/glp-1?ref=STEPHANIE, with the DFW care-coordinator line.
+  - Push Patch → /go/push-patch?ref=STEPHANIE&a=1.
+  - BPC-157 (injectable or oral) → /consult?lane=peptides&ref=STEPHANIE.
+  - Women's hormones: PLACEHOLDER per TJ → free call /consult?lane=menopause-hrt&sex=female&ref=STEPHANIE.
+- The page stores pp-ref STEPHANIE for 90 days, so later orders credit her.
+- Her note is a DRAFT in her voice; she approves the wording. FTC line: "I'm a My4MLife ambassador, and I earn a commission…". Photo: "S" avatar until she sends photos (set `photo` in stephanie.astro).
+- /consult now sends `referredBy` (from ?ref or a stored pp-ref) in the contact-form email only, never in intakeBody. This applies to every ambassador and partner.
+- Tests: 780 pass / 2 known failures. Walked at 402px: no sideways scroll, all 4 links carry ref.
+- BEFORE LIVE:
+  - Her note OK + photos.
+  - Create the code with the push-patch-partner `ambassador STEPHANIE` command (her email stays OUT of the repo).
+  - AA-2026-12 signing link + Connect onboarding.
+  - TJ decides commission on BPC-157 and hormones. The agreement covers GLP + patch only.
+  - Share by text, email or in person, not on Facebook or Instagram (Meta rule).

@@ -64,6 +64,11 @@ export const SHOW_PULLUP = PULLUP_APPROVED || import.meta.env.PUBLIC_SHOW_PULLUP
 const HERITAGE_APPROVED = false;
 export const SHOW_HERITAGE = HERITAGE_APPROVED || import.meta.env.PUBLIC_SHOW_HERITAGE === '1';
 
+// Stephanie's ambassador page (/stephanie). Unlinked and noindex until TJ approves (and Stephanie approves her note).
+// While false it is excluded from the sitemap but still reachable at /stephanie for preview. To go live set STEPHANIE_APPROVED = true; to preview indexing: PUBLIC_SHOW_STEPHANIE=1.
+const STEPHANIE_APPROVED = false;
+export const SHOW_STEPHANIE = STEPHANIE_APPROVED || import.meta.env.PUBLIC_SHOW_STEPHANIE === '1';
+
 // Monday cohort Zoom start time, e.g. '7 p.m. Central'. TJ to set before deploy.
 // website/deploy.sh refuses to deploy while this is 'TBD'.
 export const ZOOM_TIME = '7 p.m. Central';

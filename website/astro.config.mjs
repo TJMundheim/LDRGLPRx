@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
-import { SHOW_PULLUP, SHOW_HERITAGE } from './src/lib/siteMode.ts';
+import { SHOW_PULLUP, SHOW_HERITAGE, SHOW_STEPHANIE } from './src/lib/siteMode.ts';
 
 // Hidden walkthrough copy (scripts/build-walkthrough.sh): served under /walkthrough/, built into its own out dir.
 const WALKTHROUGH = process.env.WALKTHROUGH_BUILD === '1';
@@ -38,6 +38,7 @@ export default defineConfig({
         !/\/go\/glp-super\/?$/.test(page) &&
         !/\/rx\/[^/]+\/questionnaire\/?$/.test(page) && (SHOW_PULLUP || !/\/pullup\/?$/.test(page)) &&
         (SHOW_HERITAGE || !/\/heritage\/?$/.test(page)) &&
+        (SHOW_STEPHANIE || !/\/stephanie\/?$/.test(page)) &&
         !isNoindex(page),
     }),
   ],

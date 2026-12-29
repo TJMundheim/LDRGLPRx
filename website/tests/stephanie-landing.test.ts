@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const page = read('../src/pages/stephanie.astro');
+const mode = read('../src/lib/siteMode.ts');
+const config = read('../astro.config.mjs');
+const consult = read('../src/pages/consult.astro');
+
+describe('/stephanie ambassador page', () => {
+  it('is hidden until approved, like /heritage', () => {
+    expect(mode).toMatch(/const STEPHANIE_APPROVED = false/);
+    expect(mode).toContain('export const SHOW_STEPHANIE = STEPHANIE_APPROVED ||');
+    expect(mode).toContain("PUBLIC_SHOW_STEPHANIE === '1'");
+    expect(page).toContain("SHOW_STEPHANIE ? 'index,follow' : 'noindex,follow'");
+    expect(config).toContain('SHOW_STEPHANIE');
+    expect(config).toContain('(SHOW_STEPHANIE || !/\\/stephanie\\/?$/.test(page))');
+  });
+  it('has the photo slot, TODOs, disclosure and DFW line', () => {
+    expect(page).toContain("Stephanie's photos (she's sending them)");
+    expect(page).toContain('TODO: Stephanie approves her note');
+    expect(page).toContain('PLACEHOLDER (TJ 2026-12-29)');
+    expect(page).toContain("I'm a My4MLife ambassador, and I earn a commission when you order through my page.");
+    expect(page).toContain('one of our own care coordinators (not a delivery company)');
+    expect(page).toContain('A personal recommendation from Stephanie');
+  });
+  it('routes each card with her code', () => {
+    expect(page).toContain('/go/glp-1?ref=STEPHANIE');
+    expect(page).toContain('/go/push-patch?ref=STEPHANIE&a=1');
+    expect(page).toContain('/consult?lane=peptides&ref=STEPHANIE');
+    expect(page).toContain('/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE');
+  });
+  it('stores the ambassador ref with the pp-ref shape', () => {
+    expect(page).toContain("'pp-ref'");
+    expect(page).toContain("ref: 'STEPHANIE'");
+    expect(page).toContain('90 * 864e5');
+    expect(page).toContain('a: 1');
+  });
+  it('obeys the copy rules', () => {
+    for (const re of [/retatrutide/i, /FDA-approved/i, /, DC/, /coming soon/i, /\$/, /patient/i, /my results/i, /I lost/i, /glutamine/i, /aloe/i, /workbook/i]) {
+      expect(page).not.toMatch(re);
+    }
+  });
+});
+
+describe('/consult referral attribution', () => {
+  it('sets referredBy only from a validated code, outside intake/PHI', () => {
+    expect(consult).toContain('/^[A-Z0-9-]{2,30}$/');
+    expect(consult).toContain('contactFields.referredBy = ');
+    expect(consult).toContain("'pp-ref'");
+    expect(consult).not.toMatch(/intakeBody\.referredBy|referredBy:\s*ref/);
+  });
+});
