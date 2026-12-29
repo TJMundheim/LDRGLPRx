@@ -1,6 +1,6 @@
 # ===================================================================
 # COMPLETE PROJECT HANDOFF — My4MLife (repo: LDRGLPRx)
-# Last updated: 2026-12-18 · START HERE block below, then dated changelog
+Last updated: 2026-12-28 (newest entries at the TOP and at the very BOTTOM)
 # ===================================================================
 
 
@@ -1993,7 +1993,7 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - TJ "Make all four" (reach settings), done and checked: FB **comments on public posts → Public**; FB **search engines may link to profile → on**; IG switched to a **Creator** account (category Author, hidden from the profile; **did NOT connect to Facebook**; no email on the web profile). **FB pro mode NOT turned on**: its "Turn on" button agrees to Meta's Commercial Terms and sets tagging to Public, so that waits for TJ's own OK.
 - TJ "Turn it on": **Facebook pro mode ON** (Meta Commercial Terms accepted by TJ's yes). Profile now shows 1.1K followers, Dashboard and the category "Author" (changed from "Digital creator" at TJ's ask, public). Kept the Custom audience (posts/reels/stories/comments Public; profile info + follow lists Friends). **Skipped** the profile frame and the public "#promode" announcement post. Tag review: both review switches ON (tags on TJ's posts + posts TJ is tagged in). "Let anyone tag you" is ON (pro mode default).
 
-## 2026-12-28 (night): Heritage Personal Training email to Cindy: DRAFT, not sent
+## 2026-12-28 (night): Heritage Personal Training email to Cindy: SENT (second try)
 - TJ: send Cindy (Heritage business partner) the /heritage mock-up; Push Patch only (no GLP-1 in this email; TJ raises GLP-1 himself later); no client discount → $200 per approved paid order; aim to be live before Jan 1 or right after.
 - Gmail draft in drtj@my4mlife.com, subject "Heritage Personal Training × My4MLife: your page is ready to look at". Asks for: Rachelle's OK on her note (incl. "30 years"), logo, legal business name + signer, statements/payment email. Then: PA-2026-11 signing link + W-9, flip HERITAGE_APPROVED, update HERITAGE metadata.email.
 - Address as TJ typed it ("condy…", not "cindy…"): TJ to confirm the spelling before sending. Refill commissions left OUT of the email (agreement says refills earn $200 while active; TJ reviewing the $200 terms). TJ's Gmail signature has a typo (my4mlife.cm), so the draft signs off by hand.
@@ -2001,3 +2001,6 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - TJ confirmed: Cindy's email address and spelling are correct as given. Heritage earns $200 on reorders too; any client discount Heritage chooses comes out of its $200 (TJ expects none needed). Draft updated with both lines + a hand-typed correct signature (TJ's Gmail signature reads "drtj@my4mlife.cm"; TJ to fix it in Gmail later). Draft still unsent (TJ sends). /heritage tagline change deployed (see above).
 - 2026-12-28 ~8pm CT: the email TJ sent to "condyggaston@yahoo.com" BOUNCED (Yahoo 552: mailbox not found). New draft to **cindyggaston@yahoo.com** (TJ: "it must be Cindy"; SENT by TJ 02:04Z, no bounce after the first minutes). Delivery line now reads: "A six-week supply ships to their door: six patches, one applied each week. No needles." (TJ's edit: it read like a patch shipped every week.) TJ sends.
 - Heritage next: wait for Cindy/Rachelle (note OK, logo, legal name + signer, payments email) → update HERITAGE metadata.email → PA-2026-11 signing link (`node infra/scripts/partner-sign-link.mjs HERITAGE`, sent only on TJ's send) + W-9 → only after their full consent: HERITAGE_APPROVED=true + deploy. TJ raises GLP-1 with them separately.
+
+## 2026-12-28 (night): 30-day review: docs/audit/30-day-review-2026-12-28.md
+- Dead links found (not fixed, TJ: nothing new tonight): /links → /solutions (404); 8 "Order via Partner" buttons → /affiliate/* (never existed); Logbook prints my4mlife.com/book (404). SEO baseline: 32 noindex pages in sitemap, structured data on 11/150 pages, 46 long descriptions. Stale "Jan 10" in ambassador kit + posts (offer ends Jan 15). Next focus per TJ: content + marketing + SEO.
