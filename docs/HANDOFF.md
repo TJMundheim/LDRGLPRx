@@ -2024,7 +2024,7 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - Asked TJ: Google Search Console (is it set up?), Google Business Profile (DFW service area), YouTube channel.
 - Amazon search links (~60) left for later per TJ.
 
-## 2026-12-29: Stephanie ambassador page v1: BUILT, HIDDEN, NOT DEPLOYED
+## 2026-12-29: Stephanie ambassador page v1: DEPLOYED HIDDEN (TJ: "Yes, deploy it hidden")
 - /stephanie (website/src/pages/stephanie.astro). STEPHANIE_APPROVED=false (siteMode): noindex, out of the sitemap, unlinked. Same pattern as Heritage.
 - Cards:
   - GLP → /go/glp-1?ref=STEPHANIE, with the DFW care-coordinator line.
@@ -2041,3 +2041,4 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
   - AA-2026-12 signing link + Connect onboarding.
   - TJ decides commission on BPC-157 and hormones. The agreement covers GLP + patch only.
   - Share by text, email or in person, not on Facebook or Instagram (Meta rule).
+- Live check: /stephanie returns 200, robots noindex, not in the sitemap, linked from nowhere; /consult referredBy is live.
