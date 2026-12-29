@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import JsonLd from '../components/JsonLd.astro';
+import { siteGraph } from '../lib/schema';
 import FirstTouch from '../components/FirstTouch.astro';
 import Navbar from '../components/Navbar.astro';
 import LogoBar from '../components/LogoBar.astro';
@@ -84,6 +85,7 @@ const mountChat = showChat ?? (!hideChrome && chatSurfaces);
     keywords={keywords}
     ogType={ogType}
   />
+  <JsonLd schema={siteGraph} />
   {schema && <JsonLd schema={schema} />}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   {fonts !== 'work' && (

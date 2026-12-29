@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { bookSchema } from '../lib/schema';
 import HowItWorks from '../components/HowItWorks.astro';
 import '../styles/door.css';
 import TrustBand from '../components/TrustBand.astro';
@@ -64,6 +66,8 @@ const treatments = [
 ];
 ---
 <BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} ogImage={ogImage} robots={robots}>
+<JsonLd slot="head" schema={bookSchema({ name: 'The Uninsured Decade', image: '/images/books/uninsured-decade-cover.jpg', amazonId: 'B0HRTNDNRQ' })} />
+<JsonLd slot="head" schema={bookSchema({ name: 'Count Yourself Skinny', image: '/images/books/count-yourself-skinny-cover.jpg', amazonId: 'B0HRS79T35' })} />
 
 <!-- ===== HERO — direct-buy ===== -->
 <section class="hp-hero" id="hp-hero">

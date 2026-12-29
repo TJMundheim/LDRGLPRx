@@ -1,6 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import '../styles/article.css';
+import JsonLd from '../components/JsonLd.astro';
+import { PERSON_ID, ORG_ID } from '../lib/schema';
 
 interface Props {
   title: string;
@@ -10,10 +12,27 @@ interface Props {
   robots?: string;
   keywords?: string;
   schema?: unknown;
+  datePublished?: string;
+  dateModified?: string;
+  /** Page already carries its own article schema in the head slot. */
+  ownArticleSchema?: boolean;
 }
 
-const props = Astro.props;
+const { datePublished, dateModified, ownArticleSchema, ...props } = Astro.props;
+const post = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: props.title.replace(/\s+[—|-]\s+My4MLife$/, ''),
+  description: props.description,
+  author: { '@type': 'Person', '@id': PERSON_ID, name: 'Dr. TJ Mundheim', url: 'https://www.my4mlife.com/about' },
+  publisher: { '@id': ORG_ID },
+  mainEntityOfPage: props.canonical,
+  ...(props.ogImage ? { image: props.ogImage } : {}),
+  ...(datePublished ? { datePublished } : {}),
+  ...(dateModified ? { dateModified } : {}),
+};
 ---
 <BaseLayout {...props} ogType="article">
+  {!ownArticleSchema && <JsonLd schema={post} />}
   <slot />
 </BaseLayout>

@@ -1,14 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const title = "About My4MLife — Brain-Health-First. Founded by Dr. TJ Mundheim, DC.";
-const description = "My4MLife is a brain-health-first coaching and education platform built on the 4M framework: Mind, Muscle, Mitigate, Motivate. Founded by Dr. TJ Mundheim, DC, NBCE-certified since 1994.";
+const title = "About My4MLife — Brain-Health-First. Founded by Dr. TJ Mundheim.";
+const description = "My4MLife is a brain-health-first coaching and education platform built on the 4M framework: Mind, Muscle, Mitigate, Motivate. Founded by Dr. TJ Mundheim, NBCE-certified since 1994.";
 const canonical = "https://www.my4mlife.com/about";
 const keywords = "about My4MLife, Dr. TJ Mundheim DC, 4M framework, brain health, cognitive longevity, health education, gut-brain, NBCE";
 const ogImage = "https://www.my4mlife.com/og-image.svg";
 const robots = "index, follow";
+import JsonLd from '../components/JsonLd.astro';
+import { personSchema } from '../lib/schema';
 ---
 <BaseLayout title={title} description={description} canonical={canonical} keywords={keywords} ogImage={ogImage} robots={robots}>
-<script type="application/ld+json" is:inline set:html={`{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.my4mlife.com/#organization","name":"My4MLife","url":"https://www.my4mlife.com/","logo":"https://www.my4mlife.com/og-image.svg","description":"Brain-health-first coaching and education platform built on the 4M framework. Founded by Dr. TJ Mundheim, DC.","foundingDate":"2024","areaServed":"US","sameAs":["https://facebook.com/ldrglprx","https://instagram.com/ldrglprx","https://x.com/ldrglprx","https://linkedin.com/company/ldrglprx"],"knowsAbout":["Brain health","Cognitive longevity","Gut-brain axis","Longevity protocols","Health education","4M framework"]},{"@type":"AboutPage","@id":"https://www.my4mlife.com/about#webpage","url":"https://www.my4mlife.com/about","name":"About My4MLife","description":"My4MLife is a brain-health-first coaching and education platform built on the 4M framework by Dr. TJ Mundheim, DC.","inLanguage":"en-US"},{"@type":"FAQPage","@id":"https://www.my4mlife.com/about#faq","mainEntity":[{"@type":"Question","name":"Is My4MLife a medical practice?","acceptedAnswer":{"@type":"Answer","text":"No. My4MLife is a health-education and protocol coaching platform. Medical care — including diagnosis and prescriptions — is delivered by a contracted licensed telemedicine partner, not by My4MLife."}},{"@type":"Question","name":"Do I need to be a patient of Dr. Mundheim's to use My4MLife?","acceptedAnswer":{"@type":"Answer","text":"No. Protégé membership is free — sign up through the assessment and you get immediate access to the app, weekly Zooms with Dr. TJ, and the full cohort."}},{"@type":"Question","name":"What does Protege include?","acceptedAnswer":{"@type":"Answer","text":"Free access to the My4MLife app, the Begin with the End in Mind digital book, the Logbook, weekly support Zooms with Dr. TJ, cohort community, and your personalized assessment results with a care-coordinator pathway."}},{"@type":"Question","name":"What is a Graduate?","acceptedAnswer":{"@type":"Answer","text":"Graduate is a status earned after 12+ continuous months of active My4MLife participation. It carries permanent member benefits and permanent app access."}}]}]}`} slot="head" />
+<JsonLd schema={personSchema} slot="head" />
+<script type="application/ld+json" is:inline set:html={`{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.my4mlife.com/#organization","name":"My4MLife","url":"https://www.my4mlife.com/","logo":"https://www.my4mlife.com/og-image.svg","description":"Brain-health-first coaching and education platform built on the 4M framework. Founded by Dr. TJ Mundheim.","foundingDate":"2024","areaServed":"US","sameAs":["https://facebook.com/ldrglprx","https://instagram.com/ldrglprx","https://x.com/ldrglprx","https://linkedin.com/company/ldrglprx"],"knowsAbout":["Brain health","Cognitive longevity","Gut-brain axis","Longevity protocols","Health education","4M framework"]},{"@type":"AboutPage","@id":"https://www.my4mlife.com/about#webpage","url":"https://www.my4mlife.com/about","name":"About My4MLife","description":"My4MLife is a brain-health-first coaching and education platform built on the 4M framework by Dr. TJ Mundheim.","inLanguage":"en-US"},{"@type":"FAQPage","@id":"https://www.my4mlife.com/about#faq","mainEntity":[{"@type":"Question","name":"Is My4MLife a medical practice?","acceptedAnswer":{"@type":"Answer","text":"No. My4MLife is a health-education and protocol coaching platform. Medical care — including diagnosis and prescriptions — is delivered by a contracted licensed telemedicine partner, not by My4MLife."}},{"@type":"Question","name":"Do I need to be a patient of Dr. Mundheim's to use My4MLife?","acceptedAnswer":{"@type":"Answer","text":"No. Protégé membership is free — sign up through the assessment and you get immediate access to the app, weekly Zooms with Dr. TJ, and the full cohort."}},{"@type":"Question","name":"What does Protege include?","acceptedAnswer":{"@type":"Answer","text":"Free access to the My4MLife app, the Begin with the End in Mind digital book, the Logbook, weekly support Zooms with Dr. TJ, cohort community, and your personalized assessment results with a care-coordinator pathway."}},{"@type":"Question","name":"What is a Graduate?","acceptedAnswer":{"@type":"Answer","text":"Graduate is a status earned after 12+ continuous months of active My4MLife participation. It carries permanent member benefits and permanent app access."}}]}]}`} slot="head" />
 
 
 <!-- ===== HERO ===== -->
@@ -50,11 +53,11 @@ const robots = "index, follow";
   <div class="container">
     <div class="section-header fade-in">
       <span class="section-tag">The Founder</span>
-      <h2>Dr. TJ Mundheim, DC</h2>
+      <h2>Dr. TJ Mundheim</h2>
     </div>
     <div class="founder-grid fade-in">
       <div class="founder-avatar-wrap">
-        <div class="founder-avatar-circle"><img src="/images/founder/founder-tj.jpg" alt="Dr. TJ Mundheim, DC" width="160" height="160" loading="lazy" /></div>
+        <div class="founder-avatar-circle"><img src="/images/founder/founder-tj.jpg" alt="Dr. TJ Mundheim" width="160" height="160" loading="lazy" /></div>
         <div class="founder-creds">
           <div class="cred-item"><i class="fas fa-certificate"></i> NBCE-Certified since 1994</div>
           <div class="cred-item"><i class="fas fa-graduation-cap"></i> BS Exercise &amp; Sports Science</div>

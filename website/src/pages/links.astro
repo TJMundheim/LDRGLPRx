@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 const title = "My4MLife — Links";
-const description = "My4MLife quick links — cognitive longevity and metabolic health. Dr. TJ Mundheim, DC. Take the free Personalized Assessment, book your consult, or download the app.";
+const description = "My4MLife quick links — cognitive longevity and metabolic health. Dr. TJ Mundheim. Take the free Personalized Assessment, book your consult, or download the app.";
 const canonical = "https://www.my4mlife.com/links";
 const ogImage = "https://www.my4mlife.com/og-image.svg";
 const robots = "index, follow";
 ---
 <BaseLayout title={title} description={description} canonical={canonical} ogImage={ogImage} robots={robots}>
-<script type="application/ld+json" is:inline set:html={`{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.my4mlife.com/#organization","name":"My4MLife","url":"https://www.my4mlife.com/","logo":"https://www.my4mlife.com/og-image.svg"},{"@type":"CollectionPage","@id":"https://www.my4mlife.com/links#webpage","url":"https://www.my4mlife.com/links","name":"My4MLife — Links","description":"Quick-access link hub for My4MLife: take the free Personalized Assessment, book a comprehensive consult, get the app, read the blog, and find resources from Dr. TJ Mundheim, DC.","inLanguage":"en-US","publisher":{"@id":"https://www.my4mlife.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.my4mlife.com/"},{"@type":"ListItem","position":2,"name":"Links","item":"https://www.my4mlife.com/links"}]}]}`} slot="head" />
+<script type="application/ld+json" is:inline set:html={`{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.my4mlife.com/#organization","name":"My4MLife","url":"https://www.my4mlife.com/","logo":"https://www.my4mlife.com/og-image.svg"},{"@type":"CollectionPage","@id":"https://www.my4mlife.com/links#webpage","url":"https://www.my4mlife.com/links","name":"My4MLife — Links","description":"Quick-access link hub for My4MLife: take the free Personalized Assessment, book a comprehensive consult, get the app, read the blog, and find resources from Dr. TJ Mundheim.","inLanguage":"en-US","publisher":{"@id":"https://www.my4mlife.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.my4mlife.com/"},{"@type":"ListItem","position":2,"name":"Links","item":"https://www.my4mlife.com/links"}]}]}`} slot="head" />
 
   <div class="links-container">
 
@@ -36,11 +36,6 @@ const robots = "index, follow";
       Get the My4MLife App &mdash; Free
     </a>
 
-    <a href="/solutions" class="link-btn default fade-in">
-      <i class="fa-solid fa-flask"></i>
-      4M Cohort Membership &amp; Solutions
-    </a>
-
     <a href="/about" class="link-btn default fade-in">
       <i class="fa-solid fa-circle-info"></i>
       About Dr. TJ
@@ -58,12 +53,9 @@ const robots = "index, follow";
 
     <!-- Social Icons -->
     <div class="socials fade-in">
-      <a href="#" class="social-icon" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-      <a href="#" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-      <a href="#" class="social-icon" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-      <a href="#" class="social-icon" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-      <a href="#" class="social-icon" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-      <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+      <a href="https://www.facebook.com/tj.mundheim" target="_blank" rel="noopener" class="social-icon" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com/drtjmundheim/" target="_blank" rel="noopener" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://www.linkedin.com/in/drtjmundheim/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
     </div>
 
     <!-- Footer -->

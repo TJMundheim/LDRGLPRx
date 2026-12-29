@@ -43,7 +43,7 @@ _DRAFT for Dr. TJ, 2026-12-19. Nothing here has been posted or sent. Ambassadors
 > GLP weight loss meds through My4MLife:
 > ✔️ One month: from $325
 > ✔️ Auto-ship every 4 weeks: from $275, and the $50 off stays on every order while you're on auto-ship
-> ✔️ First one-month order: $50 off through January 10
+> ✔️ First one-month order: $50 off through January 15
 > ✔️ Physician review: free
 >
 > Your price doesn't go up if your dose does. And your card isn't charged unless a licensed physician approves you.
@@ -62,7 +62,7 @@ _DRAFT for Dr. TJ, 2026-12-19. Nothing here has been posted or sent. Ambassadors
 >
 > If it's already slipping, be kind to yourself. Maybe you need a simpler plan, or some help. You can ask a licensed physician whether GLP weight loss meds make sense for you. With My4MLife you do it from your phone, the review is free, and you only pay if you're approved.
 >
-> The $50 off a first one-month order ends Sunday, January 10.
+> The $50 off a first one-month order ends Friday, January 15.
 >
 > I'm an ambassador, so I earn a commission if you order. It's compounded medicine, and it's not for everybody.
 >
@@ -147,7 +147,7 @@ Send your link only to people who ask for it.
 **"How much is it?"**
 > From $275 every 4 weeks on auto-ship, or from $325 for one month. The price doesn't change with your dose, and the site shows every option. I do earn a commission if you order.
 
-Through January 10, add: "A first one-month order is $50 off until January 10."
+Through January 15, add: "A first one-month order is $50 off until January 15."
 
 **"Is it safe?" or "Can I take it with my other medicine?"**
 > That's one for the physician, not me. List everything you take on the form, and they'll review it before anything is ordered.
@@ -178,7 +178,7 @@ Through January 10, add: "A first one-month order is $50 off until January 10."
 **They asked, then went quiet (send once, then stop)**
 > Hi [name], checking in one time. Any questions I can get answered for you? No pressure at all. And just so you know, I do earn a commission if you order.
 
-Through January 10, add: "The $50 off a first one-month order ends January 10."
+Through January 15, add: "The $50 off a first one-month order ends January 15."
 
 **They weren't approved**
 > I'm sorry, I know that's disappointing. The physician's job is to keep you safe, and you weren't charged. For questions, email support@my4mlife.com.
