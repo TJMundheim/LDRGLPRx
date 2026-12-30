@@ -39,7 +39,7 @@ describe('/stephanie ambassador page', () => {
     expect(page).toContain("does not include your first month's medication");
     expect(page).toContain('Interested in other peptides?');
     expect(page).not.toMatch(/tesamorelin/i);
-    expect(page).toContain('A six-week supply ships at once: six patches, one applied each week');
+    expect(page).toContain('A six-week supply: six patches, one applied each week');
   });
   it('has women and men hormone cards', () => {
     expect(page).toContain('/consult?lane=testosterone-ed&sex=male&ref=STEPHANIE');
