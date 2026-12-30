@@ -17,7 +17,7 @@ describe('/stephanie ambassador page', () => {
     expect(config).toContain('(SHOW_STEPHANIE || !/\\/stephanie\\/?$/.test(page))');
   });
   it('has the photo slot, TODOs, disclosure and DFW line', () => {
-    expect(page).toContain("Stephanie's photos (she's sending them)");
+    expect(page).toContain("/images/partners/stephanie/stephanie.jpg");
     expect(page).toContain('TODO: Stephanie approves her note');
     expect(page).not.toContain('PLACEHOLDER');
     expect(page).toContain("I'm a My4MLife ambassador, and I earn a commission when you order through my page.");

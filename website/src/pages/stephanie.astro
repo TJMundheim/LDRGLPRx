@@ -4,8 +4,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SHOW_STEPHANIE } from '../lib/siteMode';
 
-// TODO: Stephanie's photos (she's sending them). Set to an image path (e.g. '/images/ambassadors/stephanie/stephanie.jpg') and it replaces the initial.
-const photo: string | undefined = undefined;
+// Stephanie's photo (TJ emailed it 2026-12-30). Wide hero photo; set to undefined to fall back to the "S" monogram.
+const photo: string | undefined = '/images/partners/stephanie/stephanie.jpg';
 
 // TODO: Stephanie approves her note
 const note = "I trust the My4MLife team, and I've seen how well they take care of people. If you've been thinking about your weight, your recovery, or your hormones, this is where I'd start.";
@@ -90,9 +90,11 @@ const steps = [
 <main class="amb">
   <section class="hero">
     <div class="wrap hero-in">
-      <div class="photo" aria-hidden={photo ? undefined : 'true'}>
-        {photo ? <img src={photo} alt="Stephanie" width="132" height="132" /> : <span>S</span>}
-      </div>
+      {photo ? (
+        <figure class="hero-photo"><img src={photo} alt="Stephanie holding a yoga arm balance in a studio" width="1600" height="1066" loading="eager" fetchpriority="high" /></figure>
+      ) : (
+        <div class="photo" aria-hidden="true"><span>S</span></div>
+      )}
       <p class="eyebrow">A personal recommendation from Stephanie</p>
       <blockquote class="note">{note}</blockquote>
       <p class="disclose">I'm a My4MLife ambassador, and I earn a commission when you order through my page.</p>
@@ -188,10 +190,11 @@ const steps = [
 .amb{color:#0f172a;font-family:'Inter',-apple-system,sans-serif;overflow-x:hidden}
 .amb h2,.amb h3,.amb .note{font-family:'Playfair Display',serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1.1rem}
-.hero{background:radial-gradient(900px 400px at 80% -10%,rgba(0,184,148,.28),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(27,111,168,.45),transparent 60%),linear-gradient(160deg,#0a1628 0%,#0f4c75 100%);color:#fff;padding:3rem 0 3.2rem;text-align:center}
+.hero{background:radial-gradient(900px 400px at 80% -10%,rgba(0,184,148,.28),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(27,111,168,.45),transparent 60%),linear-gradient(160deg,#0a1628 0%,#0f4c75 100%);color:#fff;padding:6.5rem 0 3.2rem;text-align:center}
 .hero-in{max-width:780px}
 .photo{width:132px;height:132px;margin:0 auto 1.2rem;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#00b894,#1b6fa8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:700;font-family:'Playfair Display',serif;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.photo img{width:100%;height:100%;object-fit:cover}
+.hero-photo{max-width:720px;margin:0 auto 1.8rem;border-radius:18px;overflow:hidden;border:3px solid rgba(255,255,255,.85);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.hero-photo img{display:block;width:100%;height:auto}
 .eyebrow{margin:0 0 1rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5eead4}
 .note{margin:0 0 1.4rem;font-size:clamp(1.35rem,4.6vw,2.1rem);line-height:1.4;font-weight:500}
 .disclose{margin:0 auto;max-width:560px;font-size:.88rem;font-weight:600;color:#e2e8f0;padding:.7rem .9rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;text-align:left}
@@ -233,6 +236,6 @@ const steps = [
   .trust-in{grid-template-columns:repeat(3,1fr);gap:1.6rem}
   .grid{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:repeat(3,1fr)}
-  .hero{padding:4.2rem 0 4.5rem}
+  .hero{padding:7.5rem 0 4.5rem}
 }
 </style>
