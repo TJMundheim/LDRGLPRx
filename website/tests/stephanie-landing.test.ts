@@ -19,7 +19,7 @@ describe('/stephanie ambassador page', () => {
   it('has the photo slot, TODOs, disclosure and DFW line', () => {
     expect(page).toContain("Stephanie's photos (she's sending them)");
     expect(page).toContain('TODO: Stephanie approves her note');
-    expect(page).toContain('PLACEHOLDER (TJ 2026-12-29)');
+    expect(page).not.toContain('PLACEHOLDER');
     expect(page).toContain("I'm a My4MLife ambassador, and I earn a commission when you order through my page.");
     expect(page).toContain('one of our own care coordinators (not a delivery company)');
     expect(page).toContain('A personal recommendation from Stephanie');
@@ -30,6 +30,22 @@ describe('/stephanie ambassador page', () => {
     expect(page).toContain('/consult?lane=peptides&ref=STEPHANIE');
     expect(page).toContain('/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE');
   });
+  it('v2 note, hormone card, other-peptides card', () => {
+    const note = page.match(/const note = "([^"]*)"/)![1];
+    expect(note).toContain("I trust the My4MLife team, and I've seen how well they take care of people. If you've been thinking about your weight, your recovery, or your hormones, this is where I'd start.");
+    expect(note).not.toContain('Dr. TJ');
+    expect(page).toContain('/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE');
+    expect(page).toContain('$249');
+    expect(page).toContain("does not include your first month's medication");
+    expect(page).toContain('Interested in other peptides?');
+    expect(page).not.toMatch(/tesamorelin/i);
+    expect(page).toContain('A six-week supply ships at once: six patches, one applied each week');
+  });
+  it('every /go/ and /consult link carries ref=STEPHANIE', () => {
+    const links = [...page.matchAll(/(?:href[:=]\s*['"])(\/(?:go|consult)[^'"]*)['"]/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    for (const l of links) expect(l).toContain('ref=STEPHANIE');
+  });
   it('stores the ambassador ref with the pp-ref shape', () => {
     expect(page).toContain("'pp-ref'");
     expect(page).toContain("ref: 'STEPHANIE'");
@@ -37,7 +53,7 @@ describe('/stephanie ambassador page', () => {
     expect(page).toContain('a: 1');
   });
   it('obeys the copy rules', () => {
-    for (const re of [/retatrutide/i, /FDA-approved/i, /, DC/, /coming soon/i, /\$/, /patient/i, /my results/i, /I lost/i, /glutamine/i, /aloe/i, /workbook/i]) {
+    for (const re of [/retatrutide/i, /FDA-approved/i, /, DC/, /coming soon/i, /\$(?!249|\{)/, /patient/i, /my results/i, /I lost/i, /glutamine/i, /aloe/i, /workbook/i]) {
       expect(page).not.toMatch(re);
     }
   });

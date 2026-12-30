@@ -2042,3 +2042,10 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
   - TJ decides commission on BPC-157 and hormones. The agreement covers GLP + patch only.
   - Share by text, email or in person, not on Facebook or Instagram (Meta rule).
 - Live check: /stephanie returns 200, robots noindex, not in the sitemap, linked from nowhere; /consult referredBy is live.
+
+## 2026-12-29: Stephanie ambassador page v2: BUILT, NOT DEPLOYED (live /stephanie is still v1, hidden)
+- TJ asked for an enterprise look. Built: dark hero (S monogram until her photos), trust strip, photo cards (GLP, Push Patch, BPC-157, "Interested in other peptides?" free-call card with no peptide names, Women's hormones), How it works, free-call band.
+- Note now starts "I trust the My4MLife team" (no Dr. TJ). Still needs her approval.
+- Women's hormones (TJ): $249 telemedicine visit covers the visit and prescription plan, NOT first month's medication. There is no online $249 checkout in coordinator mode, so the button requests the visit via /consult?lane=menopause-hrt&sex=female&ref=STEPHANIE and the coordinator books it and collects the $249. The old /rx/menopause-hrt/questionnaire still promises $129/mo; do not link it.
+- Checked at 402px: no sideways scroll, all links carry ref=STEPHANIE, noindex. Tests 8/8, build 0.
+- Next: deploy hidden only on TJ's yes.

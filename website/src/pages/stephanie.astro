@@ -1,5 +1,5 @@
 ---
-// Stephanie's personal ambassador page (v1). Unlinked; noindex until TJ approves (STEPHANIE_APPROVED in siteMode).
+// Stephanie's personal ambassador page (v2). Unlinked; noindex until TJ approves (STEPHANIE_APPROVED in siteMode).
 // Ambassador code STEPHANIE: attribution only, same terms as KYLA (commission on GLP + Push Patch orders via her links).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SHOW_STEPHANIE } from '../lib/siteMode';
@@ -8,35 +8,57 @@ import { SHOW_STEPHANIE } from '../lib/siteMode';
 const photo: string | undefined = undefined;
 
 // TODO: Stephanie approves her note
-const note = "I trust Dr. TJ and the team behind My4MLife, and I've seen how well they take care of people. If you've been thinking about your weight, your recovery, or your hormones, this is where I'd start. Every order is reviewed by a licensed physician, and nothing ships unless it's approved.";
+const note = "I trust the My4MLife team, and I've seen how well they take care of people. If you've been thinking about your weight, your recovery, or your hormones, this is where I'd start.";
 
-const cards = [
-  {
-    title: 'GLP weight loss',
-    body: 'Compounded GLP-1 medicine: Sema, Tirzep, and GLP-3 · Reta. Any dose, monthly, reviewed by a licensed physician. Your card is not charged unless your order is approved.',
-    extra: 'In Dallas–Fort Worth, one of our own care coordinators (not a delivery company) brings it to your door and answers your questions in person.',
-    cta: 'See GLP options',
-    href: '/go/glp-1?ref=STEPHANIE',
-  },
-  {
-    title: 'Push Patch',
-    body: 'Needle-free peptide and NAD+ patches. A six-week supply ships at once: six patches, one applied each week. Reviewed by a licensed physician.',
-    cta: 'See Push Patch blends',
-    href: '/go/push-patch?ref=STEPHANIE&a=1',
-  },
-  {
-    title: 'Peptides: BPC-157',
-    body: 'Available as an injectable or an oral form. Studied for tissue and gut repair. A licensed physician decides if it is right for you.',
-    cta: 'Start with a free call',
-    href: '/consult?lane=peptides&ref=STEPHANIE',
-  },
-  // PLACEHOLDER (TJ 2026-12-29): women's hormones offer TBD; keep routing to the free call
-  {
-    title: "Women's hormones",
-    body: 'Questions about perimenopause or menopause? Talk it through with our team first. A licensed physician decides what is right for you.',
-    cta: 'Start with a free call',
-    href: '/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE',
-  },
+const trust = [
+  { icon: 'M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3zm-1 12l5-5-1.4-1.4L11 12.2 9.4 10.6 8 12l3 3z', text: 'Every order reviewed by a licensed physician' },
+  { icon: 'M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5L9 16.2z', text: "Nothing ships unless it's approved" },
+  { icon: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z', text: 'In Dallas–Fort Worth, one of our own care coordinators (not a delivery company) brings it to your door and answers questions in person' },
+];
+
+const glp = {
+  accent: '#00b894', img: '/images/semaglutide.jpg', alt: 'GLP-1 medicine vials',
+  eyebrow: 'Weight loss',
+  title: 'GLP weight loss',
+  body: 'Compounded GLP-1 medicine: Sema, Tirzep, and GLP-3 · Reta. Any dose, monthly, reviewed by a licensed physician. Your card is not charged unless your order is approved.',
+  extra: 'In Dallas–Fort Worth, one of our own care coordinators (not a delivery company) brings it to your door and answers your questions in person.',
+  cta: 'See GLP options', href: '/go/glp-1?ref=STEPHANIE',
+};
+const patch = {
+  accent: '#22d3ee', img: '/images/push-patch/kit-contents.jpg', alt: 'Push Patch kit contents',
+  eyebrow: 'No needles',
+  title: 'Push Patch',
+  body: 'Needle-free peptide and NAD+ patches. A six-week supply ships at once: six patches, one applied each week. Reviewed by a licensed physician.',
+  cta: 'See Push Patch blends', href: '/go/push-patch?ref=STEPHANIE&a=1',
+};
+const bpc = {
+  accent: '#6366f1', img: '/images/injection.jpg', alt: 'Peptide vial and syringe',
+  eyebrow: 'Peptides',
+  title: 'BPC-157 (injectable or oral)',
+  body: 'Available as an injectable or an oral form. Studied for tissue repair and recovery. A licensed physician decides if it is right for you.',
+  cta: 'Start with a free call', href: '/consult?lane=peptides&ref=STEPHANIE',
+};
+const otherPeptides = {
+  accent: '#8b5cf6',
+  eyebrow: 'Peptides',
+  title: 'Interested in other peptides?',
+  body: "Not sure which peptide protocol is right for you? Start with a free call and we'll help you see what's right for you.",
+  cta: 'Start with a free call', href: '/consult?lane=peptides&ref=STEPHANIE',
+};
+const hormones = {
+  accent: '#e879a8', img: '/images/wave3/w3-02.jpg', alt: 'A woman leading a conversation in a warm, brick-walled office',
+  eyebrow: '$249 telemedicine visit',
+  title: "Women's hormones",
+  body: 'Hot flashes, broken sleep, brain fog, weight that moved to your middle. Hormones start with a live telemedicine visit with a licensed physician, because the right prescription depends on what the visit shows.',
+  price: "The $249 covers your telemedicine visit and your prescription plan. It does not include your first month's medication, which is priced once your physician knows what's right for you.",
+  cta: 'Request your $249 telemedicine visit', href: '/consult?lane=menopause-hrt&sex=female&ref=STEPHANIE',
+  small: 'A care coordinator contacts you first to book your visit time. The $249 is charged when your visit is booked.',
+};
+
+const steps = [
+  ['Choose where to start', 'Pick what you are curious about above, or start with a free call.'],
+  ['A licensed physician reviews', 'Your information is reviewed before anything is approved.'],
+  ['Approved orders ship', 'Approved orders ship to you, or in Dallas–Fort Worth a care coordinator delivers.'],
 ];
 ---
 <BaseLayout title="A personal recommendation from Stephanie — My4MLife" description="Stephanie's page for My4MLife: GLP weight loss, Push Patch, BPC-157 and women's hormones, all physician-reviewed." canonical="https://www.my4mlife.com/stephanie" robots={SHOW_STEPHANIE ? 'index,follow' : 'noindex,follow'}>
@@ -55,56 +77,151 @@ const cards = [
 </Fragment>
 
 <main class="amb">
-  <section class="amb-top">
-    <div class="amb-photo" aria-hidden={photo ? undefined : 'true'}>
-      {photo ? <img src={photo} alt="Stephanie" width="120" height="120" /> : <span>S</span>}
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="photo" aria-hidden={photo ? undefined : 'true'}>
+        {photo ? <img src={photo} alt="Stephanie" width="132" height="132" /> : <span>S</span>}
+      </div>
+      <p class="eyebrow">A personal recommendation from Stephanie</p>
+      <blockquote class="note">{note}</blockquote>
+      <p class="disclose">I'm a My4MLife ambassador, and I earn a commission when you order through my page.</p>
     </div>
-    <p class="amb-eyebrow">A personal recommendation from Stephanie</p>
-    <blockquote class="amb-note">{note}</blockquote>
-    <p class="amb-disclose">I'm a My4MLife ambassador, and I earn a commission when you order through my page.</p>
   </section>
 
-  <section class="amb-cards" aria-label="Where to start">
-    {cards.map((c) => (
-      <article class="amb-card">
-        <h2>{c.title}</h2>
-        <p>{c.body}</p>
-        {c.extra && <p class="amb-extra">{c.extra}</p>}
-        <a class="amb-btn" href={c.href}>{c.cta}</a>
+  <section class="trust" aria-label="Why people trust My4MLife">
+    <ul class="wrap trust-in">
+      {trust.map((t) => (
+        <li><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d={t.icon} fill="currentColor" /></svg><span>{t.text}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap cards-wrap" aria-label="Where to start">
+    <h2 class="sec-title">Where would you like to start?</h2>
+    <div class="grid">
+      {[glp, patch].map((c) => (
+        <article class="card" style={`--ac:${c.accent}`}>
+          <img src={c.img} alt={c.alt} loading="lazy" />
+          <div class="card-b">
+            <p class="c-eye">{c.eyebrow}</p>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+            {c.extra && <p class="extra">{c.extra}</p>}
+            <a class="btn" href={c.href}>{c.cta}</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="grid pep">
+      <article class="card" style={`--ac:${bpc.accent}`}>
+        <img src={bpc.img} alt={bpc.alt} loading="lazy" />
+        <div class="card-b">
+          <p class="c-eye">{bpc.eyebrow}</p>
+          <h3>{bpc.title}</h3>
+          <p>{bpc.body}</p>
+          <a class="btn" href={bpc.href}>{bpc.cta}</a>
+        </div>
       </article>
-    ))}
+      <article class="card card-call" style={`--ac:${otherPeptides.accent}`}>
+        <div class="card-b">
+          <p class="c-eye">{otherPeptides.eyebrow}</p>
+          <h3>{otherPeptides.title}</h3>
+          <p>{otherPeptides.body}</p>
+          <a class="btn" href={otherPeptides.href}>{otherPeptides.cta}</a>
+        </div>
+      </article>
+    </div>
+
+    <article class="card card-wide" style={`--ac:${hormones.accent}`}>
+      <img src={hormones.img} alt={hormones.alt} loading="lazy" />
+      <div class="card-b">
+        <p class="c-eye">{hormones.eyebrow}</p>
+        <h3>{hormones.title}</h3>
+        <p>{hormones.body}</p>
+        <p class="price-note">{hormones.price}</p>
+        <a class="btn" href={hormones.href}>{hormones.cta}</a>
+        <p class="small">{hormones.small}</p>
+      </div>
+    </article>
   </section>
 
-  <section class="amb-how">
-    <h2>How it works</h2>
-    <ol>
-      <li><strong>Choose.</strong> Pick what you are curious about above.</li>
-      <li><strong>Free physician review or free call.</strong> A licensed physician looks at your information before anything is approved.</li>
-      <li><strong>Delivered.</strong> If approved, it is sent to you, or hand-delivered in Dallas–Fort Worth.</li>
-    </ol>
+  <section class="how">
+    <div class="wrap">
+      <h2 class="sec-title">How it works</h2>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li><span class="num">{i + 1}</span><h3>{s[0]}</h3><p>{s[1]}</p></li>
+        ))}
+      </ol>
+    </div>
   </section>
 
-  <p class="amb-fine">Prescription products require a licensed physician's review and are only provided if appropriate for you. GLP-1 and peptide medicines are compounded. Results vary. The ambassador is not a medical professional and does not give medical advice.</p>
+  <section class="band">
+    <div class="wrap band-in">
+      <h2>Not sure where to start?</h2>
+      <p>Start with a free call and we'll help you see what's right for you.</p>
+      <a class="btn btn-light" href="/consult?ref=STEPHANIE">Start with a free call</a>
+    </div>
+  </section>
+
+  <p class="wrap fine">Prescription products require a licensed physician's review and are only provided if appropriate for you. GLP-1 and peptide medicines are compounded. Results vary. The ambassador is not a medical professional and does not give medical advice.</p>
 </main>
 </BaseLayout>
 
 <style>
-.amb{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem;color:#0f172a}
-.amb-top{text-align:center;margin-bottom:2rem}
-.amb-photo{width:120px;height:120px;margin:0 auto 1rem;border-radius:50%;overflow:hidden;background:#0e7490;color:#fff;display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:700}
-.amb-photo img{width:100%;height:100%;object-fit:cover}
-.amb-eyebrow{margin:0 0 1rem;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#0e7490}
-.amb-note{margin:0 0 .8rem;font-size:1.1rem;line-height:1.6;text-align:left}
-.amb-disclose{margin:0;font-size:.9rem;font-weight:600;color:#334155;text-align:left;padding:.6rem .8rem;background:#f1f5f9;border-left:4px solid #0e7490;border-radius:6px}
-.amb-cards{display:grid;gap:1rem;margin-bottom:2rem}
-.amb-card{padding:1.1rem;background:#fff;border:1px solid #dbe3ec;border-radius:10px}
-.amb-card h2{margin:0 0 .4rem;font-size:1.25rem}
-.amb-card p{margin:0 0 .7rem;line-height:1.55;color:#475569}
-.amb-card .amb-extra{color:#0f172a;font-weight:600}
-.amb-btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.6rem 1rem;background:#0e7490;color:#fff;font-weight:700;border-radius:8px;text-decoration:none}
-.amb-btn:focus-visible{outline:3px solid #0b1220;outline-offset:2px}
-.amb-how h2{font-size:1.2rem;margin:0 0 .5rem}
-.amb-how ol{margin:0 0 1.5rem;padding-left:1.2rem;line-height:1.6;color:#475569}
-.amb-fine{font-size:.8rem;line-height:1.5;color:#64748b}
-@media (min-width:760px){.amb-cards{grid-template-columns:1fr 1fr}}
+.amb{color:#0f172a;font-family:'Inter',-apple-system,sans-serif;overflow-x:hidden}
+.amb h2,.amb h3,.amb .note{font-family:'Playfair Display',serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.1rem}
+.hero{background:radial-gradient(900px 400px at 80% -10%,rgba(0,184,148,.28),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(27,111,168,.45),transparent 60%),linear-gradient(160deg,#0a1628 0%,#0f4c75 100%);color:#fff;padding:3rem 0 3.2rem;text-align:center}
+.hero-in{max-width:780px}
+.photo{width:132px;height:132px;margin:0 auto 1.2rem;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#00b894,#1b6fa8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:700;font-family:'Playfair Display',serif;border:3px solid rgba(255,255,255,.85);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.eyebrow{margin:0 0 1rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5eead4}
+.note{margin:0 0 1.4rem;font-size:clamp(1.35rem,4.6vw,2.1rem);line-height:1.4;font-weight:500}
+.disclose{margin:0 auto;max-width:560px;font-size:.88rem;font-weight:600;color:#e2e8f0;padding:.7rem .9rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;text-align:left}
+.trust{background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+.trust-in{list-style:none;margin:0 auto;padding:1.2rem 1.1rem;display:grid;gap:1rem}
+.trust-in li{display:flex;gap:.75rem;align-items:flex-start;font-size:.92rem;line-height:1.45;color:#2d3748;font-weight:600}
+.trust-in svg{flex:none;color:#00a381;background:#edf7f6;border-radius:10px;padding:6px;box-sizing:content-box}
+.cards-wrap{padding-top:2.4rem;padding-bottom:1rem}
+.sec-title{margin:0 0 1.4rem;font-size:clamp(1.5rem,4vw,2rem);text-align:center;color:#0a1628}
+.grid{display:grid;gap:1.3rem;margin-bottom:1.3rem}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-top:4px solid var(--ac);border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.card img{width:100%;height:190px;object-fit:cover;display:block}
+.card-b{padding:1.3rem;display:flex;flex-direction:column;flex:1}
+.c-eye{margin:0 0 .4rem;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--ac);filter:brightness(.8)}
+.card h3{margin:0 0 .5rem;font-size:1.4rem;color:#0a1628}
+.card p{margin:0 0 .8rem;line-height:1.55;color:#4a5568}
+.card .extra{color:#0f172a;font-weight:600}
+.card .price-note{padding:.75rem .9rem;background:#fdf2f8;border-left:4px solid var(--ac);border-radius:8px;color:#0f172a;font-weight:600;font-size:.95rem}
+.card .small{margin:.7rem 0 0;font-size:.85rem;color:#64748b}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;margin-top:auto;padding:.7rem 1rem;background:linear-gradient(135deg,#0f4c75,#1b6fa8);color:#fff;font-weight:700;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(15,76,117,.3)}
+.btn:focus-visible{outline:3px solid #00b894;outline-offset:2px}
+.card-call{background:linear-gradient(160deg,#0a1628,#0f4c75);border-color:transparent;border-top-color:var(--ac)}
+.card-call h3,.card-call p{color:#fff}
+.card-call .c-eye{color:#c4b5fd;filter:none}
+.card-call .btn{background:#fff;color:#0a1628;box-shadow:none}
+.how{background:#f7fafc;padding:2.6rem 0;margin-top:1.5rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:1.1rem}
+.steps li{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.2rem}
+.steps h3{margin:.6rem 0 .3rem;font-size:1.15rem;color:#0a1628}
+.steps p{margin:0;color:#4a5568;line-height:1.5}
+.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#00b894,#1b6fa8);color:#fff;font-weight:800;align-items:center;justify-content:center}
+.band{background:linear-gradient(160deg,#0a1628,#0f4c75);color:#fff;text-align:center;padding:2.8rem 0}
+.band-in{max-width:560px}
+.band h2{margin:0 0 .5rem;font-size:clamp(1.5rem,4vw,2rem)}
+.band p{margin:0 0 1.2rem;color:#cbd5e1;line-height:1.5}
+.btn-light{background:#fff;color:#0a1628;box-shadow:none}
+.fine{font-size:.8rem;line-height:1.5;color:#64748b;padding-top:1.5rem;padding-bottom:2.5rem}
+@media (min-width:760px){
+  .trust-in{grid-template-columns:repeat(3,1fr);gap:1.6rem}
+  .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .card-wide{flex-direction:row}
+  .card-wide img{width:42%;height:auto;min-height:100%}
+  .card-wide .card-b{flex:1}
+  .card-wide .btn{margin-top:.4rem}
+  .hero{padding:4.2rem 0 4.5rem}
+}
 </style>
