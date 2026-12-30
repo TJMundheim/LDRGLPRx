@@ -2050,3 +2050,4 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - Checked at 402px: no sideways scroll, all links carry ref=STEPHANIE, noindex. Tests 8/8, build 0.
 - Next: deploy hidden only on TJ's yes.
 - 2026-12-29 later: v2 DEPLOYED HIDDEN (TJ "Deploy it hidden"); live check OK (200, noindex, not in sitemap, unlinked). TJ: $249 hormone visits charged AT BOOKING. Then TJ asked for MEN's hormones too (she trains men and women; page gender-neutral, men + women pictures): added "Men's hormones" card beside women's (regen-ridge.jpg, /consult?lane=testosterone-ed&sex=male&ref=STEPHANIE, same $249 wording). Built + walked at 402px, NOT deployed yet.
+- 2026-12-30: men's hormones version DEPLOYED HIDDEN (TJ "Deploy it hidden"); live check OK (200, noindex, men's card + link live, not in sitemap).
