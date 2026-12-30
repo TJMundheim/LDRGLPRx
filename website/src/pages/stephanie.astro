@@ -45,7 +45,7 @@ const otherPeptides = {
   body: "Not sure which peptide protocol is right for you? Start with a free call and we'll help you see what's right for you.",
   cta: 'Start with a free call', href: '/consult?lane=peptides&ref=STEPHANIE',
 };
-const hormones = {
+const womens = {
   accent: '#e879a8', img: '/images/wave3/w3-02.jpg', alt: 'A woman leading a conversation in a warm, brick-walled office',
   eyebrow: '$249 telemedicine visit',
   title: "Women's hormones",
@@ -55,13 +55,24 @@ const hormones = {
   small: 'A care coordinator contacts you first to book your visit time. The $249 is charged when your visit is booked.',
 };
 
+const mens = {
+  accent: '#4a7a9c', img: '/images/scenes/regen-ridge.jpg', alt: 'A man on a ridge trail at golden hour, looking toward the horizon',
+  eyebrow: '$249 telemedicine visit',
+  title: "Men's hormones",
+  body: 'Low energy, lost drive, slower recovery, belly fat that won\'t move. Hormones start with a live telemedicine visit with a licensed physician, because the right prescription depends on what the visit shows.',
+  price: "The $249 covers your telemedicine visit and your prescription plan. It does not include your first month's medication, which is priced once your physician knows what's right for you.",
+  cta: 'Request your $249 telemedicine visit', href: '/consult?lane=testosterone-ed&sex=male&ref=STEPHANIE',
+  small: womens.small,
+};
+const hormoneCards = [womens, mens];
+
 const steps = [
   ['Choose where to start', 'Pick what you are curious about above, or start with a free call.'],
   ['A licensed physician reviews', 'Your information is reviewed before anything is approved.'],
   ['Approved orders ship', 'Approved orders ship to you, or in Dallas–Fort Worth a care coordinator delivers.'],
 ];
 ---
-<BaseLayout title="A personal recommendation from Stephanie — My4MLife" description="Stephanie's page for My4MLife: GLP weight loss, Push Patch, BPC-157 and women's hormones, all physician-reviewed." canonical="https://www.my4mlife.com/stephanie" robots={SHOW_STEPHANIE ? 'index,follow' : 'noindex,follow'}>
+<BaseLayout title="A personal recommendation from Stephanie — My4MLife" description="Stephanie's page for My4MLife: GLP weight loss, Push Patch, BPC-157, and hormones for women and men, all physician-reviewed." canonical="https://www.my4mlife.com/stephanie" robots={SHOW_STEPHANIE ? 'index,follow' : 'noindex,follow'}>
 
 <Fragment slot="head">
   {/* Same pp-ref key and shape as the Push Patch / GLP pages: ref, 90-day expiry, a:1 (ambassador flag). */}
@@ -133,17 +144,21 @@ const steps = [
       </article>
     </div>
 
-    <article class="card card-wide" style={`--ac:${hormones.accent}`}>
-      <img src={hormones.img} alt={hormones.alt} loading="lazy" />
-      <div class="card-b">
-        <p class="c-eye">{hormones.eyebrow}</p>
-        <h3>{hormones.title}</h3>
-        <p>{hormones.body}</p>
-        <p class="price-note">{hormones.price}</p>
-        <a class="btn" href={hormones.href}>{hormones.cta}</a>
-        <p class="small">{hormones.small}</p>
-      </div>
-    </article>
+    <div class="grid">
+      {hormoneCards.map((h) => (
+        <article class="card" style={`--ac:${h.accent}`}>
+          <img src={h.img} alt={h.alt} loading="lazy" />
+          <div class="card-b">
+            <p class="c-eye">{h.eyebrow}</p>
+            <h3>{h.title}</h3>
+            <p>{h.body}</p>
+            <p class="price-note">{h.price}</p>
+            <a class="btn" href={h.href}>{h.cta}</a>
+            <p class="small">{h.small}</p>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 
   <section class="how">
@@ -194,7 +209,7 @@ const steps = [
 .card h3{margin:0 0 .5rem;font-size:1.4rem;color:#0a1628}
 .card p{margin:0 0 .8rem;line-height:1.55;color:#4a5568}
 .card .extra{color:#0f172a;font-weight:600}
-.card .price-note{padding:.75rem .9rem;background:#fdf2f8;border-left:4px solid var(--ac);border-radius:8px;color:#0f172a;font-weight:600;font-size:.95rem}
+.card .price-note{padding:.75rem .9rem;background:color-mix(in srgb,var(--ac) 10%,#fff);border-left:4px solid var(--ac);border-radius:8px;color:#0f172a;font-weight:600;font-size:.95rem}
 .card .small{margin:.7rem 0 0;font-size:.85rem;color:#64748b}
 .btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;margin-top:auto;padding:.7rem 1rem;background:linear-gradient(135deg,#0f4c75,#1b6fa8);color:#fff;font-weight:700;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(15,76,117,.3)}
 .btn:focus-visible{outline:3px solid #00b894;outline-offset:2px}
@@ -218,10 +233,6 @@ const steps = [
   .trust-in{grid-template-columns:repeat(3,1fr);gap:1.6rem}
   .grid{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:repeat(3,1fr)}
-  .card-wide{flex-direction:row}
-  .card-wide img{width:42%;height:auto;min-height:100%}
-  .card-wide .card-b{flex:1}
-  .card-wide .btn{margin-top:.4rem}
   .hero{padding:4.2rem 0 4.5rem}
 }
 </style>

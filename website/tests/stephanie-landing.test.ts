@@ -41,6 +41,15 @@ describe('/stephanie ambassador page', () => {
     expect(page).not.toMatch(/tesamorelin/i);
     expect(page).toContain('A six-week supply ships at once: six patches, one applied each week');
   });
+  it('has women and men hormone cards', () => {
+    expect(page).toContain('/consult?lane=testosterone-ed&sex=male&ref=STEPHANIE');
+    expect(page).toContain('regen-ridge.jpg');
+    expect(page).toContain('w3-02.jpg');
+    expect(page).toContain("Men's hormones");
+    expect(page).toContain('hormones for women and men');
+    expect(page.match(/does not include your first month's medication/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(page).toContain('hormoneCards = [womens, mens]');
+  });
   it('every /go/ and /consult link carries ref=STEPHANIE', () => {
     const links = [...page.matchAll(/(?:href[:=]\s*['"])(\/(?:go|consult)[^'"]*)['"]/g)].map((m) => m[1]);
     expect(links.length).toBeGreaterThanOrEqual(6);
