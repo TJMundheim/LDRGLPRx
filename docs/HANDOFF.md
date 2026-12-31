@@ -2053,3 +2053,9 @@ TJ: in greater DFW, GLP syringes are hand-delivered by our own in-house care coo
 - 2026-12-30: men's hormones version DEPLOYED HIDDEN (TJ "Deploy it hidden"); live check OK (200, noindex, men's card + link live, not in sitemap).
 - 2026-12-30: Stephanie photo added (TJ emailed it): website/public/images/partners/stephanie/stephanie.jpg (1600px, metadata stripped), wide hero photo; hero top padding raised so the fixed menu no longer covers it. Walked 402px + 1280px. NOT deployed yet.
 - 2026-12-30: photo + "A six-week supply" wording DEPLOYED HIDDEN (TJ "Deploy it hidden"); live check OK (200, noindex, photo loads, old wording gone, not in sitemap).
+
+## 2026-12-31: Genesis 2027 patient-ed speaker deck + media package
+- Source: corporate "GENESIS 2027 - PAT ED EVENT PRESENTATION.pdf" (45 slides, Joe Hunt, Dec 30). Replaces our v8 deck. Sources in docs/genesis-events/2027/ (speaker_notes.json, build_speaker_deck.py, media_package.md, build_media_package.py).
+- Outputs in ~/Documents/Genesis_2027/: Speaker_Version.pptx (generic, editable title placeholders), FL_Eichten.pptx + FL_Thompson.pptx (title slide filled), Presenter_Script.pdf, Media_Package.docx (generic) + Media_Package_JISF_Florida.docx.
+- Florida: Joint Implant Surgeons of Florida (office mgr Abi). Fort Myers Tue Jan 19 6pm (Performance Health Surgery Center, Dr. Eichten); Naples Wed Jan 20 7pm (Dr. Eichten); Cape Coral Thu Jan 21 6pm (Dr. Thompson). Touch-base call Jan 6/7.
+- Open: confirm RSVP phone (used practice main line) + RSVP link; practice logo file for slide 1; whether posts name TJ as speaker (left out); corporate email templates say 15+/70+ vs slides 20+/75+.
